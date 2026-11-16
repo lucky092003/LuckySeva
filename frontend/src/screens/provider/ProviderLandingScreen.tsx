@@ -200,7 +200,7 @@ const CITY_STRIPS = ['Pune', 'Mumbai', 'Delhi NCR', 'Bengaluru', 'Hyderabad', 'C
 /* ------------------------------------------------------------------ */
 const SectionLabel = ({ index, children }: { index: string; children: ReactNode }) => (
   <div className="flex items-center gap-3">
-    <span className="text-[12px] font-bold tracking-[0.18em] text-[#059669]">{index}</span>
+    <span className="text-[12px] font-bold tracking-[0.18em] text-[#047857]">{index}</span>
     <span aria-hidden className="h-px w-7 bg-[#CBD5E1]" />
     <span className="text-[12px] font-bold uppercase tracking-[0.22em] text-[#475569]">
       {children}
@@ -254,7 +254,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
         className="landing-float absolute -left-8 top-16 z-10 hidden items-center gap-2 rounded-xl border border-[#E2E8F0] bg-white/95 px-3 py-2 shadow-[0_18px_40px_-24px_rgba(15,23,42,0.45)] backdrop-blur-md xl:flex"
         style={{ animationDelay: '0.8s' }}
       >
-        <Banknote size={14} className="text-[#059669]" />
+        <Banknote size={14} className="text-[#047857]" />
         <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#334155]">
           Weekly payout
         </span>
@@ -278,7 +278,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
               <p className="text-[17px] font-extrabold leading-none tracking-tight text-[#0F172A]">
                 Lucky<span className="text-[#F97316]">Seva</span>
               </p>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#94A3B8]">
+              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#64748B]">
                 Partner account
               </p>
             </div>
@@ -289,8 +289,8 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
 
           <div className="mt-6">
             <div className="flex items-center gap-2">
-              <span className="landing-pulse-dot h-1.5 w-1.5 rounded-full bg-[#059669]" />
-              <Micro className="text-[#94A3B8]">Partner sign in</Micro>
+              <span className="landing-pulse-dot h-1.5 w-1.5 rounded-full bg-[#047857]" />
+              <Micro className="text-[#64748B]">Partner sign in</Micro>
             </div>
             <h2 className="mt-2 font-customer-display text-[30px] leading-[1.02] tracking-[-0.01em] text-[#0F172A]">
               Your jobs are waiting.
@@ -328,7 +328,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
                 onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
                 onBlur={() => setTouched(true)}
                 aria-invalid={touched && !valid}
-                className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tracking-wide text-[#0F172A] outline-none placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#94A3B8]"
+                className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tracking-wide text-[#0F172A] outline-none placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#64748B]"
               />
             </div>
             {touched && !valid && (
@@ -340,14 +340,14 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
             <button
               type="submit"
               disabled={!valid}
-              className="landing-sweep relative mt-4 flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#059669] text-[15px] font-bold text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.85)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+              className="landing-sweep relative mt-4 flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#047857] text-[15px] font-bold text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.85)] transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
             >
               Continue with OTP
               <ArrowRight size={17} strokeWidth={2.5} />
             </button>
 
             <div className="mt-3 flex items-center justify-center gap-3">
-              <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#94A3B8]">
+              <span className="flex items-center gap-1.5 text-[12px] font-medium text-[#64748B]">
                 <LockKeyhole size={11} /> Secure OTP sign-in
               </span>
             </div>
@@ -358,7 +358,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
             open the partner application.
           </p>
 
-          <p className="mt-4 border-t border-[#E2E8F0] pt-3.5 text-center text-[11.5px] leading-4 text-[#9A8B7A]">
+          <p className="mt-4 border-t border-[#E2E8F0] pt-3.5 text-center text-[11.5px] leading-4 text-[#64748B]">
             By continuing you agree to the LuckySeva Partner Terms and Privacy Policy.
           </p>
         </div>
@@ -367,10 +367,10 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
         <div className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 pb-4 pt-3.5 sm:px-6">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2">
-              <span className="landing-pulse-dot h-1.5 w-1.5 rounded-full bg-[#059669]" />
-              <Micro className="text-[#94A3B8]">Requests near you</Micro>
+              <span className="landing-pulse-dot h-1.5 w-1.5 rounded-full bg-[#047857]" />
+              <Micro className="text-[#64748B]">Requests near you</Micro>
             </span>
-            <Micro className="text-[#94A3B8]">Preview</Micro>
+            <Micro className="text-[#64748B]">Preview</Micro>
           </div>
           <div className="mt-2.5 space-y-1.5">
             {loadingFeed ? (
@@ -387,7 +387,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
                     />
                     <span className="block h-2 w-2/5 rounded-full bg-[#EEF2F6]" />
                   </span>
-                  <span className="h-2.5 w-9 shrink-0 rounded-full bg-[#059669]/20" />
+                  <span className="h-2.5 w-9 shrink-0 rounded-full bg-[#047857]/20" />
                 </div>
               ))
             ) : jobFeed.length === 0 ? (
@@ -398,7 +398,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
                   key={job.title}
                   className="flex items-center gap-2.5 rounded-lg border border-[#F1F5F9] bg-[#FFFFFF] px-2.5 py-2"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#ECFDF5] text-[#059669]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#ECFDF5] text-[#047857]">
                     {job.icon && <job.icon size={13} />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -409,7 +409,7 @@ const LoginCard = ({ jobFeed, loadingFeed }: { jobFeed: FeedJob[]; loadingFeed: 
                       {job.meta}
                     </span>
                   </span>
-                  <span className="shrink-0 font-mono text-[12px] font-bold text-[#059669]">
+                  <span className="shrink-0 font-mono text-[12px] font-bold text-[#047857]">
                     {job.value}
                   </span>
                 </div>
@@ -447,10 +447,10 @@ const EarningsCalculator = () => {
       <div className="flex flex-col rounded-[26px] border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_36px_80px_-48px_rgba(15,23,42,0.35)] sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Micro className="text-[#94A3B8]">Jobs per week</Micro>
+            <Micro className="text-[#64748B]">Jobs per week</Micro>
             <p className="mt-1.5 font-customer-display text-[36px] leading-none tracking-[-0.01em] text-[#0F172A]">
               {jobsPerWeek}
-              <span className="ml-2 font-sans text-[13px] font-medium text-[#94A3B8]">jobs</span>
+              <span className="ml-2 font-sans text-[13px] font-medium text-[#64748B]">jobs</span>
             </p>
           </div>
           <span className="rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#64748B]">
@@ -466,7 +466,7 @@ const EarningsCalculator = () => {
           value={jobsPerWeek}
           onChange={(event) => setJobsPerWeek(Number(event.target.value))}
           aria-label="Jobs per week"
-          className="mt-4 h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/40 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#FFFFFF] [&::-moz-range-thumb]:bg-[#059669] [&::-moz-range-thumb]:shadow-[0_0_0_4px_rgba(5,150,105,0.18)] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#FFFFFF] [&::-webkit-slider-thumb]:bg-[#059669] [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_rgba(5,150,105,0.18)]"
+          className="mt-4 h-1.5 w-full cursor-pointer appearance-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/40 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#FFFFFF] [&::-moz-range-thumb]:bg-[#047857] [&::-moz-range-thumb]:shadow-[0_0_0_4px_rgba(5,150,105,0.18)] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#FFFFFF] [&::-webkit-slider-thumb]:bg-[#047857] [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_rgba(5,150,105,0.18)]"
           style={{
             background: `linear-gradient(to right, #059669 0%, #059669 ${pct}%, rgba(15,23,42,0.08) ${pct}%, rgba(15,23,42,0.08) 100%)`,
           }}
@@ -477,7 +477,7 @@ const EarningsCalculator = () => {
         </div>
 
         <div className="mt-6">
-          <Micro className="text-[#94A3B8]">Average job value</Micro>
+          <Micro className="text-[#64748B]">Average job value</Micro>
           <div className="mt-2 grid grid-cols-3 gap-2">
             {[
               { value: 500, label: '₹500' },
@@ -493,7 +493,7 @@ const EarningsCalculator = () => {
                   aria-pressed={active}
                   className={`h-10 rounded-lg border text-[13px] font-bold transition ${
                     active
-                      ? 'border-[#059669] bg-[#059669]/10 text-[#059669]'
+                      ? 'border-[#059669] bg-[#047857]/10 text-[#047857]'
                       : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#64748B] hover:border-[#CBD5E1] hover:text-[#0F172A]'
                   }`}
                 >
@@ -515,7 +515,7 @@ const EarningsCalculator = () => {
             </span>
           </div>
           <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#334155]">
-            <Wallet size={12} className="text-[#059669]" />
+            <Wallet size={12} className="text-[#047857]" />
             About {inr(weekly)} paid out every Monday
           </p>
         </div>
@@ -530,7 +530,7 @@ const EarningsCalculator = () => {
       <div className="relative flex flex-col overflow-hidden rounded-[26px] border border-[#A7F3D0] bg-[linear-gradient(145deg,#F0FDF4_0%,#FFFFFF_72%)] p-5 shadow-[0_24px_60px_-42px_rgba(5,150,105,0.35)] sm:p-7">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#059669]/20 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#047857]/20 blur-3xl"
         />
         <div className="relative flex items-start justify-between gap-4">
           <div>
@@ -552,7 +552,7 @@ const EarningsCalculator = () => {
               </span>
               <div
                 className={`w-full rounded-t-[4px] transition-all duration-300 ${
-                  index === 3 ? 'bg-[#059669]' : 'bg-[#059669]/20'
+                  index === 3 ? 'bg-[#047857]' : 'bg-[#047857]/20'
                 }`}
                 style={{ height: `${Math.max(10, (bar / maxBar) * 72)}px` }}
               />
@@ -603,7 +603,7 @@ const EarningsCalculator = () => {
             { icon: ShieldCheck, label: 'Statement for every payout' },
           ].map((item) => (
             <p key={item.label} className="flex items-center gap-2 text-[12px] text-[#475569]">
-              <item.icon size={12} className="text-[#059669]" />
+              <item.icon size={12} className="text-[#047857]" />
               {item.label}
             </p>
           ))}
@@ -688,7 +688,7 @@ export const ProviderLandingScreen = () => {
               <span className="block text-[18px] font-extrabold leading-none tracking-tight text-[#0F172A]">
                 Lucky<span className="text-[#F97316]">Seva</span>
               </span>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.22em] text-[#94A3B8]">
+              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.22em] text-[#64748B]">
                 For professionals
               </span>
             </span>
@@ -718,10 +718,10 @@ export const ProviderLandingScreen = () => {
             <button
               type="button"
               onClick={goToLogin}
-              className="flex h-10 items-center gap-2 rounded-full bg-[#059669] px-4 text-[14px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+              className="flex h-10 items-center gap-2 rounded-full bg-[#047857] px-4 text-[14px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
             >
               Become a partner
-              <ArrowUpRight size={14} strokeWidth={2.5} className="text-[#059669]" />
+              <ArrowUpRight size={14} strokeWidth={2.5} className="text-white" />
             </button>
           </div>
         </div>
@@ -744,7 +744,7 @@ export const ProviderLandingScreen = () => {
         <div className="relative mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] items-center gap-12 px-4 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12 2xl:pb-28 2xl:pt-24 lg:grid-cols-[minmax(0,1.06fr)_minmax(360px,404px)] 2xl:grid-cols-[minmax(0,1.1fr)_minmax(400px,440px)] lg:gap-14 lg:pb-20 lg:pt-16">
           <div className="landing-rise min-w-0">
             <div className="flex items-center gap-3">
-              <span className="h-px w-9 bg-[#059669]" />
+              <span className="h-px w-9 bg-[#047857]" />
               <span className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#64748B]">
                 The LuckySeva partner programme
               </span>
@@ -755,7 +755,7 @@ export const ProviderLandingScreen = () => {
               <br />
               Your hours.
               <br />
-              <span className="relative inline-block italic text-[#059669]">
+              <span className="relative inline-block italic text-[#047857]">
                 Your earnings.
                 <svg
                   aria-hidden
@@ -784,7 +784,7 @@ export const ProviderLandingScreen = () => {
               <button
                 type="button"
                 onClick={goToLogin}
-                className="landing-sweep group relative flex h-[54px] items-center justify-center gap-2 overflow-hidden rounded-full bg-[#059669] px-7 text-[15px] font-bold text-white shadow-[0_20px_40px_-20px_rgba(5,150,105,0.9)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20"
+                className="landing-sweep group relative flex h-[54px] items-center justify-center gap-2 overflow-hidden rounded-full bg-[#047857] px-7 text-[15px] font-bold text-white shadow-[0_20px_40px_-20px_rgba(5,150,105,0.9)] transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20"
               >
                 Start your application
                 <ArrowRight size={17} strokeWidth={2.5} className="transition group-hover:translate-x-0.5" />
@@ -795,7 +795,7 @@ export const ProviderLandingScreen = () => {
                 className="group flex h-[54px] items-center justify-center gap-2 rounded-full border border-[#334155] bg-[#F8FAFC]/70 px-6 text-[15px] font-bold text-[#0F172A] backdrop-blur-sm transition hover:border-[#34D399] hover:bg-[#E2E8F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]"
               >
                 Estimate earnings
-                <ChevronRight size={16} className="text-[#94A3B8] transition group-hover:translate-x-0.5 group-hover:text-[#059669]" />
+                <ChevronRight size={16} className="text-[#64748B] transition group-hover:translate-x-0.5 group-hover:text-[#047857]" />
               </button>
             </div>
 
@@ -805,7 +805,7 @@ export const ProviderLandingScreen = () => {
                   key={item}
                   className="flex items-center gap-1.5 text-[13px] font-semibold text-[#475569]"
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857]">
                     <Check size={9} strokeWidth={3.5} />
                   </span>
                   {item}
@@ -838,7 +838,7 @@ export const ProviderLandingScreen = () => {
                 key={index}
                 className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.18em] text-[#64748B]"
               >
-                <span className="h-1 w-1 rounded-full bg-[#059669]" />
+                <span className="h-1 w-1 rounded-full bg-[#047857]" />
                 {city}
               </span>
             ))}
@@ -954,7 +954,7 @@ export const ProviderLandingScreen = () => {
                   <span className="block text-[18px] font-extrabold leading-tight tracking-tight text-white">
                     {trade.name}
                   </span>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition group-hover:border-[#34D399] group-hover:bg-[#059669]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-sm transition group-hover:border-[#34D399] group-hover:bg-[#065F46]">
                     <ArrowUpRight size={14} strokeWidth={2.5} />
                   </span>
                 </div>
@@ -974,7 +974,7 @@ export const ProviderLandingScreen = () => {
             />
             <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-start gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#059669]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]">
                   <UserCheck size={19} />
                 </span>
                 <div>
@@ -992,7 +992,7 @@ export const ProviderLandingScreen = () => {
                 className="flex w-full shrink-0 items-center justify-center gap-2 rounded-2xl border border-[#CBD5E1] bg-white p-3.5 transition hover:border-[#059669] hover:bg-[#ECFDF5] lg:w-[300px]"
               >
                 <span className="text-[14px] font-bold text-[#0F172A]">{SUPPORT_PHONE}</span>
-                <PhoneCall size={15} className="text-[#059669]" />
+                <PhoneCall size={15} className="text-[#047857]" />
               </a>
             </div>
           </div>
@@ -1012,7 +1012,7 @@ export const ProviderLandingScreen = () => {
               <SectionLabel index="02">Earnings</SectionLabel>
               <h2 className="mt-5 font-customer-display text-[40px] leading-[1.0] tracking-[-0.025em] text-[#0F172A] sm:text-[52px]">
                 Know your number
-                <br className="hidden sm:block" /> <span className="italic text-[#059669]">before</span> you sign up.
+                <br className="hidden sm:block" /> <span className="italic text-[#047857]">before</span> you sign up.
               </h2>
               <p className="mt-4 max-w-[480px] text-[15px] leading-7 text-[#64748B]">
                 No hidden deductions and no haggling at the doorstep. Move the slider to see
@@ -1020,7 +1020,7 @@ export const ProviderLandingScreen = () => {
               </p>
             </div>
             <div className="hidden shrink-0 items-center gap-2 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 lg:flex">
-              <ShieldCheck size={13} className="text-[#059669]" />
+              <ShieldCheck size={13} className="text-[#047857]" />
               <Micro className="text-[#64748B]">Fee always shown first</Micro>
             </div>
           </div>
@@ -1051,12 +1051,12 @@ export const ProviderLandingScreen = () => {
           <div className="mt-12 grid gap-x-8 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map((benefit, index) => (
               <div key={benefit.title} className="group flex gap-4 border-t border-[#CBD5E1]/70 py-7">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] text-[#059669] shadow-sm transition group-hover:border-[#059669]/30 group-hover:bg-[#ECFDF5]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-[#FFFFFF] text-[#047857] shadow-sm transition group-hover:border-[#059669]/30 group-hover:bg-[#ECFDF5]">
                   <benefit.icon size={17} />
                 </span>
                 <div>
                   <div className="flex items-center gap-2.5">
-                    <span className="text-[12px] font-bold tracking-[0.14em] text-[#059669]">
+                    <span className="text-[12px] font-bold tracking-[0.14em] text-[#047857]">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <h3 className="text-[15.5px] font-extrabold tracking-tight text-[#0F172A]">
@@ -1097,7 +1097,7 @@ export const ProviderLandingScreen = () => {
             {STEPS.map((step, index) => (
               <div key={step.title} className="border-t border-[#CBD5E1] pt-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-customer-display text-[38px] italic leading-none tracking-[-0.02em] text-[#059669]/40">
+                  <span className="font-customer-display text-[38px] italic leading-none tracking-[-0.02em] text-[#047857]/40">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="rounded-full border border-[#F6CDAA] bg-[#FFF7ED] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#C2410C]">
@@ -1116,7 +1116,7 @@ export const ProviderLandingScreen = () => {
             <button
               type="button"
               onClick={goToLogin}
-              className="landing-sweep relative flex h-[52px] items-center gap-2 overflow-hidden rounded-full bg-[#059669] px-6 text-[14px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+              className="landing-sweep relative flex h-[52px] items-center gap-2 overflow-hidden rounded-full bg-[#047857] px-6 text-[14px] font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
             >
               Start your application
               <ArrowRight size={15} strokeWidth={2.6} />
@@ -1149,7 +1149,7 @@ export const ProviderLandingScreen = () => {
                 href={`tel:${SUPPORT_PHONE.replace(/-/g, '')}`}
                 className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] px-4 py-3.5 shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition hover:border-[#CBD5E1] hover:bg-[#F1F5F9]"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#059669] text-[#F1F5F9]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#047857] text-[#F1F5F9]">
                   <PhoneCall size={15} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -1160,7 +1160,7 @@ export const ProviderLandingScreen = () => {
                     {SUPPORT_PHONE} · Mon–Sat, 9am–8pm
                   </span>
                 </span>
-                <ArrowUpRight size={14} className="text-[#94A3B8]" />
+                <ArrowUpRight size={14} className="text-[#64748B]" />
               </a>
               <a
                 href={`mailto:${SUPPORT_EMAIL}?subject=Partner%20application`}
@@ -1177,12 +1177,12 @@ export const ProviderLandingScreen = () => {
                     {SUPPORT_EMAIL}
                   </span>
                 </span>
-                <ArrowUpRight size={14} className="text-[#94A3B8]" />
+                <ArrowUpRight size={14} className="text-[#64748B]" />
               </a>
             </div>
 
             <p className="mt-6 flex items-start gap-2 text-[12px] leading-5 text-[#64748B]">
-              <ShieldCheck size={13} className="mt-0.5 shrink-0 text-[#059669]" />
+              <ShieldCheck size={13} className="mt-0.5 shrink-0 text-[#047857]" />
               Police verification may be requested for on-site work in some cities. We tell
               you upfront — nothing is charged for it.
             </p>
@@ -1192,7 +1192,7 @@ export const ProviderLandingScreen = () => {
           <div className="rounded-[26px] border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_36px_80px_-48px_rgba(15,23,42,0.35)] sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Micro className="text-[#94A3B8]">Your application</Micro>
+                <Micro className="text-[#64748B]">Your application</Micro>
                 <p className="mt-2 font-customer-display text-[24px] leading-tight tracking-[-0.01em] text-[#0F172A]">
                   Five things to keep ready
                 </p>
@@ -1208,11 +1208,11 @@ export const ProviderLandingScreen = () => {
                   key={item}
                   className="flex items-start gap-3 border-t border-[#F1F5F9] py-3.5 first:border-t-0 first:pt-1"
                 >
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#059669]/30 bg-[#ECFDF5] text-[#059669]">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#059669]/30 bg-[#ECFDF5] text-[#047857]">
                     <Check size={11} strokeWidth={3} />
                   </span>
                   <span className="flex-1 text-[13.5px] leading-5 text-[#334155]">{item}</span>
-                  <span className="mt-0.5 shrink-0 text-[11px] font-bold tracking-[0.12em] text-[#94A3B8]">
+                  <span className="mt-0.5 shrink-0 text-[11px] font-bold tracking-[0.12em] text-[#64748B]">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                 </li>
@@ -1220,7 +1220,7 @@ export const ProviderLandingScreen = () => {
             </ul>
 
             <div className="mt-4 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
-              <Clock size={13} className="shrink-0 text-[#059669]" />
+              <Clock size={13} className="shrink-0 text-[#047857]" />
               <p className="text-[12px] leading-4 text-[#64748B]">
                 Most applicants have everything ready and verified within a day.
               </p>
@@ -1229,7 +1229,7 @@ export const ProviderLandingScreen = () => {
             <button
               type="button"
               onClick={goToLogin}
-              className="landing-sweep relative mt-4 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#059669] text-[14px] font-bold text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.85)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20"
+              className="landing-sweep relative mt-4 flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#047857] text-[14px] font-bold text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.85)] transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20"
             >
               Start verification
               <ArrowRight size={14} strokeWidth={2.6} />
@@ -1266,7 +1266,7 @@ export const ProviderLandingScreen = () => {
                 className="group flex flex-col rounded-[26px] border border-[#E2E8F0] bg-[#F8FAFC] p-6 transition duration-300 hover:-translate-y-1 hover:border-[#CBD5E1] hover:bg-[#FFFFFF] hover:shadow-[0_28px_56px_-32px_rgba(15,23,42,0.4)]"
               >
                 <div className="flex items-start justify-between">
-                  <Quote size={22} className="text-[#059669]/40" />
+                  <Quote size={22} className="text-[#047857]/40" />
                   <span className="flex items-center gap-0.5">
                     {[0, 1, 2, 3, 4].map((star) => (
                       <Star key={star} size={11} className="fill-[#F97316] text-[#F97316]" />
@@ -1319,12 +1319,12 @@ export const ProviderLandingScreen = () => {
             </p>
 
             <div className="mt-7 rounded-[26px] border border-[#E2E8F0] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
-              <Micro className="text-[#94A3B8]">Talk to a person</Micro>
+              <Micro className="text-[#64748B]">Talk to a person</Micro>
               <a
                 href={`tel:${SUPPORT_PHONE.replace(/-/g, '')}`}
                 className="mt-3 flex items-center gap-3 rounded-xl border border-[#F1F5F9] bg-[#F8FAFC] px-3.5 py-3 transition hover:border-[#059669]/30"
               >
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857]">
                   <PhoneCall size={14} />
                 </span>
                 <span className="flex-1">
@@ -1335,11 +1335,11 @@ export const ProviderLandingScreen = () => {
                     Mon–Sat · 9am–8pm
                   </span>
                 </span>
-                <ArrowUpRight size={13} className="text-[#94A3B8]" />
+                <ArrowUpRight size={13} className="text-[#64748B]" />
               </a>
               <a
                 href={`mailto:${SUPPORT_EMAIL}`}
-                className="mt-2.5 flex items-center gap-2 px-1 text-[12px] font-medium text-[#64748B] transition hover:text-[#059669]"
+                className="mt-2.5 flex items-center gap-2 px-1 text-[12px] font-medium text-[#64748B] transition hover:text-[#047857]"
               >
                 <Mail size={11} /> {SUPPORT_EMAIL}
               </a>
@@ -1354,13 +1354,13 @@ export const ProviderLandingScreen = () => {
                 open={index === 0}
               >
                 <summary className="flex cursor-pointer list-none items-center gap-4 [&::-webkit-details-marker]:hidden">
-                  <span className="text-[12px] font-bold tracking-[0.14em] text-[#059669]">
+                  <span className="text-[12px] font-bold tracking-[0.14em] text-[#047857]">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="flex-1 text-[15px] font-bold tracking-tight text-[#0F172A]">
                     {faq.q}
                   </span>
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] text-[#475569] transition group-open:rotate-45 group-open:border-[#059669]/50 group-open:text-[#059669]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E2E8F0] text-[#475569] transition group-open:rotate-45 group-open:border-[#059669]/50 group-open:text-[#047857]">
                     <span className="relative block h-2 w-2">
                       <span className="absolute left-0 top-1/2 h-px w-full -translate-y-1/2 bg-current" />
                       <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-current" />
@@ -1396,7 +1396,7 @@ export const ProviderLandingScreen = () => {
         </span>
         <div className="relative mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex items-center gap-3">
-            <span className="h-px w-9 bg-[#059669]" />
+            <span className="h-px w-9 bg-[#047857]" />
             <span className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#64748B]">
               Join the network
             </span>
@@ -1404,7 +1404,7 @@ export const ProviderLandingScreen = () => {
           <h2 className="mt-5 max-w-[820px] font-customer-display text-[46px] leading-[0.96] tracking-[-0.025em] text-[#0F172A] sm:text-[64px] 2xl:text-[76px]">
             Your next job is
             <br className="hidden sm:block" />{' '}
-            <span className="relative inline-block italic text-[#059669]">
+            <span className="relative inline-block italic text-[#047857]">
               already in your area.
               <svg
                 aria-hidden
@@ -1430,7 +1430,7 @@ export const ProviderLandingScreen = () => {
             <button
               type="button"
               onClick={goToLogin}
-              className="landing-sweep relative flex h-[54px] items-center justify-center gap-2 overflow-hidden rounded-full bg-[#059669] px-7 text-[15px] font-bold text-white shadow-[0_20px_40px_-20px_rgba(5,150,105,0.9)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/30"
+              className="landing-sweep relative flex h-[54px] items-center justify-center gap-2 overflow-hidden rounded-full bg-[#047857] px-7 text-[15px] font-bold text-white shadow-[0_20px_40px_-20px_rgba(5,150,105,0.9)] transition hover:-translate-y-0.5 hover:bg-[#065F46] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/30"
             >
               Apply in 4 minutes
               <ArrowRight size={16} strokeWidth={2.6} />
@@ -1449,7 +1449,7 @@ export const ProviderLandingScreen = () => {
                 key={item}
                 className="flex items-center gap-1.5 text-[12px] font-semibold text-[#475569]"
               >
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ECFDF5] text-[#047857]">
                   <Check size={9} strokeWidth={3.5} />
                 </span>
                 {item}
@@ -1471,7 +1471,7 @@ export const ProviderLandingScreen = () => {
                 <span className="text-[18px] font-extrabold tracking-tight text-[#0F172A]">
                   Lucky<span className="text-[#F97316]">Seva</span>
                 </span>
-                <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#059669]">
+                <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#047857]">
                   Partner
                 </span>
               </div>
@@ -1501,14 +1501,14 @@ export const ProviderLandingScreen = () => {
                     <button
                       type="button"
                       onClick={() => scrollToId(item.id)}
-                      className="transition hover:text-[#059669]"
+                      className="transition hover:text-[#047857]"
                     >
                       {item.label}
                     </button>
                   </li>
                 ))}
                 <li>
-                  <button type="button" onClick={goToLogin} className="transition hover:text-[#059669]">
+                  <button type="button" onClick={goToLogin} className="transition hover:text-[#047857]">
                     Create account
                   </button>
                 </li>
@@ -1521,7 +1521,7 @@ export const ProviderLandingScreen = () => {
               </p>
               <ul className="mt-4 space-y-2.5 text-[12.5px]">
                 <li>
-                  <button type="button" onClick={goToLogin} className="transition hover:text-[#059669]">
+                  <button type="button" onClick={goToLogin} className="transition hover:text-[#047857]">
                     Partner login
                   </button>
                 </li>
@@ -1529,7 +1529,7 @@ export const ProviderLandingScreen = () => {
                   <button
                     type="button"
                     onClick={() => scrollToId('requirements')}
-                    className="transition hover:text-[#059669]"
+                    className="transition hover:text-[#047857]"
                   >
                     Verification checklist
                   </button>
@@ -1537,7 +1537,7 @@ export const ProviderLandingScreen = () => {
                 <li>
                   <a
                     href={`tel:${SUPPORT_PHONE.replace(/-/g, '')}`}
-                    className="flex items-center gap-1.5 transition hover:text-[#059669]"
+                    className="flex items-center gap-1.5 transition hover:text-[#047857]"
                   >
                     <PhoneCall size={10} /> Partner desk
                   </a>
@@ -1545,7 +1545,7 @@ export const ProviderLandingScreen = () => {
                 <li>
                   <a
                     href={`mailto:${SUPPORT_EMAIL}`}
-                    className="flex items-center gap-1.5 transition hover:text-[#059669]"
+                    className="flex items-center gap-1.5 transition hover:text-[#047857]"
                   >
                     <Mail size={10} /> Email support
                   </a>
@@ -1561,7 +1561,7 @@ export const ProviderLandingScreen = () => {
                 <li>
                   <a
                     href={CUSTOMER_SITE_URL}
-                    className="inline-flex items-center gap-1.5 transition hover:text-[#059669]"
+                    className="inline-flex items-center gap-1.5 transition hover:text-[#047857]"
                   >
                     Book a home service <ArrowUpRight size={11} />
                   </a>
@@ -1569,7 +1569,7 @@ export const ProviderLandingScreen = () => {
                 <li>
                   <a
                     href={CUSTOMER_SITE_URL}
-                    className="inline-flex items-center gap-1.5 transition hover:text-[#059669]"
+                    className="inline-flex items-center gap-1.5 transition hover:text-[#047857]"
                   >
                     Visit luckyseva.in <ArrowUpRight size={11} />
                   </a>
@@ -1577,14 +1577,14 @@ export const ProviderLandingScreen = () => {
                 <li>
                   <a
                     href={`tel:${SUPPORT_PHONE.replace(/-/g, '')}`}
-                    className="flex items-center gap-1.5 transition hover:text-[#059669]"
+                    className="flex items-center gap-1.5 transition hover:text-[#047857]"
                   >
                     <PhoneCall size={10} /> {SUPPORT_PHONE}
                   </a>
                 </li>
               </ul>
               <div className="mt-5 flex items-center gap-2 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5">
-                <Briefcase size={13} className="text-[#059669]" />
+                <Briefcase size={13} className="text-[#047857]" />
                 <span className="text-[11px] leading-4 text-[#64748B]">
                   15 trades · 180+ service types
                 </span>
@@ -1598,13 +1598,13 @@ export const ProviderLandingScreen = () => {
             </p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#475569]">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck size={10} className="text-[#059669]" /> Verified customers
+                <ShieldCheck size={10} className="text-[#047857]" /> Verified customers
               </span>
               <span className="flex items-center gap-1.5">
-                <Wallet size={10} className="text-[#059669]" /> Transparent payouts
+                <Wallet size={10} className="text-[#047857]" /> Transparent payouts
               </span>
               <span className="flex items-center gap-1.5">
-                <UserCheck size={10} className="text-[#059669]" /> Real support
+                <UserCheck size={10} className="text-[#047857]" /> Real support
               </span>
             </p>
           </div>
