@@ -1,0 +1,27 @@
+# LuckySeva UI theme
+
+Use this guide when adding or redesigning a screen. The [product requirements](PRODUCT/PRD.md#61-design-system) describe the brand palette. The styles and components below show how it is applied.
+
+## Role and surface
+
+| Surface | Existing convention | Start here |
+|---|---|---|
+| Customer landing and signed-in app | Check the landing page for its own typography. Signed-in screens use emerald for common actions and neutral surfaces. | [Customer landing](../frontend/src/screens/customer/LandingScreen.tsx), [customer theme](../frontend/src/context/ThemeContext.tsx) |
+| Partner landing and signed-in app | Match the current partner landing CTA and typography on that surface. Match partner auth and dashboard styling on signed-in screens. | [Partner landing](../frontend/src/screens/provider/ProviderLandingScreen.tsx), [partner auth](../frontend/src/screens/provider/ProviderAuthScreen.tsx) |
+| Admin dashboard | Use the existing admin surface, text, border and navigation variables under `--admin-*`. | [Admin theme](../frontend/src/context/AdminThemeContext.tsx), [global CSS](../frontend/src/index.css) |
+
+## Components and states
+
+- Reuse [shared UI primitives](../frontend/src/components/ui.tsx) where they fit, including `Spinner`, `EmptyState`, `ErrorState` and `Badge`. Use Lucide icons and keep text labels for actions or a descriptive accessible name for icon-only controls.
+- Match the surrounding screen's type scale, spacing, card radius and form styles. Keep one visually dominant action per section and preserve existing links and button actions during redesigns.
+- Define default, hover, keyboard focus and disabled styles for interactive elements. Aim for at least 4.5:1 contrast on normal-sized text, including small CTA labels. Use text or an icon with a label for status as well as color.
+- Check loading, empty, error and success states. Form labels should remain visible and validation errors should identify the field to correct.
+- Follow the existing class-based dark mode on supported routes. The customer and admin theme providers store settings separately. Check both themes when changing shared UI or using hardcoded colors.
+
+## Verify before opening the PR
+
+1. Preview the affected build role with `VITE_APP_ROLE` set in [local setup](SETUP.md).
+2. Check a narrow phone, a tablet viewport and a desktop. Verify sticky navigation, long labels and that forms still work with the keyboard open.
+3. Tab through controls and verify focus visibility and activation. Check CTA contrast in its normal and hover states.
+4. For native UI, check safe-area spacing around the status bar and bottom navigation using [the global CSS](../frontend/src/index.css) and an emulator or device.
+5. Include screenshots or a preview link and follow the [QA checklist](QA_SMOKE_TESTS.md) for affected flows.

@@ -18,10 +18,21 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def test_health(client: TestClient) -> None:
+def test_health(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("RENDER_GIT_COMMIT", raising=False)
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"ok": True}
+
+
+def test_health_reports_render_commit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    commit = "a" * 40
+    monkeypatch.setenv("RENDER_GIT_COMMIT", commit)
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True, "commit": commit}
 
 
 def test_openapi_schema_generates() -> None:

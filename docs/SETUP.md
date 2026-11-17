@@ -19,9 +19,9 @@ For deployment to staging/production instead of local setup, see
 
 | Tool | Version | Check with |
 |------|---------|-----------|
-| Node.js | 22+ (Capacitor CLI requires it; the web build alone works on 20) | `node -v` |
+| Node.js | 22.13+ (22.x series) | `node -v` |
 | npm | bundled with Node | `npm -v` |
-| Python | 3.11+ | `py --version` |
+| Python | 3.11+ | `py --version` (Windows) or `python3 --version` (macOS/Linux) |
 | Git | any recent | `git --version` |
 | JDK 21 | only for Android builds | `java -version` |
 | Android Studio / SDK | only for Android builds (compile SDK 36) | — |
@@ -43,10 +43,12 @@ cd LuckySeva-APP
 
 ### Apply the schema
 
-Either the CLI:
+From the repository root, use the CLI with a Supabase project dedicated to development:
 
 ```sh
-npx supabase link --project-ref <your-project-ref>
+cd backend
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
@@ -60,10 +62,20 @@ categories, services, sample professionals and admin settings.
 
 ## 3. Backend (FastAPI)
 
+Start from the repository root in a new terminal.
+
+```powershell
+cd backend
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
 ```sh
 cd backend
-py -m pip install -r requirements.txt
-copy .env.example .env      # macOS/Linux: cp .env.example .env
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+cp .env.example .env
 ```
 
 Edit `backend/.env` with your Supabase values:
@@ -77,8 +89,12 @@ OTP_DEBUG=true              # dev only: returns the OTP in the response
 
 Start it:
 
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
 ```sh
-py -m uvicorn app.main:app --reload
+.venv/bin/python -m uvicorn app.main:app --reload
 ```
 
 Verify:
@@ -89,8 +105,8 @@ Verify:
 ### How login works (dev)
 
 - Customer/provider login is phone OTP. With `OTP_DEBUG=true` the generated
-  code is returned in the API response instead of being sent by SMS, so you can
-  complete login without an SMS provider. (`OTP_BYPASS=true` additionally
+  code is returned in the API response for local sign-in. The current backend
+  has no outbound SMS integration. (`OTP_BYPASS=true` additionally
   accepts any 6-digit code.) Both flags must stay `false` in production.
 - Admin login at `/admin` uses the credentials in the `admin_settings` table;
   seeded default is identifier `admin` with password `admin123`. Change it
@@ -98,10 +114,12 @@ Verify:
 
 ## 4. Frontend (React + Vite)
 
-```sh
+Start from the repository root in a separate terminal from FastAPI.
+
+```powershell
 cd frontend
-npm install
-copy .env.example .env      # macOS/Linux: cp .env.example .env
+npm ci
+Copy-Item .env.example .env  # macOS/Linux: cp .env.example .env
 ```
 
 Edit `frontend/.env`:
@@ -111,8 +129,8 @@ VITE_API_URL=http://127.0.0.1:8000   # your local backend, no trailing slash
 VITE_APP_ROLE=customer                # customer | provider | admin
 ```
 
-Only these two variables matter. The Supabase anon variables that appear in
-older notes are unused — the frontend talks exclusively to the FastAPI backend.
+These settings select the API and role. The [frontend environment template](../frontend/.env.example)
+also documents the optional cross-site URLs and phone mockup.
 
 Run the dev server:
 
@@ -122,32 +140,15 @@ npm run dev
 
 Open `http://localhost:5173`. Requests hit whichever role
 `VITE_APP_ROLE` locks the build to — restart the dev server after switching
-roles by hand, or use the role-specific store entry.
+roles and reload the page.
 
 > The frontend never talks to Supabase directly. Every request goes through
 > `frontend/src/services/api.ts` → `VITE_API_URL`.
 
-## 5. Checks (what CI runs)
+## 5. Checks
 
-```sh
-# frontend
-cd frontend
-npm run lint
-npm run typecheck
-npm run test:unit
-npm run build
-
-# backend
-cd ../backend
-py -m pip install -r requirements-dev.txt
-ruff check app tests
-python -m pytest tests -q
-
-# edge functions
-cd backend/supabase/functions
-deno task test
-deno task lint
-```
+See [CONTRIBUTING.md](../CONTRIBUTING.md#local-checks) for commands by directory
+and the [CI workflow](../.github/workflows/ci.yml) for all jobs.
 
 ## 6. Android app (optional)
 
@@ -155,16 +156,20 @@ On Windows with JDK 21 and the Android SDK (compile SDK 36) installed:
 
 ```powershell
 cd frontend
-npm run build:customer      # builds, sets the role/API URL, and runs cap sync
+$env:VITE_APP_ROLE = "customer"  # or "provider"
+$env:VITE_API_URL = "https://your-dev-api.example"  # reachable HTTPS backend
+npm run build
+npx cap sync android
 cd ..\android
 .\gradlew.bat assembleDebug
 ```
 
 Then install `android/app/build/outputs/apk/debug/app-debug.apk` on an emulator
-or device (or open `android/` in Android Studio and press Run). `.env` in
-`frontend/` controls the API URL baked into the bundle — pointing at
-`127.0.0.1:8000` works on an emulator only with a mapped port; use your LAN IP
-(e.g. `http://192.168.x.x:8000`) for a physical device.
+or device (or open `android/` in Android Studio and press Run). Use a development
+backend reachable from the device. For a local HTTP backend, the Android Studio
+emulator reaches the host at `10.0.2.2`; the debug app also needs Android to
+allow cleartext traffic. The `build:customer` and `build:partner` npm scripts
+bake in the deployed API URL.
 
 For the release APKs and signing, see [RELEASE.md](RELEASE.md).
 
@@ -183,6 +188,6 @@ For the release APKs and signing, see [RELEASE.md](RELEASE.md).
 ## Next steps
 
 - Deploy: [DEPLOYMENT.md](DEPLOYMENT.md)
-- Publish or download the apps: [RELEASE.md](RELEASE.md) and [PUBLISHING.md](PUBLISHING.md)
+- Publish or download the apps: [RELEASE.md](RELEASE.md) and [PUBLISHING.md](../PUBLISHING.md)
 - Architecture and feature behaviour: [FEATURES.md](FEATURES.md) and [ARCHITECTURE.md](ARCHITECTURE.md)
 - API reference: [API.md](API.md)

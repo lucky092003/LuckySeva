@@ -1,4 +1,5 @@
 import logging
+import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -76,4 +77,8 @@ app.include_router(payments.webhook, prefix="/payments", tags=["payments"])
 
 @app.get("/health")
 def health():
-    return {"ok": True}
+    health: dict[str, bool | str] = {"ok": True}
+    commit = os.getenv("RENDER_GIT_COMMIT")
+    if commit:
+        health["commit"] = commit
+    return health

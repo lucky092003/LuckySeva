@@ -4,8 +4,8 @@ This is the **working mental model** of the LuckySeva repo: how the system actua
 invariants that break silently, and where the sharp edges are. It is written for an agent about
 to change something.
 
-- **Human-facing product/feature doc:** [`FEATURES.md`](FEATURES.md)
-- **Setup, deploy, release:** [`../README.md`](../README.md), [`../PUBLISHING.md`](../PUBLISHING.md)
+- **Human-facing product/feature doc:** [`FEATURES.md`](../FEATURES.md)
+- **Setup, deploy, release:** [`../README.md`](../../README.md), [`../PUBLISHING.md`](../../PUBLISHING.md)
 - **This file:** conventions, contracts, gotchas, verification steps.
 
 When this file and the code disagree, **the code is the truth** — fix this file.
@@ -722,7 +722,6 @@ update this file rather than leaving the doc and the code disagreeing.
 
 **Data isolation holes** — each is a real authorization gap; 1.3 explains why nothing catches them
 
-- `GET /provider/bookings/{booking_id}` — **no ownership check**; any provider can read any booking.
 - `DELETE /admin/professionals/{id}` and `DELETE /customer/favourites/{id}` — no existence check.
 - `POST /admin/settings` — no audit log.
 - `profiles.role` CHECK excludes `admin`, so an admin has no `profiles` row.

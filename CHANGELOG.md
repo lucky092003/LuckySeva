@@ -10,7 +10,7 @@
 
 # Changelog
 
-**Last updated:** 2026-11-11
+**Last updated:** 2026-11-17
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -19,6 +19,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-17
+
+### Added
+- Added `CONTRIBUTING.md` with the branch and pull request workflow, local checks, and guidance for verifying changes across roles.
+- Added UI theme, cross-role QA and integration guides and linked them from the agent guide and README.
+
+### Changed
+- Updated the Supabase, Windows and macOS/Linux setup instructions, Android development build steps, Render deploy hook, and CI documentation.
+- Documented Razorpay payment routes and clarified OTP delivery, CORS settings, and provider booking access.
+
+### Fixed
+- Fixed broken links and aligned deployment and publishing instructions with the tested-commit release workflows.
+- Aligned frontend CI and Vercel with the Node 22 runtime required by the locked frontend dependencies.
+- Gated signed Android builds on successful master CI and tied each release tag to the commit that produced its APKs.
+- Made the Render workflow verify the deployed commit and a database-backed catalog response.
 
 ## 2026-11-11
 

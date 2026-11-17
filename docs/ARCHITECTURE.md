@@ -321,10 +321,10 @@ Admin:
 
 ### 5.4 Known Security Considerations
 
-- OTP is never actually verified against SMS (dev mode: code returned in response)
+- OTP is verified against the issued code. SMS delivery is not integrated.
 - Admin password stored in cleartext in `admin_settings`
 - JWT has 30-day TTL with no revocation mechanism
-- CORS is `allow_origins=["*"]` (no origin allowlist)
+- CORS uses `CORS_ORIGINS` when set and allows all origins by default.
 
 ---
 

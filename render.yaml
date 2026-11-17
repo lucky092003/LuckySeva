@@ -6,9 +6,8 @@ services:
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
-    # Deploy on every push to the connected branch, and let Render treat
-    # /health as the liveness gate for the rollout.
-    autoDeploy: true
+    # GitHub Actions triggers deployments after successful master CI.
+    autoDeployTrigger: "off"
     healthCheckPath: /health
     envVars:
       - key: SUPABASE_URL
