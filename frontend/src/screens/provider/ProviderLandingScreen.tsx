@@ -1,21 +1,33 @@
 import { useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Banknote, Check, ChevronDown, Clock3,
-  Headphones, IndianRupee, MapPin, Menu, ShieldCheck, Smartphone, X, Zap, Phone, Mail,
+  IndianRupee, Mail, MapPin, Menu, Phone, ShieldCheck, Smartphone, X,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { useApp } from '@/context/app-context';
 import { CUSTOMER_SITE_URL } from '@/config/site-links';
+import { serviceImage } from '@/utils/service-images';
 
 const SUPPORT_PHONE = '1800-200-9876';
 const SUPPORT_EMAIL = 'partners@luckyseva.com';
 const formatINR = (value: number) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
 const trades = [
-  'Electrician', 'Plumber', 'AC technician', 'Home cleaning',
-  'Carpenter', 'Painter', 'Appliance repair', 'Salon professional',
-  'Pest control', 'Physiotherapy', 'Packers & movers', 'CCTV & security',
-  'Laundry', 'Gardening', 'Other — tell us your trade',
+  { slug: 'electrician', label: 'Electrician' },
+  { slug: 'plumber', label: 'Plumber' },
+  { slug: 'ac-repair', label: 'AC technician' },
+  { slug: 'cleaning', label: 'Home cleaning' },
+  { slug: 'carpenter', label: 'Carpenter' },
+  { slug: 'painting', label: 'Painter' },
+  { slug: 'appliance-repair', label: 'Appliance repair' },
+  { slug: 'beauty-salon', label: 'Salon professional' },
+  { slug: 'pest-control', label: 'Pest control' },
+  { slug: 'physiotherapy', label: 'Physiotherapy' },
+  { slug: 'packer-mover', label: 'Packers & movers' },
+  { slug: 'cctv-security', label: 'CCTV & security' },
+  { slug: 'laundry-dry-cleaning', label: 'Laundry' },
+  { slug: 'lawn-garden', label: 'Gardening' },
+  { slug: 'other', label: 'Other — tell us your trade' },
 ];
 
 const benefits = [
@@ -129,7 +141,7 @@ export const ProviderLandingScreen = () => {
   ];
 
   return (
-    <main data-theme="light" className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-sans text-slate-900">
+    <main data-theme="light" className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900">
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-6 px-5 sm:px-8">
           <button type="button" onClick={() => scrollTo('top')} className="flex shrink-0 items-center gap-3" aria-label="LuckySeva Partner home">
@@ -166,49 +178,39 @@ export const ProviderLandingScreen = () => {
       </header>
 
       <div id="top" className="scroll-mt-[76px]" />
-      <section className="relative isolate overflow-hidden bg-[linear-gradient(115deg,#fffaf6_0%,#ffffff_48%,#f0faf6_100%)]">
-        <div aria-hidden className="pointer-events-none absolute -left-40 top-10 h-80 w-80 rounded-full bg-orange-100/70 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-emerald-100/60 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:py-24">
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-orange-100 bg-white/90 px-4 py-2 text-xs font-bold text-orange-700 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-orange-500" /> THE LUCKYSEVA PARTNER PROGRAMME
-            </div>
-            <h1 className="mt-7 text-[clamp(2.5rem,10vw,3rem)] font-extrabold leading-[1.04] tracking-[-0.045em] text-slate-950 sm:text-6xl lg:text-[68px]">
-              Grow your business<br />with <span className="text-orange-700">LuckySeva.</span>
+      <section className="relative isolate overflow-hidden bg-slate-900">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(ellipse at 84% 12%, rgba(194,65,12,0.22), transparent 55%), radial-gradient(ellipse at 8% 12%, rgba(5,150,105,0.16), transparent 50%)',
+          }}
+        />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:gap-14 lg:py-20">
+          <div className="min-w-0">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-orange-300">
+              <span aria-hidden="true" className="h-px w-8 shrink-0 bg-orange-400" />
+              LuckySeva Partner Programme
+            </p>
+            <h1 className="font-partner-display mt-6 max-w-xl text-[clamp(2.5rem,8vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.045em] text-white">
+              Grow your business with <span className="text-orange-300">LuckySeva.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
-              Get discovered by customers nearby, choose the work that suits you and manage your services from one simple partner platform.
+            <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+              Get discovered by customers nearby, choose the jobs that suit you and manage your work in one place.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={goToLogin} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#c2410c] px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-[#9a3412]">
-                Become a partner <ArrowRight size={17} />
+              <button type="button" onClick={goToLogin} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-[#c2410c] px-7 text-sm font-bold text-white transition hover:bg-[#9a3412] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300">
+                Become a partner <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-7 text-sm font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50">
-                <Smartphone size={16} /> How it works
+              <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-slate-500 px-7 text-sm font-bold text-slate-100 transition hover:border-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-300">
+                <Smartphone size={16} aria-hidden="true" /> How it works
               </button>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs font-semibold text-slate-600">
-              {['Simple onboarding', 'Clear job details', 'Partner support'].map((item) => <span key={item} className="inline-flex items-center gap-2"><Check size={14} className="text-emerald-600" />{item}</span>)}
             </div>
           </div>
-          <div className="mx-auto w-full max-w-md lg:ml-auto">
+          <div className="mx-auto w-full max-w-md">
             <PartnerLoginCard />
           </div>
-        </div>
-      </section>
-
-      <section className="border-y border-slate-100 bg-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-7 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-          {[
-            { icon: Zap, title: 'More visibility', body: 'Reach customers in your service area' },
-            { icon: IndianRupee, title: 'Clear pricing', body: 'Review job details before accepting' },
-            { icon: ShieldCheck, title: 'A trusted platform', body: 'Build your professional presence' },
-            { icon: Headphones, title: 'Partner support', body: 'Help when you need it' },
-          ].map((item) => <div key={item.title} className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-700"><item.icon size={21} /></span>
-            <span><span className="block text-sm font-bold text-slate-900">{item.title}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{item.body}</span></span>
-          </div>)}
         </div>
       </section>
 
@@ -216,7 +218,7 @@ export const ProviderLandingScreen = () => {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Why partner with LuckySeva</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Built for professionals.</h2>
+            <h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Built for professionals.</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">The tools and support to help you manage your service business with confidence.</p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -233,7 +235,7 @@ export const ProviderLandingScreen = () => {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Getting started</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Four simple steps to get started.</h2>
+            <h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Four simple steps to get started.</h2>
             <p className="mt-4 text-base leading-7 text-slate-600">A clear process from your first sign-in to managing customer requests.</p>
           </div>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -248,26 +250,35 @@ export const ProviderLandingScreen = () => {
 
       <section id="earnings" className="scroll-mt-24 bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Earnings estimator</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Illustration only, calculated using the 15% per-job platform fee shown in the previous provider calculator. Actual fees and earnings may vary by current platform rules, job, trade and location. This is not a promise or guarantee of income.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Illustration only, calculated using the 15% per-job platform fee shown in the previous provider calculator. Actual fees and earnings may vary by current platform rules, job, trade and location. This is not a promise or guarantee of income.</p></div>
           <EarningsCalculator />
         </div>
       </section>
       <section id="trades" className="scroll-mt-24 bg-slate-50/70 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Our service network</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Your skill has a place here.</h2></div>
+            <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Our service network</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your skill has a place here.</h2></div>
             <p className="max-w-md text-sm leading-6 text-slate-600">Explore the professional categories supported by LuckySeva.</p>
           </div>
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {trades.map((trade) => (
               <button
-                key={trade}
+                key={trade.slug}
                 type="button"
                 onClick={goToLogin}
-                className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-sm font-semibold text-slate-800 transition hover:border-orange-300 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-orange-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
               >
-                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />
-                {trade}
+                <img
+                  src={serviceImage(trade.slug)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-[16/9] w-full bg-slate-100 object-cover"
+                />
+                <span className="flex min-h-14 w-full flex-1 items-center justify-between gap-2 px-3 py-3 text-sm font-semibold text-slate-800 sm:px-4">
+                  {trade.label}
+                  <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-orange-700" />
+                </span>
               </button>
             ))}
           </div>
@@ -281,7 +292,7 @@ export const ProviderLandingScreen = () => {
       </section>
       <section id="faqs" className="scroll-mt-24 bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Need to know</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Questions, answered.</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A few things professionals often ask before joining the network.</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">Need help with your application?</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-orange-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-orange-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-700">Need to know</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Questions, answered.</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A few things professionals often ask before joining the network.</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">Need help with your application?</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-orange-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-orange-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {faqs.map((faq, index) => <details key={faq.q} className="group py-5" open={index === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">{faq.q}<ChevronDown size={17} className="shrink-0 text-slate-400 transition group-open:rotate-180" /></summary>
@@ -298,13 +309,13 @@ export const ProviderLandingScreen = () => {
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-700 bg-slate-900">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-900">Lucky<span className="text-orange-700">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">For professionals</p></div></div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-orange-700">{item.label}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-orange-700">Partner support</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-orange-700">Customer website <ArrowUpRight size={13} /></a></div>
-          <button type="button" onClick={goToLogin} className="text-sm font-bold text-orange-700 hover:text-orange-700">Partner login <ArrowRight size={14} className="ml-1 inline" /></button>
+          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-300">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">For professionals</p></div></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-orange-200">{item.label}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-orange-200">Partner support</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-orange-200">Customer website <ArrowUpRight size={13} /></a></div>
+          <button type="button" onClick={goToLogin} className="text-sm font-bold text-orange-300 hover:text-orange-200">Partner login <ArrowRight size={14} className="ml-1 inline" /></button>
         </div>
-        <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-500">© {new Date().getFullYear()} LuckySeva. All rights reserved.</div>
+        <div className="border-t border-slate-700 py-4 text-center text-xs text-slate-300">© {new Date().getFullYear()} LuckySeva. All rights reserved.</div>
       </footer>
     </main>
   );
