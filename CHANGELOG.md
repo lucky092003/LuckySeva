@@ -1,3 +1,9 @@
+## 2026-11-17
+
+### Changed
+- **Provider landing page redesign** (`frontend/src/screens/provider/ProviderLandingScreen.tsx`): simplified the page into a clean, responsive partner experience with a clear hero, orange primary actions, OTP sign-in card, benefit highlights, onboarding steps, service categories, FAQs and a focused footer.
+- Preserved the existing provider-auth navigation and mobile-number OTP entry flow. Added a responsive mobile navigation menu and removed unverified marketing statistics and testimonial claims from the landing page.
+
 # Changelog
 
 **Last updated:** 2026-11-17
