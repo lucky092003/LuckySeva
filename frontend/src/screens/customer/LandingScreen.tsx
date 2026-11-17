@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   BadgeCheck,
   Bug,
-  CalendarCheck,
   Cctv,
   Check,
   ChevronRight,
@@ -127,13 +126,6 @@ const toCards = (data: LandingData | null): ServiceCard[] => {
   }));
 };
 
-/** 1,284 -> "1,280+", 37 -> "37". Never rounds up, so a figure is never overstated. */
-const formatCount = (n: number) => {
-  if (n < 50) return String(n);
-  const step = n >= 1000 ? 100 : 10;
-  return `${(Math.floor(n / step) * step).toLocaleString('en-IN')}+`;
-};
-
 const formatPrice = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 const useLandingData = () => {
@@ -217,14 +209,8 @@ const scrollToId = (id: string) => {
 
 /* Small shared pieces                                                 */
 /* ------------------------------------------------------------------ */
-const SectionLabel = ({ index, children }: { index: string; children: ReactNode }) => (
-  <div className="flex items-center gap-3">
-    <span className="text-[12px] font-bold tracking-[0.18em] text-[#059669]">{index}</span>
-    <span aria-hidden className="h-px w-7 bg-[#CBD5E1]" />
-    <span className="text-[12px] font-bold uppercase tracking-[0.22em] text-[#475569]">
-      {children}
-    </span>
-  </div>
+const SectionLabel = ({ children }: { children: ReactNode }) => (
+  <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">{children}</p>
 );
 
 const Stars = ({ size = 12, value = 5 }: { size?: number; value?: number }) => (
@@ -330,17 +316,7 @@ export const LandingScreen = () => {
   const cards = toCards(data);
   const stats = data?.stats;
   const testimonials = data?.testimonials ?? [];
-  const cities = data?.cities ?? [];
   const hasRating = !!stats && stats.reviews > 0 && stats.rating_avg !== null;
-
-  // Only facts the database can back up. A figure that is zero is left out
-  // rather than shown as "0+", so a young marketplace still looks honest.
-  const statItems = [
-    stats && stats.services > 0 && { value: formatCount(stats.services), label: 'Services on demand' },
-    stats && stats.completed_bookings > 0 && { value: formatCount(stats.completed_bookings), label: 'Jobs completed' },
-    stats && stats.professionals > 0 && { value: formatCount(stats.professionals), label: 'Verified professionals' },
-    hasRating && { value: `${stats!.rating_avg!.toFixed(1)}/5`, label: 'Average rating' },
-  ].filter(Boolean) as { value: string; label: string }[];
 
   const navItems = [
     { label: 'Services', id: 'services' },
@@ -412,7 +388,7 @@ export const LandingScreen = () => {
               'radial-gradient(ellipse at 84% 12%, rgba(5,150,105,0.24), transparent 55%), radial-gradient(ellipse at 8% 12%, rgba(194,65,12,0.16), transparent 50%)',
           }}
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:gap-14 lg:py-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:gap-14 lg:py-16">
           <div className="min-w-0">
             <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
               <span aria-hidden="true" className="h-px w-8 shrink-0 bg-emerald-400" />
@@ -443,41 +419,28 @@ export const LandingScreen = () => {
             <LoginCard />
           </div>
         </div>
-        {/* Cities that real professionals serve */}
-        {cities.length > 1 && (
-          <div className="overflow-hidden border-y border-[#E2E8F0] bg-[#F8FAFC] py-4">
-            <div className="landing-marquee flex w-max items-center gap-10 whitespace-nowrap">
-              {[...cities, ...cities, ...cities, ...cities].map((city, index) => (
-                <span key={index} className="flex items-center gap-3 text-[12px] font-bold uppercase tracking-[0.18em] text-[#64748B]">
-                  <span className="h-1 w-1 rounded-full bg-[#059669]" />
-                  {city}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Live numbers */}
-        {statItems.length > 0 && (
-          <div className="relative border-t border-[#E2E8F0] bg-[#FFFFFF]">
-            <div className={`mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] grid-cols-2 px-5 sm:px-8 ${statItems.length >= 4 ? 'sm:grid-cols-4' : statItems.length === 3 ? 'sm:grid-cols-3' : ''}`}>
-              {statItems.map((stat, index) => (
-                <div
-                  key={stat.label}
-                  className={`px-1 py-5 sm:px-6 sm:py-6 ${index > 0 ? 'sm:border-l sm:border-[#E2E8F0]' : ''}`}
-                >
-                  <p className="font-customer-display text-[30px] leading-none tracking-tight text-[#0F172A] sm:text-[34px]">
-                    {stat.value}
-                  </p>
-                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#64748B]">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </section>
+
+      <div className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+              <MapPin size={18} aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-slate-900">Find services near you</p>
+              <p className="mt-0.5 text-sm text-slate-600">Check which services are available at your address.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={goToLogin}
+            className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:shrink-0 sm:self-auto"
+          >
+            Check availability <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
       {/* ---------------------------------------------------------------- */}
       {/* Services                                                         */}
@@ -495,17 +458,15 @@ export const LandingScreen = () => {
         <div className="relative mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[640px]">
-              <SectionLabel index="01">Services</SectionLabel>
+              <SectionLabel>Services</SectionLabel>
               <h2 className="mt-5 font-customer-display text-[40px] leading-[1.0] tracking-[-0.025em] text-[#0F172A] sm:text-[52px]">
-                Everything a home needs,
-                <br className="hidden sm:block" /> in one considered place.
+                Explore home services
               </h2>
             </div>
             <p className="max-w-[360px] text-[15px] leading-7 text-[#64748B]">
               {stats && stats.services > 0
                 ? `${stats.categories} categories and ${stats.services} services, each with a clear starting price. `
-                : 'Every service comes with a clear starting price. '}
-              Every professional is verified, rated and ready before their first job.
+                : 'Browse repairs, cleaning and everyday home services.'}
             </p>
           </div>
 
@@ -593,7 +554,7 @@ export const LandingScreen = () => {
       <section id="standard" className="scroll-mt-[76px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <SectionLabel index="02">The standard</SectionLabel>
+            <SectionLabel>The standard</SectionLabel>
             <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
               Trust is not a
               <br className="hidden sm:block" /> tagline. It is
@@ -658,7 +619,7 @@ export const LandingScreen = () => {
         <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[600px]">
-              <SectionLabel index="03">How it works</SectionLabel>
+              <SectionLabel>How it works</SectionLabel>
               <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[48px]">
                 Booked in minutes.
                 <br className="hidden sm:block" /> Done properly.
@@ -689,19 +650,6 @@ export const LandingScreen = () => {
             ))}
           </div>
 
-          <div className="mt-12 flex flex-col items-start gap-4 rounded-2xl border border-[#E2E8F0] bg-[#FFFFFF] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <p className="flex items-center gap-2 text-[13.5px] font-semibold text-[#334155]">
-              <CalendarCheck size={15} className="text-[#059669]" />
-              {cities.length > 0 ? `Serving ${cities.slice(0, 3).join(', ')}${cities.length > 3 ? ` and ${cities.length - 3} more` : ''}.` : 'Book a slot that suits your home.'}
-            </p>
-            <button
-              type="button"
-              onClick={goToLogin}
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[#059669] underline-offset-4 hover:underline"
-            >
-              Check availability in your area <ArrowUpRight size={13} />
-            </button>
-          </div>
         </div>
       </section>
 
@@ -713,7 +661,7 @@ export const LandingScreen = () => {
         <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <SectionLabel index="04">Reviews</SectionLabel>
+              <SectionLabel>Reviews</SectionLabel>
               <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
                 What customers
                 <span className="italic text-[#059669]"> say.</span>
@@ -795,7 +743,7 @@ export const LandingScreen = () => {
       <section className="bg-[#FFFFFF] py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <SectionLabel index="05">Questions</SectionLabel>
+            <SectionLabel>Questions</SectionLabel>
             <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[44px]">
               Everything you
               <br className="hidden sm:block" /> want to know first.
