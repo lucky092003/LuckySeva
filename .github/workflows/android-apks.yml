@@ -1,26 +1,48 @@
 name: Android APKs
 
 on:
-  push:
+  workflow_run:
+    workflows: ['CI']
+    types: [completed]
     branches: [master]
   workflow_dispatch:
 
 concurrency:
   group: android-apks
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   build-and-upload:
+    if: >-
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     env:
       # Debug builds when signing secrets are not configured (installable via "unknown sources" but not store-worthy)
+      BUILD_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       BUILD_TYPE: ${{ secrets.ANDROID_KEYSTORE_BASE64 && 'release' || 'debug' }}
     steps:
+      - name: Verify master CI for manually dispatched build
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=master -f event=push -f head_sha="$BUILD_SHA" \
+            --jq '.workflow_runs[0].conclusion // ""')"
+          if [ "$conclusion" != "success" ]; then
+            echo "::error::Successful master CI is required for $BUILD_SHA."
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.BUILD_SHA }}
 
       - name: Set up Node
         uses: actions/setup-node@v7
@@ -89,55 +111,32 @@ jobs:
           mkdir -p "${GITHUB_WORKSPACE}/releases"
           cp app/build/outputs/apk/${BUILD_TYPE}/app-${BUILD_TYPE}.apk "${GITHUB_WORKSPACE}/releases/LuckySeva-Partner-v$VERSION.apk"
 
-      - name: Publish APKs to the version release
+      - name: Publish APKs for the checked commit
         if: env.BUILD_TYPE == 'release'
         working-directory: releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Release tag always tracks version.properties, so bumping versionName in a
-          # PR is the only step needed to cut a new release: on merge this step creates
-          # tag v<version> + release, and refreshes the assets when it already exists.
           VERSION=$(grep '^versionName' ../android/version.properties | cut -d= -f2)
           TAG="v$VERSION"
-          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release upload "$TAG" LuckySeva-*.apk --clobber --repo "${{ github.repository }}"
-            echo "Refreshed existing release $TAG with APKs built from ${{ github.sha }}"
-          else
-            gh release create "$TAG" LuckySeva-*.apk \
-              --repo "${{ github.repository }}" \
-              --title "LuckySeva $TAG" \
-              --notes "Signed Android APKs (customer + partner) for LuckySeva $TAG, built automatically from ${{ github.sha }}." \
-              --latest
-            echo "Created release $TAG with APKs built from ${{ github.sha }}"
+          SHA="$(git rev-parse HEAD)"
+          set -o pipefail
+          TAG_SHA="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" |
+            awk 'NR==1 { sha=$1 } /\^\{\}$/ { sha=$1 } END { print sha }')"
+          if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$SHA" ]; then
+            echo "::notice::$TAG already identifies a different commit. Bump versionName and versionCode to publish a new release. APKs are available as workflow artifacts."
+            exit 0
           fi
 
-      - name: Prune stale release assets
-        if: env.BUILD_TYPE == 'release'
-        working-directory: releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # Uploads only refresh/overwrite matching asset names, so artifacts left over
-          # from older naming schemes (e.g. LuckySeva-1.0.0.apk before the v-prefix rule)
-          # would otherwise stay pinned to the release forever. Delete anything that is
-          # not one of the two fresh APKs of the current version.
-          VERSION=$(grep '^versionName' ../android/version.properties | cut -d= -f2)
-          TAG="v$VERSION"
-          KEEP1="LuckySeva-v$VERSION.apk"
-          KEEP2="LuckySeva-Partner-v$VERSION.apk"
-          gh release view "$TAG" --repo "${{ github.repository }}" --json assets \
-            --jq '.assets[].name' > /tmp/assets.txt
-          while IFS= read -r asset; do
-            if [ "$asset" != "$KEEP1" ] && [ "$asset" != "$KEEP2" ]; then
-              echo "Deleting stale asset: $asset"
-              ASSET_ID=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" \
-                --jq ".assets[] | select(.name == \"$asset\") | .id")
-              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$ASSET_ID"
-            else
-              echo "Keeping fresh asset: $asset"
-            fi
-          done < /tmp/assets.txt
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" LuckySeva-*.apk --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" LuckySeva-*.apk \
+              --repo "$GITHUB_REPOSITORY" --target "$SHA" \
+              --title "LuckySeva $TAG" \
+              --notes "Signed Android APKs (customer + partner) built from $SHA." \
+              --latest
+          fi
 
       - name: Upload artifacts (backup)
         uses: actions/upload-artifact@v7

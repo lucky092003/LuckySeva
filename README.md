@@ -91,7 +91,7 @@ LuckySeva-APP/
 
 ## Getting started
 
-Prerequisites: Node.js 22+ (the Capacitor CLI requires it), npm, Python 3.11+,
+Prerequisites: Node.js 22.13+ within the 22.x series, npm, Python 3.11+,
 and a [Supabase](https://supabase.com) project. JDK 21 and Android Studio are
 only needed for Android builds.
 
@@ -202,9 +202,9 @@ and Railway/Docker work with the same two commands. Copy the resulting URL into
 
 ### Android
 
-`android-apks.yml` builds both APKs on every merge to `master` and refreshes
-the assets on the latest GitHub release, so users always get the current build
-from the [releases page](https://github.com/lucky092003/LuckySeva-APP/releases/latest).
+`android-apks.yml` builds both APKs after successful `master` CI. To publish
+them under a new release tag, bump the Android version first. Download signed
+APKs from the [releases page](https://github.com/lucky092003/LuckySeva-APP/releases/latest).
 Signed release builds need the secrets documented in
 [docs/RELEASE.md](docs/RELEASE.md); without them the workflow produces debug
 APKs as artifacts. Store publishing and iOS steps live in
@@ -245,7 +245,7 @@ await api.customer.createBooking({ service_id, scheduled_date, scheduled_time })
 | Edge functions | `deno fmt/lint/check`, tests, `deno audit` |
 
 Alongside it: the PR labeler (`label.yml`) and the Android APK build
-(`android-apks.yml`, every push to `master`). Dependabot covers GitHub Actions,
+(`android-apks.yml`, after successful `master` CI). Dependabot covers GitHub Actions,
 npm and pip, weekly, grouped into one PR per ecosystem.
 
 The PR review bot (`backend/supabase/functions/pr-review-bot/`) reviews pull

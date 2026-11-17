@@ -47,7 +47,7 @@
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Node.js** | v22+ (required for Capacitor CLI; frontend build itself works on 20+) | Frontend + Android web bundle build |
+| **Node.js** | v22.13+ (22.x series) | Frontend + Android web bundle build |
 | **Python** | 3.11+ | Backend development |
 | **npm** | Latest | Package management |
 | **Git** | Latest | Version control |
@@ -134,6 +134,17 @@ Add these in Render dashboard under **Environment**:
 After deploy, note your service URL: `https://luckyseva-app-xxxx.onrender.com`
 
 ---
+
+### Render Deploy Hook
+
+Add the Render service deploy hook as the GitHub Actions secret
+`RENDER_DEPLOY_HOOK_URL`. Set `RENDER_BACKEND_URL` if the service uses a
+different URL from the workflow default. Turn off direct auto-deploy on
+dashboard-managed services so pushes are deployed through successful master CI.
+
+The workflow pins the deploy hook to the tested commit. It waits for `/health`
+to report that commit and checks the database-backed `/catalog/categories`
+route. Re-run the workflow's deploy job to retry the current master commit.
 
 ## 5. Frontend Deployment (Vercel)
 
@@ -273,7 +284,7 @@ Runs on every push/PR to `master`:
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `label.yml` | pull_request_target | Auto-labels PRs from the labeler config |
-| `android-apks.yml` | push to `master` + manual dispatch | Builds both Android APKs (customer + partner) and publishes them to the release for the current `versionName` (creates `v<versionName>` if new, refreshes assets if it exists). Signed release requires the secrets listed in [docs/RELEASE.md](RELEASE.md); without signing secrets it falls back to `debug` APKs as artifacts only |
+| `android-apks.yml` | Successful master CI or manual dispatch after successful master CI | Builds both Android APKs and publishes signed builds only under a release tag for the exact tested commit. See [RELEASE.md](RELEASE.md). |
 
 > CodeQL security scanning was removed because it needs code scanning (GitHub
 > Advanced Security) to be enabled, which this private repository does not have,

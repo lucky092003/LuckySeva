@@ -10,17 +10,16 @@ Both apps ship from this one repo as free downloads on GitHub Releases.
 
 ## Automatic release on merge (GitHub Actions)
 
-`.github/workflows/android-apks.yml` runs on **every push to `master`** (and
-supports manual runs via `workflow_dispatch`). It:
+`.github/workflows/android-apks.yml` runs after **successful CI on `master`**.
+Manual runs also require successful CI for the selected master commit. It:
 
 1. Writes `frontend/.env` from the `VITE_API_URL` repository secret.
 2. Builds + syncs the web bundle for **customer**, runs `assembleRelease`, and
    copies the APK to `releases/LuckySeva-<version>.apk`.
 3. Repeats for **provider** (`releases/LuckySeva-Partner-<version>.apk`).
-4. Publishes both APKs to the **version's GitHub release** (`v<versionName>`) —
-   creating the tag + release if it doesn't exist yet, or refreshing the assets
-   with `gh release upload --clobber` if it does. This is what keeps
-   `releases/latest` serving fresh builds automatically; no manual publish step.
+4. Publishes both signed APKs to `v<versionName>` at the tested commit. A rerun
+   can refresh assets for the same commit. If that tag belongs to an older
+   commit, the new build is available as workflow artifacts.
 5. Also uploads the APKs as run artifacts as a backup.
 
 ### Required repository secrets
@@ -53,8 +52,7 @@ the workflow itself runs `chmod +x android/gradlew` and `mkdir -p releases`
    - `versionCode` = previous + 1
    - `versionName` = e.g. `1.1.0`
 2. Merge the PR to `master` — CI builds and publishes the APKs automatically,
-   creating the `v<versionName>` GitHub release the first time and refreshing its
-   assets on later pushes of the same version.
+   creating the `v<versionName>` GitHub release for the tested commit.
    For a re-run without a push: **Actions → Android APKs → Run workflow**.
 
 ## Manual build (local machine, fallback)
