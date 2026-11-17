@@ -94,7 +94,7 @@
 
 | ID | Issue | Description | Status |
 |----|-------|-------------|--------|
-| B-01 | Provider booking IDOR | `GET /provider/bookings/{id}` has no ownership check | Open |
+| B-01 | Provider booking access | Booking details require assignment or eligibility for the request | Fixed |
 | B-02 | My Reviews broken | `customer_name` filter on phone doesn't match named reviews | Open |
 | B-03 | Dashboard earnings mismatch | `today_earnings` uses `created_at` not `scheduled_date` | Open |
 | B-04 | Total amount = 0 bug | Explicit `total_amount: 0` becomes `base + visit_fee` | Open |

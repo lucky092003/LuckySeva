@@ -26,16 +26,13 @@ Supabase   PostgreSQL (source of truth)        →  Supabase Cloud
 
 ```bash
 # Frontend
-cd frontend && npm install
-cp .env.example .env  # Configure VITE_SUPABASE_URL, VITE_API_URL, VITE_APP_ROLE
+(cd frontend && npm ci && cp .env.example .env)  # Set VITE_API_URL and VITE_APP_ROLE
 
 # Backend
-cd backend && pip install -r requirements.txt
-cp .env.example .env  # Configure SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SUPABASE_JWT_SECRET
+(cd backend && python -m pip install -r requirements.txt && cp .env.example .env)
 
 # Database (Supabase)
-npx supabase link --project-ref <ref>
-npx supabase db push
+(cd backend && npx supabase link --project-ref YOUR_PROJECT_REF && npx supabase db push)
 ```
 
 ### Run

@@ -17,7 +17,7 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │                      FastAPI BACKEND                                │
 │                                                                      │
-│  POST /auth/verify-otp ──────► OTP Validation (dev: always 123456) │
+│  POST /auth/verify-otp ──────► OTP Validation (issued code) │
 │                                 │                                   │
 │                                 ▼                                   │
 │                            JWT Minting                              │
@@ -87,7 +87,8 @@ Content-Type: application/json
 {
   "phone": "9876543210",
   "code": "123456",
-  "role": "customer"
+  "role": "customer",
+  "mode": "signup"
 }
 ```
 
@@ -292,12 +293,13 @@ def bookings(claims: dict = Depends(require_customer)):
 
 ### 5.3 Known Authorization Gaps
 
-> **Warning:** These are known issues documented in `docs/brain.md`.
+See [Agent Context](REFERENCE/brain.md) for access rules and known gaps. The provider
+booking detail handler allows the assigned provider or a provider eligible for the
+request and returns 404 for everyone else.
 
-1. `GET /provider/bookings/{booking_id}` — **No ownership check.** Any provider can read any booking.
-2. `DELETE /admin/professionals/{id}` — No existence check before delete.
-3. `DELETE /customer/favourites/{id}` — No existence check.
-4. `POST /admin/settings` — No audit log entry (unlike other admin mutations).
+1. `DELETE /admin/professionals/{id}` — No existence check before delete.
+2. `DELETE /customer/favourites/{id}` — No existence check.
+3. `POST /admin/settings` — No audit log entry (unlike other admin mutations).
 
 ---
 
@@ -310,14 +312,15 @@ def bookings(claims: dict = Depends(require_customer)):
 ```python
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],          # No origin allowlist
+    allow_origins=config.cors_origin_list(),
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 ```
 
-**Note:** `allow_credentials=False` means browsers won't send cookies cross-origin.
+`CORS_ORIGINS` accepts a comma-separated allowlist. An unset value defaults to
+`*`. The middleware does not enable credentialed cross-origin requests.
 
 ### 6.2 Input Validation
 
@@ -340,7 +343,9 @@ if not phone:
 
 ### 6.3 Rate Limiting
 
-No built-in rate limiting. The OTP endpoint has a **cooldown** (30 seconds between requests) stored in memory.
+OTP issuance has a per-phone-and-role cooldown. Verification checks the issued
+code’s hash, expiry, single-use status and attempt limit. OTP state is in memory
+and stays with the process that issued the code.
 
 ---
 
@@ -350,16 +355,15 @@ No built-in rate limiting. The OTP endpoint has a **cooldown** (30 seconds betwe
 
 | Issue | Severity | Description |
 |-------|----------|-------------|
-| OTP not verified | **HIGH** | `POST /auth/verify-otp` only checks regex `\d{6}`. No SMS provider integration. Dev mode returns code in response. |
+| OTP delivery | **HIGH** | The backend generates and verifies codes. It has no SMS delivery integration. |
 | Admin password in cleartext | **HIGH** | `admin_settings.admin_password` stored as plain text. Default: `admin123`. |
 | JWT no revocation | **MEDIUM** | 30-day tokens cannot be invalidated. Logout is client-side only. |
-| CORS wide open | **MEDIUM** | `allow_origins=["*"]` with no credentials. |
+| Default CORS policy | **MEDIUM** | The default allows all origins. Configure `CORS_ORIGINS` for each deployed frontend and client origin. |
 
 ### 7.2 Data Isolation Issues
 
 | Issue | Severity | Description |
 |-------|----------|-------------|
-| Provider booking read | **HIGH** | `GET /provider/bookings/{id}` has no ownership check. |
 | RLS not enforced | **INFO** | RLS is `USING(true)` on all tables. Service role bypasses RLS. Backend filters are the real security. |
 
 ### 7.3 Recommendations for Production
@@ -370,7 +374,6 @@ No built-in rate limiting. The OTP endpoint has a **cooldown** (30 seconds betwe
 4. **Implement Token Revocation:** Store revoked tokens in Redis/Supabase.
 5. **Narrow CORS:** Set specific origins instead of `*`.
 6. **Add Audit Logging:** Expand `audit_logs` coverage to all admin mutations.
-7. **Fix Provider Authorization:** Add ownership check to `GET /provider/bookings/{id}`.
 
 ---
 

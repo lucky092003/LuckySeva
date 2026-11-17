@@ -115,7 +115,7 @@ Repeat for the other role to publish the second app.
 Windows cannot build iOS apps. You'll need any Mac (even a used one) and Xcode.
 
 1. On the Mac: set the role to publish and run the build + `cap sync` above.
-2. Open `ios/App/App.xcworkspace` in Xcode.
+2. Open `ios/App/App.xcodeproj` in Xcode.
 3. Replace the app icon & splash in `ios/App/App/Assets.xcassets`.
 4. Set your **Team** (Apple Developer account, **$99/year**) in `Signing & Capabilities`.
 5. `Product > Archive` then `Distribute App`.
