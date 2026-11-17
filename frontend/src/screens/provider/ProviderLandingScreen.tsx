@@ -100,7 +100,7 @@ function PartnerLoginCard() {
           />
         </div>
         {touched && !valid && <p className="mt-2 text-xs text-red-600">Enter a valid 10-digit mobile number.</p>}
-        <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
+        <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#c2410c] px-5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
           Continue with OTP <ArrowRight size={16} />
         </button>
       </form>
@@ -143,7 +143,7 @@ export const ProviderLandingScreen = () => {
           </nav>
           <div className="ml-auto hidden items-center gap-3 md:flex">
             <button type="button" onClick={goToLogin} className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-orange-300 hover:text-orange-600">Partner login</button>
-            <button type="button" onClick={goToLogin} className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-orange-600">Become a partner <ArrowUpRight size={15} /></button>
+            <button type="button" onClick={goToLogin} className="inline-flex items-center gap-2 rounded-full bg-[#c2410c] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#9a3412]">Become a partner <ArrowUpRight size={15} /></button>
           </div>
           <button type="button" onClick={() => setMenuOpen(!menuOpen)} className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 md:hidden" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
             {menuOpen ? <X size={19} /> : <Menu size={19} />}
@@ -152,7 +152,7 @@ export const ProviderLandingScreen = () => {
         {menuOpen && <nav className="border-t border-slate-100 bg-white px-5 py-4 md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {navItems.map((item) => <button key={item.id} type="button" onClick={() => { scrollTo(item.id); setMenuOpen(false); }} className="rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-orange-50">{item.label}</button>)}
-            <button type="button" onClick={goToLogin} className="mt-2 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white">Become a partner</button>
+            <button type="button" onClick={goToLogin} className="mt-2 rounded-xl bg-[#c2410c] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#9a3412]">Become a partner</button>
           </div>
         </nav>}
       </header>
@@ -173,7 +173,7 @@ export const ProviderLandingScreen = () => {
               Get discovered by customers nearby, choose the work that suits you and manage your services from one simple partner platform.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={goToLogin} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600">
+              <button type="button" onClick={goToLogin} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#c2410c] px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-[#9a3412]">
                 Become a partner <ArrowRight size={17} />
               </button>
               <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-7 text-sm font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50">
@@ -251,7 +251,17 @@ export const ProviderLandingScreen = () => {
             <p className="max-w-md text-sm leading-6 text-slate-600">Explore the professional categories supported by LuckySeva.</p>
           </div>
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {trades.map((trade) => <div key={trade} className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-800"><span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />{trade}</div>)}
+            {trades.map((trade) => (
+              <button
+                key={trade}
+                type="button"
+                onClick={goToLogin}
+                className="flex min-h-16 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-4 text-left text-sm font-semibold text-slate-800 transition hover:border-orange-300 hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+              >
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-orange-500" />
+                {trade}
+              </button>
+            ))}
           </div>
         </div>
       </section>
@@ -276,7 +286,7 @@ export const ProviderLandingScreen = () => {
       <section className="bg-slate-950 py-16 text-white sm:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-400">Join the partner network</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to grow with LuckySeva?</h2><p className="mt-4 text-sm leading-7 text-slate-300">Create your partner account and take the first step towards managing more local service opportunities.</p></div>
-          <button type="button" onClick={goToLogin} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white transition hover:bg-orange-600">Become a partner <ArrowRight size={17} /></button>
+          <button type="button" onClick={goToLogin} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#c2410c] px-7 text-sm font-bold text-white transition hover:bg-[#9a3412]">Become a partner <ArrowRight size={17} /></button>
         </div>
       </section>
 
