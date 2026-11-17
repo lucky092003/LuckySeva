@@ -19,7 +19,7 @@ For deployment to staging/production instead of local setup, see
 
 | Tool | Version | Check with |
 |------|---------|-----------|
-| Node.js | 22+ (Capacitor CLI requires it; the web build alone works on 20) | `node -v` |
+| Node.js | 22.13+ (22.x series) | `node -v` |
 | npm | bundled with Node | `npm -v` |
 | Python | 3.11+ | `py --version` |
 | Git | any recent | `git --version` |

@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-11
+**Last updated:** 2026-11-17
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-17
+
+### Fixed
+- Aligned frontend CI and Vercel with the Node 22 runtime required by the locked frontend dependencies.
+- Gated signed Android builds on successful master CI and tied each release tag to the commit that produced its APKs.
+- Made the Render workflow verify the deployed commit and a database-backed catalog response.
 
 ## 2026-11-11
 
