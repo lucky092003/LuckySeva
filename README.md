@@ -100,7 +100,9 @@ only needed for Android builds.
 Create a Supabase project, then apply the schema:
 
 ```sh
-npx supabase link
+cd backend
+npx supabase login
+npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
@@ -112,7 +114,9 @@ manual step on purpose.
 
 ### 2. Backend
 
-```sh
+From the repository root (or skip `cd backend` if you are already there):
+
+```powershell
 cd backend
 py -m pip install -r requirements.txt
 copy .env.example .env       # fill from Supabase: Project Settings -> API
@@ -136,15 +140,18 @@ pull in test or lint packages.
 
 ### 3. Frontend
 
-```sh
+From the repository root:
+
+```powershell
 cd frontend
-npm install
+npm ci
 copy .env.example .env
 npm run dev
 ```
 
-`VITE_API_URL` (the backend base URL, no trailing slash) and `VITE_APP_ROLE`
-(customer / provider / admin) are the two variables that matter. The Supabase
+Set `VITE_API_URL=http://127.0.0.1:8000` for local development and choose
+`VITE_APP_ROLE` (customer / provider / admin). See [the setup guide](docs/SETUP.md)
+for macOS/Linux commands and optional frontend settings. The Supabase
 anon variables that older setups mention are unused — the frontend never talks
 to Supabase directly.
 
@@ -186,7 +193,7 @@ The repo deploys as three Vercel projects, one per role:
 
 If a build fails with `vite: command not found` (exit 127), npm ran in
 production mode and skipped `devDependencies`. `frontend/vercel.json` already
-pins `installCommand` to `npm install --include=dev`; also unset any
+pins `installCommand` to `npm ci --include=dev`; also unset any
 `NODE_ENV=production` on the project.
 
 ### Backend (Render)
@@ -196,9 +203,10 @@ pins `installCommand` to `npm install --include=dev`; also unset any
 3. Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 4. Environment: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`.
 
-A ready [`render.yaml`](render.yaml) blueprint is included (`New -> Blueprint`),
-and Railway/Docker work with the same two commands. Copy the resulting URL into
-`VITE_API_URL` on all three Vercel projects.
+Use [`render.yaml`](render.yaml) to provision the service or configure it manually.
+GitHub Actions deploys the tested commit after successful `master` CI through
+a Render Deploy Hook. See [deployment setup](docs/DEPLOYMENT.md#44-configure-the-render-deploy-hook).
+Set `VITE_API_URL` to the resulting backend URL on all three Vercel projects.
 
 ### Android
 
@@ -217,11 +225,13 @@ docs. The endpoint groups:
 
 | Prefix | Auth | Purpose |
 |--------|------|---------|
-| `/auth` | none (OTP) | `POST /request-otp`, `POST /verify-otp` mints a JWT, `GET /me` |
+| `/auth` | Credentials / JWT for `GET /me` | Customer and provider OTP, admin sign-in, current user |
 | `/catalog` | none | Categories, services, professionals, reviews, search |
 | `/customer` | JWT (customer) | Profile, addresses, bookings, favourites, notifications, reviews |
 | `/provider` | JWT (provider) | Request feed, accept/decline, job status, earnings, payouts |
 | `/admin` | JWT (admin) | Stats, CRUD, settings, audit logs |
+| `/payments` | Public config, customer JWT, or signed webhook | Online checkout and payment history |
+| `/assistant` | JWT (customer or provider) | AI assistant chat |
 
 Frontend calls all go through one typed client:
 
@@ -235,11 +245,13 @@ await api.customer.createBooking({ service_id, scheduled_date, scheduled_time })
 
 ## CI/CD
 
-`ci.yml` runs four jobs in parallel on every push/PR to `master`:
+[`ci.yml`](.github/workflows/ci.yml) runs for pull requests and pushes to `master`:
 
 | Job | Checks |
 |-----|--------|
 | Frontend | `npm ci`, ESLint, TypeScript, Vitest, production build, `npm audit` |
+| Android | Customer and provider debug APK builds |
+| iOS | Customer simulator build without signing |
 | Backend | `pip install`, `compileall`, Ruff, pytest, `pip-audit` |
 | Migrations | Applies every migration to a throwaway Postgres twice; fails on destructive SQL |
 | Edge functions | `deno fmt/lint/check`, tests, `deno audit` |
@@ -287,6 +299,10 @@ Edge functions (run from `backend/supabase/functions/`, needs [Deno](https://den
 
 | Document | Contents |
 |----------|----------|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Branch and PR workflow, local checks, docs updates |
+| [UI theme](docs/UI_THEME.md) | Role-specific styles, shared components and accessibility checks |
+| [QA smoke tests](docs/QA_SMOKE_TESTS.md) | Release checks across customer, provider and admin |
+| [Integrations](docs/INTEGRATIONS.md) | Payment, payout, push, assistant and OTP configuration |
 | [docs/SETUP.md](docs/SETUP.md) | Fresh-machine setup: database, backend, frontend, Android |
 | [docs/FEATURES.md](docs/FEATURES.md) | Data model, booking lifecycle, radius matching, geocoding |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Deep architecture notes |
@@ -294,6 +310,9 @@ Edge functions (run from `backend/supabase/functions/`, needs [Deno](https://den
 | [docs/RELEASE.md](docs/RELEASE.md) | APK release process, secrets and QR download flow |
 | [docs/PR_REVIEW_BOT.md](docs/PR_REVIEW_BOT.md) | Review bot setup, rules and changelog writer |
 | [docs/API.md](docs/API.md) | Endpoint reference |
+| [docs/DATABASE.md](docs/DATABASE.md) | Schema, indexes and migrations |
+| [Product requirements](docs/PRODUCT/PRD.md) and [roadmap](docs/PRODUCT/ROADMAP.md) | Product goals and plans |
+| [Architecture decisions](docs/REFERENCE/DECISIONS.md) | Decision history and trade-offs |
 | [docs/SECURITY.md](docs/SECURITY.md) | Security model and hardening checklist |
 | [PUBLISHING.md](PUBLISHING.md) | App store and web publishing walkthrough |
 | [CHANGELOG.md](CHANGELOG.md) | Date-wise changelog, newest first |

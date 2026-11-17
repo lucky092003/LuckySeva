@@ -78,11 +78,11 @@
 ```bash
 cd backend
 
-# Install Supabase CLI
-npm install -g supabase
+# Sign in to the Supabase CLI
+npx supabase login
 
 # Link your project
-npx supabase link --project-ref <project-ref>
+npx supabase link --project-ref YOUR_PROJECT_REF
 
 # Push migrations
 npx supabase db push
@@ -94,9 +94,11 @@ Paste each file from `backend/supabase/migrations/` into Supabase SQL Editor in 
 
 ### 3.3 Verify Setup
 
-```bash
+Run in the Supabase SQL Editor:
+
+```sql
 # Check tables exist
-npx supabase db execute --project-ref <ref> "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public';"
+SELECT table_name FROM information_schema.tables WHERE table_schema = 'public';
 ```
 
 ---
@@ -131,20 +133,18 @@ Add these in Render dashboard under **Environment**:
 
 ### 4.3 Get Backend URL
 
-After deploy, note your service URL: `https://luckyseva-app-xxxx.onrender.com`
+After deploy, copy the service URL from Render and use it as `VITE_API_URL` in Vercel.
+
+### 4.4 Configure the Render Deploy Hook
+
+1. Save the Render service’s deploy hook URL as the GitHub Actions secret `RENDER_DEPLOY_HOOK_URL`.
+2. If the backend URL differs from the workflow default, set the GitHub Actions variable `RENDER_BACKEND_URL`. The workflow also accepts this value as a secret.
+3. Turn off direct auto-deploy for dashboard-managed services. The repository’s [Render Blueprint](../render.yaml) already sets this for Blueprint-managed services.
+4. [Deploy to Render](../.github/workflows/deploy-render.yml) runs after successful push CI on `master`. It skips superseded commits, deploys the tested commit, and waits for `/health` to report that SHA and `/catalog/categories` to return a database-backed response.
+
+To retry deployment of the current `master` commit, re-run its deploy job in GitHub Actions.
 
 ---
-
-### Render Deploy Hook
-
-Add the Render service deploy hook as the GitHub Actions secret
-`RENDER_DEPLOY_HOOK_URL`. Set `RENDER_BACKEND_URL` if the service uses a
-different URL from the workflow default. Turn off direct auto-deploy on
-dashboard-managed services so pushes are deployed through successful master CI.
-
-The workflow pins the deploy hook to the tested commit. It waits for `/health`
-to report that commit and checks the database-backed `/catalog/categories`
-route. Re-run the workflow's deploy job to retry the current master commit.
 
 ## 5. Frontend Deployment (Vercel)
 
@@ -191,7 +191,7 @@ VITE_APP_ROLE=admin
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm ci --include=dev",
-  "framework": "vite"
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
 ```
 
@@ -220,21 +220,19 @@ npx cap sync
 
 1. Open `android/` in Android Studio
 2. Set signing config (for release)
-3. Build �+' Generate Signed APK/Bundle
+3. In the Build menu, select **Generate Signed Bundle / APK**.
 4. Upload to Google Play Console
 
-**Automatic:** every push to `master` triggers `.github/workflows/android-apks.yml`,
-which builds both APKs (customer + partner) and publishes them to the release for
-the current `versionName` — creating `v<versionName>` if new, refreshing its assets
-if it already exists. It needs the repo secrets documented in
-[docs/RELEASE.md](RELEASE.md) (`VITE_API_URL`, `ANDROID_KEYSTORE_BASE64`,
-`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`);
-without the signing secrets it produces `debug` APKs as artifacts only.
-Version bumps still go through `android/version.properties`.
+**Automatic:** [Android APKs](../.github/workflows/android-apks.yml) builds the
+customer and partner APKs after successful CI on `master`. Bump `versionCode`
+and `versionName` in `android/version.properties` to publish an APK release for a
+new commit. If the version tag already belongs to a different commit, the run
+keeps its APKs as workflow artifacts. See [RELEASE.md](RELEASE.md) for signing
+secrets and the debug artifact fallback.
 
 ### 6.3 iOS (macOS only)
 
-1. Open `ios/App/App.xcworkspace` in Xcode
+1. Open `ios/App/App.xcodeproj` in Xcode
 2. Set Team in Signing & Capabilities
 3. Build → Archive → Distribute
 4. Upload to App Store Connect
@@ -270,11 +268,13 @@ export default config;
 
 **File:** `.github/workflows/ci.yml`
 
-Runs on every push/PR to `master`:
+Runs for pull requests and pushes to `master`:
 
 | Job | Steps |
 |-----|-------|
 | **Frontend** | npm ci → ESLint → TypeScript → Vitest → Build → npm audit |
+| **Android** | Build customer and provider debug APKs with Node 22 and JDK 21 |
+| **iOS** | Build the customer app for the simulator without signing |
 | **Backend** | pip install → compileall → Ruff → pytest → pip-audit |
 | **Migrations** | Apply all migrations to Postgres (twice) → Check for destructive SQL |
 | **Edge Functions** | deno fmt → lint → check → tests |
@@ -319,26 +319,24 @@ SUPABASE_JWT_SECRET=xxxxx              # From Supabase API Settings
 # Optional
 ENV=production                          # Enables production mode
 API_DOCS_ENABLED=false                  # Disable /docs in production
-OTP_DEBUG=false                         # Set true for dev mode (returns OTP in response)
+OTP_DEBUG=false                         # Local debugging can return the code in the response
+OTP_BYPASS=false
 ```
 
 ### 8.2 Frontend (`frontend/.env`)
 
 ```bash
-# Supabase (optional/unused — kept only for future refactoring; the frontend
-# never talks to Supabase directly)
-VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...          # Public key, safe to expose
-
-# API (required — the only data path)
-VITE_API_URL=http://localhost:8000     # Development
-VITE_API_URL=https://api.luckyseva.com  # Production
-
-# Build-time (required — locks the build to one role)
+VITE_API_URL=https://luckyseva-app-gbjw.onrender.com
 VITE_APP_ROLE=customer                  # customer | provider | admin
+# Optional cross-site links
+VITE_CUSTOMER_URL=https://www.luckyseva.in
+VITE_PARTNER_URL=https://luckyseva-provider.vercel.app
 ```
 
 ---
+
+See [Integrations](INTEGRATIONS.md) for gateway, push and assistant configuration
+and [QA smoke tests](QA_SMOKE_TESTS.md) for cross-role verification.
 
 ## 9. Deployment Checklist
 
@@ -352,11 +350,11 @@ VITE_APP_ROLE=customer                  # customer | provider | admin
 
 ### 9.2 Post-Deployment
 
-- [ ] `GET /health` returns `{"ok": true}` on production API
+- [ ] On Render, `GET /health` reports `ok: true` and the expected commit SHA, and `GET /catalog/categories` returns a JSON array.
 - [ ] Customer site loads at Vercel URL
 - [ ] Provider site loads at Vercel URL
 - [ ] Admin dashboard loads at Vercel URL
-- [ ] OTP flow works end-to-end
+- [ ] Verify customer and provider OTP delivery if an SMS integration is configured. The current auth handler generates a code internally with no outbound SMS integration.
 - [ ] Booking flow completes successfully
 - [ ] Push notifications work (if configured)
 
@@ -485,7 +483,7 @@ psql -h db.xxxxx.supabase.co -U postgres -d postgres -f backup.sql
 
 ### 14.2 Debug Mode
 
-Set `OTP_DEBUG=true` in backend to see OTP codes in responses instead of sending SMS.
+For local development, set `OTP_DEBUG=true` to get the generated code in the response. Keep both `OTP_DEBUG` and `OTP_BYPASS` disabled on deployments.
 
 ### 14.3 Health Check Failures
 

@@ -1,8 +1,12 @@
 # LuckySeva — API Documentation
 
-Base URL: `https://api.luckyseva.com` (production) or `http://localhost:8000` (local)
+Base URL: use the environment’s `VITE_API_URL`. The repository currently defaults to
+`https://luckyseva-app-gbjw.onrender.com` in its frontend environment template.
+For local development, use `http://127.0.0.1:8000`.
 
-Interactive docs: `/docs` (local only; production 404s docs endpoints)
+Swagger UI (`/docs`) and the route schema (`/openapi.json`) are enabled locally by default.
+Production disables them by default. The schema lists registered routes and parameters.
+For handlers that accept a plain dictionary, see the examples below and the router implementation for body fields.
 
 ---
 
@@ -35,7 +39,8 @@ Health check.
 ---
 
 #### `POST /auth/request-otp`
-Request an OTP for login/signup.
+Generate an OTP for login or signup. The current handler does not deliver it by SMS.
+Local development can expose the generated code through `OTP_DEBUG`.
 
 **Request:**
 ```json
@@ -67,7 +72,8 @@ Verify OTP and receive JWT.
 {
   "phone": "9876543210",
   "code": "123456",
-  "role": "customer | provider | admin"
+  "role": "customer | provider",
+  "mode": "login | signup"
 }
 ```
 
@@ -88,6 +94,9 @@ Verify OTP and receive JWT.
   "professional_id": "uuid"
 }
 ```
+
+For admin sign-in, send `role: "admin"`, the admin identifier in `phone`,
+and the admin password in `code`.
 
 **Response (admin):**
 ```json
@@ -262,6 +271,18 @@ Search services and professionals.
 ```
 
 ---
+
+### Payments (Razorpay)
+
+| Method and path | Access | Purpose |
+|---|---|---|
+| `GET /payments/config` | Public | Checkout availability, payment methods and public key ID when enabled |
+| `POST /payments/order?booking_id=…` | Customer JWT | Create an order using the amount stored on the customer’s booking |
+| `POST /payments/verify?booking_id=…` | Customer JWT | Verify `razorpay_order_id`, `razorpay_payment_id` and `razorpay_signature` from the checkout callback |
+| `GET /payments/bookings/{booking_id}` | Customer JWT | List payment attempts for a booking owned by the customer |
+| `POST /payments/webhook` | Razorpay signature | Process gateway events authenticated by `X-Razorpay-Signature` |
+
+See [the payment router](../backend/app/routers/payments.py) for validation and response details.
 
 ### Customer Endpoints (require_customer)
 
