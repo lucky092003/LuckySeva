@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Banknote, Check, ChevronDown, Clock3,
-  Headphones, IndianRupee, MapPin, Menu, ShieldCheck, Smartphone, X, Zap,
+  Headphones, IndianRupee, MapPin, Menu, ShieldCheck, Smartphone, X, Zap, Phone, Mail,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { useApp } from '@/context/app-context';
 import { CUSTOMER_SITE_URL } from '@/config/site-links';
 
+const SUPPORT_PHONE = '1800-200-9876';
+const SUPPORT_EMAIL = 'support@luckyseva.com';
+const formatINR = (value: number) => `₹${Math.round(value).toLocaleString('en-IN')}`;
+
 const trades = [
   'Electrician', 'Plumber', 'AC technician', 'Home cleaning',
   'Carpenter', 'Painter', 'Appliance repair', 'Salon professional',
   'Pest control', 'Physiotherapy', 'Packers & movers', 'CCTV & security',
-  'Laundry', 'Gardening',
+  'Laundry', 'Gardening', 'Other — tell us your trade',
 ];
 
 const benefits = [
@@ -32,11 +36,28 @@ const faqs = [
   { q: 'Is there a joining fee?', a: 'You can start the partner application without a joining fee. Any applicable platform fee is shown with the job details before you accept a request.' },
   { q: 'How do I register as a professional?', a: 'Start with your mobile number, verify it with OTP and follow the partner application steps to add your details and trade.' },
   { q: 'Can I choose which requests to accept?', a: 'Yes. Review the request details and accept only the work that suits your trade, service area and availability.' },
-  { q: 'What documents do I need?', a: 'Keep a government photo ID and any trade-related certificate or experience details ready. The application will show the information required for your profile.' },
+  { q: 'What information do I need to register?', a: 'You will be asked for your name, mobile number, profession and service area. Email and experience details can also be provided. Any additional verification requirements will be shown in the application.' },
 ];
 
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
+function EarningsCalculator() {
+  const [jobsPerWeek, setJobsPerWeek] = useState(15);
+  const [averageJobValue, setAverageJobValue] = useState(800);
+  const gross = jobsPerWeek * averageJobValue * 4.33;
+  const fee = gross * 0.15;
+  const estimatedTakeHome = gross - fee;
+  return (
+    <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm sm:p-8">
+      <div className="flex items-center justify-between gap-4"><label htmlFor="jobs-per-week" className="text-sm font-semibold text-slate-700">Jobs per week</label><output htmlFor="jobs-per-week" className="text-2xl font-extrabold text-slate-950">{jobsPerWeek}</output></div>
+      <input id="jobs-per-week" type="range" min="1" max="35" value={jobsPerWeek} onChange={(event) => setJobsPerWeek(Number(event.target.value))} className="mt-5 w-full accent-orange-500" />
+      <div className="mt-6"><p className="text-sm font-semibold text-slate-700">Average job value</p><div className="mt-3 grid grid-cols-3 gap-2">
+        {[500, 800, 1200].map((value) => <button key={value} type="button" onClick={() => setAverageJobValue(value)} aria-pressed={averageJobValue === value} className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${averageJobValue === value ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-slate-200 bg-white text-slate-600 hover:border-orange-200'}`}>{formatINR(value)}</button>)}
+      </div></div>
+      <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Estimated monthly take-home</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedTakeHome)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>Gross: {formatINR(gross)}</span><span>Estimated 15% fee: {formatINR(fee)}</span></div></div>
+    </div>
+  );
+}
 function PartnerLoginCard() {
   const { navigate } = useApp();
   const [phone, setPhone] = useState('');
@@ -79,11 +100,12 @@ function PartnerLoginCard() {
           />
         </div>
         {touched && !valid && <p className="mt-2 text-xs text-red-600">Enter a valid 10-digit mobile number.</p>}
-        <button type="submit" className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200">
+        <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
           Continue with OTP <ArrowRight size={16} />
         </button>
       </form>
-      <div className="mt-5 flex items-center justify-center gap-2 text-xs text-slate-500">
+      <p className="mt-4 text-center text-xs leading-5 text-slate-500">By continuing, you acknowledge the LuckySeva Terms and Privacy Policy. Please review the current policies on the LuckySeva website before submitting your application.</p>
+      <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
         <ShieldCheck size={14} className="text-emerald-600" /> Your sign-in is protected with OTP
       </div>
       <p className="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-5 text-slate-500">
@@ -101,6 +123,7 @@ export const ProviderLandingScreen = () => {
     { label: 'Benefits', id: 'benefits' },
     { label: 'How it works', id: 'how-it-works' },
     { label: 'Trades', id: 'trades' },
+    { label: 'Earnings', id: 'earnings' },
     { label: 'FAQs', id: 'faqs' },
   ];
 
@@ -215,6 +238,12 @@ export const ProviderLandingScreen = () => {
         </div>
       </section>
 
+      <section id="earnings" className="scroll-mt-24 bg-white py-20 sm:py-24">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">Earnings estimator</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Illustration only, calculated using the 15% per-job platform fee shown in the previous provider calculator. Actual fees and earnings may vary by current platform rules, job, trade and location. This is not a promise or guarantee of income.</p></div>
+          <EarningsCalculator />
+        </div>
+      </section>
       <section id="trades" className="scroll-mt-24 bg-slate-50/70 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -227,9 +256,14 @@ export const ProviderLandingScreen = () => {
         </div>
       </section>
 
+      <section id="requirements" className="scroll-mt-24 bg-white py-16">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">Before you apply</p><h2 className="mt-3 text-2xl font-extrabold text-slate-950 sm:text-3xl">Keep these details ready.</h2><p className="mt-3 text-sm leading-6 text-slate-600">The current registration form asks for the following details. Additional verification, if needed, will be requested in the app.</p></div>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Your name and active mobile number","Your profession or trade","Your service area or locality","Years of experience (if available)","Email address (optional)"].map((item) => <div key={item} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700"><Check size={17} className="mt-0.5 shrink-0 text-emerald-600" />{item}</div>)}</div>
+        </div>
+      </section>
       <section id="faqs" className="scroll-mt-24 bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">Need to know</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Questions, answered.</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A few things professionals often ask before joining the network.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-600">Need to know</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Questions, answered.</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A few things professionals often ask before joining the network.</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">Need help with your application?</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-orange-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-orange-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {faqs.map((faq, index) => <details key={faq.q} className="group py-5" open={index === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">{faq.q}<ChevronDown size={17} className="shrink-0 text-slate-400 transition group-open:rotate-180" /></summary>
@@ -249,7 +283,7 @@ export const ProviderLandingScreen = () => {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-900">Lucky<span className="text-orange-500">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-500">For professionals</p></div></div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-orange-600">{item.label}</button>)}<a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-orange-600">Customer website <ArrowUpRight size={13} /></a></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-500">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-orange-600">{item.label}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-orange-600">Partner support</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-orange-600">Customer website <ArrowUpRight size={13} /></a></div>
           <button type="button" onClick={goToLogin} className="text-sm font-bold text-orange-600 hover:text-orange-700">Partner login <ArrowRight size={14} className="ml-1 inline" /></button>
         </div>
         <div className="border-t border-slate-100 py-4 text-center text-xs text-slate-400">© {new Date().getFullYear()} LuckySeva. All rights reserved.</div>
