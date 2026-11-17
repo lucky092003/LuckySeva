@@ -63,7 +63,7 @@ function PartnerLoginCard() {
       <p className="mt-2 text-sm leading-6 text-slate-500">Sign in to your partner account or begin your application.</p>
       <form onSubmit={submit} className="mt-6">
         <label htmlFor="partner-phone" className="text-sm font-semibold text-slate-800">Mobile number</label>
-        <div className={`mt-2 flex h-13 items-center rounded-xl border bg-white px-4 focus-within:ring-4 focus-within:ring-orange-100 ${touched && !valid ? 'border-red-400' : 'border-slate-200 focus-within:border-orange-400'}`}>
+        <div className={`mt-2 flex h-[52px] items-center rounded-xl border bg-white px-4 focus-within:ring-4 focus-within:ring-orange-100 ${touched && !valid ? 'border-red-400' : 'border-slate-200 focus-within:border-orange-400'}`}>
           <span className="border-r border-slate-200 pr-3 text-sm font-semibold text-slate-800">+91</span>
           <input
             id="partner-phone"
@@ -150,10 +150,10 @@ export const ProviderLandingScreen = () => {
               Get discovered by customers nearby, choose the work that suits you and manage your services from one simple partner platform.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={goToLogin} className="inline-flex h-13 items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600">
+              <button type="button" onClick={goToLogin} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white shadow-lg shadow-orange-500/20 transition hover:-translate-y-0.5 hover:bg-orange-600">
                 Become a partner <ArrowRight size={17} />
               </button>
-              <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-7 text-sm font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50">
+              <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-7 text-sm font-bold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50">
                 <Smartphone size={16} /> How it works
               </button>
             </div>
@@ -242,7 +242,7 @@ export const ProviderLandingScreen = () => {
       <section className="bg-slate-950 py-16 text-white sm:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-400">Join the partner network</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to grow with LuckySeva?</h2><p className="mt-4 text-sm leading-7 text-slate-300">Create your partner account and take the first step towards managing more local service opportunities.</p></div>
-          <button type="button" onClick={goToLogin} className="inline-flex h-13 shrink-0 items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white transition hover:bg-orange-600">Become a partner <ArrowRight size={17} /></button>
+          <button type="button" onClick={goToLogin} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-orange-500 px-7 text-sm font-bold text-white transition hover:bg-orange-600">Become a partner <ArrowRight size={17} /></button>
         </div>
       </section>
 
