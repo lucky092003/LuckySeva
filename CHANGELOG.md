@@ -1,13 +1,3 @@
-## 2026-11-17
-
-### Fixed
-- Restored the provider earnings estimator, partner support contact, registration preparation checklist and the Other trade option on the provider landing page.
-- Disabled OTP continuation until a valid 10-digit Indian mobile number is entered.
-
-### Changed
-- **Provider landing page redesign** (`frontend/src/screens/provider/ProviderLandingScreen.tsx`): simplified the page into a clean, responsive partner experience with a clear hero, orange primary actions, OTP sign-in card, benefit highlights, onboarding steps, service categories, FAQs and a focused footer.
-- Preserved the existing provider-auth navigation and mobile-number OTP entry flow. Added a responsive mobile navigation menu and removed unverified marketing statistics and testimonial claims from the landing page.
-
 # Changelog
 
 **Last updated:** 2026-11-17
@@ -29,8 +19,13 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Changed
 - Updated the Supabase, Windows and macOS/Linux setup instructions, Android development build steps, Render deploy hook, and CI documentation.
 - Documented Razorpay payment routes and clarified OTP delivery, CORS settings, and provider booking access.
+- **Provider landing page redesign** (`frontend/src/screens/provider/ProviderLandingScreen.tsx`): simplified the page into a clean, responsive partner experience with a clear hero, orange primary actions, OTP sign-in card, benefit highlights, onboarding steps, service categories, FAQs and a focused footer.
+- Preserved the existing provider-auth navigation and mobile-number OTP entry flow. Added a responsive mobile navigation menu and removed unverified marketing statistics and testimonial claims from the landing page.
 
 ### Fixed
+- Restored the provider earnings estimator, partner support contact, registration preparation checklist and the Other trade option on the provider landing page.
+- Disabled OTP continuation until a valid 10-digit Indian mobile number is entered.
+- Improved the partner landing page’s text contrast, tablet navigation, mobile menu accessibility and light theme isolation.
 - Fixed broken links and aligned deployment and publishing instructions with the tested-commit release workflows.
 - Aligned frontend CI and Vercel with the Node 22 runtime required by the locked frontend dependencies.
 - Gated signed Android builds on successful master CI and tied each release tag to the commit that produced its APKs.

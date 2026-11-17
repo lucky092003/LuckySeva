@@ -7,7 +7,7 @@ Use this guide when adding or redesigning a screen. The [product requirements](P
 | Surface | Existing convention | Start here |
 |---|---|---|
 | Customer landing and signed-in app | Check the landing page for its own typography. Signed-in screens use emerald for common actions and neutral surfaces. | [Customer landing](../frontend/src/screens/customer/LandingScreen.tsx), [customer theme](../frontend/src/context/ThemeContext.tsx) |
-| Partner landing and signed-in app | Match the current partner landing CTA and typography on that surface. Match partner auth and dashboard styling on signed-in screens. | [Partner landing](../frontend/src/screens/provider/ProviderLandingScreen.tsx), [partner auth](../frontend/src/screens/provider/ProviderAuthScreen.tsx) |
+| Partner landing and signed-in app | The public landing page uses orange actions and slate text on light surfaces, even when the app shell has a saved dark preference. Match partner auth and dashboard styling on those screens. | [Partner landing](../frontend/src/screens/provider/ProviderLandingScreen.tsx), [partner auth](../frontend/src/screens/provider/ProviderAuthScreen.tsx) |
 | Admin dashboard | Use the existing admin surface, text, border and navigation variables under `--admin-*`. | [Admin theme](../frontend/src/context/AdminThemeContext.tsx), [global CSS](../frontend/src/index.css) |
 
 ## Components and states
