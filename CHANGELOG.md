@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Added UI theme, cross-role QA and integration guides and linked them from the agent guide and README.
 
 ### Changed
+- Refined the customer landing page with the partner site’s layout, responsive navigation, live catalog photo cards and a cleaner mobile sign-in card.
 - Updated the Supabase, Windows and macOS/Linux setup instructions, Android development build steps, Render deploy hook, and CI documentation.
 - Documented Razorpay payment routes and clarified OTP delivery, CORS settings, and provider booking access.
 - **Provider landing page redesign** (`frontend/src/screens/provider/ProviderLandingScreen.tsx`): simplified the page into a clean, responsive partner experience with a clear hero, orange primary actions, OTP sign-in card, benefit highlights, onboarding steps, service categories, FAQs and a focused footer.

@@ -18,6 +18,7 @@ import {
   LockKeyhole,
   Mail,
   MapPin,
+  Menu,
   PaintRoller,
   PhoneCall,
   Quote,
@@ -31,6 +32,7 @@ import {
   Truck,
   UserCheck,
   WashingMachine,
+  X,
   Zap,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
@@ -47,7 +49,6 @@ import { serviceImage } from '@/utils/service-images';
 
 const SUPPORT_PHONE = '1800-200-9876';
 const SUPPORT_EMAIL = 'support@luckyseva.com';
-const DEMO_PHONE = '9876543210';
 
 type IconType = typeof Sparkles;
 
@@ -243,7 +244,7 @@ const Stars = ({ size = 12, value = 5 }: { size?: number; value?: number }) => (
 /* ------------------------------------------------------------------ */
 const LoginCard = () => {
   const { navigate } = useApp();
-  const [phone, setPhone] = useState(DEMO_PHONE);
+  const [phone, setPhone] = useState('');
   const [touched, setTouched] = useState(false);
 
   const valid = /^[6-9]\d{9}$/.test(phone);
@@ -258,116 +259,60 @@ const LoginCard = () => {
   };
 
   return (
-    <div className="relative w-full">
-      <div
-        aria-hidden
-        className="absolute -inset-4 rounded-[36px] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(5,150,105,0.12),transparent_70%)]"
-      />
-
-      <div className="relative overflow-hidden rounded-[26px] border border-[#E2E8F0] bg-[#FFFFFF] shadow-[0_36px_80px_-42px_rgba(15,23,42,0.5)]">
-        <div aria-hidden className="h-1.5 bg-[linear-gradient(90deg,#059669_0%,#F97316_45%,#059669_100%)]" />
-        <div className="p-6 sm:p-7">
-          <div className="flex items-center gap-3">
-            <Logo size={42} className="rounded-xl shadow-sm ring-1 ring-[#0F172A]/10" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-extrabold leading-none tracking-tight text-[#0F172A]">
-                Lucky<span className="text-[#F97316]">Seva</span>
-              </p>
-              <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.2em] text-[#94A3B8]">
-                Customer account
-              </p>
-            </div>
-            <span className="rounded-full border border-[#E8D9C6] bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#047857]">
-              Login demo
-            </span>
-          </div>
-
-          <div className="mt-6">
-            <h2 className="font-customer-display text-[34px] leading-[1.05] tracking-[-0.01em] text-[#0F172A]">
-              Welcome home.
-            </h2>
-            <p className="mt-2 text-[14px] leading-6 text-[#64748B]">
-              Sign in with your mobile number and book a verified professional in under a minute.
-            </p>
-          </div>
-
-          <form onSubmit={submit} className="mt-5">
-            <label htmlFor="customer-landing-phone" className="text-[13.5px] font-bold text-[#334155]">
-              Mobile number
-            </label>
-            <div
-              className={`mt-2 flex h-[52px] items-center gap-3 rounded-xl border bg-[#FFFFFF] px-4 transition focus-within:bg-white focus-within:ring-4 focus-within:ring-[#059669]/10 ${
-                touched && !valid
-                  ? 'border-[#DC2626] focus-within:border-[#DC2626]'
-                  : 'border-[#E2E8F0] focus-within:border-[#059669]'
-              }`}
-            >
-              <span className="flex shrink-0 items-center gap-1.5 text-[16px] font-bold text-[#0F172A]">
-                +91
-                <span className="h-4 w-px bg-[#CBD5E1]" />
-              </span>
-              <input
-                id="customer-landing-phone"
-                type="tel"
-                inputMode="numeric"
-                autoComplete="tel-national"
-                placeholder="Enter mobile number"
-                value={phone}
-                onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
-                onBlur={() => setTouched(true)}
-                aria-invalid={touched && !valid}
-                className="h-full min-w-0 flex-1 bg-transparent text-[15px] font-medium tracking-wide text-[#0F172A] outline-none placeholder:text-[15px] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#94A3B8]"
-              />
-            </div>
-            {touched && !valid && (
-              <p className="mt-1.5 text-[13px] font-semibold text-[#059669]">
-                Enter a valid 10-digit Indian mobile number.
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={!valid}
-              className="landing-sweep relative mt-4 flex h-[52px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-[#059669] text-[15px] font-bold text-white shadow-[0_16px_30px_-14px_rgba(5,150,105,0.85)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
-            >
-              Continue with OTP
-              <ArrowRight size={17} strokeWidth={2.5} />
-            </button>
-
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#94A3B8]">
-                <LockKeyhole size={11} /> Secure OTP sign-in
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setPhone(DEMO_PHONE);
-                  setTouched(false);
-                }}
-                className="text-[12px] font-bold text-[#059669] underline-offset-2 hover:underline"
-              >
-                Reset demo number
-              </button>
-            </div>
-          </form>
-
-          <p className="mt-5 border-t border-[#E2E8F0] pt-4 text-[12px] leading-5 text-[#9A8B7A]">
-            By continuing you agree to our Terms and Privacy Policy.
+    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl sm:p-7">
+      <div className="flex items-center gap-3">
+        <Logo size={42} className="rounded-xl ring-1 ring-slate-200" />
+        <div>
+          <p className="text-lg font-extrabold tracking-tight text-slate-900">
+            Lucky<span className="text-orange-700">Seva</span>
           </p>
-          <p className="mt-1 text-center">
-            <a
-              href={PARTNER_SITE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#94A3B8] underline decoration-[#CBD5E1] underline-offset-2 transition hover:text-[#059669]"
-            >
-              Are you a professional? Partner sign-in
-              <ArrowUpRight size={10} strokeWidth={2.5} />
-            </a>
-          </p>
+          <p className="text-xs font-semibold text-slate-600">Customer account</p>
         </div>
       </div>
 
+      <h2 className="font-customer-display mt-5 text-4xl leading-none text-slate-900">Sign in to book</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-600">Use your mobile number to get started.</p>
+
+      <form onSubmit={submit} className="mt-5">
+        <label htmlFor="customer-landing-phone" className="text-sm font-semibold text-slate-800">
+          Mobile number
+        </label>
+        <div className={`mt-2 flex h-[52px] items-center gap-3 rounded-xl border px-4 focus-within:ring-4 focus-within:ring-emerald-100 ${touched && !valid ? 'border-red-700' : 'border-slate-300 focus-within:border-emerald-700'}`}>
+          <span className="border-r border-slate-200 pr-3 text-sm font-semibold text-slate-800">+91</span>
+          <input
+            id="customer-landing-phone"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            placeholder="Enter mobile number"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
+            onBlur={() => setTouched(true)}
+            aria-invalid={touched && !valid}
+            aria-describedby={touched && !valid ? 'customer-landing-phone-error' : undefined}
+            className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"
+          />
+        </div>
+        {touched && !valid && (
+          <p id="customer-landing-phone-error" className="mt-2 text-xs font-semibold text-red-700">
+            Enter a valid 10-digit Indian mobile number.
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={!valid}
+          className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Continue with OTP <ArrowRight size={17} aria-hidden="true" />
+        </button>
+      </form>
+
+      <p className="mt-4 text-xs leading-5 text-slate-600">
+        By continuing you agree to our Terms and Privacy Policy.
+      </p>
+      <a href={PARTNER_SITE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 underline underline-offset-2">
+        Partner sign-in <ArrowUpRight size={13} aria-hidden="true" />
+      </a>
     </div>
   );
 };
@@ -378,6 +323,7 @@ const LoginCard = () => {
 export const LandingScreen = () => {
   const { navigate } = useApp();
   const { data } = useLandingData();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const goToLogin = () => navigate({ name: 'auth' });
 
@@ -405,157 +351,95 @@ export const LandingScreen = () => {
 
   return (
     <div
-      className="no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-[#FFFFFF] text-[#0F172A]"
-      style={{
-        fontFamily:
-          "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
-      }}
-      >
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Header                                                           */}
-      {/* ---------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 border-b border-[#E2E8F0]/80 bg-[#FFFFFF]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-[74px] w-full max-w-[1240px] 2xl:max-w-[1440px] items-center gap-6 px-5 sm:px-8">
+      data-theme="light"
+      className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900"
+    >
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-3 px-5 sm:gap-6 sm:px-8">
           <button
             type="button"
             onClick={() => scrollToId('top')}
-            className="flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]"
+            className="flex shrink-0 items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:gap-3"
             aria-label="LuckySeva home"
           >
-            <Logo size={38} className="rounded-xl shadow-sm ring-1 ring-[#0F172A]/10" />
-            <span className="text-left">
-              <span className="block text-[18px] font-extrabold leading-none tracking-tight text-[#0F172A]">
-                Lucky<span className="text-[#F97316]">Seva</span>
-              </span>
-              <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.22em] text-[#94A3B8]">
-                For your home
-              </span>
+            <Logo size={38} className="rounded-xl" />
+            <span className="text-lg font-extrabold tracking-tight">
+              Lucky<span className="text-orange-700">Seva</span>
             </span>
           </button>
-
-          <nav className="ml-4 hidden items-center gap-1 lg:flex">
+          <nav aria-label="Customer navigation" className="ml-auto hidden items-center gap-6 xl:flex">
             {navItems.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollToId(item.id)}
-                className="rounded-full px-3.5 py-2 text-[14px] font-semibold text-[#475569] transition hover:bg-[#F1F5F9] hover:text-[#0F172A]"
-              >
+              <button key={item.id} type="button" onClick={() => scrollToId(item.id)} className="text-sm font-semibold text-slate-700 hover:text-emerald-800">
                 {item.label}
               </button>
             ))}
           </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={goToLogin}
-              className="hidden h-10 items-center rounded-full border border-[#E2E8F0] bg-[#FFFFFF] px-4 text-[14px] font-bold text-[#334155] transition hover:border-[#059669] hover:text-[#0F172A] sm:flex"
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              onClick={goToLogin}
-              className="flex h-10 items-center gap-2 rounded-full bg-[#0F172A] px-4 text-[14px] font-bold text-[#FFFFFF] transition hover:-translate-y-0.5 hover:bg-[#12402F]"
-            >
+          <button type="button" onClick={goToLogin} className="ml-auto hidden min-h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 sm:inline-flex xl:ml-0">
+            Book a service <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:ml-0 xl:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="customer-mobile-nav"
+          >
+            {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        </div>
+        <nav id="customer-mobile-nav" aria-label="Customer navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 xl:hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-1">
+            {navItems.map((item) => (
+              <button key={item.id} type="button" onClick={() => { setMenuOpen(false); scrollToId(item.id); }} className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+                {item.label}
+              </button>
+            ))}
+            <button type="button" onClick={goToLogin} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800">
               Book a service
-              <ArrowUpRight size={14} strokeWidth={2.5} className="text-[#F59E0B]" />
             </button>
           </div>
-        </div>
+        </nav>
       </header>
 
-      <div id="top" />
-
-      {/* ---------------------------------------------------------------- */}
-      {/* Hero                                                             */}
-      {/* ---------------------------------------------------------------- */}
-      <section className="relative isolate overflow-hidden bg-[#0F172A]">
+      <div id="top" className="scroll-mt-[76px]" />
+      <section className="relative isolate overflow-hidden bg-slate-900">
         <div
-          aria-hidden
+          aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              'radial-gradient(52% 46% at 82% 8%, rgba(5,150,105,0.22) 0%, transparent 65%), radial-gradient(46% 50% at 4% 22%, rgba(249,115,22,0.14) 0%, transparent 62%)',
+              'radial-gradient(ellipse at 84% 12%, rgba(5,150,105,0.24), transparent 55%), radial-gradient(ellipse at 8% 12%, rgba(194,65,12,0.16), transparent 50%)',
           }}
         />
-        <div className="relative mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] items-center gap-12 px-4 pb-12 pt-10 sm:px-8 sm:pb-14 sm:pt-12 2xl:pb-28 2xl:pt-24 lg:grid-cols-[minmax(0,1.06fr)_minmax(360px,404px)] 2xl:grid-cols-[minmax(0,1.1fr)_minmax(400px,440px)] lg:gap-14 lg:pb-20 lg:pt-16">
-          <div className="landing-rise min-w-0">
-            <div className="flex items-center gap-3">
-              <span className="h-px w-9 bg-[#34D399]" />
-              <span className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#94A3B8]">
-                Verified home services
-              </span>
-            </div>
-
-            <h1 className="mt-6 font-customer-display text-[54px] leading-[0.94] tracking-[-0.025em] text-[#F8FAFC] sm:text-[72px] xl:text-[80px] 2xl:text-[96px]">
-              The people
-              <br />
-              your home
-              <br />
-              <span className="relative inline-block italic text-[#34D399]">
-                deserves.
-                <svg
-                  aria-hidden
-                  viewBox="0 0 220 16"
-                  fill="none"
-                  className="absolute -bottom-1 left-0 h-3 w-full text-[#F97316]/70"
-                >
-                  <path
-                    d="M3 11C48 4 140 2 217 8"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    className="landing-draw"
-                  />
-                </svg>
-              </span>
-            </h1>
-
-            <p className="mt-7 max-w-[520px] text-[17px] leading-8 text-[#CBD5E1]">
-              From a leaking tap to a full home makeover — book background-checked
-              professionals with an upfront price, live tracking and a 30-day service
-              warranty.
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:gap-14 lg:py-20">
+          <div className="min-w-0">
+            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
+              <span aria-hidden="true" className="h-px w-8 shrink-0 bg-emerald-400" />
+              LuckySeva Home Services
             </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <button
-                type="button"
-                onClick={goToLogin}
-                className="group flex h-[54px] items-center justify-center gap-2 rounded-full bg-[#059669] px-7 text-[15px] font-bold text-white shadow-[0_20px_40px_-20px_rgba(5,150,105,0.9)] transition hover:-translate-y-0.5 hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#059669]/20"
-              >
-                Book a service
-                <ArrowRight size={17} strokeWidth={2.5} className="transition group-hover:translate-x-0.5" />
+            <h1 className="font-customer-display mt-6 max-w-xl text-[clamp(3rem,9vw,5rem)] leading-[0.98] tracking-tight text-white">
+              Book trusted help <span className="italic text-emerald-300">for your home.</span>
+            </h1>
+            <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+              Find local professionals for repairs, cleaning and everyday home services. Compare starting prices and track your booking in one place.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <button type="button" onClick={goToLogin} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+                Book a service <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                onClick={() => scrollToId('services')}
-                className="flex h-[54px] items-center justify-center gap-2 rounded-full border border-[#334155] bg-[#1E293B]/70 px-6 text-[15px] font-bold text-[#F8FAFC] backdrop-blur-sm transition hover:border-[#34D399] hover:bg-[#1E293B]"
-              >
-                {stats && stats.services > 0 ? `Browse ${formatCount(stats.services)} services` : 'Browse services'}
-                <ChevronRight size={16} />
+              <button type="button" onClick={() => scrollToId('services')} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-slate-500 px-7 text-sm font-bold text-slate-100 transition hover:border-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+                Browse services <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
-
             {hasRating && (
-              <div className="mt-10 flex items-center gap-3">
+              <div className="mt-7 flex flex-wrap items-center gap-2 text-sm text-slate-300">
                 <Stars value={stats!.rating_avg!} />
-                <span className="text-[13.5px] font-extrabold text-[#F8FAFC]">
-                  {stats!.rating_avg!.toFixed(1)} out of 5
-                </span>
-                <span className="text-[12px] text-[#94A3B8]">
-                  from {stats!.reviews.toLocaleString('en-IN')} verified {stats!.reviews === 1 ? 'review' : 'reviews'}
-                </span>
+                <span>{stats!.rating_avg!.toFixed(1)} out of 5 from {stats!.reviews.toLocaleString('en-IN')} {stats!.reviews === 1 ? 'review' : 'reviews'}</span>
               </div>
             )}
           </div>
-
-          <div
-            className="landing-rise relative w-full max-w-[404px] 2xl:max-w-[440px] justify-self-center lg:justify-self-end"
-            style={{ animationDelay: '120ms' }}
-          >
+          <div className="mx-auto w-full max-w-md">
             <LoginCard />
           </div>
         </div>
@@ -598,7 +482,7 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* Services                                                         */}
       {/* ---------------------------------------------------------------- */}
-      <section id="services" className="scroll-mt-[74px] relative overflow-hidden bg-[#F8FAFC] py-20 sm:py-24">
+      <section id="services" className="scroll-mt-[76px] relative overflow-hidden bg-[#F8FAFC] py-20 sm:py-24">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.4]"
@@ -625,45 +509,35 @@ export const LandingScreen = () => {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {cards.map((category) => (
-              <button
-                key={category.slug}
-                type="button"
-                onClick={goToLogin}
-                className={`group relative flex min-h-[220px] flex-col overflow-hidden rounded-3xl sm:min-h-[240px] 2xl:min-h-[280px] bg-[#0F172A] p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.06),0_12px_32px_-18px_rgba(15,23,42,0.35)] ring-1 ring-[#0F172A]/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_28px_56px_-24px_rgba(15,23,42,0.45)] focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#059669] sm:p-6 ${
-                  category.slug === 'other' ? 'sm:col-span-2 lg:col-span-1 xl:col-span-2' : ''
-                }`}
-              >
-                <div aria-hidden="true" className="absolute inset-0">
-                  <img
-                    src={serviceImage(category.slug)}
-                    alt=""
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    onError={(event) => {
-                      event.currentTarget.style.display = 'none';
-                    }}
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/15 to-transparent" />
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100"
-                    style={{ backgroundColor: '#34D399' }}
-                  />
-                </div>
-                <div className="relative z-10 mt-auto flex items-end justify-between gap-3">
-                  <span className="block text-[18px] font-extrabold leading-tight tracking-tight text-white">
-                    {category.name}
-                  </span>
-                  {category.price ? (
-                    <span className="shrink-0 text-[13px] font-semibold text-white/85">
-                      from {formatPrice(category.price)}
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+            {cards.map((category) => {
+              const photo = serviceImage(category.slug);
+              return (
+                <button
+                  key={category.slug}
+                  type="button"
+                  onClick={goToLogin}
+                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-emerald-500 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                >
+                  {photo ? (
+                    <img src={photo} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full bg-slate-100 object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="grid aspect-[16/9] w-full place-items-center bg-emerald-50 text-emerald-700">
+                      <category.icon size={26} />
                     </span>
-                  ) : null}
-                </div>
-              </button>
-            ))}
+                  )}
+                  <span className="flex min-h-14 w-full flex-1 items-center justify-between gap-2 px-3 py-3 sm:px-4">
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold text-slate-800">{category.name}</span>
+                      {category.price ? (
+                        <span className="mt-1 block text-xs text-slate-600">From {formatPrice(category.price)}</span>
+                      ) : null}
+                    </span>
+                    <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-emerald-700" />
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {/* AI matching banner */}
@@ -698,7 +572,7 @@ export const LandingScreen = () => {
                 <button
                   type="button"
                   onClick={goToLogin}
-                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#EA580C] px-3.5 text-[13px] font-bold text-white transition hover:bg-[#059669]"
+                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-[13px] font-bold text-white transition hover:bg-emerald-800"
                 >
                   Find my pro
                   <ArrowRight size={13} strokeWidth={2.5} />
@@ -716,7 +590,7 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* The standard                                                     */}
       {/* ---------------------------------------------------------------- */}
-      <section id="standard" className="scroll-mt-[74px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
+      <section id="standard" className="scroll-mt-[76px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
         <div className="mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <SectionLabel index="02">The standard</SectionLabel>
@@ -780,7 +654,7 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* How it works                                                     */}
       {/* ---------------------------------------------------------------- */}
-      <section id="how-it-works" className="scroll-mt-[74px] bg-[#FFFFFF] py-20 sm:py-24">
+      <section id="how-it-works" className="scroll-mt-[76px] bg-[#FFFFFF] py-20 sm:py-24">
         <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[600px]">
@@ -835,7 +709,7 @@ export const LandingScreen = () => {
       {/* Reviews                                                          */}
       {/* ---------------------------------------------------------------- */}
       {testimonials.length > 0 && (
-      <section id="reviews" className="scroll-mt-[74px] border-t border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
+      <section id="reviews" className="scroll-mt-[76px] border-t border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
         <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -1029,7 +903,7 @@ export const LandingScreen = () => {
               <button
                 type="button"
                 onClick={goToLogin}
-                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#EA580C] px-7 text-[15px] font-extrabold text-white transition hover:-translate-y-0.5 hover:bg-[#059669] sm:w-auto"
+                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-[15px] font-bold text-white transition hover:bg-emerald-800 sm:w-auto"
               >
                 Book your first service
                 <ArrowRight size={16} strokeWidth={2.5} className="transition group-hover:translate-x-0.5" />
@@ -1070,7 +944,7 @@ export const LandingScreen = () => {
                   For homes
                 </span>
               </div>
-              <p className="mt-4 max-w-[320px] text-[13px] leading-6 text-[#64748B]">
+              <p className="mt-4 max-w-[320px] text-[13px] leading-6 text-slate-300">
                 Verified home services with upfront pricing, live tracking and real human
                 support. One trusted name for every home need.
               </p>
@@ -1079,7 +953,7 @@ export const LandingScreen = () => {
                 {['UPI', 'Cards', 'Net banking', 'Cash'].map((method) => (
                   <span
                     key={method}
-                    className="rounded-md border border-[#F1F5F9]/10 bg-[#F1F5F9]/[0.03] px-2 py-1 text-[11px] font-semibold text-[#64748B]"
+                    className="rounded-md border border-[#F1F5F9]/10 bg-[#F1F5F9]/[0.03] px-2 py-1 text-[11px] font-semibold text-slate-300"
                   >
                     {method}
                   </span>
@@ -1088,7 +962,7 @@ export const LandingScreen = () => {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#64748B]">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">
                 Explore
               </h3>
               <ul className="mt-4 space-y-2.5 text-[13px]">
@@ -1116,7 +990,7 @@ export const LandingScreen = () => {
             </div>
 
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#64748B]">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">
                 Support
               </h3>
               <ul className="mt-4 space-y-2.5 text-[13px]">
@@ -1158,7 +1032,7 @@ export const LandingScreen = () => {
             </div>
           </div>
 
-          <div className="mt-12 flex flex-col gap-3 border-t border-[#F1F5F9]/10 pt-6 text-[11px] text-[#64748B] sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-12 flex flex-col gap-3 border-t border-[#F1F5F9]/10 pt-6 text-[11px] text-slate-300 sm:flex-row sm:items-center sm:justify-between">
             <p>— 2026 LuckySeva. All rights reserved.</p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <span className="flex items-center gap-1.5">
