@@ -37,13 +37,13 @@ import { Logo } from '@/components/Logo';
 import { useApp } from '@/context/app-context';
 import { PARTNER_SITE_URL } from '@/config/site-links';
 import { api, type LandingData } from '@/services/api';
+import { serviceImage } from '@/utils/service-images';
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
 /* ------------------------------------------------------------------ */
-// The customer site is deliberately warm and editorial: ivory paper, a
-// forest-green ink and the brand orange used as a single accent. It shares
-// no palette, type or section order with the partner site.
+// The public sites share a slate and neutral layout. Customer pages use
+// emerald actions and an editorial display font.
 
 const SUPPORT_PHONE = '1800-200-9876';
 const SUPPORT_EMAIL = 'support@luckyseva.com';
@@ -124,18 +124,6 @@ const toCards = (data: LandingData | null): ServiceCard[] => {
     price: c.starting_price,
     popular: c.popular,
   }));
-};
-
-// Local, bundled photos (src/assets/services/<category-slug>.jpg) so the cards
-// never break when a third-party host changes or goes down.
-const SERVICE_PHOTOS = import.meta.glob('@/assets/services/*.jpg', {
-  eager: true,
-  import: 'default',
-}) as Record<string, string>;
-
-const serviceImage = (slug: string) => {
-  const key = Object.keys(SERVICE_PHOTOS).find((path) => path.endsWith(`/${slug}.jpg`));
-  return key ? SERVICE_PHOTOS[key] : undefined;
 };
 
 /** 1,284 -> "1,280+", 37 -> "37". Never rounds up, so a figure is never overstated. */

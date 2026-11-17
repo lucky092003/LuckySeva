@@ -20,6 +20,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Updated the Supabase, Windows and macOS/Linux setup instructions, Android development build steps, Render deploy hook, and CI documentation.
 - Documented Razorpay payment routes and clarified OTP delivery, CORS settings, and provider booking access.
 - **Provider landing page redesign** (`frontend/src/screens/provider/ProviderLandingScreen.tsx`): simplified the page into a clean, responsive partner experience with a clear hero, orange primary actions, OTP sign-in card, benefit highlights, onboarding steps, service categories, FAQs and a focused footer.
+- Aligned the public partner landing with the customer page’s slate hero, photo cards and footer while keeping orange partner actions.
 - Preserved the existing provider-auth navigation and mobile-number OTP entry flow. Added a responsive mobile navigation menu and removed unverified marketing statistics and testimonial claims from the landing page.
 
 ### Fixed
