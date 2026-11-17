@@ -8,7 +8,7 @@ import { useApp } from '@/context/app-context';
 import { CUSTOMER_SITE_URL } from '@/config/site-links';
 
 const SUPPORT_PHONE = '1800-200-9876';
-const SUPPORT_EMAIL = 'support@luckyseva.com';
+const SUPPORT_EMAIL = 'partners@luckyseva.com';
 const formatINR = (value: number) => `₹${Math.round(value).toLocaleString('en-IN')}`;
 
 const trades = [
