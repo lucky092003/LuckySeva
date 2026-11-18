@@ -272,7 +272,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
             )}
           </header>
 
-          <div className={`mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[610px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
+          <div className={`mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
             <div className={signingUp ? "mb-3" : "mb-6"}>
               <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight">
                 {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
@@ -284,7 +284,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
               </p>
             </div>
 
-            <div className={signingUp ? "grid gap-3 sm:grid-cols-2" : "contents"}>
+            <div className={signingUp ? "grid gap-2.5" : "contents"}>
               {signingUp && (
                 <>
                   <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
