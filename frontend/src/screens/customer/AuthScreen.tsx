@@ -76,7 +76,7 @@ const Field = ({
   <div>
     <label htmlFor={id} className="mb-1.5 flex items-baseline gap-2 text-sm font-semibold text-slate-900">
       {label}
-      {optional && <span className="text-xs font-normal text-slate-500">Optional</span>}
+      {optional && <span className="text-xs font-medium text-emerald-800">Optional</span>}
     </label>
     <div className={`flex h-[50px] items-center gap-3 rounded-xl border bg-white/90 px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-emerald-900/20 focus-within:border-emerald-700'}`}>
       <span aria-hidden="true" className="shrink-0 text-emerald-700">{icon}</span>
