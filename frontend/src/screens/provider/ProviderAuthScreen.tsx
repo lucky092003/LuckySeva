@@ -226,7 +226,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-[#fff7ed] bg-[radial-gradient(ellipse_at_bottom_left,#fed7aa,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
+    <div className="min-h-0 flex-1 overflow-y-auto bg-[#f0fdf4] bg-[radial-gradient(ellipse_at_bottom_left,#a7f3d0,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
       <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-2">
         <section className="flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7">
           <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center gap-2 lg:max-w-none ${nativeLogin ? 'min-h-32 justify-center rounded-3xl bg-linear-to-br from-emerald-950 to-emerald-800 px-4 py-5' : 'justify-between'}`}>
@@ -238,7 +238,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
               <button
                 type="button"
                 onClick={() => navigate({ name: 'provider-landing' })}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-orange-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:text-orange-300"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300"
               >
                 <ArrowLeft size={16} aria-hidden="true" /> Back to partner home
               </button>
@@ -585,10 +585,10 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
         <aside className="hidden p-5 pl-0 lg:flex">
           <div className="relative isolate flex min-h-[420px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-950 p-10">
             <img src={partnerPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-orange-400/20" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-emerald-400/20" />
             <div className="max-w-md text-white">
               <p className="text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">Grow your business with LuckySeva.</p>
-              <p className="mt-3 text-base leading-7 text-orange-50">Manage service requests and bookings in one place.</p>
+              <p className="mt-3 text-base leading-7 text-emerald-50">Manage service requests and bookings in one place.</p>
             </div>
           </div>
         </aside>
@@ -612,7 +612,7 @@ const PrimaryButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled || loading}
-    className={`flex h-[54px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-all duration-200 focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${isNative ? 'bg-emerald-700 enabled:hover:bg-emerald-800 focus-visible:ring-emerald-600/35' : 'bg-orange-700 enabled:hover:bg-orange-800 focus-visible:ring-orange-600/35'}`}
+    className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-all duration-200 focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 bg-emerald-700 enabled:hover:bg-emerald-800 focus-visible:ring-emerald-600/35"
   >
     {loading ? (
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -652,7 +652,7 @@ const Field = ({
       <div className="mb-1.5 flex items-center justify-between">
         <label htmlFor={id} className="flex items-baseline gap-2 text-[13px] font-semibold text-gray-700 dark:text-gray-200">
           {label}
-          {optional && <span className="text-xs font-medium text-orange-800 dark:text-orange-300">Optional</span>}
+          {optional && <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">Optional</span>}
         </label>
       </div>
     )}
