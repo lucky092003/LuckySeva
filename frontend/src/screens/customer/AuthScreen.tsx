@@ -3,7 +3,6 @@ import {
   Phone,
   ArrowRight,
   ArrowLeft,
-  ChevronDown,
   LockKeyhole,
   User,
   Mail,
@@ -17,16 +16,7 @@ import { api, isSignupRequired, otpErrorMessage, setApiToken } from '@/services/
 import { registerPush } from '@/services/push';
 import { fetchCurrentLocation } from '@/services/location';
 import { isNative } from '@/utils/native';
-import authHero from '@/assets/customer-auth-hero.webp';
-import acRepairPhoto from '@/assets/services/ac-repair.jpg';
-import plumbingPhoto from '@/assets/services/plumber.jpg';
-import electricalPhoto from '@/assets/services/electrician.jpg';
-
-const featuredServices = [
-  { name: 'AC repair', photo: acRepairPhoto },
-  { name: 'Plumbing', photo: plumbingPhoto },
-  { name: 'Electrical', photo: electricalPhoto },
-];
+import cleaningPhoto from '@/assets/services/cleaning.jpg';
 
 const phoneRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -53,7 +43,7 @@ const PrimaryButton = ({
     onClick={onClick}
     disabled={disabled || loading}
     aria-busy={loading}
-    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition-colors enabled:hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-emerald-100 disabled:text-emerald-900/70 ${focusRing}`}
+    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition-colors enabled:hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${focusRing}`}
   >
     {loading ? (
       <>
@@ -72,6 +62,7 @@ const Field = ({
   label,
   children,
   errorText,
+  optional,
   right,
 }: {
   id: string;
@@ -79,13 +70,15 @@ const Field = ({
   label: string;
   children: React.ReactNode;
   errorText?: string;
+  optional?: boolean;
   right?: React.ReactNode;
 }) => (
   <div>
     <label htmlFor={id} className="mb-1.5 flex items-baseline gap-2 text-sm font-semibold text-slate-900">
       {label}
+      {optional && <span className="text-xs font-normal text-slate-500">Optional</span>}
     </label>
-    <div className={`flex h-12 items-center gap-3 rounded-xl border bg-white px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-slate-300 focus-within:border-emerald-700'}`}>
+    <div className={`flex h-[50px] items-center gap-3 rounded-xl border bg-white px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-slate-300 focus-within:border-emerald-700'}`}>
       <span aria-hidden="true" className="shrink-0 text-slate-500">{icon}</span>
       {children}
       {right}
@@ -257,33 +250,32 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#edf5f0] text-slate-950 lg:bg-[radial-gradient(ellipse_at_top_left,#cee7d8,#edf5f0_58%)] lg:px-8 lg:py-8">
-      <div className="mx-auto grid min-h-full w-full max-w-[1120px] lg:my-auto lg:min-h-0 lg:shrink-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[32px] lg:border lg:border-emerald-900/10 lg:bg-white lg:shadow-[0_24px_64px_-36px_rgba(12,56,39,0.45)]">
+    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-white text-slate-950">
+      <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="customer-auth-title"
-          className="relative isolate flex min-w-0 flex-col pr-[max(1rem,var(--safe-area-right))] pl-[max(1rem,var(--safe-area-left))] pb-[max(1.5rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-8 lg:py-5 xl:px-10"
+          className="flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"
         >
-          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[calc(9.5rem+var(--safe-area-top))] bg-gradient-to-br from-[#0f172a] via-[#102c28] to-[#14533c] lg:hidden" />
-          <header className="mx-auto flex min-h-11 w-full max-w-[448px] flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:max-w-none lg:border-b lg:border-emerald-900/10 lg:pb-4">
+          <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
             <div className="flex items-center gap-2.5">
               <Logo size={38} className="rounded-xl" />
-              <Wordmark className="text-white lg:text-slate-950" />
+              <Wordmark className="text-slate-950" />
             </div>
             {!isNative && (
               <button
                 type="button"
                 onClick={() => navigate({ name: 'landing' })}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 lg:border-emerald-800/20 lg:bg-white/70 lg:text-emerald-900 lg:hover:bg-white lg:focus-visible:outline-emerald-700"
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
               >
                 <ArrowLeft aria-hidden="true" size={16} /> Back to home
               </button>
             )}
           </header>
 
-          <div className="mx-auto my-4 w-full max-w-[448px] rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(15,61,45,0.32)] sm:p-8 lg:my-auto lg:max-w-[400px] lg:rounded-none lg:border-0 lg:px-0 lg:py-5 lg:shadow-none">
-            <div className="mb-4">
-              <h1 id="customer-auth-title" className="font-customer-display text-[clamp(2.2rem,5vw,3rem)] leading-[1.05] tracking-tight text-[#102c28]">
-                {enteringPhone ? 'Log in to LuckySeva' : signingUp ? 'Create your account' : 'Verify your number'}
+          <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center pt-9 sm:pt-12 lg:pb-8">
+            <div className="mb-6">
+              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight">
+                {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
                 {enteringPhone ? 'Log in with your mobile number.' : signingUp ? 'Add your details to start booking home services.' : (
@@ -293,7 +285,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
             </div>
 
             {signingUp && (
-              <div className="mb-3">
+              <div className="mb-4">
                 <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
                   <input
                     id="customer-name"
@@ -331,77 +323,67 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
             )}
 
             {signingUp && (
-              <details className="group mt-3 rounded-xl border border-emerald-900/15 bg-emerald-50/50">
-                <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-emerald-950 [&::-webkit-details-marker]:hidden ${focusRing}`}>
-                  <span className="flex-1">
-                    Email and location <span className="font-normal text-slate-600">(optional)</span>
-                    {email.length > 0 && !validEmail && (
-                      <span className="block text-xs font-medium text-red-700 group-open:hidden">Expand to correct your email address.</span>
-                    )}
-                  </span>
-                  <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180" />
-                </summary>
-                <div className="space-y-3 px-3 pb-3 pt-1">
-                  <Field id="customer-email" icon={<Mail size={17} />} label="Email address" errorText={email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}>
-                    <input
-                      id="customer-email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      aria-invalid={email.length > 0 && !validEmail}
-                      aria-describedby={email.length > 0 && !validEmail ? 'customer-email-error' : undefined}
-                      className={inputClass}
-                    />
-                  </Field>
+              <div className="mt-4 space-y-4">
+                <Field id="customer-email" icon={<Mail size={17} />} label="Email address" optional errorText={email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}>
+                  <input
+                    id="customer-email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={email.length > 0 && !validEmail}
+                    aria-describedby={email.length > 0 && !validEmail ? 'customer-email-error' : undefined}
+                    className={inputClass}
+                  />
+                </Field>
 
-                  <Field
+                <Field
+                  id="customer-location"
+                  icon={<MapPin size={17} />}
+                  label="Location"
+                  optional
+                  errorText={locError || undefined}
+                  right={
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setLocating(true);
+                        setLocError('');
+                        try {
+                          const loc = await fetchCurrentLocation();
+                          setLocation(loc.address);
+                        } catch (e) {
+                          setLocError(
+                            e instanceof Error
+                              ? e.message
+                              : 'Could not fetch your location. Please try again or type it manually.'
+                          );
+                        } finally {
+                          setLocating(false);
+                        }
+                      }}
+                      disabled={locating}
+                      className={`-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-50 disabled:opacity-60 ${focusRing}`}
+                      aria-label="Use my current location"
+                      title="Use my current location"
+                    >
+                      <LocateFixed size={18} aria-hidden="true" className={locating ? 'animate-spin motion-reduce:animate-none' : ''} />
+                    </button>
+                  }
+                >
+                  <input
                     id="customer-location"
-                    icon={<MapPin size={17} />}
-                    label="Location"
-                      errorText={locError || undefined}
-                    right={
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setLocating(true);
-                          setLocError('');
-                          try {
-                            const loc = await fetchCurrentLocation();
-                            setLocation(loc.address);
-                          } catch (e) {
-                            setLocError(
-                              e instanceof Error
-                                ? e.message
-                                : 'Could not fetch your location. Please try again or type it manually.'
-                            );
-                          } finally {
-                            setLocating(false);
-                          }
-                        }}
-                        disabled={locating}
-                        className={`-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-50 disabled:opacity-60 ${focusRing}`}
-                        aria-label="Use my current location"
-                        title="Use my current location"
-                      >
-                        <LocateFixed size={18} aria-hidden="true" className={locating ? 'animate-spin motion-reduce:animate-none' : ''} />
-                      </button>
-                    }
-                  >
-                    <input
-                      id="customer-location"
-                      type="text"
-                      placeholder="Enter your location"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      aria-describedby={locError ? 'customer-location-error' : undefined}
-                      className={inputClass}
-                    />
-                  </Field>
-                </div>
-              </details>
+                    type="text"
+                    placeholder="Enter your location"
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                    aria-describedby={locError ? 'customer-location-error' : undefined}
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
             )}
 
             {verifyingPhone && (
@@ -440,13 +422,13 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                 <PrimaryButton onClick={verifyOtp} disabled={code.length !== 6} loading={verifying}>
                   Verify and continue
                 </PrimaryButton>
+              ) : signingUp ? (
+                <PrimaryButton onClick={() => sendOtp(true)} disabled={!validPhone || !name.trim() || (email.length > 0 && !validEmail)} loading={sending}>
+                  Send verification code
+                </PrimaryButton>
               ) : (
-                <PrimaryButton
-                  onClick={() => sendOtp(signingUp)}
-                  disabled={!validPhone || (signingUp && (!name.trim() || (email.length > 0 && !validEmail)))}
-                  loading={sending}
-                >
-                  Send OTP
+                <PrimaryButton onClick={() => sendOtp(false)} disabled={!validPhone} loading={sending}>
+                  Send login code
                 </PrimaryButton>
               )}
             </div>
@@ -468,7 +450,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
               <>
                 <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
                   <LockKeyhole size={15} aria-hidden="true" className="shrink-0 text-emerald-800" />
-                  We’ll send a 6-digit code to this number.
+                  We’ll send you a one-time verification code.
                 </p>
                 <p className="mt-5 border-t border-slate-200 pt-2 text-center text-sm text-slate-600">
                   New to LuckySeva?{' '}
@@ -503,7 +485,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                     Log in
                   </button>
                 </p>
-                <p className="mt-1 border-t border-slate-200 pt-3 text-center text-xs leading-relaxed text-slate-600">
+                <p className="mt-2 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600">
                   By creating an account, you agree to our <strong>Terms</strong> and <strong>Privacy Policy</strong>.
                 </p>
               </>
@@ -511,32 +493,15 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
           </div>
         </section>
 
-        <aside className="hidden min-w-0 flex-col bg-[#102c28] text-white lg:flex">
-          <div className="relative isolate flex min-h-[320px] flex-1 items-end overflow-hidden px-8 pb-7 xl:px-10">
-            <img src={authHero} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102c28] via-[#102c28]/15 to-transparent" />
-            <div>
-              <p className="font-customer-display max-w-[12ch] text-[clamp(2.75rem,4.5vw,4rem)] leading-none tracking-tight">
-                Home services, at your doorstep.
-              </p>
-              <p className="mt-3 max-w-[32ch] text-sm leading-6 text-emerald-50">
-                Book cleaning, repairs and everyday help for your home in one place.
-              </p>
+        <aside className="hidden p-5 pl-0 lg:flex" aria-hidden="true">
+          <div className="relative isolate flex min-h-[640px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14">
+            <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10" />
+            <div className="max-w-md">
+              <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
+              <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
             </div>
           </div>
-          {enteringPhone && (
-            <div className="px-8 pb-5 xl:px-10">
-              <p className="mb-3 border-t border-white/20 pt-5 text-sm font-semibold text-emerald-50">More home services</p>
-              <ul className="grid grid-cols-3 gap-3">
-                {featuredServices.map(({ name, photo }) => (
-                  <li key={name} className="overflow-hidden rounded-xl border border-white/20 bg-white/10">
-                    <img src={photo} alt="" className="h-16 w-full object-cover" />
-                    <span className="block px-2 py-2 text-center text-xs font-semibold sm:text-sm">{name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </aside>
       </div>
     </div>
