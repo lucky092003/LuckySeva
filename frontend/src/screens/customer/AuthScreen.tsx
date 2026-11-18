@@ -272,8 +272,8 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
             )}
           </header>
 
-          <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center pt-9 sm:pt-12 lg:pb-8">
-            <div className="mb-6">
+          <div className={`mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[610px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
+            <div className={signingUp ? "mb-3" : "mb-6"}>
               <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight">
                 {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
@@ -284,107 +284,109 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
               </p>
             </div>
 
-            {signingUp && (
-              <div className="mb-4">
-                <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
+            <div className={signingUp ? "grid gap-3 sm:grid-cols-2" : "contents"}>
+              {signingUp && (
+                <>
+                  <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
+                    <input
+                      id="customer-name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Enter your full name"
+                      value={name}
+                      onBlur={() => setNameTouched(true)}
+                      onChange={(e) => setName(e.target.value)}
+                      aria-invalid={!name.trim() && nameTouched}
+                      aria-describedby={!name.trim() && nameTouched ? 'customer-name-error' : undefined}
+                      className={inputClass}
+                    />
+                  </Field>
+                </>
+              )}
+
+              {!verifyingPhone && (
+                <Field id="customer-phone" icon={<Phone size={17} />} label="Mobile number" errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}>
+                  <PhonePrefix />
                   <input
-                    id="customer-name"
-                    type="text"
-                    autoComplete="name"
-                    placeholder="Enter your full name"
-                    value={name}
-                    onBlur={() => setNameTouched(true)}
-                    onChange={(e) => setName(e.target.value)}
-                    aria-invalid={!name.trim() && nameTouched}
-                    aria-describedby={!name.trim() && nameTouched ? 'customer-name-error' : undefined}
+                    id="customer-phone"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    placeholder="10-digit mobile number"
+                    value={phone}
+                    onBlur={() => setPhoneTouched(true)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    aria-invalid={badPhone}
+                    aria-describedby={badPhone ? 'customer-phone-error' : undefined}
                     className={inputClass}
                   />
                 </Field>
-              </div>
-            )}
+              )}
 
-            {!verifyingPhone && (
-              <Field id="customer-phone" icon={<Phone size={17} />} label="Mobile number" errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}>
-                <PhonePrefix />
-                <input
-                  id="customer-phone"
-                  type="tel"
-                  inputMode="numeric"
-                  autoComplete="tel-national"
-                  placeholder="10-digit mobile number"
-                  value={phone}
-                  onBlur={() => setPhoneTouched(true)}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  aria-invalid={badPhone}
-                  aria-describedby={badPhone ? 'customer-phone-error' : undefined}
-                  className={inputClass}
-                />
-              </Field>
-            )}
+              {signingUp && (
+                <>
+                  <Field id="customer-email" icon={<Mail size={17} />} label="Email address" optional errorText={email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}>
+                    <input
+                      id="customer-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      aria-invalid={email.length > 0 && !validEmail}
+                      aria-describedby={email.length > 0 && !validEmail ? 'customer-email-error' : undefined}
+                      className={inputClass}
+                    />
+                  </Field>
 
-            {signingUp && (
-              <div className="mt-4 space-y-4">
-                <Field id="customer-email" icon={<Mail size={17} />} label="Email address" optional errorText={email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}>
-                  <input
-                    id="customer-email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    aria-invalid={email.length > 0 && !validEmail}
-                    aria-describedby={email.length > 0 && !validEmail ? 'customer-email-error' : undefined}
-                    className={inputClass}
-                  />
-                </Field>
-
-                <Field
-                  id="customer-location"
-                  icon={<MapPin size={17} />}
-                  label="Location"
-                  optional
-                  errorText={locError || undefined}
-                  right={
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setLocating(true);
-                        setLocError('');
-                        try {
-                          const loc = await fetchCurrentLocation();
-                          setLocation(loc.address);
-                        } catch (e) {
-                          setLocError(
-                            e instanceof Error
-                              ? e.message
-                              : 'Could not fetch your location. Please try again or type it manually.'
-                          );
-                        } finally {
-                          setLocating(false);
-                        }
-                      }}
-                      disabled={locating}
-                      className={`-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-50 disabled:opacity-60 ${focusRing}`}
-                      aria-label="Use my current location"
-                      title="Use my current location"
-                    >
-                      <LocateFixed size={18} aria-hidden="true" className={locating ? 'animate-spin motion-reduce:animate-none' : ''} />
-                    </button>
-                  }
-                >
-                  <input
+                  <Field
                     id="customer-location"
-                    type="text"
-                    placeholder="Enter your location"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    aria-describedby={locError ? 'customer-location-error' : undefined}
-                    className={inputClass}
-                  />
-                </Field>
-              </div>
-            )}
+                    icon={<MapPin size={17} />}
+                    label="Location"
+                    optional
+                    errorText={locError || undefined}
+                    right={
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          setLocating(true);
+                          setLocError('');
+                          try {
+                            const loc = await fetchCurrentLocation();
+                            setLocation(loc.address);
+                          } catch (e) {
+                            setLocError(
+                              e instanceof Error
+                                ? e.message
+                                : 'Could not fetch your location. Please try again or type it manually.'
+                            );
+                          } finally {
+                            setLocating(false);
+                          }
+                        }}
+                        disabled={locating}
+                        className={`-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-50 disabled:opacity-60 ${focusRing}`}
+                        aria-label="Use my current location"
+                        title="Use my current location"
+                      >
+                        <LocateFixed size={18} aria-hidden="true" className={locating ? 'animate-spin motion-reduce:animate-none' : ''} />
+                      </button>
+                    }
+                  >
+                    <input
+                      id="customer-location"
+                      type="text"
+                      placeholder="Enter your location"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      aria-describedby={locError ? 'customer-location-error' : undefined}
+                      className={inputClass}
+                    />
+                  </Field>
+                </>
+              )}
+            </div>
 
             {verifyingPhone && (
               <>
@@ -494,7 +496,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
         </section>
 
         <aside className="hidden p-5 pl-0 lg:flex" aria-hidden="true">
-          <div className="relative isolate flex min-h-[640px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14">
+          <div className={`relative isolate flex flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14 ${signingUp ? "min-h-0" : "min-h-[640px]"}`}>
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10" />
             <div className="max-w-md">
