@@ -43,8 +43,18 @@ jobs:
             echo "::error::RENDER_DEPLOY_HOOK_URL is not set."
             exit 1
           fi
-          curl --silent --fail --max-time 30 --output /dev/null \
-            --request POST --url-query "ref=$DEPLOY_SHA" "$HOOK_URL"
+          # Report the HTTP status without printing the secret hook URL.
+          status="$(curl --silent --show-error --max-time 30 --output /dev/null \
+            --write-out '%{http_code}' --request POST \
+            --url-query "ref=$DEPLOY_SHA" "$HOOK_URL")" || {
+            echo "::error::Render deploy hook request failed (network or timeout)."
+            exit 1
+          }
+          echo "Render deploy hook HTTP status: $status"
+          if [[ ! "$status" =~ ^2[0-9][0-9]$ ]]; then
+            echo "::error::Render rejected the deploy hook request (HTTP $status). Check Render Events, deploy quota, hook validity, and ref."
+            exit 1
+          fi
 
       - name: Verify the deployed commit and database access
         if: steps.master.outputs.current == 'true'
