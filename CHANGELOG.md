@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-11-18
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-18
+
+### Changed
+- Redesigned the customer authentication screen for a cleaner, responsive sign-in experience while preserving the existing authentication flow.
+- Added shared native login branding and updated the provider authentication screen to keep customer and provider mobile experiences visually consistent.
+- Refined provider landing styling and updated `docs/UI_THEME.md` to document the shared design direction.
 
 ## 2026-11-17
 
