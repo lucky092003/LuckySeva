@@ -329,12 +329,14 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             <Field
               icon={<Mail size={19} />}
               label="Email Address"
-              hideLabel
+              id="provider-email"
+              optional
               compact
               error={form.email.length > 0 && !validEmail}
               errorText={form.email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}
             >
               <input
+                id="provider-email"
                 type="email"
                 inputMode="email"
                 placeholder="Email Address"
@@ -384,10 +386,12 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             <Field
               icon={<Briefcase size={19} />}
               label="Years of Experience"
-              hideLabel
+              id="provider-experience"
+              optional
               compact
             >
               <input
+                id="provider-experience"
                 type="text"
                 inputMode="numeric"
                 placeholder="Years of Experience"
@@ -400,7 +404,8 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             <Field
               icon={<MapPin size={19} />}
               label="Service Area"
-              hideLabel
+              id="provider-service-area"
+              optional
               compact
               errorText={locError || undefined}
               right={
@@ -417,6 +422,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
               }
             >
               <input
+                id="provider-service-area"
                 type="text"
                 placeholder="Enter or Select Service Area"
                 value={form.serviceArea}
@@ -618,6 +624,8 @@ const PrimaryButton = ({
 );
 
 const Field = ({
+  id,
+  optional,
   icon,
   label,
   children,
@@ -627,6 +635,8 @@ const Field = ({
   compact,
   right,
 }: {
+  id?: string;
+  optional?: boolean;
   icon: React.ReactNode;
   label: string;
   children: React.ReactNode;
@@ -639,7 +649,10 @@ const Field = ({
   <div>
     {!hideLabel && (
       <div className="mb-1.5 flex items-center justify-between">
-        <label className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">{label}</label>
+        <label htmlFor={id} className="flex items-baseline gap-2 text-[13px] font-semibold text-gray-700 dark:text-gray-200">
+          {label}
+          {optional && <span className="text-xs font-medium text-orange-800 dark:text-orange-300">Optional</span>}
+        </label>
       </div>
     )}
     <div
