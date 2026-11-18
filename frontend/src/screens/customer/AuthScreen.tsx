@@ -78,8 +78,8 @@ const Field = ({
       {label}
       {optional && <span className="text-xs font-normal text-slate-500">Optional</span>}
     </label>
-    <div className={`flex h-[50px] items-center gap-3 rounded-xl border bg-white px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-slate-300 focus-within:border-emerald-700'}`}>
-      <span aria-hidden="true" className="shrink-0 text-slate-500">{icon}</span>
+    <div className={`flex h-[50px] items-center gap-3 rounded-xl border bg-white px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-emerald-900/20 focus-within:border-emerald-700'}`}>
+      <span aria-hidden="true" className="shrink-0 text-emerald-700">{icon}</span>
       {children}
       {right}
     </div>
@@ -250,7 +250,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-white text-slate-950">
+    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#f4faf6] bg-linear-to-br from-emerald-50 via-white to-[#fff7ed] text-slate-950">
       <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="customer-auth-title"
@@ -274,7 +274,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
 
           <div className={`mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
             <div className={signingUp ? "mb-3" : "mb-6"}>
-              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight">
+              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28]">
                 {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
@@ -498,7 +498,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
         <aside className="hidden p-5 pl-0 lg:flex" aria-hidden="true">
           <div className={`relative isolate flex flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14 ${signingUp ? "min-h-0" : "min-h-[640px]"}`}>
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#092923] via-[#102c28]/70 to-slate-950/10" />
             <div className="max-w-md">
               <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
               <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
