@@ -118,22 +118,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(grep '^versionName' ../android/version.properties | cut -d= -f2)
-          TAG="v$VERSION"
+          TAG="v${VERSION}-$(git rev-parse --short=12 HEAD)"
           SHA="$(git rev-parse HEAD)"
-          set -o pipefail
-          TAG_SHA="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" |
-            awk 'NR==1 { sha=$1 } /\^\{\}$/ { sha=$1 } END { print sha }')"
-          if [ -n "$TAG_SHA" ] && [ "$TAG_SHA" != "$SHA" ]; then
-            echo "::notice::$TAG already identifies a different commit. Bump versionName and versionCode to publish a new release. APKs are available as workflow artifacts."
-            exit 0
-          fi
-
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" LuckySeva-*.apk --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" LuckySeva-*.apk \
               --repo "$GITHUB_REPOSITORY" --target "$SHA" \
-              --title "LuckySeva $TAG" \
+              --title "LuckySeva v$VERSION ($TAG)" \
               --notes "Signed Android APKs (customer + partner) built from $SHA." \
               --latest
           fi
