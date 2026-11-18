@@ -17,6 +17,15 @@ import { registerPush } from '@/services/push';
 import { fetchCurrentLocation } from '@/services/location';
 import { isNative } from '@/utils/native';
 import cleaningPhoto from '@/assets/services/cleaning.jpg';
+import acRepairPhoto from '@/assets/services/ac-repair.jpg';
+import plumbingPhoto from '@/assets/services/plumber.jpg';
+import electricalPhoto from '@/assets/services/electrician.jpg';
+
+const featuredServices = [
+  { name: 'AC repair', photo: acRepairPhoto },
+  { name: 'Plumbing', photo: plumbingPhoto },
+  { name: 'Electrical', photo: electricalPhoto },
+];
 
 const phoneRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -43,7 +52,7 @@ const PrimaryButton = ({
     onClick={onClick}
     disabled={disabled || loading}
     aria-busy={loading}
-    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition-colors enabled:hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 ${focusRing}`}
+    className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition-colors enabled:hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-emerald-100 disabled:text-emerald-900/70 ${focusRing}`}
   >
     {loading ? (
       <>
@@ -250,14 +259,14 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf5f0] text-slate-950 lg:bg-gradient-to-br lg:from-[#e4f1e9] lg:via-[#f3f8f5] lg:to-[#e8f1eb]">
-      <div className="mx-auto grid min-h-full max-w-[1360px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="scheme-light flex min-h-0 flex-1 flex-col overflow-y-auto bg-[#edf5f0] text-slate-950 lg:bg-[radial-gradient(ellipse_at_top_left,#cee7d8,#edf5f0_58%)] lg:px-8 lg:py-8">
+      <div className="mx-auto grid min-h-full w-full max-w-[1120px] lg:my-auto lg:min-h-0 lg:shrink-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[32px] lg:border lg:border-emerald-900/10 lg:bg-white lg:shadow-[0_24px_64px_-36px_rgba(12,56,39,0.45)]">
         <section
           aria-labelledby="customer-auth-title"
-          className="relative isolate flex min-w-0 flex-col pr-[max(1rem,var(--safe-area-right))] pl-[max(1rem,var(--safe-area-left))] pb-[max(1.5rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7"
+          className="relative isolate flex min-w-0 flex-col pr-[max(1rem,var(--safe-area-right))] pl-[max(1rem,var(--safe-area-left))] pb-[max(1.5rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-8 lg:py-7 xl:px-10"
         >
           <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[calc(9.5rem+var(--safe-area-top))] bg-gradient-to-br from-[#0f172a] via-[#102c28] to-[#14533c] lg:hidden" />
-          <header className="mx-auto flex min-h-11 w-full max-w-[448px] flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:max-w-none">
+          <header className="mx-auto flex min-h-11 w-full max-w-[448px] flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:max-w-none lg:border-b lg:border-emerald-900/10 lg:pb-5">
             <div className="flex items-center gap-2.5">
               <Logo size={38} className="rounded-xl" />
               <Wordmark className="text-white lg:text-slate-950" />
@@ -273,7 +282,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
             )}
           </header>
 
-          <div className="mx-auto my-5 w-full max-w-[448px] rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(15,61,45,0.32)] sm:p-8 lg:my-auto lg:p-9">
+          <div className="mx-auto my-5 w-full max-w-[448px] rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(15,61,45,0.32)] sm:p-8 lg:my-auto lg:max-w-[400px] lg:rounded-none lg:border-0 lg:px-0 lg:py-7 lg:shadow-none">
             <div className="mb-6">
               <h1 id="customer-auth-title" className="font-customer-display text-[clamp(2.2rem,5vw,3rem)] leading-[1.05] tracking-tight text-[#102c28]">
                 {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
@@ -449,7 +458,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
               </div>
             ) : enteringPhone ? (
               <>
-                <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-950">
+                <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
                   <LockKeyhole size={15} aria-hidden="true" className="shrink-0 text-emerald-800" />
                   We’ll send you a one-time verification code.
                 </p>
@@ -494,14 +503,29 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
           </div>
         </section>
 
-        <aside className="hidden py-5 pr-5 lg:flex" aria-hidden="true">
-          <div className="relative isolate flex min-h-[560px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14">
+        <aside className="hidden min-w-0 flex-col bg-[#102c28] text-white lg:flex">
+          <div className="relative isolate flex min-h-[360px] flex-1 items-end overflow-hidden px-8 pb-7 xl:px-10">
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#071c19] via-[#0b2722]/75 to-slate-950/10" />
-            <div className="max-w-md">
-              <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
-              <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102c28] via-[#102c28]/45 to-transparent" />
+            <div>
+              <p className="font-customer-display max-w-[12ch] text-[clamp(2.75rem,4.5vw,4rem)] leading-none tracking-tight">
+                Home services, at your doorstep.
+              </p>
+              <p className="mt-3 max-w-[32ch] text-sm leading-6 text-emerald-50">
+                Book cleaning, repairs and everyday help for your home in one place.
+              </p>
             </div>
+          </div>
+          <div className="px-8 pb-8 xl:px-10">
+            <p className="mb-3 border-t border-white/20 pt-5 text-sm font-semibold text-emerald-50">More home services</p>
+            <ul className="grid grid-cols-3 gap-3">
+              {featuredServices.map(({ name, photo }) => (
+                <li key={name} className="overflow-hidden rounded-xl border border-white/20 bg-white/10">
+                  <img src={photo} alt="" className="aspect-[3/2] w-full object-cover" />
+                  <span className="block px-2 py-2 text-center text-xs font-semibold sm:text-sm">{name}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </aside>
       </div>
