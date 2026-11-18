@@ -222,16 +222,17 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
     }
   };
 
+  const nativeLogin = isNative && step === 'phone';
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-[#fff7ed] bg-[radial-gradient(ellipse_at_bottom_left,#fed7aa,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
       <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-2">
         <section className="flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7">
-          <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 lg:max-w-none">
+          <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center gap-2 lg:max-w-none ${nativeLogin ? 'min-h-32 justify-center rounded-3xl bg-linear-to-br from-emerald-950 to-emerald-800 px-4 py-5' : 'justify-between'}`}>
             <div className="flex items-center gap-2.5">
-              <Logo size={38} />
-              <Wordmark className="text-slate-950 dark:text-white" />
+              <Logo size={nativeLogin ? 64 : 38} />
+              <Wordmark className={nativeLogin ? "text-white" : "text-slate-950 dark:text-white"} />
             </div>
             {!isNative && (
               <button
@@ -243,7 +244,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
               </button>
             )}
           </header>
-          <div className="mx-auto my-auto w-full max-w-[420px] py-4">
+          <div className={`mx-auto w-full max-w-[420px] py-4 ${nativeLogin ? '' : 'my-auto'}`}>
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-7">
@@ -611,7 +612,7 @@ const PrimaryButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled || loading}
-    className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-orange-700 text-[15px] font-semibold text-white enabled:hover:bg-orange-800 transition-all duration-200 focus-visible:ring-4 focus-visible:ring-orange-600/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
+    className={`flex h-[54px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-all duration-200 focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${isNative ? 'bg-emerald-700 enabled:hover:bg-emerald-800 focus-visible:ring-emerald-600/35' : 'bg-orange-700 enabled:hover:bg-orange-800 focus-visible:ring-orange-600/35'}`}
   >
     {loading ? (
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
