@@ -3,10 +3,6 @@ import {
   Phone,
   ArrowRight,
   ArrowLeft,
-  Shield,
-  Zap,
-  Users,
-  Heart,
   User,
   Mail,
   MapPin,
@@ -15,7 +11,7 @@ import {
   Wrench,
   Briefcase,
 } from 'lucide-react';
-import { Logo } from '@/components/Logo';
+import { Logo, Wordmark } from '@/components/Logo';
 import { DevOtpHint } from '@/components/DevOtpHint';
 import { useApp } from '@/context/app-context';
 import { CUSTOMER_SITE_URL } from '@/config/site-links';
@@ -23,12 +19,11 @@ import { api, isSignupRequired, otpErrorMessage, setApiToken } from '@/services/
 import { registerPush } from '@/services/push';
 import { fetchCurrentLocation, areaFrom } from '@/services/location';
 import { isNative } from '@/utils/native';
+import partnerPhoto from '@/assets/services/ac-repair.jpg';
 
 // Auth accent, kept on the same emerald ramp the rest of the app uses
 // (Tailwind emerald-500/600) so signing in does not read as a different product.
 const GREEN = '#10B981'; // emerald-500
-const GREEN_MID = '#34D399'; // emerald-400
-const GREEN_LIGHT = '#6EE7B7'; // emerald-300
 const GREEN_SOFT = 'rgba(16, 185, 129, 0.10)';
 const phoneRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -230,149 +225,29 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-y-auto no-scrollbar bg-[#0C0C0F] md:min-h-full md:flex-row">
-      {!isNative && (
-        <button
-          type="button"
-          onClick={() => navigate({ name: 'provider-landing' })}
-          className="absolute left-4 top-4 z-20 flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[11px] font-semibold text-white/80 backdrop-blur-md transition hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-        >
-          <ArrowLeft size={13} /> Back to partner home
-        </button>
-      )}
-      {/* Dark header (mobile) / Branding panel (desktop) */}
-      <div className="relative flex flex-col items-center px-6 pb-14 pt-10 md:w-[44%] md:min-w-[420px] md:justify-center md:pb-0 md:pt-0">
-        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div
-            className="absolute -left-20 -top-20 h-64 w-64 rounded-full blur-3xl"
-            style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.5) 0%, rgba(16,185,129,0) 70%)' }}
-          />
-          <div
-            className="absolute -right-16 top-2 h-72 w-72 rounded-full blur-3xl"
-            style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.35) 0%, rgba(52,211,153,0) 70%)' }}
-          />
-          <div
-            className="absolute bottom-0 left-1/2 h-44 w-96 -translate-x-1/2 blur-2xl"
-            style={{ background: 'radial-gradient(55% 65% at 50% 100%, rgba(16,185,129,0.45) 0%, rgba(16,185,129,0) 100%)' }}
-          />
-          <svg className="absolute inset-x-0 bottom-0" width="100%" height="90" viewBox="0 0 375 90" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="provider-auth-glow-wave" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#34D399" stopOpacity="0.65" />
-                <stop offset="1" stopColor="#10B981" stopOpacity="0.04" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 64 C 70 40, 150 78, 230 58 C 300 41, 350 62, 375 46 L 375 90 L 0 90 Z"
-              fill="url(#provider-auth-glow-wave)"
-            />
-          </svg>
-        </div>
-
-        {/* Mobile logo */}
-        <div
-          className="relative rounded-full ring-4 ring-white md:hidden"
-          style={{ boxShadow: '0 16px 34px -12px rgba(0, 0, 0, 0.65)' }}
-        >
-          <Logo size={96} className="rounded-full" />
-        </div>
-
-        {/* Desktop-only luxury brand panel */}
-        <div className="relative z-10 hidden w-full max-w-[540px] md:mt-4 md:block md:mx-auto md:self-center">
-          {/* Logo row */}
-          <div className="flex items-center gap-3.5">
-            <div
-              className="rounded-full ring-4 ring-white/10"
-              style={{ boxShadow: '0 18px 40px -14px rgba(16,185,129, 0.55)' }}
-            >
-              <Logo size={64} className="rounded-full" />
+    <div className="min-h-0 flex-1 overflow-y-auto bg-[#fff7ed] bg-[radial-gradient(ellipse_at_bottom_left,#fed7aa,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
+      <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-2">
+        <section className="flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7">
+          <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 lg:max-w-none">
+            <div className="flex items-center gap-2.5">
+              <Logo size={38} />
+              <Wordmark className="text-slate-950 dark:text-white" />
             </div>
-            <p className="text-[24px] font-extrabold tracking-tight text-white">
-              Lucky
-              <span
-                className="bg-clip-text text-transparent"
-                style={{ backgroundImage: 'linear-gradient(120deg, #6EE7B7 0%, #34D399 60%, #10B981 100%)' }}
+            {!isNative && (
+              <button
+                type="button"
+                onClick={() => navigate({ name: 'provider-landing' })}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-orange-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700 dark:text-orange-300"
               >
-                Seva
-              </span>
-              <span className="ml-2 align-middle text-[10px] font-bold tracking-widest text-white/40">
-                PARTNER
-              </span>
-            </p>
-          </div>
-
-          {/* Eyebrow pill */}
-          <span
-            className="mt-10 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[12px] font-semibold tracking-wide text-white/85"
-            style={{
-              background: 'rgba(255, 255, 255, 0.05)',
-              border: '1px solid rgba(52,211,153, 0.25)',
-              backdropFilter: 'blur(8px)',
-            }}
-          >
-            <span
-              className="h-2 w-2 rounded-full bg-emerald-400"
-              style={{ boxShadow: '0 0 12px rgba(52,211,153, 0.95)' }}
-            />
-            India's Trusted Partner Network
-          </span>
-
-          {/* Headline */}
-          <h2 className="mt-6 text-[40px] font-extrabold leading-[1.1] tracking-tight text-white">
-            Grow your business
-            <br />
-            <span
-              className="bg-clip-text text-transparent"
-              style={{ backgroundImage: 'linear-gradient(100deg, #6EE7B7 0%, #34D399 55%, #10B981 100%)' }}
-            >
-              with LuckySeva.
-            </span>
-          </h2>
-          <p className="mt-5 max-w-[430px] text-[15px] leading-relaxed text-white/55">
-            Get more jobs, set your own schedule and get paid on time — verified professionals
-            preferred by homeowners across India.
-          </p>
-
-          {/* Quote strip */}
-          <p className="mt-9 flex items-center gap-2 text-[12px] font-medium tracking-wide text-white/35">
-            <Shield size={13} style={{ color: GREEN_MID }} />
-            Join thousands of professionals earning with LuckySeva
-          </p>
-        </div>
-      </div>
-
-      {/* White sheet (mobile) / Form column (desktop) */}
-      <div className="relative flex w-full flex-1 flex-col rounded-t-[28px] bg-white dark:bg-gray-950 pb-8 pt-8 shadow-[0_-12px_32px_rgba(0,0,0,0.18)] md:rounded-none md:shadow-none">
-        <div className="relative mx-auto flex w-full max-w-md flex-1 flex-col px-6 md:justify-center md:py-10">
-
+                <ArrowLeft size={16} aria-hidden="true" /> Back to partner home
+              </button>
+            )}
+          </header>
+          <div className="mx-auto my-auto w-full max-w-[420px] py-4">
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
-          {/* Subtle professional waves (bottom decoration) */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-8 -mx-6">
-            <svg width="100%" height="76" viewBox="0 0 375 76" fill="none" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="provider-login-wave-back" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#10B981" stopOpacity="0.04" />
-                  <stop offset="1" stopColor="#34D399" stopOpacity="0.08" />
-                </linearGradient>
-                <linearGradient id="provider-login-wave-front" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#F3F4F6" stopOpacity="0.92" />
-                  <stop offset="1" stopColor="#E9EBEE" stopOpacity="0.98" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0 30 C 58 8, 126 46, 194 36 C 266 25, 322 42, 375 18 L 375 76 L 0 76 Z"
-                fill="url(#provider-login-wave-back)"
-              />
-              <path
-                d="M0 52 C 54 34, 120 68, 198 58 C 274 48, 330 66, 375 48 L 375 76 L 0 76 Z"
-                fill="url(#provider-login-wave-front)"
-              />
-            </svg>
-          </div>
-
           <div className="mb-7">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">Welcome Back</h1>
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">Log in as a partner</h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
               Sign in to manage your jobs and earnings
             </p>
@@ -424,57 +299,15 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             </button>
           </p>
 
-          <div className="mt-8 flex-1" />
-
-          <div className="relative">
-            <TrustFooter />
-          </div>
         </div>
       ) : step === 'signup' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
-          {/* Subtle professional waves (bottom decoration) */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-8 -mx-6">
-            <svg width="100%" height="76" viewBox="0 0 375 76" fill="none" preserveAspectRatio="none">
-              <defs>
-                <linearGradient id="provider-signup-wave-back" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#10B981" stopOpacity="0.04" />
-                  <stop offset="1" stopColor="#34D399" stopOpacity="0.08" />
-                </linearGradient>
-                <linearGradient id="provider-signup-wave-front" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#F3F4F6" stopOpacity="0.92" />
-                  <stop offset="1" stopColor="#E9EBEE" stopOpacity="0.98" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M0 30 C 58 8, 126 46, 194 36 C 266 25, 322 42, 375 18 L 375 76 L 0 76 Z"
-                fill="url(#provider-signup-wave-back)"
-              />
-              <path
-                d="M0 52 C 54 34, 120 68, 198 58 C 274 48, 330 66, 375 48 L 375 76 L 0 76 Z"
-                fill="url(#provider-signup-wave-front)"
-              />
-            </svg>
-          </div>
-
           <div className="mb-5">
-            <h1 className="text-center text-[24px] font-extrabold leading-tight tracking-tight text-gray-800 dark:text-gray-100">
-              Become a{' '}
-              <span
-                className="bg-clip-text text-transparent"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(180deg, #34D399 0%, #10B981 55%, #059669 100%)',
-                }}
-              >
-                Partner
-              </span>
-            </h1>
-            <p className="mt-1 text-center text-[14px] text-gray-400 dark:text-gray-500">
-              Register to start earning with LuckySeva
-            </p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">Create your partner account</h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Register to start earning with LuckySeva.</p>
           </div>
 
-          <div className="relative space-y-3">
+          <div className="relative space-y-2">
             <Field
               icon={<User size={19} />}
               label="Full Name"
@@ -628,9 +461,8 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             </button>
           </p>
 
-          <div className="mt-4 flex-1" />
 
-          <p className="relative text-center text-xs leading-relaxed text-gray-400 dark:text-gray-500">
+          <p className="relative text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300">
             By creating an account, you agree to our{' '}
             <span className="font-semibold text-gray-600 dark:text-gray-300">Terms</span> &{' '}
             <span className="font-semibold text-gray-600 dark:text-gray-300">Privacy Policy</span>
@@ -741,6 +573,18 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             </a>
           </p>
         )}
+        </section>
+
+        <aside className="hidden p-5 pl-0 lg:flex">
+          <div className="relative isolate flex min-h-[420px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-950 p-10">
+            <img src={partnerPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-orange-400/20" />
+            <div className="max-w-md text-white">
+              <p className="text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">Grow your business with LuckySeva.</p>
+              <p className="mt-3 text-base leading-7 text-orange-50">Manage service requests and bookings in one place.</p>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -761,11 +605,7 @@ const PrimaryButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled || loading}
-    className="flex h-[54px] w-full items-center justify-center gap-2 rounded-[18px] text-[15px] font-semibold text-white transition-all duration-200 focus-visible:ring-4 focus-visible:ring-emerald-500/20 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
-    style={{
-      background: disabled || loading ? GREEN_LIGHT : 'linear-gradient(180deg, #34D399 0%, #10B981 100%)',
-      boxShadow: disabled || loading ? 'none' : '0 12px 24px -8px rgba(16,185,129, 0.55)',
-    }}
+    className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-orange-700 text-[15px] font-semibold text-white enabled:hover:bg-orange-800 transition-all duration-200 focus-visible:ring-4 focus-visible:ring-orange-600/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40"
   >
     {loading ? (
       <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
@@ -803,7 +643,7 @@ const Field = ({
       </div>
     )}
     <div
-      className={`flex items-center gap-3 rounded-[16px] border bg-[#FAFAFA] dark:bg-gray-900 px-4 transition-all duration-200 focus-within:bg-white dark:focus-within:bg-gray-900 focus-within:ring-4 focus-within:ring-emerald-500/10 ${
+      className={`flex items-center gap-3 rounded-[16px] border bg-white/90 dark:bg-gray-900 px-4 transition-all duration-200 focus-within:bg-white dark:focus-within:bg-gray-900 focus-within:ring-4 focus-within:ring-emerald-500/10 ${
         compact ? 'h-12' : 'h-[54px]'
       } ${error ? 'border-red-400 dark:border-red-500/60' : 'border-gray-200 dark:border-gray-700 focus-within:border-emerald-500'}`}
     >
@@ -812,30 +652,6 @@ const Field = ({
       {right}
     </div>
     {errorText && <p className="mt-1.5 text-xs font-medium text-red-500">{errorText}</p>}
-  </div>
-);
-
-const TrustFooter = () => (
-  <div
-    className="mt-1 flex items-start justify-between gap-1.5 rounded-[18px] border border-GREEN-100 px-2 py-3.5"
-    style={{ background: 'linear-gradient(180deg, #F0FDF8 0%, #F7FDFA 100%)' }}
-  >
-    {[
-      { Icon: Shield, label: 'Verified Jobs' },
-      { Icon: Zap, label: 'Fast Payouts' },
-      { Icon: Users, label: 'More Requests' },
-      { Icon: Heart, label: 'Your Schedule' },
-    ].map(({ Icon, label }) => (
-      <div key={label} className="flex min-h-[44px] flex-1 flex-col items-center gap-1.5 px-1 text-center">
-        <span
-          className="flex h-8 w-8 items-center justify-center rounded-full"
-          style={{ background: '#D1FAE5' }}
-        >
-          <Icon size={15} strokeWidth={2.2} style={{ color: GREEN }} />
-        </span>
-        <span className="text-[9px] font-semibold leading-tight text-gray-600 dark:text-gray-300">{label}</span>
-      </div>
-    ))}
   </div>
 );
 
