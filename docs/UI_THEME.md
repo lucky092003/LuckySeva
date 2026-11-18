@@ -2,12 +2,14 @@
 
 Use this guide when adding or redesigning a screen. The [product requirements](PRODUCT/PRD.md#61-design-system) describe the brand palette. The styles and components below show how it is applied.
 
+Use emerald for primary actions and active navigation across Customer, Partner and Admin. Use neutral light surfaces and dark slate where appropriate. The LuckySeva wordmark keeps orange for “Seva”. Status colors retain their meaning.
+
 ## Role and surface
 
 | Surface | Existing convention | Start here |
 |---|---|---|
 | Customer landing and signed-in app | The public landing uses an Instrument Serif headline and emerald actions. The public sites share dark slate heroes and footers, neutral sections and service photos. Signed-in customer screens use emerald and neutral surfaces. | [Customer landing](../frontend/src/screens/customer/LandingScreen.tsx), [customer theme](../frontend/src/context/ThemeContext.tsx) |
-| Partner landing and signed-in app | The public landing uses Space Grotesk headings and orange actions. Its slate hero, light content and dark footer hold their colors when the app shell has a saved dark preference. Match partner auth and dashboard styling on those screens. | [Partner landing](../frontend/src/screens/provider/ProviderLandingScreen.tsx), [partner auth](../frontend/src/screens/provider/ProviderAuthScreen.tsx) |
+| Partner landing and signed-in app | The public landing uses Space Grotesk headings and emerald actions. Its slate hero, light content and dark footer hold their colors when the app shell has a saved dark preference. Match partner auth and dashboard styling on those screens. | [Partner landing](../frontend/src/screens/provider/ProviderLandingScreen.tsx), [partner auth](../frontend/src/screens/provider/ProviderAuthScreen.tsx) |
 | Admin dashboard | Use the existing admin surface, text, border and navigation variables under `--admin-*`. | [Admin theme](../frontend/src/context/AdminThemeContext.tsx), [global CSS](../frontend/src/index.css) |
 
 ## Components and states
