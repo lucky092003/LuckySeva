@@ -13,6 +13,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-18
 
 ### Changed
+- **Automatic Android APK releases:** successful `master` CI runs now publish signed customer and provider APKs under unique app-version-plus-commit release tags, avoiding skips when `versionName` is unchanged. Without signing, debug APKs remain workflow artifacts.
+
+### Changed
 - Redesigned the customer authentication screen for a cleaner, responsive sign-in experience while preserving the existing authentication flow.
 - Added shared native login branding and updated the provider authentication screen to keep customer and provider mobile experiences visually consistent.
 - Refined provider landing styling and updated `docs/UI_THEME.md` to document the shared design direction.
