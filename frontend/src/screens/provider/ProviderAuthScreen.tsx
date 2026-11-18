@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   Phone,
+  Shield,
+  Zap,
+  Users,
+  Heart,
   ArrowRight,
   ArrowLeft,
   User,
@@ -227,12 +231,46 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto bg-[#f0fdf4] bg-[radial-gradient(ellipse_at_bottom_left,#a7f3d0,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
-      <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-2">
-        <section className="flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7">
-          <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center gap-2 lg:max-w-none ${nativeLogin ? 'min-h-32 justify-center rounded-3xl bg-linear-to-br from-emerald-950 to-emerald-800 px-4 py-5' : 'justify-between'}`}>
+      <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
+        <section className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : "flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7"}>
+          {nativeLogin ? (
+            <header className="relative flex shrink-0 flex-col items-center bg-[#0c0c0f] px-6 pb-16 pt-[max(3rem,var(--safe-area-top))]">
+              <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div
+                  className="absolute -left-20 -top-20 h-64 w-64 rounded-full blur-3xl"
+                  style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.5) 0%, rgba(16,185,129,0) 70%)' }}
+                />
+                <div
+                  className="absolute -right-16 top-2 h-72 w-72 rounded-full blur-3xl"
+                  style={{ background: 'radial-gradient(circle, rgba(52,211,153,0.35) 0%, rgba(52,211,153,0) 70%)' }}
+                />
+                <div
+                  className="absolute bottom-0 left-1/2 h-44 w-96 -translate-x-1/2 blur-2xl"
+                  style={{ background: 'radial-gradient(55% 65% at 50% 100%, rgba(16,185,129,0.45) 0%, rgba(16,185,129,0) 100%)' }}
+                />
+                <svg className="absolute inset-x-0 bottom-0" width="100%" height="90" viewBox="0 0 375 90" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="provider-auth-glow-wave" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stopColor="#34D399" stopOpacity="0.65" />
+                      <stop offset="1" stopColor="#10B981" stopOpacity="0.04" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M0 64 C 70 40, 150 78, 230 58 C 300 41, 350 62, 375 46 L 375 90 L 0 90 Z"
+                    fill="url(#provider-auth-glow-wave)"
+                  />
+                </svg>
+              </div>
+
+              <div className="relative rounded-full ring-8 ring-emerald-900/60">
+                <Logo size={80} className="rounded-full" />
+              </div>
+            </header>
+          ) : (
+            <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 lg:max-w-none">
             <div className="flex items-center gap-2.5">
-              <Logo size={nativeLogin ? 64 : 38} />
-              <Wordmark className={nativeLogin ? "text-white" : "text-slate-950 dark:text-white"} />
+              <Logo size={38} />
+              <Wordmark className="text-slate-950 dark:text-white" />
             </div>
             {!isNative && (
               <button
@@ -243,14 +281,15 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
                 <ArrowLeft size={16} aria-hidden="true" /> Back to partner home
               </button>
             )}
-          </header>
-          <div className={`mx-auto w-full max-w-[420px] py-4 ${nativeLogin ? '' : 'my-auto'}`}>
+            </header>
+          )}
+          <div className={nativeLogin ? 'mx-auto flex w-full flex-1 flex-col rounded-t-[30px] bg-white px-6 pt-8 pb-[max(1.75rem,var(--safe-area-bottom))] dark:bg-slate-950' : 'mx-auto my-auto w-full max-w-[420px] py-4'}>
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-7">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">Log in as a partner</h1>
+            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">{nativeLogin ? 'Welcome Back' : 'Log in as a partner'}</h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
-              Sign in to manage your jobs and earnings
+              {nativeLogin ? 'Everything you need, right at your fingertips' : 'Sign in to manage your jobs and earnings'}
             </p>
           </div>
 
@@ -300,6 +339,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
             </button>
           </p>
 
+          {nativeLogin && <div className="mt-auto pt-8"><TrustFooter /></div>}
         </div>
       ) : step === 'signup' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
@@ -582,7 +622,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
         )}
         </section>
 
-        <aside className="hidden p-5 pl-0 lg:flex">
+        <aside className={nativeLogin ? "hidden" : "hidden p-5 pl-0 lg:flex"}>
           <div className="relative isolate flex min-h-[420px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-950 p-10">
             <img src={partnerPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-emerald-400/20" />
@@ -666,6 +706,29 @@ const Field = ({
       {right}
     </div>
     {errorText && <p className="mt-1.5 text-xs font-medium text-red-500">{errorText}</p>}
+  </div>
+);
+
+const TrustFooter = () => (
+  <div
+    className="mt-1 flex items-start justify-between gap-1.5 rounded-[18px] bg-emerald-50 dark:bg-emerald-950 border border-emerald-100 dark:border-emerald-900 px-2 py-3.5"
+  >
+    {[
+      { Icon: Shield, label: 'Trusted Services' },
+      { Icon: Zap, label: 'Fast & Easy' },
+      { Icon: Users, label: 'For Everyone' },
+      { Icon: Heart, label: 'Growth Partner' },
+    ].map(({ Icon, label }) => (
+      <div key={label} className="flex min-h-[44px] flex-1 flex-col items-center gap-1.5 px-1 text-center">
+        <span
+          className="flex h-8 w-8 items-center justify-center rounded-full"
+          style={{ background: '#D1FAE5' }}
+        >
+          <Icon size={15} strokeWidth={2.2} style={{ color: GREEN }} />
+        </span>
+        <span className="text-[9px] font-semibold leading-tight text-gray-600 dark:text-gray-300">{label}</span>
+      </div>
+    ))}
   </div>
 );
 
