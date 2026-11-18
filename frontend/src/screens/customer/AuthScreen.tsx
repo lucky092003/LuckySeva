@@ -10,6 +10,7 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
+import { NativeLoginFooter, NativeLoginHeader, nativeLoginPanel } from '@/components/NativeLoginBranding';
 import { DevOtpHint } from '@/components/DevOtpHint';
 import { useApp } from '@/context/app-context';
 import { api, isSignupRequired, otpErrorMessage, setApiToken } from '@/services/api';
@@ -247,38 +248,41 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
 
   const signingUp = step === 'signup';
   const enteringPhone = step === 'phone';
+  const nativeLogin = isNative && enteringPhone;
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
     <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950">
-      <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
         <section
           aria-labelledby="customer-auth-title"
-          className="flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"
+          className={nativeLogin ? "flex min-w-0 flex-col bg-[#0c0c0f]" : "flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"}
         >
-          <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
-            <div className="flex items-center gap-2.5">
-              <Logo size={38} className="rounded-xl" />
-              <Wordmark className="text-slate-950" />
-            </div>
-            {!isNative && (
-              <button
-                type="button"
-                onClick={() => navigate({ name: 'landing' })}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
-              >
-                <ArrowLeft aria-hidden="true" size={16} /> Back to home
-              </button>
-            )}
-          </header>
+          {nativeLogin ? <NativeLoginHeader /> : (
+            <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
+              <div className="flex items-center gap-2.5">
+                <Logo size={38} className="rounded-xl" />
+                <Wordmark className="text-slate-950" />
+              </div>
+              {!isNative && (
+                <button
+                  type="button"
+                  onClick={() => navigate({ name: 'landing' })}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
+                >
+                  <ArrowLeft aria-hidden="true" size={16} /> Back to home
+                </button>
+              )}
+            </header>
+          )}
 
-          <div className={`mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
+          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
             <div className={signingUp ? "mb-3" : "mb-6"}>
               <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28]">
-                {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
+                {enteringPhone ? 'Welcome Back' : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-                {enteringPhone ? 'Log in with your mobile number.' : signingUp ? 'Add your details to start booking home services.' : (
+                {enteringPhone ? (nativeLogin ? 'Everything you need, right at your fingertips' : 'Log in with your mobile number.') : signingUp ? 'Add your details to start booking home services.' : (
                   <>Enter the 6-digit code sent to <strong className="whitespace-nowrap text-slate-950">+91 {prettyPhone}</strong>.</>
                 )}
               </p>
@@ -430,7 +434,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                 </PrimaryButton>
               ) : (
                 <PrimaryButton onClick={() => sendOtp(false)} disabled={!validPhone} loading={sending}>
-                  Send login code
+                  {nativeLogin ? "Continue" : "Send login code"}
                 </PrimaryButton>
               )}
             </div>
@@ -455,7 +459,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                   We’ll send you a one-time verification code.
                 </p>
                 <p className="mt-5 border-t border-slate-200 pt-2 text-center text-sm text-slate-600">
-                  New to LuckySeva?{' '}
+                  {nativeLogin ? "Don't have an account?" : "New to LuckySeva?"}{' '}
                   <button
                     type="button"
                     onClick={() => {
@@ -465,9 +469,10 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                     }}
                     className={textButton}
                   >
-                    Create an account
+                    {nativeLogin ? "Sign up" : "Create an account"}
                   </button>
                 </p>
+                {nativeLogin && <div className="mt-auto pt-8"><NativeLoginFooter /></div>}
               </>
             ) : (
               <>
@@ -495,7 +500,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
           </div>
         </section>
 
-        <aside className="hidden p-5 pl-0 lg:flex" aria-hidden="true">
+        <aside className={nativeLogin ? "hidden" : "hidden p-5 pl-0 lg:flex"} aria-hidden="true">
           <div className={`relative isolate flex flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14 ${signingUp ? "min-h-0" : "min-h-[640px]"}`}>
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#092923] via-[#102c28]/65 to-orange-400/20" />
