@@ -250,31 +250,32 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-white text-slate-950">
-      <div className="mx-auto grid min-h-full max-w-[1600px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf5f0] text-slate-950 lg:bg-gradient-to-br lg:from-[#e4f1e9] lg:via-[#f3f8f5] lg:to-[#e8f1eb]">
+      <div className="mx-auto grid min-h-full max-w-[1360px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section
           aria-labelledby="customer-auth-title"
-          className="flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"
+          className="relative isolate flex min-w-0 flex-col pr-[max(1rem,var(--safe-area-right))] pl-[max(1rem,var(--safe-area-left))] pb-[max(1.5rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7"
         >
-          <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
+          <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-[calc(9.5rem+var(--safe-area-top))] bg-gradient-to-br from-[#0f172a] via-[#102c28] to-[#14533c] lg:hidden" />
+          <header className="mx-auto flex min-h-11 w-full max-w-[448px] flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:max-w-none">
             <div className="flex items-center gap-2.5">
               <Logo size={38} className="rounded-xl" />
-              <Wordmark className="text-slate-950" />
+              <Wordmark className="text-white lg:text-slate-950" />
             </div>
             {!isNative && (
               <button
                 type="button"
                 onClick={() => navigate({ name: 'landing' })}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 lg:border-emerald-800/20 lg:bg-white/70 lg:text-emerald-900 lg:hover:bg-white lg:focus-visible:outline-emerald-700"
               >
                 <ArrowLeft aria-hidden="true" size={16} /> Back to home
               </button>
             )}
           </header>
 
-          <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center pt-9 sm:pt-12 lg:pb-8">
+          <div className="mx-auto my-5 w-full max-w-[448px] rounded-3xl border border-emerald-900/10 bg-white p-5 shadow-[0_16px_40px_-24px_rgba(15,61,45,0.32)] sm:p-8 lg:my-auto lg:p-9">
             <div className="mb-6">
-              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight">
+              <h1 id="customer-auth-title" className="font-customer-display text-[clamp(2.2rem,5vw,3rem)] leading-[1.05] tracking-tight text-[#102c28]">
                 {enteringPhone ? 'Welcome back' : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
@@ -448,7 +449,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
               </div>
             ) : enteringPhone ? (
               <>
-                <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
+                <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm text-emerald-950">
                   <LockKeyhole size={15} aria-hidden="true" className="shrink-0 text-emerald-800" />
                   We’ll send you a one-time verification code.
                 </p>
@@ -493,10 +494,10 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
           </div>
         </section>
 
-        <aside className="hidden p-5 pl-0 lg:flex" aria-hidden="true">
-          <div className="relative isolate flex min-h-[640px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14">
+        <aside className="hidden py-5 pr-5 lg:flex" aria-hidden="true">
+          <div className="relative isolate flex min-h-[560px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14">
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/10" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#071c19] via-[#0b2722]/75 to-slate-950/10" />
             <div className="max-w-md">
               <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
               <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
