@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, Banknote, Check, ChevronDown, Clock3,
@@ -117,7 +118,7 @@ function PartnerLoginCard() {
           Continue with OTP <ArrowRight size={16} />
         </button>
       </form>
-      <p className="mt-4 text-center text-xs leading-5 text-slate-500">By continuing, you acknowledge the LuckySeva Terms and Privacy Policy. Please review the current policies on the LuckySeva website before submitting your application.</p>
+      <div className="mt-4 text-center text-xs leading-5 text-slate-500">How we use your information{' '}<PrivacyNotice role="partner" /></div>
       <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
         <ShieldCheck size={14} className="text-emerald-600" /> Your sign-in is protected with OTP
       </div>
