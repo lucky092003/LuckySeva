@@ -14,6 +14,7 @@ declare global {
       initializeApp: (config: Record<string, string>) => unknown;
       app?: { name?: string };
       messaging?: () => {
+        deleteToken: () => Promise<boolean>;
         getToken: (messagingOpts: {
           vapidKey: string;
           serviceWorkerRegistration: ServiceWorkerRegistration;
@@ -78,6 +79,33 @@ const ensureFirebase = async (): Promise<void> => {
   await loadPromise;
 };
 
+type PushRole = 'customer' | 'provider';
+
+const preferenceKey = (role: PushRole) =>
+  role === 'customer' ? 'luckyseva.push' : 'luckyseva.provider.push';
+
+export const pushEnabled = (role: PushRole) => localStorage.getItem(preferenceKey(role)) !== 'off';
+
+export async function disablePush(role: PushRole): Promise<void> {
+  const cfg = firebaseConfig();
+  const registration = 'serviceWorker' in navigator
+    ? await navigator.serviceWorker.getRegistration()
+    : undefined;
+  if (registration && await registration.pushManager?.getSubscription()) {
+    if (!cfg) throw new Error('Push configuration unavailable');
+    await ensureFirebase();
+    const firebase = window.firebase;
+    if (!firebase?.messaging) throw new Error('Push messaging unavailable');
+    if (!firebase.app) firebase.initializeApp(cfg);
+    if (!await firebase.messaging().deleteToken()) throw new Error('Could not remove push token');
+  }
+  localStorage.setItem(preferenceKey(role), 'off');
+}
+
+export function enablePush(role: PushRole): void {
+  localStorage.setItem(preferenceKey(role), 'on');
+}
+
 /** Registers the service worker and returns an FCM token, or null. */
 export const getPushToken = async (): Promise<string | null> => {
   const cfg = firebaseConfig();
@@ -129,10 +157,15 @@ const platform = () => {
  * 401 simply means "not signed in yet" and is swallowed.
  */
 export const registerPush = async (
+  role: PushRole,
   register: (body: { token: string; platform: string }) => Promise<unknown>
 ): Promise<boolean> => {
+  if (!pushEnabled(role)) {
+    await disablePush(role).catch(() => undefined);
+    return false;
+  }
   const token = await getPushToken();
-  if (!token) return false;
+  if (!token || !pushEnabled(role)) return false;
   try {
     await register({ token, platform: platform() });
     return true;
