@@ -23,3 +23,16 @@ The app opens a draft in the user's email app. Receipt occurs when the user send
 - Walk through one access request, one erasure request with an applicable retention exception, and a simulated breach with the assigned owners.
 
 Official sources: [DPDP Act, 2023](https://www.meity.gov.in/static/uploads/2024/06/2bf1f0e9f04e6fb4f8fef35e82c42aa5.pdf), [DPDP Rules, 2025](https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf), and [commencement notification](https://www.meity.gov.in/static/uploads/2025/11/c56ceae6c383460ca69577428d36828b.pdf).
+
+## Google Play release
+
+Deploy the public pages to the customer site and verify they return the correct content over HTTPS when signed out. Use these URLs in the Privacy policy and Account deletion fields for both app listings, after confirming their production deployment.
+
+- Privacy policy: https://www.luckyseva.in/privacy-policy.html
+- Account deletion: https://www.luckyseva.in/account-deletion.html
+
+Complete each app's Data safety form from that build's actual collection, sharing, and permissions. Compare the listing names to the public pages. Verify the help inbox and complete a test deletion for each role before submission. Ensure Play reviewers can reach gated screens with reusable review access and instructions in App access. Keep any review credentials in Play Console.
+
+Upload the signed release Android App Bundle for each app to an internal test track. On a clean install, test receipt and verification of a real OTP, new-account signup, existing-account login, invalid and expired OTP handling, and account deletion request delivery against the production API. CI APK builds do not verify live OTP delivery. Review the Play pre-launch report and resolve any blocking issues before requesting production review.
+
+[Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
