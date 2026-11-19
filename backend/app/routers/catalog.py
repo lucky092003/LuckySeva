@@ -1,25 +1,16 @@
-import math
 import time
 
 from fastapi import APIRouter, Query
 
 from ..db import db, one
 from ..exceptions import ApiError
+from ..service_area import covers_location, haversine_km as _haversine_km
 
 router = APIRouter()
 
-EARTH_RADIUS_KM = 6371.0
 DEFAULT_NEARBY_RADIUS_KM = 30.0
 DEFAULT_NEARBY_LIMIT = 5
 NEARBY_SCAN_LIMIT = 200
-
-
-def _haversine_km(a_lat: float, a_lng: float, b_lat: float, b_lng: float) -> float:
-    to_rad = math.radians
-    d_lat = to_rad(b_lat - a_lat)
-    d_lng = to_rad(b_lng - a_lng)
-    a = math.sin(d_lat / 2) ** 2 + math.cos(to_rad(a_lat)) * math.cos(to_rad(b_lat)) * math.sin(d_lng / 2) ** 2
-    return EARTH_RADIUS_KM * 2 * math.atan2(math.sqrt(a), math.sqrt(max(0.0, 1 - a)))
 
 
 def _as_float(value) -> float | None:
@@ -79,7 +70,7 @@ def _nearby_professionals(
         if pro_lat is None or pro_lng is None:
             continue
         km = _haversine_km(latitude, longitude, pro_lat, pro_lng)
-        if km > radius_km:
+        if km > radius_km or not covers_location(row, (latitude, longitude)):
             continue
         nearby.append({**row, "distance_km": round(km, 1)})
 
@@ -356,9 +347,6 @@ def professionals(
             continue
         km = _haversine_km(latitude, longitude, pro_lat, pro_lng)
         if km > radius_km:
-            continue
-        pro_radius = _as_float(row.get("service_radius_km")) or 60.0
-        if km > pro_radius:
             continue
         nearby.append({**row, "distance_km": round(km, 1)})
 

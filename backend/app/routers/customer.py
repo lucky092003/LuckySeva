@@ -16,6 +16,7 @@ from ..events import (
     sweep_expired_requests,
 )
 from ..exceptions import ApiError
+from ..service_area import COORDINATE_FIELDS, coordinates, covers_location
 from ..pricing import category_slug_for_service, commission_pct_for, compute_split, discount_for, round2
 from .catalog import DEFAULT_NEARBY_RADIUS_KM, _as_float, _nearby_professionals
 
@@ -442,10 +443,17 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
             base = _base_for(client, svc, professional_id)
             service_name = svc.get("name", service_name)
     professional_name = body.get("professional_name")
+    location = coordinates(body)
+    if location is None:
+        raise ApiError(400, "Confirm the map pin for your service address before booking", "booking_location_required")
     if professional_id:
-        pro = one(client.table("professionals").select("name").eq("id", professional_id).maybe_single().execute())
-        if pro and pro.get("name"):
-            professional_name = pro["name"]
+        pro = one(
+            client.table("professionals").select(f"name, {COORDINATE_FIELDS}")
+            .eq("id", professional_id).maybe_single().execute()
+        )
+        if not pro or not covers_location(pro, location):
+            raise ApiError(400, "This professional does not cover your service address", "outside_service_area")
+        professional_name = pro.get("name") or professional_name
 
     # Fees and total are computed here, never read from the body. Taking them
     # from the client let a caller post `total_amount: 1` and book for a rupee.
@@ -594,9 +602,13 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
         candidates = providers_for_service(
             client, service_id, category_slug_for_service(client, service_id)
         )
-        notify_new_request(
-            candidates, service_name, body.get("_distance_km"), booking_row["id"]
-        )
+        if candidates:
+            profiles = (
+                client.table("professionals").select(f"id, {COORDINATE_FIELDS}")
+                .in_("id", candidates).execute()
+            ).data or []
+            candidates = [pro["id"] for pro in profiles if covers_location(pro, location)]
+        notify_new_request(candidates, service_name, None, booking_row["id"])
     else:
         notify_provider(
             professional_id,
