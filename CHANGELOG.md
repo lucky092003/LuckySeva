@@ -19,7 +19,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
 
 ### Changed
-- Publish both signed Android APKs to a single rolling GitHub release after successful CI on the current `master` commit.
+- Publish signed Customer and Partner APKs to the same `android-latest` release after successful CI on the current `master` commit, including when the app version stays the same.
+- Updated the README, publishing guide, deployment guide, and release guide to explain the single release, signing requirements, and artifact fallback.
 
 ### Fixed
 - Restricted partner booking details for jobs assigned to someone else or no longer open, and clarified the booking data visible to eligible partners in the public privacy policy.
