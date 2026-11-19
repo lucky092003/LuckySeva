@@ -541,11 +541,29 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
         raise ApiError(400, "Turn on 'Accept new requests' to take this job", "provider_offline")
 
     booking_row = one(
-        client.table("bookings").select("*").eq("id", booking_id).maybe_single().execute()
+        client.table("bookings")
+        .select("*, service:services(category_id)")
+        .eq("id", booking_id)
+        .maybe_single()
+        .execute()
     )
     if not booking_row:
         raise ApiError(404, "Booking not found")
     row = booking_row
+    assigned_to = row.get("professional_id")
+    if assigned_to != pid:
+        if assigned_to is not None or not _field_filter(client, claims)(row):
+            raise ApiError(404, "Booking not found")
+        declined = (
+            client.table("booking_declines")
+            .select("booking_id")
+            .eq("booking_id", booking_id)
+            .eq("professional_id", pid)
+            .limit(1)
+            .execute()
+        )
+        if declined.data:
+            raise ApiError(404, "Booking not found")
 
     # Already gone by the time the button was pressed: tell the truth rather than
     # handing out work the customer has been told has lapsed.
@@ -559,12 +577,24 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     if row.get("professional_id") != pid:
         next_values["professional_id"] = pid
         next_values["professional_name"] = pro_name or "Professional"
-    # Claiming it is the answer; stop the expiry sweep from lapsing it later.
-    next_values["accept_expired_at"] = row.get("accept_expired_at") or None
-    res = client.table("bookings").update(next_values).eq("id", booking_id).select("*").execute()
+    update = (
+        client.table("bookings")
+        .update(next_values)
+        .eq("id", booking_id)
+        .eq("status", "confirmed")
+        .is_("accept_expired_at", "null")
+        .or_(f"accept_deadline.is.null,accept_deadline.gte.{now_iso()}")
+    )
+    if assigned_to is None:
+        update = update.is_("professional_id", "null")
+        service_id = row.get("service_id")
+        update = update.eq("service_id", service_id) if service_id else update.is_("service_id", "null")
+    else:
+        update = update.eq("professional_id", pid)
+    res = update.select("*").execute()
     if not res.data:
         # Lost the race: another provider accepted between our read and write.
-        raise ApiError(409, "Someone else took this job", "already_taken")
+        raise ApiError(409, "This booking is no longer available to accept", "already_taken")
     client.table("professionals").update({"last_seen_at": now_iso()}).eq("id", pid).execute()
     insert_notification(
         row.get("customer_phone"),
