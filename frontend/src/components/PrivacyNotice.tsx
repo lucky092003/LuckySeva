@@ -1,5 +1,4 @@
 import { useId, useRef, useState } from 'react';
-import { CUSTOMER_SITE_URL } from '@/config/site-links';
 
 const privacyEmail = 'support@luckyseva.com';
 
@@ -122,11 +121,9 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
           <p>{notice.escalation}</p>
           <a
             className="font-semibold underline underline-offset-2"
-            href={`${CUSTOMER_SITE_URL}/privacy-policy.html`}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`${import.meta.env.BASE_URL}privacy-policy.html`}
           >
-            {language === 'hi' ? 'पूरी गोपनीयता नीति' : 'Read the full Privacy Policy'}
+            {language === 'hi' ? 'पूरी गोपनीयता नीति (अंग्रेज़ी)' : 'Read the full Privacy Policy'}
           </a>
         </div>
         <button type="button" className="mt-5 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white" onClick={() => dialog.current?.close()}>
