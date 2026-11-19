@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useRef, useState } from 'react';
 import {
   Phone,
@@ -492,9 +493,9 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
                     Log in
                   </button>
                 </p>
-                <p className="mt-2 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600">
-                  By creating an account, you agree to our <strong>Terms</strong> and <strong>Privacy Policy</strong>.
-                </p>
+                <div className="mt-2 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600">
+                  How we use your information{' '}<PrivacyNotice role="customer" />
+                </div>
               </>
             )}
           </div>
