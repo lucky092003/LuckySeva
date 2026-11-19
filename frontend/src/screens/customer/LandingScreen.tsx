@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   Activity,
@@ -293,9 +294,10 @@ const LoginCard = () => {
         </button>
       </form>
 
-      <p className="mt-4 text-xs leading-5 text-slate-600">
-        By continuing you agree to our Terms and Privacy Policy.
-      </p>
+      <div className="mt-4 text-xs leading-5 text-slate-600">
+
+        How we use your information{' '}<PrivacyNotice role="customer" />
+      </div>
       <a href={PARTNER_SITE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 underline underline-offset-2">
         Partner sign-in <ArrowUpRight size={13} aria-hidden="true" />
       </a>
