@@ -248,3 +248,18 @@ def test_booking_detail_of_my_field_is_returned(monkeypatch, claims) -> None:
         provider, "db", lambda: electrician_client(request_for(ELEC_SERVICE))
     )
     assert provider.booking("bk-1", claims)["customer_phone"] == ""
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"professional_id": OTHER_ID, "status": "assigned"},
+        {"professional_id": OTHER_ID, "status": "confirmed"},
+        {"status": "cancelled"},
+        {"accept_expired_at": "2026-11-19T00:00:00Z"},
+    ],
+)
+def test_booking_detail_hides_unavailable_jobs_in_my_field(electrician, claims, overrides):
+    electrician(request_for(ELEC_SERVICE, **overrides))
+    with pytest.raises(ApiError) as exc:
+        provider.booking("bk-1", claims)
+    assert exc.value.status == 404
