@@ -346,7 +346,7 @@ def professionals(
         if pro_lat is None or pro_lng is None:
             continue
         km = _haversine_km(latitude, longitude, pro_lat, pro_lng)
-        if km > radius_km:
+        if km > radius_km or not covers_location(row, (latitude, longitude)):
             continue
         nearby.append({**row, "distance_km": round(km, 1)})
 
