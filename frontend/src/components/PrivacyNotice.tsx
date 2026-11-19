@@ -6,8 +6,15 @@ const privacyEmail = 'support@luckyseva.com';
 const copy = {
   en: {
     title: 'Privacy & Your Data',
-    customer: 'We use your mobile number to verify your account. We use your profile details to manage your account and your booking details and service address to arrange and deliver your service. Eligible partners can see your name and service location when deciding whether to take an open request. The assigned partner can also see your phone number to coordinate the visit.',
-    partner: 'We use your mobile number and profile details to verify and manage your account. We use your identity verification details to review your application, service and availability details to match bookings, and bank details you provide to manage payouts. Customers can see your public service profile, including your ratings.',
+    purposeHeading: "Your data and why we use it",
+    visibilityHeading: "Who can see it",
+    operationsHeading: "Service providers and retention",
+    rightsHeading: "Your rights",
+    contactHeading: "Contact and requests",
+    customer: "We use your phone number for account verification, your profile to manage your account, and your service address and booking details to arrange visits.",
+    customerVisibility: "Eligible partners can see your name and service location to decide whether to take the job. The assigned partner can also see your phone number to coordinate the visit.",
+    partner: "We use your phone and profile to manage your account, identity details to review your application, trade and availability to match jobs, and bank details for payouts. When location is enabled, it helps match work and track service visits.",
+    partnerVisibility: "Customers can see your public service profile and ratings to choose a professional.",
     operations: 'LuckySeva uses service providers to host and operate the app and deliver verification messages. We keep information as needed for these purposes and where required by law.',
     rights: 'You can ask how your data is used, request a correction or deletion, withdraw consent where processing relies on it, nominate someone to exercise your rights after death or incapacity, or raise a privacy complaint. Withdrawing consent may affect services that depend on that data.',
     contact: 'Email our privacy contact. Your email app opens a draft that you can review and send. Share only what we need to locate your account. Never send an OTP, full identity number, or bank details by email.',
@@ -16,8 +23,15 @@ const copy = {
   },
   hi: {
     title: 'गोपनीयता और आपका डेटा',
-    customer: 'हम आपके खाते की पुष्टि के लिए मोबाइल नंबर का उपयोग करते हैं। खाते को चलाने के लिए आपकी प्रोफ़ाइल की जानकारी और सेवा उपलब्ध कराने के लिए बुकिंग की जानकारी और पता इस्तेमाल करते हैं। खुली बुकिंग लेने का फैसला करते समय योग्य पार्टनर आपका नाम और सेवा का पता देख सकते हैं। बुकिंग मिलने पर पार्टनर सेवा के लिए संपर्क करने हेतु आपका मोबाइल नंबर भी देख सकता है।',
-    partner: 'हम आपके खाते की पुष्टि और प्रबंधन के लिए मोबाइल नंबर और प्रोफ़ाइल की जानकारी इस्तेमाल करते हैं। आवेदन की जाँच के लिए पहचान की जानकारी, बुकिंग मिलाने के लिए सेवाओं और उपलब्धता की जानकारी, और भुगतान के लिए आपके दिए बैंक विवरण का उपयोग करते हैं। ग्राहक आपकी सार्वजनिक सेवा प्रोफ़ाइल और रेटिंग देख सकते हैं।',
+    purposeHeading: "आपका डेटा और उसके उपयोग",
+    visibilityHeading: "कौन क्या देख सकता है",
+    operationsHeading: "सेवा प्रदाता और डेटा रखने की अवधि",
+    rightsHeading: "आपके अधिकार",
+    contactHeading: "संपर्क और अनुरोध",
+    customer: "हम खाते की पुष्टि के लिए मोबाइल नंबर, खाता चलाने के लिए प्रोफ़ाइल और सेवा की व्यवस्था के लिए बुकिंग की जानकारी और पता इस्तेमाल करते हैं।",
+    customerVisibility: "योग्य पार्टनर काम लेने का फैसला करने के लिए आपका नाम और सेवा का स्थान देख सकते हैं। जिसे बुकिंग मिलती है वह आपसे संपर्क करने के लिए आपका मोबाइल नंबर भी देख सकता है।",
+    partner: "हम खाता चलाने के लिए मोबाइल नंबर और प्रोफ़ाइल, आवेदन जाँचने के लिए पहचान विवरण, काम मिलाने के लिए पेशा और उपलब्धता, और भुगतान के लिए बैंक विवरण इस्तेमाल करते हैं। लोकेशन चालू होने पर यह काम मिलाने और सेवा के लिए यात्रा ट्रैक करने में मदद करती है।",
+    partnerVisibility: "ग्राहक पार्टनर चुनने के लिए आपकी सार्वजनिक सेवा प्रोफ़ाइल और रेटिंग देख सकते हैं।",
     operations: 'ऐप चलाने, होस्ट करने और सत्यापन संदेश भेजने के लिए हम सेवा प्रदाताओं की मदद लेते हैं। हम जानकारी इन उद्देश्यों के लिए या कानून के अनुसार ज़रूरत होने तक रखते हैं।',
     rights: 'आप पूछ सकते हैं कि आपका डेटा कैसे उपयोग होता है, उसे ठीक करने या हटाने का अनुरोध कर सकते हैं, और जहाँ उपयोग सहमति पर आधारित है वहाँ उसे वापस ले सकते हैं। आप मृत्यु या असमर्थता की स्थिति में अपने अधिकारों का उपयोग करने के लिए किसी व्यक्ति को नामित कर सकते हैं या गोपनीयता शिकायत दर्ज कर सकते हैं। सहमति वापस लेने से उस डेटा पर निर्भर सेवाएँ प्रभावित हो सकती हैं।',
     contact: 'गोपनीयता संबंधी अनुरोध हमें ईमेल करें। आपके ईमेल ऐप में एक ड्राफ़्ट खुलेगा जिसे आप जाँचकर भेज सकते हैं। खाते की पहचान के लिए केवल ज़रूरी जानकारी दें। ओटीपी, पूरा पहचान नंबर या बैंक विवरण ईमेल में न भेजें।',
@@ -32,7 +46,7 @@ function requestEmail(role: 'customer' | 'partner', request: string) {
 }
 
 const requestTypes = [
-  ['Access my data', 'डेटा की जानकारी'],
+  ['Request a copy of my data', 'मेरे डेटा की कॉपी का अनुरोध करें'],
   ['Correct my data', 'डेटा ठीक करें'],
   ['Erase my data or close my account', 'डेटा हटाएँ या खाता बंद करें'],
   ['Withdraw consent', 'सहमति वापस लें'],
@@ -83,9 +97,15 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
           </select>
         </div>
         <div className="mt-4 space-y-3">
+          <h3 className="font-bold">{notice.purposeHeading}</h3>
           <p>{notice[role]}</p>
+          <h3 className="font-bold">{notice.visibilityHeading}</h3>
+          <p>{role === 'customer' ? notice.customerVisibility : notice.partnerVisibility}</p>
+          <h3 className="font-bold">{notice.operationsHeading}</h3>
           <p>{notice.operations}</p>
+          <h3 className="font-bold">{notice.rightsHeading}</h3>
           <p>{notice.rights}</p>
+          <h3 className="font-bold">{notice.contactHeading}</h3>
           <p>{notice.contact} <a className="underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a></p>
           <ul className="space-y-2">
             {requestTypes.map(([request, hindiLabel]) => (
