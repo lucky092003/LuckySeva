@@ -6,7 +6,7 @@ const privacyEmail = 'support@luckyseva.com';
 const copy = {
   en: {
     title: 'Privacy & Your Data',
-    customer: 'We use your mobile number to verify your account. We use your profile details to manage your account and your booking details and service address to arrange and deliver your service. The partner handling your booking can receive the information needed for the visit.',
+    customer: 'We use your mobile number to verify your account. We use your profile details to manage your account and your booking details and service address to arrange and deliver your service. Eligible partners can see your name and service location when deciding whether to take an open request. The assigned partner can also see your phone number to coordinate the visit.',
     partner: 'We use your mobile number and profile details to verify and manage your account. We use your identity verification details to review your application, service and availability details to match bookings, and bank details you provide to manage payouts. Customers can see your public service profile, including your ratings.',
     operations: 'LuckySeva uses service providers to host and operate the app and deliver verification messages. We keep information as needed for these purposes and where required by law.',
     rights: 'You can ask how your data is used, request a correction or deletion, withdraw consent where processing relies on it, nominate someone to exercise your rights after death or incapacity, or raise a privacy complaint. Withdrawing consent may affect services that depend on that data.',
@@ -16,7 +16,7 @@ const copy = {
   },
   hi: {
     title: 'गोपनीयता और आपका डेटा',
-    customer: 'हम आपके खाते की पुष्टि के लिए मोबाइल नंबर का उपयोग करते हैं। खाते को चलाने के लिए आपकी प्रोफ़ाइल की जानकारी और सेवा उपलब्ध कराने के लिए बुकिंग की जानकारी और पता इस्तेमाल करते हैं। आपकी बुकिंग संभालने वाले पार्टनर को सेवा देने के लिए ज़रूरी जानकारी मिल सकती है।',
+    customer: 'हम आपके खाते की पुष्टि के लिए मोबाइल नंबर का उपयोग करते हैं। खाते को चलाने के लिए आपकी प्रोफ़ाइल की जानकारी और सेवा उपलब्ध कराने के लिए बुकिंग की जानकारी और पता इस्तेमाल करते हैं। खुली बुकिंग लेने का फैसला करते समय योग्य पार्टनर आपका नाम और सेवा का पता देख सकते हैं। बुकिंग मिलने पर पार्टनर सेवा के लिए संपर्क करने हेतु आपका मोबाइल नंबर भी देख सकता है।',
     partner: 'हम आपके खाते की पुष्टि और प्रबंधन के लिए मोबाइल नंबर और प्रोफ़ाइल की जानकारी इस्तेमाल करते हैं। आवेदन की जाँच के लिए पहचान की जानकारी, बुकिंग मिलाने के लिए सेवाओं और उपलब्धता की जानकारी, और भुगतान के लिए आपके दिए बैंक विवरण का उपयोग करते हैं। ग्राहक आपकी सार्वजनिक सेवा प्रोफ़ाइल और रेटिंग देख सकते हैं।',
     operations: 'ऐप चलाने, होस्ट करने और सत्यापन संदेश भेजने के लिए हम सेवा प्रदाताओं की मदद लेते हैं। हम जानकारी इन उद्देश्यों के लिए या कानून के अनुसार ज़रूरत होने तक रखते हैं।',
     rights: 'आप पूछ सकते हैं कि आपका डेटा कैसे उपयोग होता है, उसे ठीक करने या हटाने का अनुरोध कर सकते हैं, और जहाँ उपयोग सहमति पर आधारित है वहाँ उसे वापस ले सकते हैं। आप मृत्यु या असमर्थता की स्थिति में अपने अधिकारों का उपयोग करने के लिए किसी व्यक्ति को नामित कर सकते हैं या गोपनीयता शिकायत दर्ज कर सकते हैं। सहमति वापस लेने से उस डेटा पर निर्भर सेवाएँ प्रभावित हो सकती हैं।',
