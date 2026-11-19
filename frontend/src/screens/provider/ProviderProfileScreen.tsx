@@ -1,3 +1,4 @@
+import { PushNotificationSetting } from '@/components/PushNotificationSetting';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -650,7 +651,7 @@ export const ProviderProfileScreen = () => {
 
             {sheet === 'settings' && (
               <>
-                <SettingRow storageKey="luckyseva.provider.push" label="Push notifications" />
+                <PushNotificationSetting role="provider" />
                 <PrivacyNotice role="partner" settings />
               </>
             )}
@@ -798,24 +799,3 @@ const MenuRow = ({ icon, label, value, onClick }: { icon: React.ReactNode; label
     <Icons.ChevronRight size={16} className="text-gray-300 dark:text-gray-600" />
   </button>
 );
-
-const SettingRow = ({ label, storageKey }: { label: string; storageKey: string }) => {
-  const [on, setOn] = useState<boolean>(() => (localStorage.getItem(storageKey) ?? 'on') === 'on');
-  return (
-    <div className="flex items-center justify-between rounded-xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
-      <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{label}</p>
-      <button
-        aria-label={`${label}: ${on ? 'on' : 'off'}`}
-        aria-pressed={on}
-        onClick={() => {
-          const next = !on;
-          localStorage.setItem(storageKey, next ? 'on' : 'off');
-          setOn(next);
-        }}
-        className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ${on ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'}`}
-      >
-        <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
-      </button>
-    </div>
-  );
-};
