@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-18
+**Last updated:** 2026-11-19
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-19
+
+### Added
+- Added a clickable Privacy Notice in English and Hindi to the customer and partner landing and signup screens.
+- Added **Privacy & Your Data** to both profile settings. Users can open an email draft for data access, correction, erasure, consent withdrawal, nomination, or a privacy complaint.
+- Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
 
 ## 2026-11-18
 
