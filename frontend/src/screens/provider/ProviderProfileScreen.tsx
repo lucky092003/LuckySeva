@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -648,7 +649,10 @@ export const ProviderProfileScreen = () => {
             }
 
             {sheet === 'settings' && (
-              <SettingRow storageKey="luckyseva.provider.push" label="Push notifications" />
+              <>
+                <SettingRow storageKey="luckyseva.provider.push" label="Push notifications" />
+                <PrivacyNotice role="partner" settings />
+              </>
             )}
           </div>
         </div>
