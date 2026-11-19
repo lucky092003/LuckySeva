@@ -203,7 +203,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
       });
       setApiToken(res.access_token);
       setProviderId(res.professional_id || null);
-      registerPush((body) => api.provider.deviceToken(body.token, body.platform));
+      registerPush('provider', (body) => api.provider.deviceToken(body.token, body.platform));
       navigate({ name: 'provider-home' });
     } catch (e) {
       if (!isSignup && isSignupRequired(e)) {
