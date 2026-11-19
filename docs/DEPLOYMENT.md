@@ -224,11 +224,10 @@ npx cap sync
 4. Upload to Google Play Console
 
 **Automatic:** [Android APKs](../.github/workflows/android-apks.yml) builds the
-customer and partner APKs after successful CI on `master`. Bump `versionCode`
-and `versionName` in `android/version.properties` to publish an APK release for a
-new commit. If the version tag already belongs to a different commit, the run
-keeps its APKs as workflow artifacts. See [RELEASE.md](RELEASE.md) for signing
-secrets and the debug artifact fallback.
+customer and partner APKs after successful CI on `master`. Signed APKs update
+the single `android-latest` release. If `master` moves before publication,
+the older build is kept as workflow artifacts. See [RELEASE.md](RELEASE.md)
+for signing secrets and the debug artifact fallback.
 
 ### 6.3 iOS (macOS only)
 
@@ -284,7 +283,7 @@ Runs for pull requests and pushes to `master`:
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `label.yml` | pull_request_target | Auto-labels PRs from the labeler config |
-| `android-apks.yml` | Successful master CI or manual dispatch after successful master CI | Builds both Android APKs and publishes signed builds only under a release tag for the exact tested commit. See [RELEASE.md](RELEASE.md). |
+| `android-apks.yml` | Successful master CI or manual dispatch after successful master CI | Builds both Android APKs and updates `android-latest` with signed APKs and records the tested commit in the release notes. See [RELEASE.md](RELEASE.md). |
 
 > CodeQL security scanning was removed because it needs code scanning (GitHub
 > Advanced Security) to be enabled, which this private repository does not have,
