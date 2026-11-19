@@ -1,4 +1,5 @@
 import { useId, useRef, useState } from 'react';
+import { CUSTOMER_SITE_URL } from '@/config/site-links';
 
 const privacyEmail = 'support@luckyseva.com';
 
@@ -25,6 +26,11 @@ const copy = {
   },
 };
 
+function requestEmail(role: 'customer' | 'partner', request: string) {
+  const subject = encodeURIComponent(`LuckySeva privacy request | ${role} | ${request}`);
+  return `mailto:${privacyEmail}?subject=${subject}`;
+}
+
 const requestTypes = [
   ['Access my data', 'डेटा की जानकारी'],
   ['Correct my data', 'डेटा ठीक करें'],
@@ -50,11 +56,19 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
       >
         {settings ? 'Privacy & Your Data' : 'Privacy Notice'}
       </button>
+      {settings && (
+        <a
+          className="block rounded-xl border border-gray-200 p-3 text-sm font-semibold dark:border-gray-700"
+          href={requestEmail(role, 'Delete my account')}
+        >
+          Request account deletion
+        </a>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
         lang={language}
-        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white p-5 text-left text-sm leading-relaxed text-slate-800 shadow-xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-slate-100"
+        className="fixed inset-0 m-auto max-h-[85dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl bg-white p-5 text-left text-sm leading-relaxed text-slate-800 shadow-xl backdrop:bg-slate-950/60 dark:bg-slate-900 dark:text-slate-100"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id={titleId} className="text-lg font-bold">{notice.title}</h2>
@@ -78,7 +92,7 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
               <li key={request}>
                 <a
                   className="font-semibold underline underline-offset-2"
-                  href={`mailto:${privacyEmail}?subject=${encodeURIComponent(`LuckySeva privacy request | ${role} | ${request}`)}`}
+                  href={requestEmail(role, request)}
                 >
                   {language === 'hi' ? hindiLabel : request}
                 </a>
@@ -86,6 +100,14 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
             ))}
           </ul>
           <p>{notice.escalation}</p>
+          <a
+            className="font-semibold underline underline-offset-2"
+            href={`${CUSTOMER_SITE_URL}/privacy-policy.html`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {language === 'hi' ? 'पूरी गोपनीयता नीति' : 'Read the full Privacy Policy'}
+          </a>
         </div>
         <button type="button" className="mt-5 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white" onClick={() => dialog.current?.close()}>
           {notice.close}
