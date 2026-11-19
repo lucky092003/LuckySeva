@@ -210,9 +210,9 @@ Set `VITE_API_URL` to the resulting backend URL on all three Vercel projects.
 
 ### Android
 
-`android-apks.yml` builds both APKs after successful `master` CI. To publish
-them under a new release tag, bump the Android version first. Download signed
-APKs from the [releases page](https://github.com/lucky092003/LuckySeva-APP/releases/latest).
+`android-apks.yml` builds both APKs after successful `master` CI and publishes
+signed builds to the single `android-latest` release. Download both apps from
+the [releases page](https://github.com/lucky092003/LuckySeva/releases/latest).
 Signed release builds need the secrets documented in
 [docs/RELEASE.md](docs/RELEASE.md); without them the workflow produces debug
 APKs as artifacts. Store publishing and iOS steps live in
