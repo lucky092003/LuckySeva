@@ -44,7 +44,7 @@ def _phone_visible(row: dict, claims: dict) -> bool:
     The `confirmed` feed is shared by every provider in the radius, so handing
     out the number there lets any provider farm leads instead of taking jobs.
     """
-    return row.get("professional_id") == provider_id(claims) or row.get("status") != "confirmed"
+    return row.get("professional_id") == provider_id(claims)
 
 
 def _hide_phone(row: dict, claims: dict) -> dict:
@@ -516,8 +516,11 @@ def booking(booking_id: str, claims: dict = Depends(require_provider)):
     if not row:
         raise ApiError(404, "Booking not found")
     # 404, not 403: a provider outside this field should not learn the booking exists.
-    if row.get("professional_id") != provider_id(claims) and not _field_filter(client, claims)(row):
-        raise ApiError(404, "Booking not found")
+    assigned_to = row.get("professional_id")
+    if assigned_to != provider_id(claims):
+        is_open = assigned_to is None and row.get("status") == "confirmed" and not row.get("accept_expired_at")
+        if not is_open or not _field_filter(client, claims)(row):
+            raise ApiError(404, "Booking not found")
     return _hide_phone(_unembed(row), claims)
 
 
