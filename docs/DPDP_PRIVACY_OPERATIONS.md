@@ -1,5 +1,12 @@
 # LuckySeva privacy operations
 
+## Current implementation in PR #144
+
+- The Customer and Partner apps show an English and Hindi Privacy Notice on landing and signup screens and under **Privacy & Your Data** in profile settings. The notice links to the bundled [full Privacy Policy](../frontend/public/privacy-policy.html), which is written in English.
+- Users can select **Request account deletion** in profile settings or use the [public account deletion page](../frontend/public/account-deletion.html). Both options open a draft addressed to `support@luckyseva.com`. The user sends the email to start the request.
+- The Admin Panel has no dedicated Privacy Requests queue in this PR. The support team handles requests through the inbox, verifies account ownership, and records the outcome and any required retention by following the process below.
+- Confirm that the public pages are deployed and test inbox delivery and deletion for both account types before release.
+
 ## Before enabling the notice in production
 
 - Confirm the legal operator name and the public privacy contact. Send a test request to support@luckyseva.com from an external email account and confirm the team can receive, acknowledge and track it. Assign an owner and backup, and keep the mailbox access restricted.
