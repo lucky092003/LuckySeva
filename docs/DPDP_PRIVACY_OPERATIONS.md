@@ -1,4 +1,6 @@
-# LuckySeva privacy operations
+# LuckySeva Privacy Policy and DPDP Implementation
+
+The [LuckySeva Privacy Policy](../frontend/public/privacy-policy.html) is the public policy for the LuckySeva Customer and Partner apps. The **Digital Personal Data Protection Act, 2023 (DPDP Act)** is the Indian law that informs this policy and the related privacy request processes described in this guide.
 
 ## Current implementation in PR #144
 
