@@ -36,3 +36,11 @@ Complete each app's Data safety form from that build's actual collection, sharin
 Upload the signed release Android App Bundle for each app to an internal test track. On a clean install, test receipt and verification of a real OTP, new-account signup, existing-account login, invalid and expired OTP handling, and account deletion request delivery against the production API. CI APK builds do not verify live OTP delivery. Review the Play pre-launch report and resolve any blocking issues before requesting production review.
 
 [Google Play user data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
+
+## Remaining compliance evidence
+
+- Verify live configuration and document the approved data inventory, legal basis, processors, retention periods and deletion procedures. The existing product retention table is a proposal and does not establish what production currently enforces.
+- Review the need for full service addresses and precise coordinates before a partner accepts a booking. The current open feed uses coordinates for proximity and shows the service address. If a coarse location and server-calculated distance meet operational needs, replace those fields before publishing the final notice.
+- Verify who can read partner identity numbers. The KYC API persists the submitted number. Confirm whether it is necessary, which documents may be collected, and how to restrict access, mask it and erase existing values according to the approved retention plan.
+- Record one end-to-end customer and one partner access, correction and erasure request in a test environment. Include session invalidation, retained records and processor-side handling. An email submission is only the start of this process.
+- Document the grievance response window, consent and withdrawal evidence for each consent-based purpose, and the age policy or verified parent consent procedure. For the breach drill, validate immediate notification steps and the Rule 7 follow-up deadline with the incident owner.
