@@ -1,3 +1,4 @@
+import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useRef, useState } from 'react';
 import {
   Phone,
@@ -475,11 +476,11 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
           </p>
 
 
-          <p className="relative text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-            By creating an account, you agree to our{' '}
-            <span className="font-semibold text-gray-600 dark:text-gray-300">Terms</span> &{' '}
-            <span className="font-semibold text-gray-600 dark:text-gray-300">Privacy Policy</span>
-          </p>
+          <div className="relative text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+
+
+            How we use your information{' '}<PrivacyNotice role="partner" />
+          </div>
         </div>
       ) : (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
