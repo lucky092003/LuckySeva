@@ -1,3 +1,6 @@
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
+
 /**
  * Best-effort browser push registration.
  *
@@ -86,7 +89,45 @@ const preferenceKey = (role: PushRole) =>
 
 export const pushEnabled = (role: PushRole) => localStorage.getItem(preferenceKey(role)) !== 'off';
 
+const isAndroidApp = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
+let pendingAndroidToken: Promise<string | null> | undefined;
+
+function getAndroidToken(): Promise<string | null> {
+  pendingAndroidToken ??= requestAndroidToken().finally(() => {
+    pendingAndroidToken = undefined;
+  });
+  return pendingAndroidToken;
+}
+
+async function requestAndroidToken(): Promise<string | null> {
+  const permission = await PushNotifications.checkPermissions();
+  if (permission.receive === 'denied') return null;
+  if (permission.receive !== 'granted' &&
+      (await PushNotifications.requestPermissions()).receive !== 'granted') return null;
+
+  const listeners: PluginListenerHandle[] = [];
+  let finish: (token: string | null) => void = () => undefined;
+  const registration = new Promise<string | null>((resolve) => { finish = resolve; });
+  const timeout = window.setTimeout(() => finish(null), 15000);
+  try {
+    listeners.push(await PushNotifications.addListener('registration', ({ value }) => finish(value)));
+    listeners.push(await PushNotifications.addListener('registrationError', () => finish(null)));
+    await Promise.race([PushNotifications.register(), registration]);
+    return await registration;
+  } finally {
+    window.clearTimeout(timeout);
+    await Promise.allSettled(listeners.map((listener) => listener.remove()));
+  }
+}
+
 export async function disablePush(role: PushRole): Promise<void> {
+  if (isAndroidApp()) {
+    await pendingAndroidToken?.catch(() => null);
+    await PushNotifications.unregister();
+    localStorage.setItem(preferenceKey(role), 'off');
+    return;
+  }
   const cfg = firebaseConfig();
   const registration = 'serviceWorker' in navigator
     ? await navigator.serviceWorker.getRegistration()
@@ -165,10 +206,11 @@ export const registerPush = async (
     await disablePush(role).catch(() => undefined);
     return false;
   }
-  const token = await getPushToken();
-  if (!token || !pushEnabled(role)) return false;
   try {
-    await register({ token, platform: platform() });
+    const android = isAndroidApp();
+    const token = await (android ? getAndroidToken() : getPushToken());
+    if (!token || !pushEnabled(role)) return false;
+    await register({ token, platform: android ? 'android' : platform() });
     return true;
   } catch {
     return false;

@@ -13,3 +13,9 @@ Configure these values on the FastAPI backend. Keep gateway credentials, webhook
 **Payouts and checkout have separate enablement.** `PAYMENTS_ENABLED=false` disables online checkout. RazorpayX still considers the gateway configured when the Razorpay key pair is present. Use an isolated environment without live credentials for payout smoke tests.
 
 See the [API reference](API.md#payments-razorpay), [deployment guide](DEPLOYMENT.md) and [QA smoke tests](QA_SMOKE_TESTS.md) for endpoint details and release verification.
+
+### Android push for Customer and Partner
+
+Register `com.luckyseva.app` and `com.luckyseva.partner` as Android apps in the backend sender's Firebase project. Place the matching Firebase client configuration at `android/app/google-services.json` before building, or use one file containing both Android clients. Run Capacitor sync for each role before running Gradle. Keep the service-account JSON in the backend environment.
+
+Install each APK on a Google Play-enabled device, sign in and grant notification permission. Trigger a booking alert with the app foregrounded and backgrounded. Switch push off in **Profile → Settings** and repeat the event, then switch it back on to verify delivery resumes. Check the device and push outbox together.

@@ -22,6 +22,9 @@ const config: CapacitorConfig = {
     path: '../ios',
     contentInset: 'always',
   },
+  plugins: {
+    PushNotifications: { presentationOptions: ['alert'] },
+  },
   server: {
     androidScheme: 'https',
   }
