@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-19
 
 ### Added
+- Added public privacy policy and account deletion pages for both Play Store listings, plus a direct account deletion request link in profile settings.
 - Added a clickable Privacy Notice in English and Hindi to the customer and partner landing and signup screens.
 - Added **Privacy & Your Data** to both profile settings. Users can open an email draft for data access, correction, erasure, consent withdrawal, nomination, or a privacy complaint.
 - Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
