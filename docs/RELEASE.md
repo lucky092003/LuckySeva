@@ -46,13 +46,14 @@ requires >=22) and **JDK 21** (Capacitor compiles with Java source release 21);
 the workflow itself runs `chmod +x android/gradlew` and `mkdir -p releases`
 (the folder is gitignored, so it never exists on a fresh runner).
 
-## Every release (what stays manual)
+## Version bumps and manual reruns
 
-1. Bump versions in `android/version.properties` (commit):
+1. When changing the app version, update `android/version.properties`:
    - `versionCode` = previous + 1
    - `versionName` = e.g. `1.1.0`
-2. Merge the PR to `master` — CI builds and publishes the APKs automatically,
-   updating the rolling `android-latest` release for the tested commit.
+2. Merging to `master` updates `android-latest` after successful CI and a signed
+   build, even when the app version stays the same. Release notes include the
+   source commit for the APKs. Existing release tags remain available.
    For a re-run without a push: **Actions → Android APKs → Run workflow**.
 
 ## Manual build (local machine, fallback)
