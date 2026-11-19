@@ -12,7 +12,7 @@ declare global {
   interface Window {
     firebase?: {
       initializeApp: (config: Record<string, string>) => unknown;
-      app?: { name?: string };
+      apps: unknown[];
       messaging?: () => {
         deleteToken: () => Promise<boolean>;
         getToken: (messagingOpts: {
@@ -96,7 +96,7 @@ export async function disablePush(role: PushRole): Promise<void> {
     await ensureFirebase();
     const firebase = window.firebase;
     if (!firebase?.messaging) throw new Error('Push messaging unavailable');
-    if (!firebase.app) firebase.initializeApp(cfg);
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
     if (!await firebase.messaging().deleteToken()) throw new Error('Could not remove push token');
   }
   localStorage.setItem(preferenceKey(role), 'off');
@@ -113,6 +113,14 @@ export const getPushToken = async (): Promise<string | null> => {
   if (!cfg || !vapidKey) return null;
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null;
 
+  let permission: NotificationPermission;
+  try {
+    permission = await Notification.requestPermission();
+  } catch {
+    return null;
+  }
+  if (permission !== 'granted') return null;
+
   let registration: ServiceWorkerRegistration | undefined;
   try {
     registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
@@ -122,19 +130,12 @@ export const getPushToken = async (): Promise<string | null> => {
   }
   if (!registration) return null;
 
-  let permission: NotificationPermission;
-  try {
-    permission = await Notification.requestPermission();
-  } catch {
-    return null;
-  }
-  if (permission !== 'granted') return null;
 
   try {
     await ensureFirebase();
     const fb = window.firebase;
     if (!fb?.messaging) return null;
-    if (!fb.app) fb.initializeApp(cfg);
+    if (!fb.apps.length) fb.initializeApp(cfg);
     const token = await fb.messaging().getToken({ vapidKey, serviceWorkerRegistration: registration });
     return token || null;
   } catch {
