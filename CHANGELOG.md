@@ -18,6 +18,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Added **Privacy & Your Data** to both profile settings. Users can open an email draft for data access, correction, erasure, consent withdrawal, nomination, or a privacy complaint.
 - Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
 
+### Changed
+- Publish both signed Android APKs to a single rolling GitHub release after successful CI on the current `master` commit.
+
 ### Fixed
 - Matched bookings and alerts to partner service radii across India. Direct bookings validate coverage before creation.
 - Enforced partner eligibility when accepting bookings and prevented simultaneous accepts from overwriting the winning assignment.
