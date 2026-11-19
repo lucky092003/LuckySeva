@@ -33,6 +33,9 @@ class Query:
     def eq(self, *_a, **_k):
         return self
 
+    def in_(self, *_a, **_k):
+        return self
+
     def maybe_single(self):
         return self
 
@@ -65,6 +68,8 @@ def base_body(**overrides) -> dict:
     body = {
         "customer_name": "Asha",
         "customer_address": "12 MG Road, Bengaluru",
+        "latitude": 28.48,
+        "longitude": 77.29,
         "service_id": SERVICE_ID,
         "scheduled_date": "2026-10-05",
         "scheduled_time": "10:00 AM",
@@ -131,10 +136,14 @@ def test_broadcast_request_is_fanned_out_to_the_field(create) -> None:
     _create(
         base_body(),
         professional_services=[{"professional_id": "pro-1"}, {"professional_id": "pro-2"}],
+        tables={"professionals": [
+            {"id": "pro-1", "latitude": 28.50, "longitude": 77.29, "service_radius_km": 10},
+            {"id": "pro-2", "latitude": 25.32, "longitude": 82.97, "service_radius_km": 60},
+        ]},
     )
 
     assert calls["field"] == {
-        "ids": ["pro-1", "pro-2"],
+        "ids": ["pro-1"],
         "service_name": "Switch Repair",
         "distance_km": None,
         "booking_id": "booking-1",
@@ -147,7 +156,7 @@ def test_pre_picked_professional_gets_the_assignment_notification(create) -> Non
     _create, calls = create
     _create(
         base_body(professional_id="pro-9"),
-        tables={"professionals": {"id": "pro-9", "name": "Ravi"}},
+        tables={"professionals": {"id": "pro-9", "name": "Ravi", "latitude": 28.50, "longitude": 77.29}},
     )
 
     assert calls["assigned"] == {
@@ -162,7 +171,7 @@ def test_pre_picked_professional_gets_the_assignment_notification(create) -> Non
 def test_customer_still_gets_the_confirmation_alongside(create) -> None:
     """The provider ping must not replace the customer's own confirmation."""
     _create, calls = create
-    _create(base_body(professional_id="pro-9"), tables={"professionals": {"id": "pro-9", "name": "Ravi"}})
+    _create(base_body(professional_id="pro-9"), tables={"professionals": {"id": "pro-9", "name": "Ravi", "latitude": 28.50, "longitude": 77.29}})
 
     phone, type_, title, _message, booking_id = calls["customer"]
     assert (phone, type_, booking_id) == ("9999999999", "booking", "booking-1")

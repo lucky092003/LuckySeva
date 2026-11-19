@@ -54,6 +54,8 @@ def booking_row(**overrides) -> dict:
         "customer_name": "Asha Rao",
         "customer_phone": PHONE,
         "customer_address": "12 MG Road, Bengaluru",
+        "latitude": 28.48,
+        "longitude": 77.29,
         "service_name": "AC Repair",
     }
     row.update(overrides)
@@ -66,7 +68,7 @@ def claims() -> dict:
 
 
 def install(monkeypatch: pytest.MonkeyPatch, bookings, declines=None) -> None:
-    client = TablesClient({"bookings": bookings, "booking_declines": declines or []})
+    client = TablesClient({"bookings": bookings, "booking_declines": declines or [], "professionals": {"latitude": 28.50, "longitude": 77.29}})
     monkeypatch.setattr(provider, "db", lambda: client)
 
 
@@ -151,7 +153,7 @@ def electrician_client(bookings, category_slug="electrician", service_ids=("svc-
         {
             "bookings": bookings,
             "booking_declines": [],
-            "professionals": {"id": PRO_ID, "category_slug": category_slug},
+            "professionals": {"id": PRO_ID, "category_slug": category_slug, "latitude": 28.50, "longitude": 77.29},
             "professional_services": [{"service_id": s} for s in service_ids],
             "categories": [ELEC_CAT, PLUMB_CAT],
         }
@@ -227,7 +229,7 @@ def test_a_provider_with_no_field_at_all_still_sees_the_feed(
     monkeypatch.setattr(provider, "db", lambda: TablesClient({
         "bookings": [request_for(PLUMB_SERVICE)],
         "booking_declines": [],
-        "professionals": None,
+        "professionals": {"latitude": 28.50, "longitude": 77.29},
         "professional_services": [],
         "categories": [ELEC_CAT, PLUMB_CAT],
     }))
