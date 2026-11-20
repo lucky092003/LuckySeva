@@ -467,6 +467,28 @@ def _service_area(client, pid: str) -> dict:
     ) or {}
 
 
+def _booking_location(client, row: dict) -> tuple[float, float] | None:
+    location = coordinates(row)
+    if location is not None:
+        return location
+
+    # Only reuse a pin for the same customer's exact saved address.
+    address_id = row.get("address_id")
+    address_text = row.get("customer_address")
+    customer_phone = row.get("customer_phone")
+    if not address_id or not address_text or not customer_phone:
+        return None
+    address = one(
+        client.table("addresses").select("latitude, longitude")
+        .eq("id", address_id)
+        .eq("customer_phone", customer_phone)
+        .eq("full_address", address_text)
+        .maybe_single()
+        .execute()
+    )
+    return coordinates(address or {})
+
+
 @router.get("/bookings")
 def feed(claims: dict = Depends(require_provider)):
     client = db()
@@ -478,29 +500,33 @@ def feed(claims: dict = Depends(require_provider)):
     declined_ids = {row["booking_id"] for row in (declined.data or [])}
     in_my_field = _field_filter(client, claims)
     area = _service_area(client, provider_id(claims))
-    bookings = (
-        client.table("bookings")
-        .select("*, service:services(category_id)")
-        .eq("status", "confirmed")
-    )
-    if hasattr(bookings, "is_"):
-        bookings = bookings.is_("accept_expired_at", None)
-    bookings = (
-        bookings.order("created_at", desc=True)
-        .limit(50)
-        .execute()
-    )
+    pid = provider_id(claims)
     feed_rows = []
-    for row in bookings.data or []:
-        if row.get("professional_id") == provider_id(claims):
-            feed_rows.append(_hide_phone(_unembed(row), claims))
-        elif (
-            row.get("professional_id") is None
-            and row["id"] not in declined_ids
-            and in_my_field(row)
-            and covers_location(area, coordinates(row))
-        ):
-            feed_rows.append(_hide_phone(_unembed(row), claims))
+    page_size = 50
+    offset = 0
+    while len(feed_rows) < 30:
+        rows = (
+            client.table("bookings")
+            .select("*, service:services(category_id)")
+            .eq("status", "confirmed")
+            .is_("accept_expired_at", "null")
+            .or_(f"professional_id.is.null,professional_id.eq.{pid}")
+            .order("created_at", desc=True)
+            .order("id", desc=True)
+            .range(offset, offset + page_size - 1)
+            .execute()
+        ).data or []
+        for row in rows:
+            if row.get("professional_id") == pid or (
+                row.get("professional_id") is None
+                and row["id"] not in declined_ids
+                and in_my_field(row)
+                and covers_location(area, _booking_location(client, row))
+            ):
+                feed_rows.append(_hide_phone(_unembed(row), claims))
+        if len(rows) < page_size:
+            break
+        offset += page_size
     return feed_rows[:30]
 
 
@@ -536,7 +562,7 @@ def booking(booking_id: str, claims: dict = Depends(require_provider)):
         if (
             not is_open
             or not _field_filter(client, claims)(row)
-            or not covers_location(_service_area(client, provider_id(claims)), coordinates(row))
+            or not covers_location(_service_area(client, provider_id(claims)), _booking_location(client, row))
         ):
             raise ApiError(404, "Booking not found")
     return _hide_phone(_unembed(row), claims)
@@ -573,7 +599,7 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
         if (
             assigned_to is not None
             or not _field_filter(client, claims)(row)
-            or not covers_location(pro, coordinates(row))
+            or not covers_location(pro, _booking_location(client, row))
         ):
             raise ApiError(404, "Booking not found")
         declined = (
