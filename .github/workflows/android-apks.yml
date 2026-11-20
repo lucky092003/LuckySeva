@@ -109,6 +109,13 @@ jobs:
           mkdir -p "${GITHUB_WORKSPACE}/releases"
           cp app/build/outputs/apk/${BUILD_TYPE}/app-${BUILD_TYPE}.apk "${GITHUB_WORKSPACE}/releases/LuckySeva-Partner.apk"
 
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: apks-${{ github.run_number }}
+          path: releases/*.apk
+          if-no-files-found: error
+
       - name: Update the rolling Android release
         if: env.BUILD_TYPE == 'release'
         working-directory: releases
@@ -123,22 +130,40 @@ jobs:
             exit 0
           fi
 
+          assets=(LuckySeva.apk LuckySeva-Partner.apk)
+          for asset in "${assets[@]}"; do
+            unzip -tq "$asset"
+          done
+
           VERSION=$(grep '^versionName' ../android/version.properties | cut -d= -f2)
           TITLE="LuckySeva Android v$VERSION"
           NOTES="Install LuckySeva.apk for Customer or LuckySeva-Partner.apk for Partner. These signed APKs were built from master commit $SHA (CI verified). This release uses a rolling download tag. The commit above identifies the APK source."
 
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" LuckySeva.apk LuckySeva-Partner.apk --clobber --repo "$GITHUB_REPOSITORY"
+            backup="$(mktemp -d)"
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$backup" \
+              --pattern LuckySeva.apk --pattern LuckySeva-Partner.apk
+            for asset in "${assets[@]}"; do
+              test -s "$backup/$asset"
+            done
+
+            rollback() {
+              local status=$?
+              if [ "$status" -ne 0 ]; then
+                echo "::warning::Release update failed. Restoring the previous APK pair."
+                if ! gh release upload "$TAG" "$backup/LuckySeva.apk" "$backup/LuckySeva-Partner.apk" \
+                  --clobber --repo "$GITHUB_REPOSITORY"; then
+                  echo "::error::Restoring the previous release assets failed."
+                fi
+              fi
+              rm -rf "$backup"
+              exit "$status"
+            }
+            trap rollback EXIT
+            gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes "$NOTES" --latest
           else
-            gh release create "$TAG" LuckySeva.apk LuckySeva-Partner.apk \
+            gh release create "$TAG" "${assets[@]}" \
               --repo "$GITHUB_REPOSITORY" --target "$SHA" \
               --title "$TITLE" --notes "$NOTES" --latest
           fi
-
-      - name: Upload artifacts (backup)
-        uses: actions/upload-artifact@v7
-        with:
-          name: apks-${{ github.run_number }}
-          path: releases/*.apk
-          if-no-files-found: error
