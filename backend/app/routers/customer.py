@@ -528,6 +528,18 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
         if not owned:
             address_id = None
 
+    candidates = []
+    if not professional_id:
+        candidates = providers_for_service(
+            client, service_id, category_slug_for_service(client, service_id)
+        )
+        if candidates:
+            profiles = (
+                client.table("professionals").select(f"id, {COORDINATE_FIELDS}")
+                .in_("id", candidates).execute()
+            ).data or []
+            candidates = [pro["id"] for pro in profiles if covers_location(pro, location)]
+
     method = gateway.normalise_method(body.get("payment_method"))
     # Cash collects offline later; anything else must be authorised online, so it
     # starts as `pending` and only the verified callback flips it to `paid`.
@@ -599,15 +611,6 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     # jobs. Each of them gets a bell entry and a push; best effort, a push
     # failure must not fail the booking.
     if not professional_id:
-        candidates = providers_for_service(
-            client, service_id, category_slug_for_service(client, service_id)
-        )
-        if candidates:
-            profiles = (
-                client.table("professionals").select(f"id, {COORDINATE_FIELDS}")
-                .in_("id", candidates).execute()
-            ).data or []
-            candidates = [pro["id"] for pro in profiles if covers_location(pro, location)]
         notify_new_request(candidates, service_name, None, booking_row["id"])
     else:
         notify_provider(
