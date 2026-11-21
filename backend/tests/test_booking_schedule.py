@@ -81,6 +81,8 @@ def base_body(**overrides) -> dict:
     body = {
         "customer_name": "Asha",
         "customer_address": "12 MG Road, Bengaluru",
+        "latitude": 28.48,
+        "longitude": 77.29,
         "service_id": SERVICE_ID,
         "scheduled_date": "2026-10-05",
         "scheduled_time": "10:00 AM",
