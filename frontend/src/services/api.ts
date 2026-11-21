@@ -315,6 +315,8 @@ export const api = {
   },
 
   provider: {
+    tickets: () => request<Omit<SupportTicket, 'customer_phone'>[]>('provider', '/tickets'),
+    addTicket: (message: string) => request<Omit<SupportTicket, 'customer_phone'>>('provider', '/tickets', 'POST', { message }),
     me: () => request<{ professional: Professional; services: { service: Service }[] }>('provider', '/me'),
     updateMe: (patch: { status?: string; starting_price?: number | string; service_radius_km?: number | string; bio?: string; service_area?: string; latitude?: number; longitude?: number; name?: string }) =>
       request<Professional>('provider', '/me', 'PUT', patch),

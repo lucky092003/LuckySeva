@@ -16,19 +16,28 @@ const FAQS = [
 ];
 
 export const HelpScreen = () => {
-  const { customer } = useApp();
-  const { tickets, reload } = useSupportTickets(customer?.phone || null);
+  const { role, customer, providerId } = useApp();
+  const ticketRole = role === 'provider' ? 'provider' : 'customer';
+  const identity = ticketRole === 'provider' ? providerId : customer?.phone || null;
+  const { tickets, loading, error, reload } = useSupportTickets(identity, ticketRole);
+  const [sendError, setSendError] = useState('');
   const [chatOpen, setChatOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
   const sendMessage = async () => {
-    if (!customer || !draft.trim()) return;
+    if (!identity || !draft.trim() || sending) return;
     setSending(true);
-    await api.customer.addTicket(draft.trim()).catch(() => {});
-    setDraft('');
-    setSending(false);
-    reload();
+    setSendError('');
+    try {
+      await api[ticketRole].addTicket(draft.trim());
+      setDraft('');
+      reload();
+    } catch (err) {
+      setSendError(err instanceof Error ? err.message : 'Could not send. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -103,12 +112,16 @@ export const HelpScreen = () => {
             </div>
             <div>
               <p className="text-sm font-bold text-gray-900">LuckySeva Support</p>
-              <p className="text-[11px] text-emerald-600">● Online · replies instantly</p>
+              <p className="text-[11px] text-emerald-600">Support requests</p>
             </div>
           </div>
 
           <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
-            {tickets.length === 0 ? (
+            {error ? (
+              <div role="alert">{error} <button className="underline" onClick={reload}>Retry</button></div>
+            ) : loading ? (
+              <p>Loading messages…</p>
+            ) : tickets.length === 0 ? (
               <EmptyState icon={<Icons.MessageCircle size={26} />} title="Start a conversation" subtitle="Tell us how we can help." />
             ) : (
               tickets.map((t) => (
@@ -122,16 +135,17 @@ export const HelpScreen = () => {
             )}
           </div>
 
+          {sendError && <p role="alert" className="px-3 text-sm text-red-600">{sendError}</p>}
           <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder={customer ? 'Type a message...' : 'Sign in to chat with support'}
-              disabled={!customer}
+              placeholder={identity ? 'Type a message...' : 'Sign in to chat with support'}
+              disabled={!identity || sending}
               className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
             />
-            <Button onClick={sendMessage} disabled={!draft.trim() || sending || !customer} className="h-11 w-11 px-0">
+            <Button onClick={sendMessage} aria-label="Send message" disabled={!draft.trim() || sending || !identity} className="h-11 w-11 px-0">
               <Icons.Send size={18} />
             </Button>
           </div>

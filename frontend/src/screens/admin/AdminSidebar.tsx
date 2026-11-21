@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { setApiToken } from '@/services/api';
 import * as Icons from 'lucide-react';
 import { useApp, Screen } from '@/context/app-context';
 import { Logo } from '@/components/Logo';
@@ -22,12 +24,12 @@ const ACCOUNT: NavItem[] = [
   { label: 'Profile', icon: Icons.UserCircle, screen: { name: 'admin-profile' } },
 ];
 
-const AdminNavItem = ({ item, active }: { item: NavItem; active: boolean }) => {
+const AdminNavItem = ({ item, active, onSelect }: { item: NavItem; active: boolean; onSelect: () => void }) => {
   const { navigate } = useApp();
   const Icon = item.icon;
   return (
     <button
-      onClick={() => navigate(item.screen)}
+      onClick={() => { onSelect(); navigate(item.screen); }}
       className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all"
       style={{
         backgroundColor: active ? 'var(--admin-nav-active-bg)' : 'transparent',
@@ -45,7 +47,10 @@ export const AdminSidebar = () => {
   const { screen, setAdminAuthed, navigate } = useApp();
   const { theme, toggleTheme } = useAdminTheme();
 
+  const [expanded, setExpanded] = useState(false);
+
   const logout = () => {
+    setApiToken(null);
     setAdminAuthed(false);
     navigate({ name: 'admin-auth' });
   };
@@ -53,7 +58,7 @@ export const AdminSidebar = () => {
   const isActive = (s: Screen) => screen.name === s.name;
 
   return (
-    <div style={{ backgroundColor: 'var(--admin-nav-bg)', color: 'var(--admin-nav-text)' }} className="flex w-64 shrink-0 flex-col border-r border-white/10">
+    <div style={{ backgroundColor: 'var(--admin-nav-bg)', color: 'var(--admin-nav-text)' }} className="flex max-h-[75dvh] w-full shrink-0 flex-col md:max-h-none md:w-64 border-r border-white/10">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
         <div className="flex items-center gap-3">
           <Logo size={38} />
@@ -64,6 +69,10 @@ export const AdminSidebar = () => {
             </p>
           </div>
         </div>
+        <button type="button" aria-expanded={expanded} aria-controls="admin-navigation"
+          onClick={() => setExpanded(!expanded)} className="ml-auto flex items-center gap-2 text-white md:hidden">
+          <Icons.Menu size={20} /> Menu
+        </button>
         <button
           onClick={toggleTheme}
           style={{ color: 'var(--admin-nav-text)' }}
@@ -74,43 +83,45 @@ export const AdminSidebar = () => {
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-6 px-3 py-5">
-        <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
-            Main
-          </p>
-          {MAIN.map((item) => (
-            <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} />
-          ))}
-        </div>
-        <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
-            Account
-          </p>
-          {ACCOUNT.map((item) => (
-            <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} />
-          ))}
-        </div>
-      </nav>
+      <div id="admin-navigation" className={`${expanded ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col md:flex`}>
+        <nav className="flex-1 overflow-y-auto no-scrollbar space-y-6 px-3 py-5">
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
+              Main
+            </p>
+            {MAIN.map((item) => (
+              <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} onSelect={() => setExpanded(false)} />
+            ))}
+          </div>
+          <div>
+            <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
+              Account
+            </p>
+            {ACCOUNT.map((item) => (
+              <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} onSelect={() => setExpanded(false)} />
+            ))}
+          </div>
+        </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl p-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-xs font-bold text-white">
-            @
+        <div className="border-t border-white/10 p-4">
+          <div className="mb-3 flex items-center gap-3 rounded-xl p-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-xs font-bold text-white">
+              @
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs font-semibold text-white">@{'admin'}</p>
+              <p className="truncate text-[10px]" style={{ color: 'var(--admin-nav-text)' }}>Administrator</p>
+            </div>
+            <span className="h-2 w-2 rounded-full bg-emerald-400" title="Online" />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-white">@{'admin'}</p>
-            <p className="truncate text-[10px]" style={{ color: 'var(--admin-nav-text)' }}>Administrator</p>
-          </div>
-          <span className="h-2 w-2 rounded-full bg-emerald-400" title="Online" />
+          <button
+            onClick={logout}
+            className="flex w-full items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition-colors hover:bg-white/5"
+            style={{ color: 'var(--admin-nav-text)', borderColor: 'rgba(255,255,255,0.1)' }}
+          >
+            <Icons.LogOut size={14} /> Logout
+          </button>
         </div>
-        <button
-          onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition-colors hover:bg-white/5"
-          style={{ color: 'var(--admin-nav-text)', borderColor: 'rgba(255,255,255,0.1)' }}
-        >
-          <Icons.LogOut size={14} /> Logout
-        </button>
       </div>
     </div>
   );

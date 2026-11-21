@@ -51,9 +51,9 @@ function categoryFor(profession: string): string {
   return 'other';
 }
 
-export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => {
+export const ProviderAuthScreen = ({ initialPhone, initialTrade }: { initialPhone?: string; initialTrade?: { slug: string; label: string } } = {}) => {
   const { setProviderId, navigate } = useApp();
-  const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>('phone');
+  const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>(initialTrade ? 'signup' : 'phone');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);
@@ -67,7 +67,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
     name: '',
     phone: initialPhone ?? '',
     email: '',
-    profession: '',
+    profession: initialTrade && initialTrade.slug !== 'other' ? initialTrade.label : '',
     experience: '',
     serviceArea: '',
     latitude: null as number | null,
@@ -199,7 +199,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
         service_radius_km: isSignup ? 60 : undefined,
         latitude: isSignup ? form.latitude : undefined,
         longitude: isSignup ? form.longitude : undefined,
-        category_slug: isSignup ? categoryFor(profession) : undefined,
+        category_slug: isSignup ? (initialTrade?.label === profession ? initialTrade.slug : categoryFor(profession)) : undefined,
       });
       setApiToken(res.access_token);
       setProviderId(res.professional_id || null);

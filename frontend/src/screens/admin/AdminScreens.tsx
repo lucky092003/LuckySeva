@@ -254,6 +254,7 @@ export const AdminProviders = () => {
   const [form, setForm] = useState({ name: '', phone: '', email: '', category: 'other', price: '149', experience: '1', serviceArea: '' });
   const [reviewing, setReviewing] = useState<Professional | null>(null);
   const [reviewNote, setReviewNote] = useState('');
+  const [reviewError, setReviewError] = useState('');
   const [reviewSaving, setReviewSaving] = useState(false);
   /** Set when the edit modal is open for this provider. */
   const [editing, setEditing] = useState<Professional | null>(null);
@@ -276,6 +277,21 @@ export const AdminProviders = () => {
   useEffect(load, []);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  const submitReview = async (decision: 'approved' | 'rejected') => {
+    if (!reviewing || reviewSaving) return;
+    setReviewSaving(true);
+    setReviewError('');
+    try {
+      await api.admin.reviewKyc(reviewing.id, decision, reviewNote);
+      setReviewing(null);
+      load();
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : 'Could not save the review. Please try again.');
+    } finally {
+      setReviewSaving(false);
+    }
+  };
 
   const addProvider = async () => {
     if (!form.name.trim()) return;
@@ -426,13 +442,13 @@ export const AdminProviders = () => {
                 {kycStatus(p) === 'pending' ? (
                   <div className="flex gap-1.5">
                     <button
-                      onClick={() => { setReviewing(p); setReviewNote(''); }}
+                      onClick={() => { setReviewError(''); setReviewing(p); setReviewNote(''); }}
                       className="rounded-lg bg-emerald-500 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-600"
                     >
                       Approve
                     </button>
                     <button
-                      onClick={() => { setReviewing(p); setReviewNote(''); }}
+                      onClick={() => { setReviewError(''); setReviewing(p); setReviewNote(''); }}
                       className="rounded-lg border border-red-200 px-2.5 py-1 text-[10px] font-bold text-red-500 hover:bg-red-50"
                     >
                       Reject
@@ -440,7 +456,7 @@ export const AdminProviders = () => {
                   </div>
                 ) : (
                   <button
-                    onClick={() => { setReviewing(p); setReviewNote(p.kyc_review_note || ''); }}
+                    onClick={() => { setReviewError(''); setReviewing(p); setReviewNote(p.kyc_review_note || ''); }}
                     className="rounded-lg border border-gray-200 px-2.5 py-1 text-[10px] font-bold text-gray-500 hover:bg-gray-50"
                   >
                     Review
@@ -523,7 +539,7 @@ export const AdminProviders = () => {
       )}
 
       {reviewing && (
-        <Modal title={`Review KYC · ${reviewing.name}`} onClose={() => setReviewing(null)}>
+        <Modal title={`Review KYC · ${reviewing.name}`} onClose={() => { if (!reviewSaving) setReviewing(null); }}>
           <div className="space-y-3">
             <div className="rounded-xl bg-gray-50 px-4 py-3 text-sm">
               <p className="text-gray-900">{kycDocLabel(reviewing)} <span className="font-semibold">{reviewing.kyc_doc_number}</span></p>
@@ -532,6 +548,7 @@ export const AdminProviders = () => {
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Review note (shown to provider if rejected)</span>
               <textarea
+                disabled={reviewSaving}
                 value={reviewNote}
                 onChange={(e) => setReviewNote(e.target.value)}
                 rows={3}
@@ -539,30 +556,19 @@ export const AdminProviders = () => {
                 className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
               />
             </label>
+            {reviewError && <p role="alert" className="text-sm text-red-600">{reviewError}</p>}
             <div className="flex gap-2">
               <Button
                 variant="outline"
                 disabled={reviewSaving}
-                onClick={async () => {
-                  setReviewSaving(true);
-                  await api.admin.reviewKyc(reviewing.id, 'rejected', reviewNote).catch(() => {});
-                  setReviewSaving(false);
-                  setReviewing(null);
-                  load();
-                }}
+                onClick={() => submitReview('rejected')}
                 className="flex-1 py-2 text-xs text-red-500"
               >
                 Reject
               </Button>
               <Button
                 disabled={reviewSaving}
-                onClick={async () => {
-                  setReviewSaving(true);
-                  await api.admin.reviewKyc(reviewing.id, 'approved', reviewNote).catch(() => {});
-                  setReviewSaving(false);
-                  setReviewing(null);
-                  load();
-                }}
+                onClick={() => submitReview('approved')}
                 className="flex-1 py-2 text-xs"
               >
                 {reviewSaving ? 'Saving...' : 'Approve'}

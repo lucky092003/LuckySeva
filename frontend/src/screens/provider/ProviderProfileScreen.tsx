@@ -51,6 +51,10 @@ export const ProviderProfileScreen = () => {
   const [savingServices, setSavingServices] = useState(false);
   const [servicesError, setServicesError] = useState('');
   const [price, setPrice] = useState('');
+  const [availabilityError, setAvailabilityError] = useState('');
+  const [radiusError, setRadiusError] = useState('');
+  const [pricingError, setPricingError] = useState('');
+  const [savingPrice, setSavingPrice] = useState(false);
   const [radius, setRadius] = useState('60');
   const [updatingLoc, setUpdatingLoc] = useState(false);
   const [savingRadius, setSavingRadius] = useState(false);
@@ -148,15 +152,29 @@ export const ProviderProfileScreen = () => {
   const toggleAvailability = async () => {
     if (!pro) return;
     setUpdatingAvail(true);
-    await api.provider.updateAvailability({ status: pro.status === 'available' ? 'busy' : 'available' }).catch(() => {});
-    setUpdatingAvail(false);
-    reload();
+    setAvailabilityError('');
+    try {
+      await api.provider.updateAvailability({ status: pro.status === 'available' ? 'busy' : 'available' });
+      reload();
+    } catch (err) {
+      setAvailabilityError(err instanceof Error ? err.message : 'Could not change availability. Please retry.');
+    } finally {
+      setUpdatingAvail(false);
+    }
   };
 
   const savePricing = async () => {
-    await api.provider.updateMe({ starting_price: Number(price) || 0 }).catch(() => {});
-    setSheet(null);
-    reload();
+    setSavingPrice(true);
+    setPricingError('');
+    try {
+      await api.provider.updateMe({ starting_price: Number(price) });
+      setSheet(null);
+      reload();
+    } catch (err) {
+      setPricingError(err instanceof Error ? err.message : 'Could not save the price. Please retry.');
+    } finally {
+      setSavingPrice(false);
+    }
   };
 
   const toggleService = (id: string) => {
@@ -208,20 +226,21 @@ export const ProviderProfileScreen = () => {
     }
   };
 
-  const saveRadius = async () => {
+  const saveRadius = async (km: number) => {
+    if (savingRadius || km <= 0) return;
     setSavingRadius(true);
-    await api.provider.updateMe({ service_radius_km: Number(radius) || 60 }).catch(() => {});
-    setSavingRadius(false);
-    reload();
+    setRadiusError('');
+    try {
+      await api.provider.updateMe({ service_radius_km: km });
+      setRadius(String(km));
+      reload();
+    } catch (err) {
+      setRadiusError(err instanceof Error ? err.message : 'Could not save the radius. Please retry.');
+    } finally {
+      setSavingRadius(false);
+    }
   };
 
-  const applyRadius = async (km: number) => {
-    setRadius(String(km));
-    setSavingRadius(true);
-    await api.provider.updateMe({ service_radius_km: km }).catch(() => {});
-    setSavingRadius(false);
-    reload();
-  };
   const saveBank = async () => {
     setSavingBank(true);
     setBankMsg('');
@@ -294,6 +313,8 @@ export const ProviderProfileScreen = () => {
           </button>
         </Card>
 
+        {availabilityError && <p role="alert" className="text-sm text-red-600">{availabilityError}</p>}
+
         {/* KYC / Verification */}
         <KycCard pro={pro} onComplete={reload} />
 
@@ -321,18 +342,20 @@ export const ProviderProfileScreen = () => {
           <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
             <div className="mb-1 flex items-center justify-between">
               <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Service Radius</p>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{radius} km</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{pro.service_radius_km || 60} km</span>
             </div>
             <p className="mb-3 text-[11px] text-gray-500 dark:text-gray-400">
               Receive booking requests from customers within this radius of your location.
             </p>
+            {radiusError && <p role="alert" className="text-sm text-red-600">{radiusError}</p>}
             <div className="flex flex-wrap items-center gap-2">
               {[10, 25, 50, 75, 100].map((n) => (
                 <button
                   key={n}
-                  onClick={() => applyRadius(n)}
+                  disabled={savingRadius}
+                  onClick={() => saveRadius(n)}
                   className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                    String(n) === radius
+                    n === (pro.service_radius_km || 60)
                       ? 'border-emerald-500 bg-emerald-500 text-white'
                       : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:border-emerald-300'
                   }`}
@@ -342,6 +365,7 @@ export const ProviderProfileScreen = () => {
               ))}
               <div className="flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 py-1 pl-3 pr-1.5">
                 <input
+                  disabled={savingRadius}
                   value={radius}
                   onChange={(e) => setRadius(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
                   inputMode="numeric"
@@ -351,8 +375,8 @@ export const ProviderProfileScreen = () => {
                 />
                 <span className="text-[10px] text-gray-400 dark:text-gray-500">km</span>
                 <button
-                  onClick={saveRadius}
-                  disabled={savingRadius || String(pro.service_radius_km || 60) === radius}
+                  onClick={() => saveRadius(Number(radius))}
+                  disabled={savingRadius || Number(radius) <= 0 || String(pro.service_radius_km || 60) === radius}
                   className="rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-40 dark:focus-visible:ring-offset-gray-900"
                 >
                   {savingRadius ? '...' : 'Set'}
@@ -381,7 +405,7 @@ export const ProviderProfileScreen = () => {
               if (!catalog.length) loadTrades();
             }}
           />
-          <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
+          <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPricingError(''); setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
           <MenuRow icon={<Icons.Star size={18} />} label="Ratings & Reviews" value={`${pro.reviews_count}`} onClick={() => setSheet('reviews')} />
           <MenuRow icon={<Icons.Banknote size={18} />} label="Bank Details" value="Withdraw" onClick={() => setSheet('bank')} />
           <MenuRow icon={<Icons.Settings size={18} />} label="Settings" value="" onClick={() => setSheet('settings')} />
@@ -423,7 +447,7 @@ export const ProviderProfileScreen = () => {
       {sheet && (
         <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
           <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
-            <button onClick={() => (pickingTrade && catalog.length ? setPickingTrade(false) : setSheet(null))} className="text-gray-400 dark:text-gray-500">
+            <button disabled={savingPrice} onClick={() => (pickingTrade && catalog.length ? setPickingTrade(false) : setSheet(null))} className="text-gray-400 dark:text-gray-500">
               <Icons.X size={22} />
             </button>
             <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
@@ -589,13 +613,15 @@ export const ProviderProfileScreen = () => {
                 <Card className="p-4">
                   <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">Starting price (INR)</p>
                   <input
+                    disabled={savingPrice}
                     value={price}
                     onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))}
                     inputMode="numeric"
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   />
                 </Card>
-                <Button onClick={savePricing} className="w-full">Save Pricing</Button>
+                {pricingError && <p role="alert" className="text-sm text-red-600">{pricingError}</p>}
+                <Button disabled={savingPrice || !price} onClick={savePricing} className="w-full">Save Pricing</Button>
               </>
             )}
             {sheet === 'bank' && (

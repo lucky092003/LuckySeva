@@ -39,7 +39,7 @@ export type Screen =
   | { name: 'refunds' }
   | { name: 'addresses'; detected?: string }
   | { name: 'favourites' }
-  | { name: 'provider-auth'; phone?: string }
+  | { name: 'provider-auth'; phone?: string; trade?: { slug: string; label: string } }
   | { name: 'provider-landing' }
   | { name: 'provider-home' }
   | { name: 'provider-bookings' }
