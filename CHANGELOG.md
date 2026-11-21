@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-11-21
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-21
+
+### Changed
+- Updated backend Google Gen AI SDK to 3.4.0 and Ruff to 0.17.5.
 
 ## 2026-11-19
 
