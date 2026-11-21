@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import { ApiError, api, getApiToken, SESSION_EXPIRED_EVENT, setApiToken } from '@/services/api';
-import { registerPush } from '@/services/push';
+import { registerPush, unregisterPush } from '@/services/push';
 
 export type Role = 'customer' | 'provider' | 'admin';
 
@@ -89,6 +89,7 @@ function save(key: string, value: unknown) {
 
 type AppState = {
   role: Role;
+  logout: () => void;
   screen: Screen;
   navigate: (s: Screen) => void;
   back: () => void;
@@ -154,6 +155,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     api.auth
       .me()
       .then((res) => {
+        if (getApiToken() !== token) return;
         if (res.role === 'provider' && res.professional) {
           setProviderId(res.professional.id);
           if (!initialProviderId) setStack([{ name: 'provider-home' }]);
@@ -178,7 +180,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         // A timeout, cold start, or 5xx must not sign the user out. Keep the
         // persisted session and let normal screen requests recover when the API
         // is reachable again; only an explicit auth rejection invalidates it.
-        if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+        if (getApiToken() === token && error instanceof ApiError && (error.status === 401 || error.status === 403)) {
           setApiToken(null);
           resetToAuth();
         }
@@ -201,6 +203,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setAdminAuthedState(a);
     save(LS_ADMIN, a);
   }, []);
+
+  const logout = useCallback(() => {
+    setApiToken(null);
+    setCustomer(null);
+    setProviderId(null);
+    setStack([signedOutScreen()]);
+    void unregisterPush().catch(() => {
+      console.warn('Could not disconnect push notifications after logout.');
+    });
+  }, [setCustomer, setProviderId]);
 
   const screen = stack[stack.length - 1];
 
@@ -226,6 +238,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider
       value={{
         role: APP_ROLE,
+        logout,
         screen,
         navigate,
         back,

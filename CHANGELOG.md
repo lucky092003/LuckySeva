@@ -13,6 +13,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-21
 
 ### Fixed
+- Customer and Partner logout clears the local session immediately, including when push cleanup fails.
+- Failed Partner declines keep the request visible and offer retry. Customer checkout explains booking-load failures and can retry without starting a payment.
 - Open the Customer and Partner landing pages when their Android apps launch signed out. Added a back button on the native phone login screens.
 - Disconnect device push registration when Customer or Partner logs out while preserving the saved notification preference.
 

@@ -56,6 +56,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [declineError, setDeclineError] = useState('');
   const [rejecting, setRejecting] = useState(false);
   const [showReject, setShowReject] = useState(false);
   const share = useLocationShareState();
@@ -146,12 +147,17 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   };
 
   const confirmReject = async () => {
-    if (!booking) return;
+    if (!booking || rejecting) return;
     setRejecting(true);
-    await api.provider.decline(booking.id).catch(() => {});
-    setRejecting(false);
-    setShowReject(false);
-    back();
+    try {
+      await api.provider.decline(booking.id);
+      setShowReject(false);
+      back();
+    } catch (err) {
+      setDeclineError(err instanceof Error && err.message ? err.message : 'Could not decline this request.');
+    } finally {
+      setRejecting(false);
+    }
   };
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Booking Details" /><Spinner className="py-20" /></div>;
@@ -337,7 +343,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
           )}
           <div className="flex items-center gap-3">
             {booking.status === 'confirmed' && (
-              <Button variant="outline" onClick={() => setShowReject(true)} disabled={updating} className="text-red-500">
+              <Button variant="outline" onClick={() => { setDeclineError(''); setShowReject(true); }} disabled={updating} className="text-red-500">
                 Reject
               </Button>
             )}
@@ -360,7 +366,8 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         busy={rejecting}
         title="Reject this request?"
         message={`The ${booking.service_name} request will be passed to other providers. You won't be able to accept it later.`}
-        confirmLabel="Reject"
+        extra={declineError && <p role="alert" className="text-sm text-red-700">{declineError}</p>}
+        confirmLabel={declineError ? 'Retry decline' : 'Reject'}
         cancelLabel="Keep request"
         onConfirm={confirmReject}
         onCancel={() => setShowReject(false)}

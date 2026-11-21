@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button, Spinner } from '@/components/ui';
 import { inr } from '@/utils/format';
-import { useEffect, useState as useS } from 'react';
 import type { Booking } from '@/types';
 
 declare global {
@@ -36,25 +35,32 @@ const METHODS = [
 
 export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
-  const [booking, setBooking] = useS<Booking | null>(null);
-  const [loading, setLoading] = useS(true);
+  const [booking, setBooking] = useState<Booking | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   // The Profile screen saves the customer's preferred method to storage; use
   // it as the initial pick so the radio they chose there is honoured here.
   const [method, setMethod] = useState<string>(() => localStorage.getItem('luckyseva.paymentMethod') || 'upi');
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
+    let active = true;
     api.customer
       .booking(bookingId)
       .then((data) => {
+        if (!active) return;
         setBooking(data);
         setLoading(false);
       })
-      .catch(() => {
+      .catch((err: unknown) => {
+        if (!active) return;
+        setLoadError(err instanceof Error ? err.message : 'Please check your connection and try again.');
         setBooking(null);
         setLoading(false);
       });
-  }, [bookingId]);
+    return () => { active = false; };
+  }, [bookingId, attempt]);
 
   const pay = async () => {
     if (!booking) return;
@@ -111,7 +117,16 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   };
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Payment" /><Spinner className="py-20" /></div>;
-  if (!booking) return <div className="flex flex-1 flex-col"><TopBar title="Payment" /></div>;
+  if (!booking) return (
+    <div className="flex flex-1 flex-col">
+      <TopBar title="Payment" />
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+        <h2 className="font-bold">Could not load payment details</h2>
+        <p role="alert" className="text-sm">{loadError || 'Booking details are unavailable.'}</p>
+        <Button onClick={() => { setLoading(true); setAttempt((n) => n + 1); }}>Retry</Button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
