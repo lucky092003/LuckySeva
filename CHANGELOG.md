@@ -12,6 +12,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-11-21
 
+### Fixed
+- Disconnect device push registration when Customer or Partner logs out while preserving the saved notification preference.
+
 ### Changed
 - Configure Firebase Cloud Messaging for both Android APKs when the Firebase client config is set in GitHub Actions.
 - Document Firebase app registration, Render sender credentials, GitHub Actions configuration, and Android delivery testing.

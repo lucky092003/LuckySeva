@@ -1,3 +1,4 @@
+import { unregisterPush } from '@/services/push';
 import { PushNotificationSetting } from '@/components/PushNotificationSetting';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
@@ -29,6 +30,21 @@ const servicesErrorMessage = (e: unknown) => {
 
 export const ProviderProfileScreen = () => {
   const { setProviderId, navigate, providerId } = useApp();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout() {
+    setLoggingOut(true);
+    try {
+      await unregisterPush();
+    } catch {
+      window.alert('Could not disconnect push notifications. Check your connection and try again.');
+      setLoggingOut(false);
+      return;
+    }
+    setApiToken(null);
+    setProviderId(null);
+    navigate({ name: 'provider-auth' });
+  }
   const { theme, setTheme } = useTheme();
   const { professional: pro, loading, reload } = useProfessionalWithFallback(providerId);
   const { reviews, loading: revLoading } = useReviews(pro?.id || null);
@@ -412,7 +428,7 @@ export const ProviderProfileScreen = () => {
 
         <Button
           variant="outline"
-          onClick={() => { setApiToken(null); setProviderId(null); navigate({ name: 'provider-auth' }); }}
+          onClick={logout} disabled={loggingOut}
           className="mt-4 w-full text-red-600 dark:text-red-400"
         >
           <Icons.LogOut size={16} /> Logout
