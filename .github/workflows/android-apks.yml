@@ -70,6 +70,25 @@ jobs:
           VITE_PHONE_MOCKUP=false
           EOF
 
+      - name: Configure Firebase Android messaging
+        env:
+          FIREBASE_ANDROID_CONFIG_JSON: ${{ secrets.FIREBASE_ANDROID_CONFIG_JSON }}
+        run: |
+          if [ -z "$FIREBASE_ANDROID_CONFIG_JSON" ]; then
+            echo "::notice::Firebase Android config is unset. These APKs will not receive FCM notifications."
+            exit 0
+          fi
+
+          if ! jq -e '
+            [.client[].client_info.android_client_info.package_name]
+            | index("com.luckyseva.app") != null and index("com.luckyseva.partner") != null
+          ' >/dev/null 2>&1 <<< "$FIREBASE_ANDROID_CONFIG_JSON"; then
+            echo "::error::Firebase Android config must contain both LuckySeva package IDs."
+            exit 1
+          fi
+
+          printf '%s\n' "$FIREBASE_ANDROID_CONFIG_JSON" > android/app/google-services.json
+
       - name: Install frontend deps
         working-directory: frontend
         run: npm ci

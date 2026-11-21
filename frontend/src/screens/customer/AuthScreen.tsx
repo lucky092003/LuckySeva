@@ -225,7 +225,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
         email: profile?.email || email || '',
         location: profile?.location || location || '',
       });
-      registerPush((body) => api.customer.deviceToken(body.token, body.platform));
+      registerPush('customer', (body) => api.customer.deviceToken(body.token, body.platform));
       navigate({ name: 'home' });
     } catch (e) {
       if (!isSignup && isSignupRequired(e)) {

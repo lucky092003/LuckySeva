@@ -1,3 +1,6 @@
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
+
 /**
  * Best-effort browser push registration.
  *
@@ -12,8 +15,9 @@ declare global {
   interface Window {
     firebase?: {
       initializeApp: (config: Record<string, string>) => unknown;
-      app?: { name?: string };
+      apps: unknown[];
       messaging?: () => {
+        deleteToken: () => Promise<boolean>;
         getToken: (messagingOpts: {
           vapidKey: string;
           serviceWorkerRegistration: ServiceWorkerRegistration;
@@ -78,12 +82,85 @@ const ensureFirebase = async (): Promise<void> => {
   await loadPromise;
 };
 
+type PushRole = 'customer' | 'provider';
+
+const preferenceKey = (role: PushRole) =>
+  role === 'customer' ? 'luckyseva.push' : 'luckyseva.provider.push';
+
+export const pushEnabled = (role: PushRole) => localStorage.getItem(preferenceKey(role)) !== 'off';
+
+const isAndroidApp = () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
+let pendingAndroidToken: Promise<string | null> | undefined;
+
+function getAndroidToken(): Promise<string | null> {
+  pendingAndroidToken ??= requestAndroidToken().finally(() => {
+    pendingAndroidToken = undefined;
+  });
+  return pendingAndroidToken;
+}
+
+async function requestAndroidToken(): Promise<string | null> {
+  const permission = await PushNotifications.checkPermissions();
+  if (permission.receive === 'denied') return null;
+  if (permission.receive !== 'granted' &&
+      (await PushNotifications.requestPermissions()).receive !== 'granted') return null;
+
+  const listeners: PluginListenerHandle[] = [];
+  let finish: (token: string | null) => void = () => undefined;
+  const registration = new Promise<string | null>((resolve) => { finish = resolve; });
+  const timeout = window.setTimeout(() => finish(null), 15000);
+  try {
+    listeners.push(await PushNotifications.addListener('registration', ({ value }) => finish(value)));
+    listeners.push(await PushNotifications.addListener('registrationError', () => finish(null)));
+    await Promise.race([PushNotifications.register(), registration]);
+    return await registration;
+  } finally {
+    window.clearTimeout(timeout);
+    await Promise.allSettled(listeners.map((listener) => listener.remove()));
+  }
+}
+
+export async function disablePush(role: PushRole): Promise<void> {
+  if (isAndroidApp()) {
+    await pendingAndroidToken?.catch(() => null);
+    await PushNotifications.unregister();
+    localStorage.setItem(preferenceKey(role), 'off');
+    return;
+  }
+  const cfg = firebaseConfig();
+  const registration = 'serviceWorker' in navigator
+    ? await navigator.serviceWorker.getRegistration()
+    : undefined;
+  if (registration && await registration.pushManager?.getSubscription()) {
+    if (!cfg) throw new Error('Push configuration unavailable');
+    await ensureFirebase();
+    const firebase = window.firebase;
+    if (!firebase?.messaging) throw new Error('Push messaging unavailable');
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    if (!await firebase.messaging().deleteToken()) throw new Error('Could not remove push token');
+  }
+  localStorage.setItem(preferenceKey(role), 'off');
+}
+
+export function enablePush(role: PushRole): void {
+  localStorage.setItem(preferenceKey(role), 'on');
+}
+
 /** Registers the service worker and returns an FCM token, or null. */
 export const getPushToken = async (): Promise<string | null> => {
   const cfg = firebaseConfig();
   const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
   if (!cfg || !vapidKey) return null;
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null;
+
+  let permission: NotificationPermission;
+  try {
+    permission = await Notification.requestPermission();
+  } catch {
+    return null;
+  }
+  if (permission !== 'granted') return null;
 
   let registration: ServiceWorkerRegistration | undefined;
   try {
@@ -94,19 +171,12 @@ export const getPushToken = async (): Promise<string | null> => {
   }
   if (!registration) return null;
 
-  let permission: NotificationPermission;
-  try {
-    permission = await Notification.requestPermission();
-  } catch {
-    return null;
-  }
-  if (permission !== 'granted') return null;
 
   try {
     await ensureFirebase();
     const fb = window.firebase;
     if (!fb?.messaging) return null;
-    if (!fb.app) fb.initializeApp(cfg);
+    if (!fb.apps.length) fb.initializeApp(cfg);
     const token = await fb.messaging().getToken({ vapidKey, serviceWorkerRegistration: registration });
     return token || null;
   } catch {
@@ -129,12 +199,18 @@ const platform = () => {
  * 401 simply means "not signed in yet" and is swallowed.
  */
 export const registerPush = async (
+  role: PushRole,
   register: (body: { token: string; platform: string }) => Promise<unknown>
 ): Promise<boolean> => {
-  const token = await getPushToken();
-  if (!token) return false;
+  if (!pushEnabled(role)) {
+    await disablePush(role).catch(() => undefined);
+    return false;
+  }
   try {
-    await register({ token, platform: platform() });
+    const android = isAndroidApp();
+    const token = await (android ? getAndroidToken() : getPushToken());
+    if (!token || !pushEnabled(role)) return false;
+    await register({ token, platform: android ? 'android' : platform() });
     return true;
   } catch {
     return false;

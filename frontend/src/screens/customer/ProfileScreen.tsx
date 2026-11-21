@@ -1,3 +1,4 @@
+import { PushNotificationSetting } from '@/components/PushNotificationSetting';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -303,7 +304,7 @@ export const ProfileScreen = () => {
       {/* Settings sheet */}
       {showSettings && (
         <Sheet onClose={() => setShowSettings(false)} title="Settings">
-          <SettingToggle label="Push notifications" storageKey="luckyseva.push" />
+          <PushNotificationSetting role="customer" />
           <SettingToggle label="Email updates" storageKey="luckyseva.email" />
           <SettingToggle label="SMS alerts" storageKey="luckyseva.sms" />
           <PrivacyNotice role="customer" settings />

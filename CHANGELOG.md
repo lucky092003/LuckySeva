@@ -13,11 +13,16 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-21
 
 ### Changed
+- Configure Firebase Cloud Messaging for both Android APKs when the Firebase client config is set in GitHub Actions.
+- Document Firebase app registration, Render sender credentials, GitHub Actions configuration, and Android delivery testing.
+
+### Changed
 - Updated backend Google Gen AI SDK to 3.4.0 and Ruff to 0.17.5.
 
 ## 2026-11-19
 
 ### Added
+- Added native Firebase push support for Customer and Partner Android APKs. Push defaults to on and can be turned off in profile settings on Android and web.
 - Added public privacy policy and account deletion pages for both Play Store listings, plus a direct account deletion request link in profile settings.
 - Added a clickable Privacy Notice in English and Hindi to the customer and partner landing and signup screens.
 - Added **Privacy & Your Data** to both profile settings. Users can open an email draft for data access, correction, erasure, consent withdrawal, nomination, or a privacy complaint.
@@ -28,6 +33,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Updated the README, publishing guide, deployment guide, and release guide to explain the single release, signing requirements, and artifact fallback.
 
 ### Fixed
+- Corrected Firebase multicast delivery and outbox status when every device delivery fails.
 - Matched bookings and alerts to partner service radii across India. Direct bookings validate coverage before creation.
 - Enforced partner eligibility when accepting bookings and prevented simultaneous accepts from overwriting the winning assignment.
 - Restricted partner booking details for jobs assigned to someone else or no longer open, and clarified the booking data visible to eligible partners in the public privacy policy.

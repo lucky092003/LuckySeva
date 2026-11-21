@@ -45,7 +45,7 @@ def _get_sender():
                 logger.error("FCM_CREDENTIALS_JSON is not valid JSON; push delivery disabled.")
                 return None
             firebase_admin.initialize_app(credentials.Certificate(info))
-        _sender = messaging.send
+        _sender = messaging.send_each_for_multicast
     except ImportError:
         logger.warning("firebase-admin is not installed; push notifications will be queued only.")
         _sender = None
@@ -101,8 +101,9 @@ def enqueue(role: str, owner_id: str, title: str, body: str, data: dict | None =
     )
     try:
         result = sender(message)
-        _mark(outbox_id, "sent", f"{getattr(result, 'success_count', 0)}/{len(tokens)}")
-        return "sent"
+        status = "sent" if result.success_count else "failed"
+        _mark(outbox_id, status, f"{result.success_count}/{len(tokens)}")
+        return status
     except Exception as exc:
         logger.warning("FCM send failed for %s/%s: %s", role, owner_id, exc)
         _mark(outbox_id, "failed", str(exc)[:300])
