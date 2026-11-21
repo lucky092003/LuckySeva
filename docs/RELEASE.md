@@ -3,7 +3,7 @@
 Both apps ship from this one repo as free downloads on GitHub Releases.
 
 - Download page (stable URL, always latest release):
-  `https://github.com/lucky092003/LuckySeva-APP/releases/latest`
+  `https://github.com/lucky092003/LuckySeva/releases/latest`
 - QR code (never changes — same QR keeps serving newer versions):
   - Simple: `docs/qr-download.png`
   - Poster (framing/printing): `docs/qr-download-poster.png`
@@ -15,11 +15,11 @@ Manual runs also require successful CI for the selected master commit. It:
 
 1. Writes `frontend/.env` from the `VITE_API_URL` repository secret.
 2. Builds + syncs the web bundle for **customer**, runs `assembleRelease`, and
-   copies the APK to `releases/LuckySeva-<version>.apk`.
-3. Repeats for **provider** (`releases/LuckySeva-Partner-<version>.apk`).
-4. Publishes both signed APKs to `v<versionName>` at the tested commit. A rerun
-   can refresh assets for the same commit. If that tag belongs to an older
-   commit, the new build is available as workflow artifacts.
+   copies the APK to `releases/LuckySeva.apk`.
+3. Repeats for **provider** (`releases/LuckySeva-Partner.apk`).
+4. Creates or updates the single `android-latest` release with both signed APKs.
+   The release notes identify the app version and tested source commit. If
+   `master` moves before publishing, the older run keeps its APKs as artifacts.
 5. Also uploads the APKs as run artifacts as a backup.
 
 ### Required repository secrets
@@ -46,13 +46,14 @@ requires >=22) and **JDK 21** (Capacitor compiles with Java source release 21);
 the workflow itself runs `chmod +x android/gradlew` and `mkdir -p releases`
 (the folder is gitignored, so it never exists on a fresh runner).
 
-## Every release (what stays manual)
+## Version bumps and manual reruns
 
-1. Bump versions in `android/version.properties` (commit):
+1. When changing the app version, update `android/version.properties`:
    - `versionCode` = previous + 1
    - `versionName` = e.g. `1.1.0`
-2. Merge the PR to `master` — CI builds and publishes the APKs automatically,
-   creating the `v<versionName>` GitHub release for the tested commit.
+2. Merging to `master` updates `android-latest` after successful CI and a signed
+   build, even when the app version stays the same. Release notes include the
+   source commit for the APKs. Existing release tags remain available.
    For a re-run without a push: **Actions → Android APKs → Run workflow**.
 
 ## Manual build (local machine, fallback)
@@ -91,16 +92,4 @@ Repeat these steps:
    the customer and `com.luckyseva.partner` for the partner, including the
    right app label.)
 2. Dry verify: APKs must exist in `releases/` (this folder is gitignored; it is only a staging area).
-2. Publish to GitHub (already handled by CI for the `v<versionName>` release):
-   ```powershell
-   cd C:\Users\lucky\Desktop\LuckySeva-App
-   gh release create v1.1.0 `
-     releases\LuckySeva-v1.1.0.apk `
-     releases\LuckySeva-Partner-v1.1.0.apk `
-     --title "LuckySeva v1.1.0" --notes "- Summary of this release"
-   ```
-   (Only needed as a manual fallback — merging the version bump normally lets
-   `android-apks.yml` create/refresh this release on its own. To refresh an
-   existing release's assets by hand:
-   `gh release upload v1.1.0 releases\LuckySeva-*.apk --clobber`.)
-4. Users scan the QR / visit the page → get this new version. The QR never changes.
+3. Users scan the QR / visit the page → get this new version. The QR never changes.

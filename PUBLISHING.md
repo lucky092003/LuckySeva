@@ -83,8 +83,8 @@ connected branch auto-deploys.
 ## Android (Play Store) — do this on any machine
 
 **Automatic build option:** `.github/workflows/android-apks.yml` builds both
-APKs after successful CI on `master`. Bump `versionCode` and `versionName` in
-`android/version.properties` to publish signed APKs under a new tag. See
+APKs after successful CI on `master` and updates the single `android-latest`
+GitHub release when signing is configured. See
 [the release guide](docs/RELEASE.md) for signing secrets and artifact fallback.
 
 Manual build below (Android Studio / signed bundle for Play Store).

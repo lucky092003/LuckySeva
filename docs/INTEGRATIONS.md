@@ -18,4 +18,6 @@ See the [API reference](API.md#payments-razorpay), [deployment guide](DEPLOYMENT
 
 Register `com.luckyseva.app` and `com.luckyseva.partner` as Android apps in the backend sender's Firebase project. Place the matching Firebase client configuration at `android/app/google-services.json` before building, or use one file containing both Android clients. Run Capacitor sync for each role before running Gradle. Keep the service-account JSON in the backend environment.
 
+For automated APK builds, set the repository Actions secret `FIREBASE_ANDROID_CONFIG_JSON` to the Firebase Android client JSON containing both package IDs. Keep the separate service-account JSON in `FCM_CREDENTIALS_JSON` on the FastAPI backend. Set `FCM_PROJECT_ID` to the same Firebase project ID. If the Android config is absent, the APK workflow emits a notice and builds without Firebase push.
+
 Install each APK on a Google Play-enabled device, sign in and grant notification permission. Trigger a booking alert with the app foregrounded and backgrounded. Switch push off in **Profile → Settings** and repeat the event, then switch it back on to verify delivery resumes. Check the device and push outbox together.

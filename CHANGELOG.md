@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-19
+**Last updated:** 2026-11-21
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,6 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-21
+
+### Changed
+- Configure Firebase Cloud Messaging for both Android APKs when the Firebase client config is set in GitHub Actions.
+
+### Changed
+- Updated backend Google Gen AI SDK to 3.4.0 and Ruff to 0.17.5.
+
 ## 2026-11-19
 
 ### Added
@@ -18,6 +26,10 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Added a clickable Privacy Notice in English and Hindi to the customer and partner landing and signup screens.
 - Added **Privacy & Your Data** to both profile settings. Users can open an email draft for data access, correction, erasure, consent withdrawal, nomination, or a privacy complaint.
 - Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
+
+### Changed
+- Publish signed Customer and Partner APKs to the same `android-latest` release after successful CI on the current `master` commit, including when the app version stays the same.
+- Updated the README, publishing guide, deployment guide, and release guide to explain the single release, signing requirements, and artifact fallback.
 
 ### Fixed
 - Corrected Firebase multicast delivery and outbox status when every device delivery fails.
