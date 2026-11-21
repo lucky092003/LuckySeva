@@ -121,11 +121,14 @@ async function requestAndroidToken(): Promise<string | null> {
   }
 }
 
-export async function disablePush(role: PushRole): Promise<void> {
+let registrationVersion = 0;
+
+/** Removes this device's push registration without changing its saved preference. */
+export async function unregisterPush(): Promise<void> {
+  registrationVersion += 1;
   if (isAndroidApp()) {
     await pendingAndroidToken?.catch(() => null);
     await PushNotifications.unregister();
-    localStorage.setItem(preferenceKey(role), 'off');
     return;
   }
   const cfg = firebaseConfig();
@@ -140,6 +143,10 @@ export async function disablePush(role: PushRole): Promise<void> {
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     if (!await firebase.messaging().deleteToken()) throw new Error('Could not remove push token');
   }
+}
+
+export async function disablePush(role: PushRole): Promise<void> {
+  await unregisterPush();
   localStorage.setItem(preferenceKey(role), 'off');
 }
 
@@ -206,10 +213,11 @@ export const registerPush = async (
     await disablePush(role).catch(() => undefined);
     return false;
   }
+  const version = registrationVersion;
   try {
     const android = isAndroidApp();
     const token = await (android ? getAndroidToken() : getPushToken());
-    if (!token || !pushEnabled(role)) return false;
+    if (!token || version !== registrationVersion || !pushEnabled(role)) return false;
     await register({ token, platform: android ? 'android' : platform() });
     return true;
   } catch {
