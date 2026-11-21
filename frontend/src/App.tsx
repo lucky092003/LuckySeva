@@ -83,7 +83,7 @@ function AssistantPanel() {
 }
 
 function Router() {
-  const { screen, role, adminAuthed } = useApp();
+  const { screen, role, adminAuthed, providerId } = useApp();
   const [bgScreen, setBgScreen] = useState<Screen | null>(null);
 
   // Remember the last non-assistant screen so it shows behind the assistant
@@ -130,7 +130,7 @@ function Router() {
       <BottomNav />
       <AssistantLauncher />
       {/* Silent GPS publisher so customers can track an in-progress job. */}
-      {role === 'provider' && screen.name !== 'provider-auth' && <ProviderLocationPublisher />}
+      {role === 'provider' && providerId && screen.name !== 'provider-auth' && <ProviderLocationPublisher key={providerId} />}
       {assistantOpen && <AssistantPanel />}
     </PhoneShell>
   );
