@@ -1,9 +1,9 @@
-import { Heart, Shield, Users, Zap } from 'lucide-react';
+import { ArrowLeft, Heart, Shield, Users, Zap } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 
 export const nativeLoginPanel = 'mx-auto flex w-full flex-1 flex-col rounded-t-[30px] bg-white px-[max(1.5rem,var(--safe-area-left))] pr-[max(1.5rem,var(--safe-area-right))] pt-8 pb-[max(1.75rem,var(--safe-area-bottom))]';
 
-export const NativeLoginHeader = () => (
+export const NativeLoginHeader = ({ onBack }: { onBack?: () => void }) => (
   <header className="relative flex shrink-0 flex-col items-center bg-[#0c0c0f] px-6 pb-16 pt-[max(3rem,var(--safe-area-top))]">
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <div
@@ -31,6 +31,17 @@ export const NativeLoginHeader = () => (
         />
       </svg>
     </div>
+
+    {onBack && (
+      <button
+        type="button"
+        aria-label="Back to landing page"
+        onClick={onBack}
+        className="absolute left-[max(1rem,var(--safe-area-left))] top-[max(0.75rem,var(--safe-area-top))] z-10 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white focus-visible:outline-2 focus-visible:outline-white"
+      >
+        <ArrowLeft size={20} aria-hidden="true" />
+      </button>
+    )}
 
     <div className="relative rounded-full ring-8 ring-emerald-900/60">
       <Logo size={80} className="rounded-full" />

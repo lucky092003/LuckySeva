@@ -13,6 +13,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-21
 
 ### Fixed
+- Open the Customer and Partner landing pages when their Android apps launch signed out. Added a back button on the native phone login screens.
+
+### Fixed
 - Disconnect device push registration when Customer or Partner logs out while preserving the saved notification preference.
 
 ### Changed
