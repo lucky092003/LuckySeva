@@ -11,9 +11,10 @@ CREATE INDEX IF NOT EXISTS provider_support_tickets_owner_created_idx
 
 ALTER TABLE public.provider_support_tickets ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.provider_support_tickets FROM PUBLIC, anon, authenticated;
-DO $
+DO $grant$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
     GRANT SELECT, INSERT, UPDATE, DELETE ON public.provider_support_tickets TO service_role;
   END IF;
-END $;
+END;
+$grant$;
