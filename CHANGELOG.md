@@ -24,6 +24,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Documented privacy request handling, retention review, and breach response in [LuckySeva privacy operations](docs/DPDP_PRIVACY_OPERATIONS.md).
 
 ### Fixed
+- Matched bookings and alerts to partner service radii across India. Direct bookings validate coverage before creation.
+- Enforced partner eligibility when accepting bookings and prevented simultaneous accepts from overwriting the winning assignment.
 - Restricted partner booking details for jobs assigned to someone else or no longer open, and clarified the booking data visible to eligible partners in the public privacy policy.
 
 ## 2026-11-18
