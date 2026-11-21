@@ -8,6 +8,7 @@ from ..db import db, one
 from ..dependencies import require_provider
 from ..events import insert_notification, now_iso, sweep_expired_requests
 from ..exceptions import ApiError
+from ..service_area import COORDINATE_FIELDS, coordinates, covers_location
 from ..links import set_professional_services, set_professional_trade
 from ..pricing import round2
 
@@ -459,6 +460,35 @@ def set_payout_account(body: dict, claims: dict = Depends(require_provider)):
     return res.data[0]
 
 
+def _service_area(client, pid: str) -> dict:
+    return one(
+        client.table("professionals").select(COORDINATE_FIELDS)
+        .eq("id", pid).maybe_single().execute()
+    ) or {}
+
+
+def _booking_location(client, row: dict) -> tuple[float, float] | None:
+    location = coordinates(row)
+    if location is not None:
+        return location
+
+    # Only reuse a pin for the same customer's exact saved address.
+    address_id = row.get("address_id")
+    address_text = row.get("customer_address")
+    customer_phone = row.get("customer_phone")
+    if not address_id or not address_text or not customer_phone:
+        return None
+    address = one(
+        client.table("addresses").select("latitude, longitude")
+        .eq("id", address_id)
+        .eq("customer_phone", customer_phone)
+        .eq("full_address", address_text)
+        .maybe_single()
+        .execute()
+    )
+    return coordinates(address or {})
+
+
 @router.get("/bookings")
 def feed(claims: dict = Depends(require_provider)):
     client = db()
@@ -469,24 +499,34 @@ def feed(claims: dict = Depends(require_provider)):
     declined = client.table("booking_declines").select("booking_id").eq("professional_id", provider_id(claims)).execute()
     declined_ids = {row["booking_id"] for row in (declined.data or [])}
     in_my_field = _field_filter(client, claims)
-    bookings = (
-        client.table("bookings")
-        .select("*, service:services(category_id)")
-        .eq("status", "confirmed")
-    )
-    if hasattr(bookings, "is_"):
-        bookings = bookings.is_("accept_expired_at", None)
-    bookings = (
-        bookings.order("created_at", desc=True)
-        .limit(50)
-        .execute()
-    )
+    area = _service_area(client, provider_id(claims))
+    pid = provider_id(claims)
     feed_rows = []
-    for row in bookings.data or []:
-        if row.get("professional_id") == provider_id(claims):
-            feed_rows.append(_hide_phone(_unembed(row), claims))
-        elif row.get("professional_id") is None and row["id"] not in declined_ids and in_my_field(row):
-            feed_rows.append(_hide_phone(_unembed(row), claims))
+    page_size = 50
+    offset = 0
+    while len(feed_rows) < 30:
+        rows = (
+            client.table("bookings")
+            .select("*, service:services(category_id)")
+            .eq("status", "confirmed")
+            .is_("accept_expired_at", "null")
+            .or_(f"professional_id.is.null,professional_id.eq.{pid}")
+            .order("created_at", desc=True)
+            .order("id", desc=True)
+            .range(offset, offset + page_size - 1)
+            .execute()
+        ).data or []
+        for row in rows:
+            if row.get("professional_id") == pid or (
+                row.get("professional_id") is None
+                and row["id"] not in declined_ids
+                and in_my_field(row)
+                and covers_location(area, _booking_location(client, row))
+            ):
+                feed_rows.append(_hide_phone(_unembed(row), claims))
+        if len(rows) < page_size:
+            break
+        offset += page_size
     return feed_rows[:30]
 
 
@@ -519,7 +559,11 @@ def booking(booking_id: str, claims: dict = Depends(require_provider)):
     assigned_to = row.get("professional_id")
     if assigned_to != provider_id(claims):
         is_open = assigned_to is None and row.get("status") == "confirmed" and not row.get("accept_expired_at")
-        if not is_open or not _field_filter(client, claims)(row):
+        if (
+            not is_open
+            or not _field_filter(client, claims)(row)
+            or not covers_location(_service_area(client, provider_id(claims)), _booking_location(client, row))
+        ):
             raise ApiError(404, "Booking not found")
     return _hide_phone(_unembed(row), claims)
 
@@ -530,7 +574,7 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     pid = provider_id(claims)
     pro = one(
         client.table("professionals")
-        .select("name, accepting_jobs")
+        .select(f"name, accepting_jobs, {COORDINATE_FIELDS}")
         .eq("id", pid)
         .maybe_single()
         .execute()
@@ -541,11 +585,33 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
         raise ApiError(400, "Turn on 'Accept new requests' to take this job", "provider_offline")
 
     booking_row = one(
-        client.table("bookings").select("*").eq("id", booking_id).maybe_single().execute()
+        client.table("bookings")
+        .select("*, service:services(category_id)")
+        .eq("id", booking_id)
+        .maybe_single()
+        .execute()
     )
     if not booking_row:
         raise ApiError(404, "Booking not found")
     row = booking_row
+    assigned_to = row.get("professional_id")
+    if assigned_to != pid:
+        if (
+            assigned_to is not None
+            or not _field_filter(client, claims)(row)
+            or not covers_location(pro, _booking_location(client, row))
+        ):
+            raise ApiError(404, "Booking not found")
+        declined = (
+            client.table("booking_declines")
+            .select("booking_id")
+            .eq("booking_id", booking_id)
+            .eq("professional_id", pid)
+            .limit(1)
+            .execute()
+        )
+        if declined.data:
+            raise ApiError(404, "Booking not found")
 
     # Already gone by the time the button was pressed: tell the truth rather than
     # handing out work the customer has been told has lapsed.
@@ -559,12 +625,24 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     if row.get("professional_id") != pid:
         next_values["professional_id"] = pid
         next_values["professional_name"] = pro_name or "Professional"
-    # Claiming it is the answer; stop the expiry sweep from lapsing it later.
-    next_values["accept_expired_at"] = row.get("accept_expired_at") or None
-    res = client.table("bookings").update(next_values).eq("id", booking_id).select("*").execute()
+    update = (
+        client.table("bookings")
+        .update(next_values)
+        .eq("id", booking_id)
+        .eq("status", "confirmed")
+        .is_("accept_expired_at", "null")
+        .or_(f"accept_deadline.is.null,accept_deadline.gte.{now_iso()}")
+    )
+    if assigned_to is None:
+        update = update.is_("professional_id", "null")
+        service_id = row.get("service_id")
+        update = update.eq("service_id", service_id) if service_id else update.is_("service_id", "null")
+    else:
+        update = update.eq("professional_id", pid)
+    res = update.select("*").execute()
     if not res.data:
         # Lost the race: another provider accepted between our read and write.
-        raise ApiError(409, "Someone else took this job", "already_taken")
+        raise ApiError(409, "This booking is no longer available to accept", "already_taken")
     client.table("professionals").update({"last_seen_at": now_iso()}).eq("id", pid).execute()
     insert_notification(
         row.get("customer_phone"),

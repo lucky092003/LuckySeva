@@ -31,6 +31,16 @@ class Query:
     def limit(self, *_a, **_k):
         return self
 
+    def is_(self, *_a, **_k):
+        return self
+
+    def or_(self, *_a, **_k):
+        return self
+
+    def range(self, start, end):
+        self._data = self._data[start:end + 1]
+        return self
+
     def maybe_single(self):
         return self
 
@@ -54,6 +64,8 @@ def booking_row(**overrides) -> dict:
         "customer_name": "Asha Rao",
         "customer_phone": PHONE,
         "customer_address": "12 MG Road, Bengaluru",
+        "latitude": 28.48,
+        "longitude": 77.29,
         "service_name": "AC Repair",
     }
     row.update(overrides)
@@ -66,7 +78,7 @@ def claims() -> dict:
 
 
 def install(monkeypatch: pytest.MonkeyPatch, bookings, declines=None) -> None:
-    client = TablesClient({"bookings": bookings, "booking_declines": declines or []})
+    client = TablesClient({"bookings": bookings, "booking_declines": declines or [], "professionals": {"latitude": 28.50, "longitude": 77.29}})
     monkeypatch.setattr(provider, "db", lambda: client)
 
 
@@ -151,7 +163,7 @@ def electrician_client(bookings, category_slug="electrician", service_ids=("svc-
         {
             "bookings": bookings,
             "booking_declines": [],
-            "professionals": {"id": PRO_ID, "category_slug": category_slug},
+            "professionals": {"id": PRO_ID, "category_slug": category_slug, "latitude": 28.50, "longitude": 77.29},
             "professional_services": [{"service_id": s} for s in service_ids],
             "categories": [ELEC_CAT, PLUMB_CAT],
         }
@@ -227,7 +239,7 @@ def test_a_provider_with_no_field_at_all_still_sees_the_feed(
     monkeypatch.setattr(provider, "db", lambda: TablesClient({
         "bookings": [request_for(PLUMB_SERVICE)],
         "booking_declines": [],
-        "professionals": None,
+        "professionals": {"latitude": 28.50, "longitude": 77.29},
         "professional_services": [],
         "categories": [ELEC_CAT, PLUMB_CAT],
     }))
@@ -263,3 +275,19 @@ def test_booking_detail_hides_unavailable_jobs_in_my_field(electrician, claims, 
     with pytest.raises(ApiError) as exc:
         provider.booking("bk-1", claims)
     assert exc.value.status == 404
+
+
+def test_feed_finds_local_booking_after_first_page(monkeypatch, claims):
+    distant = [
+        booking_row(id=f"remote-{index}", latitude=12.97, longitude=77.59)
+        for index in range(50)
+    ]
+    install(monkeypatch, [*distant, booking_row(id="local")])
+    assert [row["id"] for row in provider.feed(claims)] == ["local"]
+
+
+def test_legacy_booking_can_reuse_its_saved_address_pin():
+    booking = booking_row(address_id="saved", latitude=None, longitude=None)
+    client = TablesClient({"addresses": {"latitude": 28.48, "longitude": 77.29}})
+    assert provider._booking_location(client, booking) == (28.48, 77.29)
+    assert provider._booking_location(client, {**booking, "address_id": None}) is None
