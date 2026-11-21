@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Changed
 - Configure Firebase Cloud Messaging for both Android APKs when the Firebase client config is set in GitHub Actions.
+- Document Firebase app registration, Render sender credentials, GitHub Actions configuration, and Android delivery testing.
 
 ### Changed
 - Updated backend Google Gen AI SDK to 3.4.0 and Ruff to 0.17.5.
