@@ -20,23 +20,23 @@ LuckySeva uses Firebase Cloud Messaging (FCM) to deliver booking notifications t
 
 | What | Where | Value |
 |---|---|---|
-| Firebase project | Firebase Console | `luckyseva-eb804` |
+| Firebase project | Firebase Console | `<firebase-project-id>` |
 | Customer Android app | Firebase project settings | `com.luckyseva.app` |
 | Partner Android app | Firebase project settings | `com.luckyseva.partner` |
-| Backend project ID | Render → LuckySeva-APP → Environment | `FCM_PROJECT_ID=luckyseva-eb804` |
+| Backend project ID | Render → LuckySeva-APP → Environment | `FCM_PROJECT_ID=<firebase-project-id>` |
 | Backend sender credentials | Render → LuckySeva-APP → Environment | `FCM_CREDENTIALS_JSON` contains the full Firebase service-account JSON |
 | Android client configuration | GitHub → LuckySeva → Settings → Secrets and variables → Actions → Repository secrets | `FIREBASE_ANDROID_CONFIG_JSON` contains the full `google-services.json` with both Android clients |
 
 ### 1. Check the Firebase apps
 
-1. Open [Firebase project settings](https://console.firebase.google.com/project/luckyseva-eb804/settings/general) and select **General → Your apps**.
+1. Open [Firebase project settings](https://console.firebase.google.com/) and select **General → Your apps**.
 2. Verify that LuckySeva Customer and LuckySeva Partner are registered with the package IDs above. If either is missing, select **Add app → Android** and register it in the same project.
 
 ### 2. Configure the backend sender on Render
 
 1. In Firebase, open **Project settings → Service accounts → Firebase Admin SDK**. If you already have the service-account JSON for this project, reuse it. Otherwise, select **Generate new private key** and download the JSON.
 2. Open [LuckySeva-APP on Render](https://dashboard.render.com/web/srv-daras7vlk1mc738pidi0/env), then select **Environment → Edit**.
-3. Set `FCM_PROJECT_ID` to `luckyseva-eb804`. Set `FCM_CREDENTIALS_JSON` to the full contents of the downloaded service-account JSON, including the outer braces.
+3. Set `FCM_PROJECT_ID` to `<firebase-project-id>`. Set `FCM_CREDENTIALS_JSON` to the full contents of the downloaded service-account JSON, including the outer braces.
 4. Select **Save only** if the code is still awaiting merge. The next backend deploy will load the saved values.
 
 Keep the service-account JSON in Render. Exclude it from GitHub, frontend environment variables, screenshots, and logs.
@@ -44,7 +44,7 @@ Keep the service-account JSON in Render. Exclude it from GitHub, frontend enviro
 ### 3. Configure both APK builds in GitHub Actions
 
 1. In Firebase **General → Your apps**, select **LuckySeva Partner** and click **google-services.json** under **SDK setup and configuration**.
-2. Open the downloaded JSON. Verify that `project_info.project_id` is `luckyseva-eb804` and the `client` array contains both package IDs under `client_info.android_client_info.package_name`.
+2. Open the downloaded JSON. Verify that `project_info.project_id` is `<firebase-project-id>` and the `client` array contains both package IDs under `client_info.android_client_info.package_name`.
 3. If the file contains only the Partner client, download the Customer config from the same project. Keep one `project_info` object and include both complete client objects in one `client` array. Check that the project ID and project number match before combining.
 4. Open [GitHub Actions secrets](https://github.com/lucky092003/LuckySeva/settings/secrets/actions). Under **Repository secrets**, select **New repository secret**. Enter `FIREBASE_ANDROID_CONFIG_JSON` as the name, paste the full Android JSON as the value, and select **Add secret**.
 
