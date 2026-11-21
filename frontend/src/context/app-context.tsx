@@ -1,7 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
 import { ApiError, api, getApiToken, SESSION_EXPIRED_EVENT, setApiToken } from '@/services/api';
 import { registerPush } from '@/services/push';
-import { isNative } from '@/utils/native';
 
 export type Role = 'customer' | 'provider' | 'admin';
 
@@ -108,19 +107,13 @@ const initialProviderId = load<string | null>(LS_PROVIDER, null);
 const initialAdminAuthed = load<boolean>(LS_ADMIN, false);
 const initialApiToken = getApiToken();
 
-// Where a signed-out visitor lands. On the web each role gets its own marketing
-// page (customer -> LuckySeva, provider -> LuckySeva Partner); the native apps
-// stay on their phone-first auth screens.
+// Open the role's landing page when there is no signed-in session.
 const signedOutScreen = (): Screen =>
   APP_ROLE === 'provider'
-    ? isNative
-      ? { name: 'provider-auth' }
-      : { name: 'provider-landing' }
+    ? { name: 'provider-landing' }
     : APP_ROLE === 'admin'
       ? { name: 'admin-auth' }
-      : isNative
-        ? { name: 'auth' }
-        : { name: 'landing' };
+      : { name: 'landing' };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [stack, setStack] = useState<Screen[]>(() => {

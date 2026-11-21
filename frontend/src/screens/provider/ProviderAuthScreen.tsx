@@ -232,7 +232,7 @@ export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } =
       <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
         <section className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : "flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7"}>
           {nativeLogin ? (
-            <NativeLoginHeader />
+            <NativeLoginHeader onBack={() => navigate({ name: 'provider-landing' })} />
           ) : (
             <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 lg:max-w-none">
             <div className="flex items-center gap-2.5">

@@ -259,7 +259,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
           aria-labelledby="customer-auth-title"
           className={nativeLogin ? "flex min-w-0 flex-col bg-[#0c0c0f]" : "flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"}
         >
-          {nativeLogin ? <NativeLoginHeader /> : (
+          {nativeLogin ? <NativeLoginHeader onBack={() => navigate({ name: 'landing' })} /> : (
             <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
               <div className="flex items-center gap-2.5">
                 <Logo size={38} className="rounded-xl" />
