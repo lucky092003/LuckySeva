@@ -23,6 +23,8 @@ export const ProfileScreen = () => {
   const { bookings } = useBookings('completed', customer?.phone || undefined);
   const { favourites } = useFavourites(customer?.phone || null);
   const { unread } = useUnreadNotifications(customer?.phone || null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [editing, setEditing] = useState(false);
   const [showPayments, setShowPayments] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -81,9 +83,18 @@ export const ProfileScreen = () => {
   };
 
   const saveProfile = async () => {
-    await api.customer.updateProfile({ name: form.name, email: form.email, location: form.location }).catch(() => {});
-    setCustomer({ ...customer, name: form.name, email: form.email, location: form.location });
-    setEditing(false);
+    if (saving) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const saved = await api.customer.updateProfile(form);
+      setCustomer({ ...customer, name: saved.name, email: saved.email || '', location: saved.location || '' });
+      setEditing(false);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save your profile. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const copyReferral = async () => {
@@ -162,7 +173,8 @@ export const ProfileScreen = () => {
             {customer.name.split(' ').map((n) => n[0]).join('')}
           </div>
           {editing ? (
-            <div className="min-w-0 flex-1 space-y-2">
+            <fieldset disabled={saving} className="min-w-0 flex-1 space-y-2">
+              {saveError && <p role="alert" className="text-sm text-red-600">{saveError}</p>}
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
               <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
               <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Location" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
@@ -173,7 +185,7 @@ export const ProfileScreen = () => {
                 <Button onClick={saveProfile} className="flex-1 py-2 text-xs">Save</Button>
                 <Button variant="outline" onClick={() => setEditing(false)} className="flex-1 py-2 text-xs">Cancel</Button>
               </div>
-            </div>
+            </fieldset>
           ) : (
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold text-gray-900 dark:text-gray-100">{customer.name}</p>
@@ -182,7 +194,7 @@ export const ProfileScreen = () => {
             </div>
           )}
           {!editing && (
-            <button onClick={() => setEditing(true)} className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+            <button onClick={() => { setSaveError(''); setForm({ name: customer.name, email: customer.email, location: customer.location }); setEditing(true); }} className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300">
               <Icons.Pencil size={16} />
             </button>
           )}

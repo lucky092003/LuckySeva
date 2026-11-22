@@ -1,4 +1,5 @@
 from datetime import date, datetime, timezone
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 
@@ -11,6 +12,35 @@ from ..links import cheapest_in_category, link_professional_to_category, relink_
 from ..pricing import compute_split, round2
 
 router = APIRouter(dependencies=[Depends(require_admin)])
+
+
+@router.get("/provider-support-tickets")
+def provider_support_tickets():
+    return (
+        db().table("provider_support_tickets")
+        .select("id,professional_id,message,status,created_at,professionals(name)")
+        .eq("status", "open")
+        .order("created_at")
+        .limit(100)
+        .execute()
+    ).data or []
+
+
+@router.put("/provider-support-tickets/{ticket_id}/reply")
+def reply_to_provider_support_ticket(ticket_id: UUID, body: dict):
+    reply = body.get("reply")
+    if not isinstance(reply, str) or not 1 <= len(reply.strip()) <= 2000:
+        raise ApiError(400, "reply must contain 1 to 2000 characters")
+    result = (
+        db().table("provider_support_tickets")
+        .update({"reply": reply.strip(), "status": "replied"})
+        .eq("id", str(ticket_id))
+        .eq("status", "open")
+        .execute()
+    )
+    if not result.data:
+        raise ApiError(409, "This request is no longer open. Refresh the support queue.")
+    return {"ok": True}
 
 
 @router.get("/stats")

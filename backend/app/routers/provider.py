@@ -23,6 +23,34 @@ def provider_id(claims: dict) -> str:
     return claims["professional_id"]
 
 
+@router.get("/tickets")
+def tickets(claims: dict = Depends(require_provider)):
+    result = (
+        db().table("provider_support_tickets")
+        .select("id,message,status,created_at,reply")
+        .eq("professional_id", provider_id(claims))
+        .order("created_at", desc=True)
+        .execute()
+    )
+    return result.data or []
+
+
+@router.post("/tickets", status_code=201)
+def create_ticket(body: dict, claims: dict = Depends(require_provider)):
+    message = body.get("message")
+    if not isinstance(message, str) or not message.strip():
+        raise ApiError(400, "message required")
+    if len(message.strip()) > 2000:
+        raise ApiError(400, "message must be at most 2000 characters")
+    result = db().table("provider_support_tickets").insert({
+        "professional_id": provider_id(claims),
+        "message": message.strip(),
+    }).execute()
+    if not result.data:
+        raise ApiError(500, "Could not create ticket")
+    return result.data[0]
+
+
 def _fresh_deadline(client) -> str:
     from ..events import new_accept_deadline
 

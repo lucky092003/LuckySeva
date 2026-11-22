@@ -9,6 +9,7 @@ import { WebTopNav } from '@/components/WebTopNav';
 import { ProviderLocationPublisher } from '@/components/ProviderLocationPublisher';
 import { AssistantLauncher } from '@/components/AssistantLauncher';
 import { AssistantScreen } from '@/screens/shared/AssistantScreen';
+import { AdminProviderSupport } from '@/screens/admin/AdminProviderSupport';
 import { AdminSidebar } from '@/screens/admin/AdminSidebar';
 
 import { SplashScreen } from '@/screens/customer/SplashScreen';
@@ -108,9 +109,9 @@ function Router() {
 
     return (
       <AdminThemeProvider>
-        <div className="flex h-screen min-h-screen overflow-hidden">
+        <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
           <AdminSidebar />
-          <div key={screen.name} className="flex flex-1 flex-col overflow-hidden screen-enter">
+          <div key={screen.name} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden screen-enter">
             {renderAdmin(screen)}
           </div>
         </div>
@@ -169,7 +170,7 @@ function renderCustomer(screen: ReturnType<typeof useApp>['screen']) {
 function renderProvider(screen: ReturnType<typeof useApp>['screen']) {
   switch (screen.name) {
     case 'provider-landing': return <ProviderLandingScreen />;
-    case 'provider-auth': return <ProviderAuthScreen initialPhone={screen.phone} />;
+    case 'provider-auth': return <ProviderAuthScreen initialTrade={screen.trade} initialPhone={screen.phone} />;
     case 'provider-home': return <ProviderHomeScreen />;
     case 'provider-bookings': return <ProviderBookingsScreen />;
     case 'provider-earnings': return <ProviderEarningsScreen />;
@@ -199,6 +200,7 @@ function renderAdmin(screen: ReturnType<typeof useApp>['screen']) {
     case 'admin-payouts': return <AdminPayouts />;
     case 'admin-refunds': return <AdminRefunds />;
     case 'admin-disputes': return <AdminDisputes />;
+    case 'admin-provider-support': return <AdminProviderSupport />;
     case 'admin-notifications': return <AdminNotifications />;
     default: return <AdminDashboard />;
   }

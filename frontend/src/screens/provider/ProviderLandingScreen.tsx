@@ -251,7 +251,7 @@ export const ProviderLandingScreen = () => {
 
       <section id="earnings" className="scroll-mt-24 bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Illustration only, calculated using the 15% per-job platform fee shown in the previous provider calculator. Actual fees and earnings may vary by current platform rules, job, trade and location. This is not a promise or guarantee of income.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">This estimate assumes a 15% platform fee. Actual fees and earnings may vary by job, trade and location.</p></div>
           <EarningsCalculator />
         </div>
       </section>
@@ -266,7 +266,7 @@ export const ProviderLandingScreen = () => {
               <button
                 key={trade.slug}
                 type="button"
-                onClick={goToLogin}
+                onClick={() => navigate({ name: 'provider-auth', trade })}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-emerald-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               >
                 <img

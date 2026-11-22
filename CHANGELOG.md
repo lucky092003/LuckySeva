@@ -13,12 +13,17 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-22
 
 ### Fixed
+- Add an admin queue for partner support requests and display staff replies in Partner Help.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
 ## 2026-11-21
 
 ### Fixed
+- Clear the admin session on sidebar logout and collapse admin navigation on small screens.
+- Send partner support requests under the signed-in professional and retain unsent support drafts for retry.
+- Keep failed profile, pricing and KYC edits open. Surface availability and radius update errors.
+- Carry the chosen trade into partner signup and clarify the earnings estimate.
 - Customer and Partner logout clears the local session immediately, including when push cleanup fails.
 - Failed Partner declines keep the request visible and offer retry. Customer checkout explains booking-load failures and can retry without starting a payment.
 - Open the Customer and Partner landing pages when their Android apps launch signed out. Added a back button on the native phone login screens.

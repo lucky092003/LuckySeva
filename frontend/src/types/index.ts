@@ -94,6 +94,15 @@ export type SupportTicket = {
   created_at: string;
 };
 
+export type ProviderSupportTicket = Omit<SupportTicket, 'customer_phone'> & {
+  reply?: string | null;
+};
+
+export type OpenProviderSupportTicket = ProviderSupportTicket & {
+  professional_id: string;
+  professionals: { name: string } | null;
+};
+
 export type AddressRow = {
   id: string;
   customer_phone: string;

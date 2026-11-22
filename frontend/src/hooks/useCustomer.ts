@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/context/app-context';
 import { api, getApiToken } from '@/services/api';
-import type { Notification, Professional, Refund, SupportTicket } from '@/types';
+import type { Notification, Professional, Refund, ProviderSupportTicket } from '@/types';
 
 const COORDS_KEY = 'luckyseva.coords';
 
@@ -171,19 +171,25 @@ export async function toggleFavourite(_customerPhone: string | null, professiona
   }
 }
 
-export const useSupportTickets = (_customerPhone: string | null) => {
-  const [data, setData] = useState<SupportTicket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const load = useCallback(() => {
-    setLoading(true);
-    api.customer
-      .tickets()
-      .then((d) => setData(d))
-      .catch(() => setData([]))
-      .finally(() => setLoading(false));
-  }, []);
-  useEffect(load, [load]);
-  return { tickets: data, loading, reload: load };
+export const useSupportTickets = (identity: string | null, role: 'customer' | 'provider') => {
+  const [tickets, setTickets] = useState<ProviderSupportTicket[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setError('');
+    setTickets([]);
+    setLoading(Boolean(identity));
+    if (identity) {
+      api[role].tickets()
+        .then((rows) => { if (active) setTickets(rows); })
+        .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Could not load support messages.'); })
+        .finally(() => { if (active) setLoading(false); });
+    }
+    return () => { active = false; };
+  }, [identity, role, revision]);
+  return { tickets, loading, error, reload: () => setRevision((n) => n + 1) };
 };
 
 export const useRefunds = () => {
