@@ -1,11 +1,10 @@
-import { unregisterPush } from '@/services/push';
 import { PushNotificationSetting } from '@/components/PushNotificationSetting';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useApp } from '@/context/app-context';
 import { useBookings, useFavourites, useUnreadNotifications } from '@/hooks';
-import { api, setApiToken } from '@/services/api';
+import { api } from '@/services/api';
 import { fetchCurrentLocation } from '@/services/location';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button } from '@/components/ui';
@@ -19,22 +18,7 @@ const PAYMENT_METHODS = [
 ];
 
 export const ProfileScreen = () => {
-  const { customer, setCustomer, navigate } = useApp();
-  const [loggingOut, setLoggingOut] = useState(false);
-
-  async function logout() {
-    setLoggingOut(true);
-    try {
-      await unregisterPush();
-    } catch {
-      window.alert('Could not disconnect push notifications. Check your connection and try again.');
-      setLoggingOut(false);
-      return;
-    }
-    setApiToken(null);
-    setCustomer(null);
-    navigate({ name: 'auth' });
-  }
+  const { customer, setCustomer, navigate, logout } = useApp();
   const { theme, setTheme } = useTheme();
   const { bookings } = useBookings('completed', customer?.phone || undefined);
   const { favourites } = useFavourites(customer?.phone || null);
@@ -287,7 +271,7 @@ export const ProfileScreen = () => {
           </div>
         </div>
 
-        <Button variant="outline" onClick={logout} disabled={loggingOut} className="mt-4 w-full text-red-500">
+        <Button variant="outline" onClick={logout} className="mt-4 w-full text-red-500">
           <Icons.LogOut size={16} /> Logout
         </Button>
 

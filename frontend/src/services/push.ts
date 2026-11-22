@@ -122,10 +122,16 @@ async function requestAndroidToken(): Promise<string | null> {
 }
 
 let registrationVersion = 0;
+let pendingCleanup: Promise<void> | undefined;
 
 /** Removes this device's push registration without changing its saved preference. */
-export async function unregisterPush(): Promise<void> {
+export function unregisterPush(): Promise<void> {
   registrationVersion += 1;
+  pendingCleanup ??= removeDeviceRegistration().finally(() => { pendingCleanup = undefined; });
+  return pendingCleanup;
+}
+
+async function removeDeviceRegistration(): Promise<void> {
   if (isAndroidApp()) {
     await pendingAndroidToken?.catch(() => null);
     await PushNotifications.unregister();
@@ -215,6 +221,8 @@ export const registerPush = async (
   }
   const version = registrationVersion;
   try {
+    if (pendingCleanup) await pendingCleanup.catch(() => undefined);
+    if (version !== registrationVersion) return false;
     const android = isAndroidApp();
     const token = await (android ? getAndroidToken() : getPushToken());
     if (!token || version !== registrationVersion || !pushEnabled(role)) return false;

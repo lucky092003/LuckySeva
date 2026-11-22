@@ -37,6 +37,7 @@ export const ProviderHomeScreen = () => {
   const [loading, setLoading] = useState(true);
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('nearest');
   const [declining, setDeclining] = useState<Booking | null>(null);
+  const [declineError, setDeclineError] = useState('');
   const [decliningBusy, setDecliningBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -165,15 +166,18 @@ export const ProviderHomeScreen = () => {
   };
 
   const confirmDecline = async () => {
-    if (!declining) return;
-    const b = declining;
+    if (!declining || decliningBusy) return;
     setDecliningBusy(true);
-    await api.provider.decline(b.id).catch(() => {});
-    setDecliningBusy(false);
-    setDeclining(null);
-    // Hide it locally right away; the next poll re-syncs if the write failed.
-    setDeclined((prev) => new Set(prev).add(b.id));
-    setTick((n) => n + 1);
+    try {
+      await api.provider.decline(declining.id);
+      setDeclined((prev) => new Set(prev).add(declining.id));
+      setDeclining(null);
+      setTick((n) => n + 1);
+    } catch (err) {
+      setDeclineError(err instanceof Error && err.message ? err.message : 'Could not decline this request.');
+    } finally {
+      setDecliningBusy(false);
+    }
   };
 
   // The feed is routed by trade as well as distance, so say so on the header.
@@ -352,7 +356,7 @@ export const ProviderHomeScreen = () => {
                   myRadius={myRadius}
                   onView={() => navigate({ name: 'provider-detail', bookingId: b.id })}
                   onAccept={() => accept(b)}
-                  onReject={() => setDeclining(b)}
+                  onReject={() => { setDeclineError(''); setDeclining(b); }}
                 />
               ))}
             </div>
@@ -401,7 +405,8 @@ export const ProviderHomeScreen = () => {
             ? `The ${declining.service_name} request from ${declining.customer_name} will be passed to other providers. You won't be able to accept it later.`
             : ''
         }
-        confirmLabel="Decline"
+        extra={declineError && <p role="alert" className="text-sm text-red-700">{declineError}</p>}
+        confirmLabel={declineError ? 'Retry decline' : 'Decline'}
         cancelLabel="Keep request"
         onConfirm={confirmDecline}
         onCancel={() => setDeclining(null)}

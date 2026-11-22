@@ -657,37 +657,15 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
 @router.post("/bookings/{booking_id}/decline")
 def decline(booking_id: str, claims: dict = Depends(require_provider)):
     client = db()
-    booking_row = one(
-        client.table("bookings").select("professional_id, status, decline_count").eq("id", booking_id).maybe_single().execute()
-    )
-    if not booking_row:
+    result = client.rpc("decline_provider_booking", {
+        "p_booking_id": booking_id,
+        "p_professional_id": provider_id(claims),
+        "p_accept_deadline": _fresh_deadline(client),
+    }).execute()
+    if not result.data:
         raise ApiError(404, "Booking not found")
-    row = booking_row
-    # Declining twice would double-count and wrongly report "3 declined" for one
-    # provider, so make the insert idempotent on the pair.
-    client.table("booking_declines").upsert(
-        {"booking_id": booking_id, "professional_id": provider_id(claims)}, on_conflict="booking_id,professional_id"
-    ).execute()
-    if row.get("professional_id") != provider_id(claims):
-        client.table("bookings").update(
-            {"decline_count": int(row.get("decline_count") or 0) + 1}
-        ).eq("id", booking_id).execute()
-    if row.get("professional_id") == provider_id(claims):
-        if row.get("status") not in {"completed", "cancelled"}:
-            client.table("bookings").update(
-                {
-                    "professional_id": None,
-                    "professional_name": "Auto-assign",
-                    "status": "confirmed",
-                    # Released back to the pool with a fresh window.
-                    "accept_deadline": _fresh_deadline(client),
-                    "accept_expired_at": None,
-                }
-            ).eq("id", booking_id).execute()
-            # The journey is no longer this provider's, so its live position
-            # must not keep streaming to the customer.
-            _clear_tracking(client, booking_id)
     return {"ok": True}
+
 
 
 @router.put("/bookings/{booking_id}/status")

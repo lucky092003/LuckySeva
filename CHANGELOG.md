@@ -10,9 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-22
+
+### Fixed
+- Ignore late unauthorized responses from an older session and make booking decline retries safe.
+- Apply required Supabase schema changes before triggering the Render deployment.
+
 ## 2026-11-21
 
 ### Fixed
+- Customer and Partner logout clears the local session immediately, including when push cleanup fails.
+- Failed Partner declines keep the request visible and offer retry. Customer checkout explains booking-load failures and can retry without starting a payment.
 - Open the Customer and Partner landing pages when their Android apps launch signed out. Added a back button on the native phone login screens.
 - Disconnect device push registration when Customer or Partner logs out while preserving the saved notification preference.
 
