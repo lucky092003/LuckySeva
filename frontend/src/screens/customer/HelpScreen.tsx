@@ -55,13 +55,13 @@ export const HelpScreen = () => {
               <p className="text-[11px] text-gray-500">1800-200-9876</p>
             </Card>
           </a>
-          <button onClick={() => setChatOpen(true)}>
+          <button onClick={() => { reload(); setChatOpen(true); }}>
             <Card className="flex flex-col items-center p-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                 <Icons.MessageCircle size={20} />
               </div>
-              <p className="mt-2 text-xs font-bold text-gray-900">Chat</p>
-              <p className="text-[11px] text-gray-500">24x7 support</p>
+              <p className="mt-2 text-xs font-bold text-gray-900">{ticketRole === 'provider' ? 'Support requests' : 'Chat'}</p>
+              <p className="text-[11px] text-gray-500">{ticketRole === 'provider' ? 'Send or check a request' : '24x7 support'}</p>
             </Card>
           </button>
         </div>
@@ -117,6 +117,9 @@ export const HelpScreen = () => {
           </div>
 
           <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
+            {ticketRole === 'provider' && !error && (
+              <button type="button" onClick={reload} disabled={loading} className="text-xs font-semibold text-emerald-700 underline">Refresh replies</button>
+            )}
             {error ? (
               <div role="alert">{error} <button className="underline" onClick={reload}>Retry</button></div>
             ) : loading ? (
@@ -130,6 +133,12 @@ export const HelpScreen = () => {
                   <p className={`mt-1 text-[10px] font-semibold ${t.status === 'open' ? 'text-amber-600' : 'text-emerald-600'}`}>
                     {t.status === 'open' ? 'Sent · awaiting reply' : t.status}
                   </p>
+                  {t.reply && (
+                    <div className="mt-2 border-t border-gray-100 pt-2 text-sm text-gray-800">
+                      <p className="font-semibold">LuckySeva Support</p>
+                      <p className="whitespace-pre-wrap break-words">{t.reply}</p>
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -139,6 +148,7 @@ export const HelpScreen = () => {
           <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
             <input
               value={draft}
+              maxLength={ticketRole === 'provider' ? 2000 : undefined}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
               placeholder={identity ? 'Type a message...' : 'Sign in to chat with support'}

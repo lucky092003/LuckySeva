@@ -615,6 +615,13 @@ Submit review.
 
 ---
 
+### Partner support
+
+- `GET /provider/tickets` lists the signed-in partner's requests and staff replies.
+- `POST /provider/tickets` creates a request with `{ "message": "..." }`.
+- `GET /admin/provider-support-tickets` lists up to 100 open requests, oldest first.
+- `PUT /admin/provider-support-tickets/{ticket_id}/reply` accepts `{ "reply": "..." }` and marks the request replied. An already-answered request returns 409.
+
 ### Provider Endpoints (require_provider)
 
 #### `GET /provider/me`

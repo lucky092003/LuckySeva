@@ -10,6 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-22
+
+### Fixed
+- Add an admin queue for partner support requests and display staff replies in Partner Help.
+- Ignore late unauthorized responses from an older session and make booking decline retries safe.
+- Apply required Supabase schema changes before triggering the Render deployment.
+
 ## 2026-11-21
 
 ### Fixed

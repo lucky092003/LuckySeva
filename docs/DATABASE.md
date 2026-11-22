@@ -470,7 +470,7 @@ Per-provider decline tracker (prevents re-showing declined requests).
 | `professional_id` | `uuid` | FK → `professionals(id)` ON DELETE CASCADE | |
 | `created_at` | `timestamptz` | DEFAULT `now()` | |
 
-**Constraints:** No unique constraint (same provider can "decline" same booking twice, idempotent upsert handles it).
+The service-role-only `decline_provider_booking` function locks the booking row and records each provider's decline once. The decline record, count update and assigned-provider release are handled in a single transaction.
 
 ---
 

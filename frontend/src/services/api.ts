@@ -6,6 +6,8 @@ import type {
   Professional,
   Profile,
   ProviderTracking,
+  OpenProviderSupportTicket,
+  ProviderSupportTicket,
   Refund,
   Review,
   Service,
@@ -109,7 +111,7 @@ async function request<T>(
     const raw = await res.text().catch(() => '');
     const data = (raw ? safeJsonParse(raw) : null) as (T & { error?: string; code?: string }) | null;
     if (!res.ok) {
-      if (res.status === 401 && token) {
+      if (res.status === 401 && token && getApiToken() === token) {
         setApiToken(null);
         if (typeof window !== 'undefined') window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
       }
@@ -315,8 +317,8 @@ export const api = {
   },
 
   provider: {
-    tickets: () => request<Omit<SupportTicket, 'customer_phone'>[]>('provider', '/tickets'),
-    addTicket: (message: string) => request<Omit<SupportTicket, 'customer_phone'>>('provider', '/tickets', 'POST', { message }),
+    tickets: () => request<ProviderSupportTicket[]>('provider', '/tickets'),
+    addTicket: (message: string) => request<ProviderSupportTicket>('provider', '/tickets', 'POST', { message }),
     me: () => request<{ professional: Professional; services: { service: Service }[] }>('provider', '/me'),
     updateMe: (patch: { status?: string; starting_price?: number | string; service_radius_km?: number | string; bio?: string; service_area?: string; latitude?: number; longitude?: number; name?: string }) =>
       request<Professional>('provider', '/me', 'PUT', patch),
@@ -372,6 +374,9 @@ export const api = {
   },
 
   admin: {
+    providerSupportTickets: () => request<OpenProviderSupportTicket[]>('admin', '/provider-support-tickets'),
+    replyToProviderSupportTicket: (id: string, reply: string) =>
+      request<{ ok: boolean }>('admin', `/provider-support-tickets/${id}/reply`, 'PUT', { reply }),
     stats: () => request<{ bookings: number; customers: number; providers: number; reviews: number; today_revenue: number; recent_bookings: Booking[] }>('admin', '/stats'),
     revenue: () => request<{ total_platform_fee: number; by_date: Record<string, number> }>('admin', '/revenue'),
     bookings: () => request<Booking[]>('admin', '/bookings'),

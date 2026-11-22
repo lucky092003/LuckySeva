@@ -57,7 +57,8 @@ export type Screen =
   | { name: 'admin-payouts' }
   | { name: 'admin-refunds' }
   | { name: 'admin-disputes' }
-  | { name: 'admin-notifications' };
+  | { name: 'admin-notifications' }
+  | { name: 'admin-provider-support' };
 
 export type Customer = {
   name: string;

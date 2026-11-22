@@ -6,6 +6,8 @@ CREATE TABLE IF NOT EXISTS public.provider_support_tickets (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.provider_support_tickets ADD COLUMN IF NOT EXISTS reply text;
+
 CREATE INDEX IF NOT EXISTS provider_support_tickets_owner_created_idx
   ON public.provider_support_tickets (professional_id, created_at DESC);
 

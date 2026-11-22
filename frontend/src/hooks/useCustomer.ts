@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useApp } from '@/context/app-context';
 import { api, getApiToken } from '@/services/api';
-import type { Notification, Professional, Refund, SupportTicket } from '@/types';
+import type { Notification, Professional, Refund, ProviderSupportTicket } from '@/types';
 
 const COORDS_KEY = 'luckyseva.coords';
 
@@ -172,7 +172,7 @@ export async function toggleFavourite(_customerPhone: string | null, professiona
 }
 
 export const useSupportTickets = (identity: string | null, role: 'customer' | 'provider') => {
-  const [tickets, setTickets] = useState<Omit<SupportTicket, 'customer_phone'>[]>([]);
+  const [tickets, setTickets] = useState<ProviderSupportTicket[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [revision, setRevision] = useState(0);

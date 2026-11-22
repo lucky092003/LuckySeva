@@ -9,6 +9,7 @@ import { WebTopNav } from '@/components/WebTopNav';
 import { ProviderLocationPublisher } from '@/components/ProviderLocationPublisher';
 import { AssistantLauncher } from '@/components/AssistantLauncher';
 import { AssistantScreen } from '@/screens/shared/AssistantScreen';
+import { AdminProviderSupport } from '@/screens/admin/AdminProviderSupport';
 import { AdminSidebar } from '@/screens/admin/AdminSidebar';
 
 import { SplashScreen } from '@/screens/customer/SplashScreen';
@@ -199,6 +200,7 @@ function renderAdmin(screen: ReturnType<typeof useApp>['screen']) {
     case 'admin-payouts': return <AdminPayouts />;
     case 'admin-refunds': return <AdminRefunds />;
     case 'admin-disputes': return <AdminDisputes />;
+    case 'admin-provider-support': return <AdminProviderSupport />;
     case 'admin-notifications': return <AdminNotifications />;
     default: return <AdminDashboard />;
   }
