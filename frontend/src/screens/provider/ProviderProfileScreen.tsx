@@ -50,6 +50,8 @@ export const ProviderProfileScreen = () => {
   const [loadingServices, setLoadingServices] = useState(true);
   const [savingServices, setSavingServices] = useState(false);
   const [servicesError, setServicesError] = useState('');
+  const [priceError, setPriceError] = useState('');
+  const [savingPrice, setSavingPrice] = useState(false);
   const [price, setPrice] = useState('');
   const [radius, setRadius] = useState('60');
   const [updatingLoc, setUpdatingLoc] = useState(false);
@@ -154,9 +156,23 @@ export const ProviderProfileScreen = () => {
   };
 
   const savePricing = async () => {
-    await api.provider.updateMe({ starting_price: Number(price) || 0 }).catch(() => {});
-    setSheet(null);
-    reload();
+    if (savingPrice) return;
+    setPriceError('');
+    const amount = Number(price);
+    if (!price.trim() || !Number.isSafeInteger(amount) || amount < 0) {
+      setPriceError('Enter a valid starting price in rupees.');
+      return;
+    }
+    setSavingPrice(true);
+    try {
+      await api.provider.updateMe({ starting_price: amount });
+      setSheet(null);
+      reload();
+    } catch (error) {
+      setPriceError(error instanceof Error ? error.message : 'Could not update pricing. Please try again.');
+    } finally {
+      setSavingPrice(false);
+    }
   };
 
   const toggleService = (id: string) => {
@@ -381,7 +397,7 @@ export const ProviderProfileScreen = () => {
               if (!catalog.length) loadTrades();
             }}
           />
-          <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
+          <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPriceError(''); setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
           <MenuRow icon={<Icons.Star size={18} />} label="Ratings & Reviews" value={`${pro.reviews_count}`} onClick={() => setSheet('reviews')} />
           <MenuRow icon={<Icons.Banknote size={18} />} label="Bank Details" value="Withdraw" onClick={() => setSheet('bank')} />
           <MenuRow icon={<Icons.Settings size={18} />} label="Settings" value="" onClick={() => setSheet('settings')} />
@@ -423,7 +439,7 @@ export const ProviderProfileScreen = () => {
       {sheet && (
         <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
           <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
-            <button onClick={() => (pickingTrade && catalog.length ? setPickingTrade(false) : setSheet(null))} className="text-gray-400 dark:text-gray-500">
+            <button disabled={sheet === 'pricing' && savingPrice} onClick={() => (pickingTrade && catalog.length ? setPickingTrade(false) : setSheet(null))} className="text-gray-400 dark:text-gray-500">
               <Icons.X size={22} />
             </button>
             <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
@@ -595,7 +611,8 @@ export const ProviderProfileScreen = () => {
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   />
                 </Card>
-                <Button onClick={savePricing} className="w-full">Save Pricing</Button>
+                {priceError && <p role="alert" className="text-sm text-red-600">{priceError}</p>}
+                <Button onClick={savePricing} disabled={savingPrice} className="w-full">{savingPrice ? 'Saving...' : 'Save Pricing'}</Button>
               </>
             )}
             {sheet === 'bank' && (
