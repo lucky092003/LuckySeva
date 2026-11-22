@@ -501,7 +501,7 @@ curl https://api.luckyseva.com/health
 
 Before production launch:
 
-- [ ] Change admin password from default `admin123`
+- [ ] Follow the [admin credential cutover](ADMIN_PASSWORD_CUTOVER.md) and verify rotation.
 - [ ] Set `ENV=production`
 - [ ] Set `API_DOCS_ENABLED=false`
 - [ ] Enable CORS restriction (specific origins, not `*`)

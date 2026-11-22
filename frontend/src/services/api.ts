@@ -385,6 +385,10 @@ export const api = {
     createService: (s: Record<string, unknown>) => request<Service>('admin', '/services', 'POST', s),
     updateService: (id: string, patch: Record<string, unknown>) => request<Service>('admin', `/services/${id}`, 'PUT', patch),
     deleteService: (id: string) => request<{ ok: boolean }>('admin', `/services/${id}`, 'DELETE'),
+    changePassword: (currentPassword: string, newPassword: string) =>
+      request<{ ok: boolean }>('admin', '/password', 'POST', {
+        current_password: currentPassword, new_password: newPassword,
+      }),
     setSetting: (key: string, value: string) => request<{ key: string; value: string }>('admin', '/settings', 'POST', { key, value }),
     reviewKyc: (professionalId: string, decision: 'approved' | 'rejected', note?: string) =>
       request<Professional>('admin', `/kyc/${professionalId}`, 'PUT', { decision, note }),

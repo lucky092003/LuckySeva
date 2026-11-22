@@ -108,9 +108,7 @@ Verify:
   code is returned in the API response for local sign-in. The current backend
   has no outbound SMS integration. (`OTP_BYPASS=true` additionally
   accepts any 6-digit code.) Both flags must stay `false` in production.
-- Admin login at `/admin` uses the credentials in the `admin_settings` table;
-  seeded default is identifier `admin` with password `admin123`. Change it
-  before exposing anything.
+- Initialize the admin password using the [credential setup instructions](ADMIN_PASSWORD_CUTOVER.md). Use the configured admin email or `admin` when no email is configured.
 
 ## 4. Frontend (React + Vite)
 

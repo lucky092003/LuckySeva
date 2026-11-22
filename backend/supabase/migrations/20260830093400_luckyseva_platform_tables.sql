@@ -117,7 +117,6 @@ BEGIN
 END $$;
 
 INSERT INTO admin_settings (key, value) VALUES
-  ('admin_password', 'admin123'),
   ('admin_commission_pct', '10'),
   ('notify_email', 'on'),
   ('notify_push', 'on')

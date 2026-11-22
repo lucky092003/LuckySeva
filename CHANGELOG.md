@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-22
 
 ### Fixed
+- Move admin credentials into restricted salted hash storage, scrub historical password-setting audits and require the current password to rotate.
 - Allow Render deployments with pre-applied migrations after verifying database readiness at startup.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
