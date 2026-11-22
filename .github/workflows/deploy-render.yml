@@ -38,6 +38,7 @@ jobs:
         if: steps.master.outputs.current == 'true'
         with:
           ref: ${{ env.DEPLOY_SHA }}
+          persist-credentials: false
 
       - name: Apply required Supabase migrations
         if: steps.master.outputs.current == 'true'
@@ -59,7 +60,7 @@ jobs:
               migrations+=(-f "$migration")
             fi
           done
-          PGDATABASE="$DATABASE_URL" PGCONNECT_TIMEOUT=15 psql --no-psqlrc \
+          PGCONNECT_TIMEOUT=15 psql --no-psqlrc --dbname="$DATABASE_URL" \
             --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}"
 
       - name: Trigger Render deploy for the checked commit
