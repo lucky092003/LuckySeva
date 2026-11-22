@@ -138,6 +138,7 @@ After deploy, copy the service URL from Render and use it as `VITE_API_URL` in V
 ### 4.4 Configure the Render Deploy Hook
 
 1. Save the Render service’s deploy hook URL as the GitHub Actions secret `RENDER_DEPLOY_HOOK_URL`.
+   Also save the production Supabase Postgres connection URI as `SUPABASE_DB_URL`. Use an SSL-enabled session-pooler URI with a database role that can apply migrations. The deploy workflow applies the required booking-decline and partner-support migrations for the checked commit before calling Render and stops if migration fails.
 2. If the backend URL differs from the workflow default, set the GitHub Actions variable `RENDER_BACKEND_URL`. The workflow also accepts this value as a secret.
 3. Turn off direct auto-deploy for dashboard-managed services. The repository’s [Render Blueprint](../render.yaml) already sets this for Blueprint-managed services.
 4. [Deploy to Render](../.github/workflows/deploy-render.yml) runs after successful push CI on `master`. It skips superseded commits, deploys the tested commit, and waits for `/health` to report that SHA and `/catalog/categories` to return a database-backed response.

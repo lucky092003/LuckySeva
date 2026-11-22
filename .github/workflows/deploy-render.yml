@@ -34,6 +34,34 @@ jobs:
             echo "current=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: actions/checkout@v7
+        if: steps.master.outputs.current == 'true'
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      - name: Apply required Supabase migrations
+        if: steps.master.outputs.current == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::SUPABASE_DB_URL is required to migrate the production database before deployment."
+            exit 1
+          fi
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          migrations=()
+          for migration in \
+            backend/supabase/migrations/20261121150000_provider_support_tickets.sql \
+            backend/supabase/migrations/20261122120000_atomic_booking_decline.sql; do
+            if [[ -f "$migration" ]]; then
+              migrations+=(-f "$migration")
+            fi
+          done
+          PGDATABASE="$DATABASE_URL" PGCONNECT_TIMEOUT=15 psql --no-psqlrc \
+            --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}"
+
       - name: Trigger Render deploy for the checked commit
         if: steps.master.outputs.current == 'true'
         env:
