@@ -108,7 +108,7 @@ def revenue_summary_endpoint(days: int = Query(default=30, le=365)):
 def revenue_summary(client) -> dict:
     rows = (
         client.table("bookings")
-        .select("total_amount, platform_fee, provider_earnings, discount_amount, coupon_code, commission_pct, status, created_at")
+        .select("total_amount, platform_fee, provider_earnings, discount_amount, payment_status, refund_amount, created_at")
         .execute()
     ).data or []
 
@@ -118,7 +118,7 @@ def revenue_summary(client) -> dict:
     discount = round2(sum(float(r.get("discount_amount") or 0) for r in rows))
     provider_owed = round2(sum(float(r.get("provider_earnings") or 0) for r in rows))
     collected = round2(
-        sum(float(r.get("total_amount") or 0) for r in rows if r.get("payment_status") in {"paid", "partially_refunded"})
+        sum(float(r.get("total_amount") or 0) for r in rows if r.get("payment_status") in {"paid", "partially_refunded", "refunded"})
     )
     refunded = round2(sum(float(r.get("refund_amount") or 0) for r in rows))
 
