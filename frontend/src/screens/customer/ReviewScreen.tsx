@@ -10,6 +10,8 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
+  const [loadedId, setLoadedId] = useState('');
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -17,17 +19,23 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
   const [hover, setHover] = useState(0);
 
   useEffect(() => {
+    let active = true;
     api.customer
       .booking(bookingId)
       .then((data) => {
+        if (!active) return;
+        setLoadedId(bookingId);
         setBooking(data);
         setLoading(false);
       })
       .catch(() => {
+        if (!active) return;
+        setLoadedId(bookingId);
         setBooking(null);
         setLoading(false);
       });
-  }, [bookingId]);
+    return () => { active = false; };
+  }, [bookingId, attempt]);
 
   const submit = async () => {
     if (!booking) return;
@@ -48,8 +56,16 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
     }
   };
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Review" /><Spinner className="py-20" /></div>;
-  if (!booking) return <div className="flex flex-1 flex-col"><TopBar title="Review" /></div>;
+  if (loading || loadedId !== bookingId) return <div className="flex flex-1 flex-col"><TopBar title="Review" /><Spinner className="py-20" /></div>;
+  if (!booking) return (
+    <div className="flex flex-1 flex-col">
+      <TopBar title="Review" />
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
+        <p role="alert">Could not load your booking for review.</p>
+        <Button onClick={() => { setLoading(true); setAttempt((value) => value + 1); }}>Retry</Button>
+      </div>
+    </div>
+  );
 
   const labels = ['Terrible', 'Poor', 'Okay', 'Good', 'Excellent'];
 
