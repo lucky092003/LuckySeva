@@ -15,12 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Added
 - Expanded release QA for Android upgrades, OTP, location matching, push and sandbox checkout. Added a cross-role invoice verification script.
 
-### Changed
-- Refreshed frontend transitive dependencies flagged by npm audit.
-
 ### Fixed
-- Preserve failed admin KYC decisions, partner price edits and customer review loads for retry.
-- Report commission save failures and use the server's audit entry for successful changes.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
