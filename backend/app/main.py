@@ -1,5 +1,6 @@
 import logging
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,15 +8,25 @@ from fastapi.responses import JSONResponse
 
 from . import config
 from .config import DOCS_ENABLED
+from .db import db
+from .render_schema import verify_render_schema
 from .exceptions import ApiError
 from .routers import assistant, auth, catalog, customer, payments, provider, admin
 
 logger = logging.getLogger(__name__)
 
+@asynccontextmanager
+async def lifespan(_app):
+    if os.getenv("RENDER", "").lower() == "true":
+        verify_render_schema(db())
+    yield
+
+
 # None means the route is never registered: /docs, /redoc and /openapi.json all
 # 404 in production, so there is no browsable schema to leak the API surface.
 # /health and every real route are unaffected.
 app = FastAPI(
+    lifespan=lifespan,
     title="LuckySeva API",
     version="1.0.0",
     description="Service marketplace API — app + website use this.",

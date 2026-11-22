@@ -163,7 +163,7 @@ def verify_admin(client, identifier: str, code: str) -> bool:
         return False
     if admin_pass:
         return code == admin_pass
-    return code == "admin123"
+    return False
 
 
 @router.post("/request-otp")

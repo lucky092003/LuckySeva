@@ -1,0 +1,9 @@
+{
+  "rpc": "decline_provider_booking",
+  "args": {
+    "p_booking_id": null,
+    "p_professional_id": null,
+    "p_accept_deadline": null
+  },
+  "expected": false
+}
