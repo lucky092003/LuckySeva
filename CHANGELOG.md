@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-21
+**Last updated:** 2026-11-22
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-22
 
 ### Fixed
+- Update frontend transitive packages flagged by npm audit within existing dependency ranges.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
