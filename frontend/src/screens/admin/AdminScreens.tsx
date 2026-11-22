@@ -952,6 +952,7 @@ export const AdminProfile = () => {
     { type: 'password' } | { type: 'notifications' } | { type: 'audit' } | { type: 'commission' } | { type: 'team' } | null
   >(null);
   const [pw, setPw] = useState('');
+  const [commissionError, setCommissionError] = useState('');
   const [commission, setCommission] = useState('10');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -994,7 +995,25 @@ export const AdminProfile = () => {
   };
 
   const changePassword = () => saveSetting('admin_password', pw, 'password_change', 'Admin password changed');
-  const changeCommission = () => saveSetting('admin_commission_pct', commission, 'commission_update', `Commission set to ${commission}%`);
+  const changeCommission = async () => {
+    if (saving) return;
+    setCommissionError('');
+    if (!commission.trim() || Number(commission) > 50) {
+      setCommissionError('Enter a commission between 0 and 50%.');
+      return;
+    }
+    setSaving(true);
+    try {
+      // The settings endpoint records the successful write in the audit log.
+      await api.admin.setSetting('admin_commission_pct', commission);
+      setModal(null);
+      load();
+    } catch (error) {
+      setCommissionError(error instanceof Error ? error.message : 'Could not save commission. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
   const changeProfile = async () => {
     await saveSetting('admin_name', name.trim(), 'profile_update', `Admin profile updated to ${name.trim()}`);
     await api.admin.setSetting('admin_email', email.trim()).catch(() => {});
@@ -1010,7 +1029,7 @@ export const AdminProfile = () => {
     { icon: Icons.KeyRound, label: 'Change Password', value: settings.admin_password ? '••••••' : 'Set password', desc: 'Update your admin credentials', onClick: () => setModal({ type: 'password' }) },
     { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => setModal({ type: 'notifications' }) },
     { icon: Icons.ScrollText, label: 'Audit Log', value: `${audit.length} events`, desc: 'Track admin actions on the platform', onClick: () => setModal({ type: 'audit' }) },
-    { icon: Icons.Percent, label: 'Commission & Pricing', value: `${commission}%`, desc: 'Configure platform commission tiers', onClick: () => setModal({ type: 'commission' }) },
+    { icon: Icons.Percent, label: 'Commission & Pricing', value: `${commission}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
     { icon: Icons.Users, label: 'Team & Roles', value: settings.admin_name || 'Not set', desc: 'Manage admin team members', onClick: () => setModal({ type: 'team' }) },
     { icon: Icons.HeadphonesIcon, label: 'Help & Support', value: '', desc: 'Get help with the admin console', onClick: () => { window.location.href = 'mailto:support@luckyseva.com'; } },
   ];
@@ -1115,7 +1134,7 @@ export const AdminProfile = () => {
         </Modal>
       )}
       {modal?.type === 'commission' && (
-        <Modal title="Commission & Pricing" onClose={() => setModal(null)}>
+        <Modal title="Commission & Pricing" onClose={() => { if (!saving) setModal(null); }}>
           <div className="space-y-3">
             <p className="text-xs text-gray-500">Default platform commission applied to provider earnings.</p>
             <label className="block">
@@ -1125,6 +1144,7 @@ export const AdminProfile = () => {
                 <span className="text-sm font-bold text-gray-700">%</span>
               </div>
             </label>
+            {commissionError && <p role="alert" className="text-sm text-red-600">{commissionError}</p>}
             <Button onClick={changeCommission} disabled={saving} className="w-full">{saving ? 'Saving...' : 'Save Commission'}</Button>
           </div>
         </Modal>
