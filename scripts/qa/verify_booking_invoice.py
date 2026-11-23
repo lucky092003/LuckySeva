@@ -25,7 +25,10 @@ def verify(customer, partner, booking_id, total, payment):
             raise ValueError(f"{role} total differs from the expected checkout amount")
     for field in ("professional_id", "created_at", "base_price", "visit_fee",
                   "priority_fee", "discount_amount"):
-        if customer.get(field) != partner.get(field):
+        for role, row in (("customer", customer), ("partner", partner)):
+            if row.get(field) is None:
+                raise ValueError(f"{role} invoice is missing {field}")
+        if customer[field] != partner[field]:
             raise ValueError(f"invoice inputs differ for {field}")
     if not customer.get("professional_id") or not customer.get("created_at"):
         raise ValueError("booking is missing its provider or invoice date")
