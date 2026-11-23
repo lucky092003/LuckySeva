@@ -106,11 +106,20 @@ def revenue_summary_endpoint(days: int = Query(default=30, le=365)):
 
 
 def revenue_summary(client) -> dict:
-    rows = (
-        client.table("bookings")
-        .select("total_amount, platform_fee, provider_earnings, discount_amount, payment_status, refund_amount, created_at")
-        .execute()
-    ).data or []
+    rows = []
+    last_id = None
+    while True:
+        query = client.table("bookings").select(
+            "id, total_amount, platform_fee, provider_earnings, discount_amount, "
+            "payment_status, refund_amount, created_at"
+        ).order("id").limit(500)
+        if last_id is not None:
+            query = query.gt("id", last_id)
+        page = query.execute().data or []
+        if not page:
+            break
+        rows.extend(page)
+        last_id = page[-1]["id"]
 
     gmv = round2(sum(float(r.get("total_amount") or 0) for r in rows))
     fee = round2(sum(float(r.get("platform_fee") or 0) for r in rows))

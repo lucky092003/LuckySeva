@@ -14,8 +14,25 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
                     ("paid", 150, 0), ("pending", 800, 0), ("cash", 500, 0),
                 ]
             ]
-            data = [{field: row.get(field) for field in fields} for row in rows]
-            return SimpleNamespace(execute=lambda: SimpleNamespace(data=data))
+            for idx, row in enumerate(rows, 1):
+                row["id"] = idx
+            self.data = [{field: row.get(field) for field in fields} for row in rows]
+            return self
+
+        def order(self, column):
+            assert column == "id"
+            return self
+
+        def limit(self, _size):
+            return self
+
+        def gt(self, column, after):
+            self.data = [row for row in self.data if row[column] > after]
+            return self
+
+        def execute(self):
+            # Simulate a server configured with a smaller cap than the request.
+            return SimpleNamespace(data=self.data[:2])
 
     monkeypatch.setattr(admin, "_float_setting", lambda *_: 18)
     summary = admin.revenue_summary(SimpleNamespace(table=lambda _: Bookings()))
