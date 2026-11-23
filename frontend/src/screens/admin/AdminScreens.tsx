@@ -964,7 +964,6 @@ export const AdminProfile = () => {
         setBookings(b || []);
         setPros(p || []);
         setSettings(s || {});
-        setCommission((s && s.admin_commission_pct) || '10');
         setName((s && s.admin_name) || '');
         setEmail((s && s.admin_email) || '');
         setAudit((a as typeof audit) || []);
@@ -1006,6 +1005,7 @@ export const AdminProfile = () => {
     try {
       // The settings endpoint records the successful write in the audit log.
       await api.admin.setSetting('admin_commission_pct', commission);
+      setSettings(previous => ({ ...previous, admin_commission_pct: commission }));
       setModal(null);
       load();
     } catch (error) {
@@ -1029,7 +1029,7 @@ export const AdminProfile = () => {
     { icon: Icons.KeyRound, label: 'Change Password', value: settings.admin_password ? '••••••' : 'Set password', desc: 'Update your admin credentials', onClick: () => setModal({ type: 'password' }) },
     { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => setModal({ type: 'notifications' }) },
     { icon: Icons.ScrollText, label: 'Audit Log', value: `${audit.length} events`, desc: 'Track admin actions on the platform', onClick: () => setModal({ type: 'audit' }) },
-    { icon: Icons.Percent, label: 'Commission & Pricing', value: `${commission}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
+    { icon: Icons.Percent, label: 'Commission & Pricing', value: `${settings.admin_commission_pct || '10'}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
     { icon: Icons.Users, label: 'Team & Roles', value: settings.admin_name || 'Not set', desc: 'Manage admin team members', onClick: () => setModal({ type: 'team' }) },
     { icon: Icons.HeadphonesIcon, label: 'Help & Support', value: '', desc: 'Get help with the admin console', onClick: () => { window.location.href = 'mailto:support@luckyseva.com'; } },
   ];
