@@ -25,3 +25,26 @@ def test_rotation_rejection_is_not_reported_as_success(monkeypatch):
     monkeypatch.setattr(admin, "db", lambda: SimpleNamespace(rpc=rpc))
     with pytest.raises(ApiError, match="Check the current password"):
         admin.change_password({"current_password": "old", "new_password": "new test credential"})
+
+
+def test_throttled_admin_login_skips_password_verification():
+    from unittest.mock import MagicMock
+
+    from app.routers.auth import verify_admin
+
+    client = MagicMock()
+    client.table.return_value.select.return_value.eq.return_value.maybe_single.return_value.execute.return_value = None
+    client.rpc.return_value.execute.return_value.data = False
+    with pytest.raises(ApiError, match="Too many admin sign-in attempts"):
+        verify_admin(client, "admin", "test password")
+    client.rpc.assert_called_once_with("reserve_admin_login_attempt", {})
+
+
+def test_oversized_admin_password_skips_database():
+    from unittest.mock import Mock
+
+    from app.routers.auth import verify_admin
+
+    client = Mock()
+    assert not verify_admin(client, "admin", "x" * 1025)
+    assert not client.mock_calls

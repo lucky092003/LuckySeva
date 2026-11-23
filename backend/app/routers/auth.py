@@ -152,6 +152,8 @@ def find_or_create_provider(phone: str, body: dict) -> dict:
 
 
 def verify_admin(client, identifier: str, code: str) -> bool:
+    if not 1 <= len(code) <= 1024:
+        return False
     email_row = one(client.table("admin_settings").select("value").eq("key", "admin_email").maybe_single().execute())
     admin_email = email_row.get("value") if email_row else None
     if admin_email:
@@ -159,6 +161,8 @@ def verify_admin(client, identifier: str, code: str) -> bool:
             return False
     elif identifier.lower() != "admin":
         return False
+    if client.rpc("reserve_admin_login_attempt", {}).execute().data is not True:
+        raise ApiError(429, "Too many admin sign-in attempts. Try again in a minute.")
     return client.rpc("verify_admin_password", {"p_password": code}).execute().data is True
 
 
