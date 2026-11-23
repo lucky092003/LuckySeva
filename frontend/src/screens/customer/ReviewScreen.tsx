@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
@@ -11,7 +11,11 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
-  const [loadedId, setLoadedId] = useState('');
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -24,13 +28,11 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
       .booking(bookingId)
       .then((data) => {
         if (!active) return;
-        setLoadedId(bookingId);
         setBooking(data);
         setLoading(false);
       })
       .catch(() => {
         if (!active) return;
-        setLoadedId(bookingId);
         setBooking(null);
         setLoading(false);
       });
@@ -48,15 +50,17 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
         rating,
         comment,
       });
+      if (!mounted.current) return;
       setSubmitting(false);
       navigate({ name: 'bookings' });
     } catch {
+      if (!mounted.current) return;
       setError('Could not submit your review. Please try again.');
       setSubmitting(false);
     }
   };
 
-  if (loading || loadedId !== bookingId) return <div className="flex flex-1 flex-col"><TopBar title="Review" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Review" /><Spinner className="py-20" /></div>;
   if (!booking) return (
     <div className="flex flex-1 flex-col">
       <TopBar title="Review" />
