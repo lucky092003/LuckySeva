@@ -10,6 +10,7 @@ import { TopBar } from '@/components/PhoneShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Card, Spinner, Button, Stars, EmptyState, VerifiedBadge, Avatar } from '@/components/ui';
 import { useTheme } from '@/context/ThemeContext';
+import { parseStartingPrice } from '@/utils/startingPrice';
 import { inr, formatDate } from '@/utils/format';
 import { kycStatus, kycDocLabel, KYC_STATUS_LABEL } from '@/utils/kyc';
 import type { Category, Professional, Service } from '@/types';
@@ -158,9 +159,9 @@ export const ProviderProfileScreen = () => {
   const savePricing = async () => {
     if (savingPrice) return;
     setPriceError('');
-    const amount = Number(price);
-    if (!price.trim() || !Number.isSafeInteger(amount) || amount < 0) {
-      setPriceError('Enter a valid starting price in rupees.');
+    const amount = parseStartingPrice(price);
+    if (amount === null) {
+      setPriceError('Enter a whole number of rupees, such as 149.');
       return;
     }
     setSavingPrice(true);
@@ -606,7 +607,7 @@ export const ProviderProfileScreen = () => {
                   <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">Starting price (INR)</p>
                   <input
                     value={price}
-                    onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))}
+                    onChange={(e) => setPrice(e.target.value)}
                     inputMode="numeric"
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   />
