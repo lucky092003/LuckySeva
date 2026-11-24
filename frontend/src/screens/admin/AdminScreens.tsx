@@ -549,6 +549,7 @@ export const AdminProviders = () => {
               <span className="mb-1 block text-xs font-semibold text-gray-700">Review note (shown to provider if rejected)</span>
               <textarea
                 value={reviewNote}
+                disabled={reviewSaving}
                 onChange={(e) => setReviewNote(e.target.value)}
                 rows={3}
                 placeholder="e.g. Document could not be verified. Please upload a clear photo."
