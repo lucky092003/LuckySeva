@@ -277,6 +277,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     client.table("bookings").update(
         {
             "payment_status": "paid",
+            "payment_method": payment.get("method") or booking.get("payment_method"),
             "settled_amount": round2(booking.get("total_amount") or 0),
         }
     ).eq("id", booking["id"]).execute()

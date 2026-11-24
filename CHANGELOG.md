@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
 - Exclude settled cash bookings from online collections in the admin revenue report.
 
 ## 2026-11-23

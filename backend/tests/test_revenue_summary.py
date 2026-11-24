@@ -6,7 +6,8 @@ from app.routers import admin
 def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch):
     class Bookings:
         def select(self, projection):
-            fields = [field.strip() for field in projection.split(",")]
+            assert "payments(method,status)" in projection
+            fields = [field.strip() for field in projection.replace("payments(method,status)", "payments").split(",")]
             rows = [
                 {"payment_method": method, "payment_status": status, "total_amount": total, "refund_amount": refund}
                 for method, status, total, refund in [
@@ -15,6 +16,12 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
                     ("cash", "paid", 500, 0),
                 ]
             ]
+            # Older webhook-first bookings kept their initial cash method.
+            for method, status in [("upi", "paid"), ("card", "refunded"), ("upi", "failed")]:
+                rows.append({
+                    "payment_method": "cash", "payment_status": "paid", "total_amount": 200,
+                    "payments": [{"method": method, "status": status}],
+                })
             for idx, row in enumerate(rows, 1):
                 row["id"] = idx
             self.data = [{field: row.get(field) for field in fields} for row in rows]
@@ -37,6 +44,6 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
 
     monkeypatch.setattr(admin, "_float_setting", lambda *_: 18)
     summary = admin.revenue_summary(SimpleNamespace(table=lambda _: Bookings()))
-    assert summary["collected"] == 1450
+    assert summary["collected"] == 1850
     assert summary["refunded"] == 500
-    assert summary["gmv"] == 3250
+    assert summary["gmv"] == 3850

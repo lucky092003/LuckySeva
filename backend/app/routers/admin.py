@@ -112,7 +112,7 @@ def revenue_summary(client) -> dict:
     while True:
         query = client.table("bookings").select(
             "id, total_amount, platform_fee, provider_earnings, discount_amount, "
-            "payment_method, payment_status, refund_amount, created_at"
+            "payment_method, payment_status, refund_amount, created_at, payments(method,status)"
         ).order("id").limit(500)
         if last_id is not None:
             query = query.gt("id", last_id)
@@ -131,8 +131,14 @@ def revenue_summary(client) -> dict:
         sum(
             float(r.get("total_amount") or 0)
             for r in rows
-            if is_online(r.get("payment_method"))
-            and r.get("payment_status") in {"paid", "partially_refunded", "refunded"}
+            if r.get("payment_status") in {"paid", "partially_refunded", "refunded"}
+            and (
+                is_online(r.get("payment_method"))
+                or any(
+                    is_online(payment.get("method")) and payment.get("status") in {"paid", "refunded"}
+                    for payment in r.get("payments") or []
+                )
+            )
         )
     )
     refunded = round2(sum(float(r.get("refund_amount") or 0) for r in rows))
