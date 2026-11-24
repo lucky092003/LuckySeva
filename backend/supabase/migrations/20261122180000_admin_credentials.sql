@@ -29,27 +29,6 @@ BEGIN
 END
 $migrate$;
 
--- All API workers share the attempt budget for the single administrator.
-ALTER TABLE luckyseva_private.admin_credential
-  ADD COLUMN IF NOT EXISTS attempt_window timestamptz,
-  ADD COLUMN IF NOT EXISTS login_attempts integer NOT NULL DEFAULT 0;
-
-CREATE OR REPLACE FUNCTION public.reserve_admin_login_attempt()
-RETURNS boolean LANGUAGE plpgsql
-SET search_path = pg_catalog AS $reserve$
-BEGIN
-  UPDATE luckyseva_private.admin_credential
-  SET login_attempts = CASE
-        WHEN attempt_window IS NULL OR attempt_window <= statement_timestamp() - interval '1 minute'
-          THEN 1 ELSE login_attempts + 1 END,
-      attempt_window = CASE
-        WHEN attempt_window IS NULL OR attempt_window <= statement_timestamp() - interval '1 minute'
-          THEN statement_timestamp() ELSE attempt_window END
-  WHERE singleton AND (login_attempts < 10 OR attempt_window <= statement_timestamp() - interval '1 minute');
-  RETURN FOUND;
-END
-$reserve$;
-
 CREATE OR REPLACE FUNCTION public.verify_admin_password(p_password text)
 RETURNS boolean LANGUAGE sql STABLE
 SET search_path = pg_catalog, extensions, public AS $verify$
@@ -86,14 +65,14 @@ BEGIN
 END
 $rotate$;
 
-REVOKE ALL ON FUNCTION public.reserve_admin_login_attempt(), public.verify_admin_password(text), public.rotate_admin_password(text,text)
+REVOKE ALL ON FUNCTION public.verify_admin_password(text), public.rotate_admin_password(text,text)
 FROM PUBLIC, anon, authenticated;
 DO $grant$
 BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'service_role') THEN
     GRANT USAGE ON SCHEMA luckyseva_private TO service_role;
     GRANT SELECT, INSERT, UPDATE ON luckyseva_private.admin_credential TO service_role;
-    GRANT EXECUTE ON FUNCTION public.reserve_admin_login_attempt(), public.verify_admin_password(text), public.rotate_admin_password(text,text) TO service_role;
+    GRANT EXECUTE ON FUNCTION public.verify_admin_password(text), public.rotate_admin_password(text,text) TO service_role;
   END IF;
 END
 $grant$;

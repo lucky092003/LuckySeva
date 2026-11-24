@@ -1,0 +1,5 @@
+{
+  "rpc": "admin_login_limiter_v1_ready",
+  "args": {},
+  "expected": true
+}
