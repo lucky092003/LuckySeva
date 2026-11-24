@@ -2,7 +2,7 @@ from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, Query
 
-from .. import ledger
+from .. import ledger, payments
 from ..db import db, one
 from ..dependencies import require_admin
 from ..events import notify_provider
@@ -111,7 +111,7 @@ def revenue_summary(client) -> dict:
     while True:
         query = client.table("bookings").select(
             "id, total_amount, platform_fee, provider_earnings, discount_amount, "
-            "payment_status, refund_amount, created_at"
+            "payment_method, payment_status, refund_amount, created_at"
         ).order("id").limit(500)
         if last_id is not None:
             query = query.gt("id", last_id)
@@ -127,7 +127,12 @@ def revenue_summary(client) -> dict:
     discount = round2(sum(float(r.get("discount_amount") or 0) for r in rows))
     provider_owed = round2(sum(float(r.get("provider_earnings") or 0) for r in rows))
     collected = round2(
-        sum(float(r.get("total_amount") or 0) for r in rows if r.get("payment_status") in {"paid", "partially_refunded", "refunded"})
+        sum(
+            float(r.get("total_amount") or 0)
+            for r in rows
+            if payments.is_online(r.get("payment_method"))
+            and r.get("payment_status") in {"paid", "partially_refunded", "refunded"}
+        )
     )
     refunded = round2(sum(float(r.get("refund_amount") or 0) for r in rows))
 

@@ -8,10 +8,11 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
         def select(self, projection):
             fields = [field.strip() for field in projection.split(",")]
             rows = [
-                {"payment_status": status, "total_amount": total, "refund_amount": refund}
-                for status, total, refund in [
-                    ("partially_refunded", 1000, 200), ("refunded", 300, 300),
-                    ("paid", 150, 0), ("pending", 800, 0), ("cash", 500, 0),
+                {"payment_method": method, "payment_status": status, "total_amount": total, "refund_amount": refund}
+                for method, status, total, refund in [
+                    ("upi", "partially_refunded", 1000, 200), ("card", "refunded", 300, 300),
+                    ("wallet", "paid", 150, 0), ("upi", "pending", 800, 0), ("cash", "cash", 500, 0),
+                    ("cash", "paid", 500, 0),
                 ]
             ]
             for idx, row in enumerate(rows, 1):
@@ -38,4 +39,4 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
     summary = admin.revenue_summary(SimpleNamespace(table=lambda _: Bookings()))
     assert summary["collected"] == 1450
     assert summary["refunded"] == 500
-    assert summary["gmv"] == 2750
+    assert summary["gmv"] == 3250
