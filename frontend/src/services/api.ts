@@ -137,6 +137,11 @@ function safeJsonParse(raw: string): unknown {
   }
 }
 
+export const adminLoginErrorMessage = (error: unknown): string => {
+  if (error instanceof ApiError && error.status === 429) return error.message;
+  return 'Invalid username or password.';
+};
+
 const STALE_BACKEND_HINT =
   'This backend is too old to send OTPs. Run the backend from backend/ (python -m uvicorn app.main:app --port 8001) or redeploy it.';
 

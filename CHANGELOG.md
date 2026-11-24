@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Show the backend retry guidance when admin login is rate limited.
 - Block Render startup when the database lacks the admin login limiter or its required columns.
 
 ## 2026-11-23
