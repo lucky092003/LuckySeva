@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Preserve decimal commission input and reject invalid percentages before saving.
 
 ## 2026-11-23

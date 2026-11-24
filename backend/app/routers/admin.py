@@ -560,8 +560,10 @@ def set_setting(body: dict):
         except (TypeError, ValueError):
             raise ApiError(400, f"{key} must be a number")
     if key == "admin_commission_pct":
-        if float(value) > 50:
-            raise ApiError(400, "Commission cannot exceed 50%")
+        if not 0 <= float(value) <= 50:
+            raise ApiError(400, "Commission must be between 0 and 50%")
+        result = db().rpc("set_admin_commission", {"p_value": str(value)}).execute()
+        return result.data
     client = db()
     res = (
         client.table("admin_settings")

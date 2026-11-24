@@ -60,6 +60,12 @@ jobs:
               migrations+=(-f "$migration")
             fi
           done
+          for check in backend/supabase/migrations/*.deploy-check.json; do
+            [[ -f "$check" ]] || continue
+            migration="${check%.deploy-check.json}.sql"
+            [[ -f "$migration" ]] || { echo "::error::Missing migration $migration"; exit 1; }
+            migrations+=(-f "$migration")
+          done
           PGCONNECT_TIMEOUT=15 psql --no-psqlrc --dbname="$DATABASE_URL" \
             --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}"
 
