@@ -4,6 +4,7 @@ import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
 import { Logo } from '@/components/Logo';
 import { Card, Spinner, Badge, EmptyState, Button, VerifiedBadge, Avatar, Input } from '@/components/ui';
+import { isValidCommission } from '@/utils/commission';
 import { inr, formatDate, slugToLabel } from '@/utils/format';
 import { isVerified, kycStatus, KYC_STATUS_LABEL, kycDocLabel } from '@/utils/kyc';
 import type { Booking, Professional, Category, Service, Payout, Refund, Notification } from '@/types';
@@ -997,7 +998,7 @@ export const AdminProfile = () => {
   const changeCommission = async () => {
     if (saving) return;
     setCommissionError('');
-    if (!commission.trim() || Number(commission) > 50) {
+    if (!isValidCommission(commission)) {
       setCommissionError('Enter a commission between 0 and 50%.');
       return;
     }
@@ -1140,7 +1141,7 @@ export const AdminProfile = () => {
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Commission %</span>
               <div className="flex items-center gap-2">
-                <input value={commission} onChange={(e) => setCommission(e.target.value.replace(/[^\d]/g, ''))} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+                <input inputMode="decimal" value={commission} onChange={(e) => setCommission(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
                 <span className="text-sm font-bold text-gray-700">%</span>
               </div>
             </label>
