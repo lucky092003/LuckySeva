@@ -2,7 +2,8 @@ from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, Query
 
-from .. import ledger, payments
+from .. import ledger
+from ..payments import is_online
 from ..db import db, one
 from ..dependencies import require_admin
 from ..events import notify_provider
@@ -130,7 +131,7 @@ def revenue_summary(client) -> dict:
         sum(
             float(r.get("total_amount") or 0)
             for r in rows
-            if payments.is_online(r.get("payment_method"))
+            if is_online(r.get("payment_method"))
             and r.get("payment_status") in {"paid", "partially_refunded", "refunded"}
         )
     )
