@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date
 
 from fastapi import APIRouter, Depends, Query
 
@@ -391,35 +391,14 @@ def review_kyc(professional_id: str, body: dict):
     if decision not in {"approved", "rejected"}:
         raise ApiError(400, "decision must be approved or rejected")
     client = db()
-    existing = one(
-        client.table("professionals")
-        .select("id, name")
-        .eq("id", professional_id)
-        .maybe_single()
-        .execute()
-    )
-    if not existing:
-        raise ApiError(404, "Professional not found")
     note = body.get("note")
-    res = (
-        client.table("professionals")
-        .update(
-            {
-                "kyc_status": decision,
-                "kyc_review_note": note if isinstance(note, str) and note.strip() else None,
-                "kyc_reviewed_at": datetime.now(timezone.utc).isoformat(),
-            }
-        )
-        .eq("id", professional_id)
-        .select("*")
-        .execute()
-    )
-    client.table("audit_logs").insert(
-        {
-            "action": "provider_kyc",
-            "detail": f"{decision} KYC for {existing['name']}",
-        }
-    ).execute()
+    result = client.rpc("review_provider_kyc", {
+        "p_professional_id": professional_id,
+        "p_decision": decision,
+        "p_note": note if isinstance(note, str) and note.strip() else None,
+    }).execute()
+    if not result.data:
+        raise ApiError(404, "Professional not found")
     note_text = note.strip() if isinstance(note, str) and note.strip() else ""
     if decision == "approved":
         kyc_title = "KYC approved"
@@ -428,7 +407,7 @@ def review_kyc(professional_id: str, body: dict):
         kyc_title = "KYC rejected"
         kyc_message = note_text or "Your documents could not be verified. Upload new documents and resubmit."
     notify_provider(professional_id, "success" if decision == "approved" else "alert", kyc_title, kyc_message)
-    return res.data[0]
+    return result.data
 
 
 @router.get("/categories")
