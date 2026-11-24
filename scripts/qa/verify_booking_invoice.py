@@ -34,6 +34,13 @@ def verify(customer, partner, booking_id, total, payment):
                 raise ValueError(f"{role} invoice is missing {field}")
         if customer[field] != partner[field]:
             raise ValueError(f"invoice inputs differ for {field}")
+    for role, row in (("customer", customer), ("partner", partner)):
+        base, visit, priority, discount = (
+            Decimal(str(row[field]))
+            for field in ("base_price", "visit_fee", "priority_fee", "discount_amount")
+        )
+        if base + visit + priority - discount != Decimal(str(row["total_amount"])):
+            raise ValueError(f"{role} invoice line items do not add up to its total")
     if not customer.get("professional_id") or not customer.get("created_at"):
         raise ValueError("booking is missing its provider or invoice date")
 
