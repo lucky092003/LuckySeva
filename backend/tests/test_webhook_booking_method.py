@@ -70,3 +70,65 @@ def test_webhook_leaves_terminal_bookings_unchanged(capture, payment_status, boo
     assert capture.deliver() == {"status": "ok", "duplicate": True}
     capture.payment_query.update.assert_not_called()
     capture.booking_query.update.assert_not_called()
+
+
+@pytest.fixture
+def checkout(capture, monkeypatch):
+    monkeypatch.setattr(payments.gateway, "verify_payment_signature", lambda *_: True)
+    monkeypatch.setattr(payments.gateway, "to_paise", lambda value: round(value * 100))
+    monkeypatch.setattr(payments, "_owned_booking", lambda *_: capture.booking.copy())
+    capture.payment["amount"] = 500
+    capture.payment_query.select.return_value.eq.return_value.eq.return_value.maybe_single.return_value.execute.side_effect = (
+        lambda: SimpleNamespace(data=capture.payment.copy())
+    )
+
+    def confirm():
+        return payments.verify(
+            "booking",
+            {"razorpay_order_id": "order", "razorpay_payment_id": "payment", "razorpay_signature": "signature"},
+            {"phone": "customer"},
+        )
+
+    capture.confirm = confirm
+    return capture
+
+
+def test_checkout_succeeds_when_webhook_wins_payment_and_booking_writes(checkout):
+    payment_write = checkout.payment_query.update.return_value.eq.return_value.eq.return_value
+    booking_write = checkout.booking_query.update.return_value.eq.return_value.eq.return_value
+
+    def webhook_won():
+        checkout.payment.update(status="paid", gateway_payment_id="payment")
+        checkout.booking.update(payment_status="paid", payment_method="upi")
+        return SimpleNamespace(data=[])
+
+    payment_write.execute.side_effect = webhook_won
+    booking_write.execute.return_value = SimpleNamespace(data=[])
+
+    result = checkout.confirm()
+    assert result["ok"] and result["already_paid"]
+    assert result["booking"]["payment_status"] == "paid"
+
+
+@pytest.mark.parametrize("booking_status", ["paid", "refunded", "partially_refunded"])
+def test_checkout_reports_refund_instead_of_success(checkout, booking_status):
+    checkout.payment.update(status="refunded", gateway_payment_id="payment")
+    checkout.booking["payment_status"] = booking_status
+
+    with pytest.raises(payments.ApiError) as error:
+        checkout.confirm()
+
+    assert error.value.code == "payment_refunded"
+    checkout.payment_query.update.assert_not_called()
+    checkout.booking_query.update.assert_not_called()
+
+
+def test_checkout_does_not_confirm_a_different_payment_reference(checkout):
+    checkout.payment.update(status="paid", gateway_payment_id="another-payment")
+    checkout.booking["payment_status"] = "paid"
+
+    with pytest.raises(payments.ApiError) as error:
+        checkout.confirm()
+
+    assert error.value.code == "payment_state_changed"
+    checkout.booking_query.update.assert_not_called()

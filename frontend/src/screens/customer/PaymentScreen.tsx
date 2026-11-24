@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button, Spinner } from '@/components/ui';
 import { inr } from '@/utils/format';
@@ -43,6 +43,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   // it as the initial pick so the radio they chose there is honoured here.
   const [method, setMethod] = useState<string>(() => localStorage.getItem('luckyseva.paymentMethod') || 'upi');
   const [paying, setPaying] = useState(false);
+  const [refundMessage, setRefundMessage] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -63,7 +64,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   }, [bookingId, attempt]);
 
   const pay = async () => {
-    if (!booking) return;
+    if (!booking || refundMessage) return;
     setPaying(true);
     try {
       if (method === 'cash') {
@@ -96,6 +97,10 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
             navigate({ name: 'booking-success', bookingId });
           } catch (e) {
             setPaying(false);
+            if (e instanceof ApiError && e.code === 'payment_refunded') {
+              setRefundMessage(e.message);
+              return;
+            }
             alert(e instanceof Error ? e.message : 'Payment verification failed');
           }
         },
@@ -174,7 +179,8 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
       </div>
 
       <div className="shrink-0 border-t border-gray-100 bg-white p-3">
-        <Button onClick={pay} disabled={paying} className="w-full">
+        {refundMessage && <p role="alert" className="mb-2 text-sm text-red-700">{refundMessage}</p>}
+        <Button onClick={pay} disabled={paying || Boolean(refundMessage)} className="w-full">
           {paying ? (
             <span className="flex items-center gap-2"><Spinner className="p-0 [&>div]:h-4 [&>div]:w-4 [&>div]:border-white/30 [&>div]:border-t-white" /> Processing...</span>
           ) : method === 'cash' ? (

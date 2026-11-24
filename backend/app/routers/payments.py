@@ -116,6 +116,14 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
 REFUND_STATUSES = {"refunded", "partially_refunded"}
 
 
+def _payment_by_id(client, payment_id: str) -> dict | None:
+    return one(client.table("payments").select("*").eq("id", payment_id).maybe_single().execute())
+
+
+def _payment_matches(payment: dict, payment_ref: str) -> bool:
+    return payment["status"] == "paid" and payment.get("gateway_payment_id") == payment_ref
+
+
 def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
@@ -123,6 +131,8 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
         return False
 
     if payment_status == "paid":
+        if payment.get("gateway_payment_id") and not _payment_matches(payment, payment_ref):
+            raise ApiError(409, "The payment reference changed. Check your booking.", "payment_state_changed")
         if booking_status == "paid":
             return False
     else:
@@ -136,8 +146,12 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
             changes["gateway_signature"] = signature
         updated = client.table("payments").update(changes).eq("id", payment["id"]).eq("status", payment_status).execute()
         if not updated.data:
-            # A concurrent callback or refund changed the payment. Re-read on retry.
-            raise ApiError(409, "Payment changed while settling. Please retry.", "payment_state_changed")
+            current = _payment_by_id(client, payment["id"])
+            if current and current["status"] in REFUND_STATUSES:
+                return False
+            if not current or not _payment_matches(current, payment_ref):
+                raise ApiError(409, "Payment changed while settling. Please retry.", "payment_state_changed")
+            # The other handler recorded this capture. Either handler can finish the booking.
 
     update = client.table("bookings").update(
         {
@@ -190,8 +204,22 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     if gateway.to_paise(payment.get("amount") or 0) != gateway.to_paise(booking.get("total_amount") or 0):
         raise ApiError(400, "Payment amount does not match this booking", "amount_mismatch")
 
-    if not _settle_online_payment(client, payment, booking, payment_ref, signature):
-        return {"ok": True, "already_paid": True, "booking": _owned_booking(booking_id, _customer_phone(claims))}
+    settled = _settle_online_payment(client, payment, booking, payment_ref, signature)
+    current_booking = _owned_booking(booking_id, _customer_phone(claims))
+    current_payment = _payment_by_id(client, payment["id"])
+    refund_status = current_booking.get("payment_status")
+    if refund_status == "partially_refunded":
+        raise ApiError(409, "This payment was partially refunded. Check your booking for details.", "payment_refunded")
+    if refund_status == "refunded" or (current_payment and current_payment["status"] in REFUND_STATUSES):
+        raise ApiError(409, "A refund was recorded for this payment. Check your booking for details.", "payment_refunded")
+    if (
+        current_booking.get("payment_status") != "paid"
+        or not current_payment
+        or not _payment_matches(current_payment, payment_ref)
+    ):
+        raise ApiError(409, "Payment confirmation is pending. Check your booking before paying again.", "payment_state_changed")
+    if not settled:
+        return {"ok": True, "already_paid": True, "booking": current_booking}
 
     if booking.get("professional_id"):
         notify_provider(
@@ -210,7 +238,7 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
         f"{booking.get('service_name')} booking.",
         booking_id,
     )
-    return {"ok": True, "booking": _owned_booking(booking_id, _customer_phone(claims))}
+    return {"ok": True, "booking": current_booking}
 
 
 @router.get("/bookings/{booking_id}")
