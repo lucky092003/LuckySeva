@@ -44,7 +44,7 @@ Record each result as pass, fail or blocked alongside the release SHA, deployed 
 Set `QA_CUSTOMER_TOKEN` and `QA_PROVIDER_TOKEN` in your local environment to the staging sessions for the booking owner and assigned partner. Run:
 
 ```sh
-python scripts/qa/verify_booking_invoice.py "$QA_API_URL" "$QA_BOOKING_ID" 499.00 paid
+python scripts/qa/verify_booking_invoice.py "$QA_API_URL" "$QA_BOOKING_ID" 499.00 online
 ```
 
-Supply the actual checkout amount. Use `cash` for the cash journey. The script requests the same booking through each role's API and checks the completed status, expected payment state, total and matching invoice inputs. Record the visible invoice comparison separately. A missing staging gateway, SMS sender, push configuration or device should be recorded against the affected row.
+Supply the actual checkout amount. Use `cash` after recording cash collection. Both journeys must have `payment_status=paid` and both roles must report the same payment method. The script requests the same booking through each role's API and checks the completed status, expected payment state, total and matching invoice inputs. Record the visible invoice comparison separately. A missing staging gateway, SMS sender, push configuration or device should be recorded against the affected row.

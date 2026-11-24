@@ -16,11 +16,15 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def verify(customer, partner, booking_id, total, payment):
-    expected = {"id": str(booking_id), "status": "completed", "payment_status": payment}
+    expected = {"id": str(booking_id), "status": "completed", "payment_status": "paid"}
     for role, row in (("customer", customer), ("partner", partner)):
         for field, value in expected.items():
             if row.get(field) != value:
                 raise ValueError(f"{role} booking has an unexpected {field}")
+        method = row.get("payment_method")
+        allowed = {"cash"} if payment == "cash" else {"upi", "card", "netbanking", "wallet", "emi"}
+        if method not in allowed or method != customer.get("payment_method"):
+            raise ValueError(f"{role} booking has an unexpected payment_method")
         if Decimal(str(row["total_amount"])) != total:
             raise ValueError(f"{role} total differs from the expected checkout amount")
     for field in ("professional_id", "created_at", "base_price", "visit_fee",
@@ -39,7 +43,7 @@ def main():
     parser.add_argument("api", help="HTTPS staging API base URL")
     parser.add_argument("booking_id", type=UUID)
     parser.add_argument("total", type=Decimal, help="Expected INR total from checkout")
-    parser.add_argument("payment", choices=("paid", "cash"))
+    parser.add_argument("payment", choices=("online", "cash", "paid"), help="Settled payment journey (paid is an alias for online)")
     args = parser.parse_args()
     url = urlsplit(args.api)
     if url.scheme != "https" or not url.hostname or url.username or url.query or url.fragment:

@@ -8,7 +8,7 @@ from verify_booking_invoice import verify
 class InvoiceInputTest(unittest.TestCase):
     def test_both_roles_must_supply_each_price_component(self):
         booking_id = UUID(int=1)
-        row = dict(id=str(booking_id), status="completed", payment_status="paid",
+        row = dict(id=str(booking_id), status="completed", payment_status="paid", payment_method="upi",
                    total_amount=100, professional_id="assigned", created_at="2026-11-22",
                    base_price=100, visit_fee=0, priority_fee=0, discount_amount=0)
         verify(row, row.copy(), booking_id, Decimal("100"), "paid")
@@ -18,3 +18,21 @@ class InvoiceInputTest(unittest.TestCase):
                 del incomplete[field]
                 with self.assertRaisesRegex(ValueError, field):
                     verify(incomplete, incomplete.copy(), booking_id, Decimal("100"), "paid")
+
+
+    def test_settled_cash_is_distinct_from_online_payment(self):
+        booking_id = UUID(int=1)
+        cash = dict(id=str(booking_id), status="completed", payment_status="paid",
+                    payment_method="cash", total_amount=100, professional_id="assigned",
+                    created_at="2026-11-22", base_price=100, visit_fee=0,
+                    priority_fee=0, discount_amount=0)
+        online = dict(cash, payment_method="card")
+        verify(cash, cash.copy(), booking_id, Decimal("100"), "cash")
+        verify(online, online.copy(), booking_id, Decimal("100"), "online")
+        for customer, partner, journey in [
+            (cash, cash, "online"), (online, online, "cash"), (online, cash, "online"),
+            (online, dict(online, payment_method="upi"), "online"),
+            (cash, dict(cash, payment_status="cash"), "cash"),
+        ]:
+            with self.subTest(journey=journey, partner=partner), self.assertRaises(ValueError):
+                verify(customer, partner, booking_id, Decimal("100"), journey)
