@@ -607,6 +607,7 @@ export const ProviderProfileScreen = () => {
                   <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">Starting price (INR)</p>
                   <input
                     value={price}
+                    disabled={savingPrice}
                     onChange={(e) => setPrice(e.target.value)}
                     inputMode="numeric"
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
