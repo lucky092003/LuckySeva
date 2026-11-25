@@ -1,6 +1,7 @@
 """Compare staging booking details used by Customer and Partner invoice screens."""
 import argparse
 import json
+import math
 import os
 import sys
 from decimal import Decimal
@@ -36,10 +37,15 @@ def verify(customer, partner, booking_id, total, payment):
             raise ValueError(f"invoice inputs differ for {field}")
     for role, row in (("customer", customer), ("partner", partner)):
         base, visit, priority, discount = (
-            Decimal(str(row[field]))
+            float(row[field])
             for field in ("base_price", "visit_fee", "priority_fee", "discount_amount")
         )
-        if base + visit + priority - discount != Decimal(str(row["total_amount"])):
+        if not all(math.isfinite(value) for value in (base, visit, priority, discount)):
+            raise ValueError(f"{role} invoice has non-finite line items")
+        # Match the booking quote: round the subtotal before subtracting the discount.
+        subtotal = round(base + visit + priority, 2)
+        quoted_total = Decimal(str(round(subtotal - discount, 2)))
+        if quoted_total != Decimal(str(row["total_amount"])):
             raise ValueError(f"{role} invoice line items do not add up to its total")
     if not customer.get("professional_id") or not customer.get("created_at"):
         raise ValueError("booking is missing its provider or invoice date")
@@ -72,5 +78,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (URLError, ValueError, KeyError, ArithmeticError, TimeoutError) as error:
+    except (URLError, ValueError, TypeError, KeyError, ArithmeticError, TimeoutError) as error:
         sys.exit(f"FAIL: {error}")

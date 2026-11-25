@@ -31,6 +31,13 @@ class InvoiceInputTest(unittest.TestCase):
         row.update(total_amount=Decimal("115.25"), visit_fee=10, priority_fee=10, discount_amount=Decimal("4.75"))
         verify(row, row.copy(), booking_id, Decimal("115.25"), "online")
 
+    def test_rounds_raw_fee_like_checkout(self):
+        booking_id = UUID(int=1)
+        row = dict(id=str(booking_id), status="completed", payment_status="paid", payment_method="upi",
+                   total_amount=100, professional_id="assigned", created_at="2026-11-22",
+                   base_price=100, visit_fee=0.001, priority_fee=0, discount_amount=0)
+        verify(row, row.copy(), booking_id, Decimal("100.00"), "online")
+
     def test_settled_cash_is_distinct_from_online_payment(self):
         booking_id = UUID(int=1)
         cash = dict(id=str(booking_id), status="completed", payment_status="paid",
