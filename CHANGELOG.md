@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-23
+**Last updated:** 2026-11-25
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,10 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-25
+
+### Fixed
+- Accept partner prices in rupees and paise without stripping pasted decimals.
+
 ## 2026-11-23
 
 ### Fixed
-- Keep pasted partner prices intact and validate whole rupees before saving.
+- Keep pasted partner prices intact and validate the complete amount before saving.
 
 ## 2026-11-22
 

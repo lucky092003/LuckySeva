@@ -161,7 +161,7 @@ export const ProviderProfileScreen = () => {
     setPriceError('');
     const amount = parseStartingPrice(price);
     if (amount === null) {
-      setPriceError('Enter a whole number of rupees, such as 149.');
+      setPriceError('Enter a price with up to two decimal places, such as 149.50.');
       return;
     }
     setSavingPrice(true);
@@ -609,7 +609,7 @@ export const ProviderProfileScreen = () => {
                     value={price}
                     disabled={savingPrice}
                     onChange={(e) => setPrice(e.target.value)}
-                    inputMode="numeric"
+                    inputMode="decimal"
                     className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   />
                 </Card>
