@@ -131,13 +131,13 @@ def revenue_summary(client) -> dict:
         sum(
             float(r.get("total_amount") or 0)
             for r in rows
-            if r.get("payment_status") in {"paid", "partially_refunded", "refunded"}
-            and (
-                is_online(r.get("payment_method"))
-                or any(
-                    is_online(payment.get("method")) and payment.get("status") in {"paid", "refunded"}
-                    for payment in r.get("payments") or []
-                )
+            if (
+                r.get("payment_status") in {"paid", "refund_pending", "partially_refunded", "refunded"}
+                and is_online(r.get("payment_method"))
+            )
+            or any(
+                is_online(payment.get("method")) and payment.get("status") in {"paid", "refunded"}
+                for payment in r.get("payments") or []
             )
         )
     )

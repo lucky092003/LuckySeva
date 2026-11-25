@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-11-25
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-25
+
+### Fixed
+- Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 
 ## 2026-11-24
 

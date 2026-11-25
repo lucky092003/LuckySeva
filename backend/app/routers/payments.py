@@ -114,6 +114,7 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
 
 
 REFUND_STATUSES = {"refunded", "partially_refunded"}
+SETTLEABLE_BOOKING_PAYMENT_STATUSES = {None, "cash", "pending", "paid"}
 
 
 def _payment_by_id(client, payment_id: str) -> dict | None:
@@ -127,7 +128,11 @@ def _payment_matches(payment: dict, payment_ref: str) -> bool:
 def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
-    if payment_status in REFUND_STATUSES or booking_status in REFUND_STATUSES:
+    if (
+        payment_status in REFUND_STATUSES
+        or booking_status not in SETTLEABLE_BOOKING_PAYMENT_STATUSES
+        or booking.get("status") == "cancelled"
+    ):
         return False
 
     if payment_status == "paid":
@@ -159,7 +164,7 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
             "payment_method": payment.get("method") or booking.get("payment_method"),
             "settled_amount": round2(booking.get("total_amount") or 0),
         }
-    ).eq("id", booking["id"])
+    ).eq("id", booking["id"]).neq("status", "cancelled")
     if booking_status is None:
         update = update.is_("payment_status", "null")
     else:
@@ -208,12 +213,15 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     current_booking = _owned_booking(booking_id, _customer_phone(claims))
     current_payment = _payment_by_id(client, payment["id"])
     refund_status = current_booking.get("payment_status")
+    if refund_status == "refund_pending":
+        raise ApiError(409, "A refund is pending. Check your booking for details.", "payment_refunded")
     if refund_status == "partially_refunded":
         raise ApiError(409, "This payment was partially refunded. Check your booking for details.", "payment_refunded")
     if refund_status == "refunded" or (current_payment and current_payment["status"] in REFUND_STATUSES):
         raise ApiError(409, "A refund was recorded for this payment. Check your booking for details.", "payment_refunded")
     if (
-        current_booking.get("payment_status") != "paid"
+        current_booking.get("status") == "cancelled"
+        or current_booking.get("payment_status") != "paid"
         or not current_payment
         or not _payment_matches(current_payment, payment_ref)
     ):

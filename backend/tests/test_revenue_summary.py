@@ -22,6 +22,10 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
                     "payment_method": "cash", "payment_status": "paid", "total_amount": 200,
                     "payments": [{"method": method, "status": status}],
                 })
+            rows.append({
+                "payment_method": "cash", "payment_status": "refund_pending", "total_amount": 250,
+                "payments": [{"method": "upi", "status": "paid"}],
+            })
             for idx, row in enumerate(rows, 1):
                 row["id"] = idx
             self.data = [{field: row.get(field) for field in fields} for row in rows]
@@ -44,6 +48,6 @@ def test_revenue_projects_payment_fields_and_keeps_gross_collections(monkeypatch
 
     monkeypatch.setattr(admin, "_float_setting", lambda *_: 18)
     summary = admin.revenue_summary(SimpleNamespace(table=lambda _: Bookings()))
-    assert summary["collected"] == 1850
+    assert summary["collected"] == 2100
     assert summary["refunded"] == 500
-    assert summary["gmv"] == 3850
+    assert summary["gmv"] == 4100

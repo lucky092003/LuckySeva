@@ -19,6 +19,9 @@ def capture(monkeypatch):
         query.select.return_value.eq.return_value.maybe_single.return_value.execute.return_value = SimpleNamespace(data=row)
         query.update.return_value.eq.return_value.eq.return_value.execute.return_value = SimpleNamespace(data=[row])
 
+    booking_write = booking_query.update.return_value.eq.return_value.neq.return_value
+    booking_write.eq.return_value.execute.return_value = SimpleNamespace(data=[booking])
+
     monkeypatch.setattr(payments, "db", lambda: client)
     monkeypatch.setattr(payments.gateway, "payments_enabled", lambda: True)
     monkeypatch.setattr(payments.gateway, "verify_webhook_signature", lambda *_: True)
@@ -41,7 +44,7 @@ def test_webhook_first_sets_booking_method_from_the_settled_order(capture):
 
 def test_webhook_retry_repairs_booking_after_payment_write(capture):
     payment_write = capture.payment_query.update.return_value.eq.return_value.eq.return_value
-    booking_write = capture.booking_query.update.return_value.eq.return_value.eq.return_value
+    booking_write = capture.booking_query.update.return_value.eq.return_value.neq.return_value.eq.return_value
 
     def record_payment():
         capture.payment["status"] = "paid"
@@ -62,6 +65,8 @@ def test_webhook_retry_repairs_booking_after_payment_write(capture):
     ("created", "partially_refunded"),
     ("created", "refunded"),
     ("paid", "paid"),
+    ("paid", "refund_pending"),
+    ("created", "cancelled"),
 ])
 def test_webhook_leaves_terminal_bookings_unchanged(capture, payment_status, booking_status):
     capture.payment["status"] = payment_status
@@ -95,7 +100,7 @@ def checkout(capture, monkeypatch):
 
 def test_checkout_succeeds_when_webhook_wins_payment_and_booking_writes(checkout):
     payment_write = checkout.payment_query.update.return_value.eq.return_value.eq.return_value
-    booking_write = checkout.booking_query.update.return_value.eq.return_value.eq.return_value
+    booking_write = checkout.booking_query.update.return_value.eq.return_value.neq.return_value.eq.return_value
 
     def webhook_won():
         checkout.payment.update(status="paid", gateway_payment_id="payment")
@@ -131,4 +136,15 @@ def test_checkout_does_not_confirm_a_different_payment_reference(checkout):
         checkout.confirm()
 
     assert error.value.code == "payment_state_changed"
+    checkout.booking_query.update.assert_not_called()
+
+def test_checkout_preserves_pending_refund(checkout):
+    checkout.payment.update(status="paid", gateway_payment_id="payment")
+    checkout.booking.update(status="cancelled", payment_status="refund_pending")
+
+    with pytest.raises(payments.ApiError) as error:
+        checkout.confirm()
+
+    assert error.value.code == "payment_refunded"
+    checkout.payment_query.update.assert_not_called()
     checkout.booking_query.update.assert_not_called()
