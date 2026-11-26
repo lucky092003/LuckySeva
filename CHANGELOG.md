@@ -13,12 +13,14 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-25
 
 ### Fixed
+- Accept partner prices in rupees and paise without stripping pasted decimals.
 - Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 - Match the booking quote’s cent rounding when validating invoice totals.
 
 ## 2026-11-24
 
 ### Fixed
+- Commit each KYC decision and its audit event together before notifying the provider.
 - Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Verify the payment method and settled status independently on both staging invoices.
 - Preserve decimal commission input and reject invalid percentages before saving.
@@ -29,7 +31,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-23
 
 ### Fixed
+- Keep pasted partner prices intact and validate the complete amount before saving.
 - Show the saved commission in admin settings after cancelling or dismissing a failed edit.
+- Reset customer review drafts when switching bookings and ignore results from a closed review.
 - Read all booking pages when calculating admin revenue totals.
 - Fail invoice QA when either role is missing a required pricing component.
 
@@ -39,9 +43,13 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Expanded release QA for Android upgrades, OTP, location matching, push and sandbox checkout. Added a cross-role invoice verification script.
 
 ### Fixed
+- Keep failed KYC decisions and review notes open for retry.
 - Show failed commission updates and record successful changes through the backend audit trail.
+- Keep partner pricing edits available after a failed save.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
+- Show a retry action when the customer's review booking cannot load.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
+- Update frontend transitive packages flagged by npm audit within existing dependency ranges.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
 ## 2026-11-21
