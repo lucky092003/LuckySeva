@@ -31,6 +31,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep pasted partner prices intact and validate the complete amount before saving.
 - Show the saved commission in admin settings after cancelling or dismissing a failed edit.
+- Reset customer review drafts when switching bookings and ignore results from a closed review.
 - Read all booking pages when calculating admin revenue totals.
 
 ## 2026-11-22
@@ -40,6 +41,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show failed commission updates and record successful changes through the backend audit trail.
 - Keep partner pricing edits available after a failed save.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
+- Show a retry action when the customer's review booking cannot load.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
