@@ -958,6 +958,8 @@ export const AdminProfile = () => {
   const [modal, setModal] = useState<
     { type: 'password' } | { type: 'notifications' } | { type: 'audit' } | { type: 'commission' } | { type: 'team' } | null
   >(null);
+  const [currentPw, setCurrentPw] = useState('');
+  const [passwordError, setPasswordError] = useState('');
   const [pw, setPw] = useState('');
   const [commissionError, setCommissionError] = useState('');
   const [commission, setCommission] = useState('10');
@@ -1000,7 +1002,28 @@ export const AdminProfile = () => {
     load();
   };
 
-  const changePassword = () => saveSetting('admin_password', pw, 'password_change', 'Admin password changed');
+  const closePassword = () => {
+    setPw('');
+    setCurrentPw('');
+    setPasswordError('');
+    setModal(null);
+  };
+
+  const changePassword = async () => {
+    if (saving) return;
+    setSaving(true);
+    setPasswordError('');
+    try {
+      await api.admin.changePassword(currentPw, pw);
+      closePassword();
+      load();
+    } catch (err) {
+      setPasswordError(err instanceof Error ? err.message : 'Could not change the password. Please retry.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const changeCommission = async () => {
     if (saving) return;
     setCommissionError('');
@@ -1033,7 +1056,7 @@ export const AdminProfile = () => {
   };
 
   const menuItems = [
-    { icon: Icons.KeyRound, label: 'Change Password', value: settings.admin_password ? '••••••' : 'Set password', desc: 'Update your admin credentials', onClick: () => setModal({ type: 'password' }) },
+    { icon: Icons.KeyRound, label: 'Change Password', value: '••••••', desc: 'Update your admin credentials', onClick: () => setModal({ type: 'password' }) },
     { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => setModal({ type: 'notifications' }) },
     { icon: Icons.ScrollText, label: 'Audit Log', value: `${audit.length} events`, desc: 'Track admin actions on the platform', onClick: () => setModal({ type: 'audit' }) },
     { icon: Icons.Percent, label: 'Commission & Pricing', value: `${settings.admin_commission_pct || '10'}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
@@ -1129,14 +1152,17 @@ export const AdminProfile = () => {
       </div>
 
       {modal?.type === 'password' && (
-        <Modal title="Change Password" onClose={() => { setModal(null); setPw(''); }}>
+        <Modal title="Change Password" onClose={() => { if (!saving) closePassword(); }}>
           <div className="space-y-3">
-            <p className="text-xs text-gray-500">The current admin password is validated at login.</p>
+            <label className="block text-xs font-semibold">Current password
+              <input type="password" autoComplete="current-password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} className="mt-1 block w-full rounded-xl border px-3.5 py-2.5 text-sm" />
+            </label>
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">New password</span>
-              <input value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Enter new admin password" className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              <input type="password" autoComplete="new-password" maxLength={1024} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="At least 12 characters" className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
             </label>
-            <Button onClick={changePassword} disabled={saving || !pw.trim()} className="w-full">{saving ? 'Saving...' : 'Update Password'}</Button>
+            {passwordError && <p role="alert" className="text-sm text-red-600">{passwordError}</p>}
+            <Button onClick={changePassword} disabled={saving || !currentPw || [...pw].length < 12} className="w-full">{saving ? 'Saving...' : 'Update Password'}</Button>
           </div>
         </Modal>
       )}

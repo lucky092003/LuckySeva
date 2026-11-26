@@ -145,7 +145,7 @@ Adding a `VITE_*` var gives you no TypeScript autocomplete and no safety.
 ### 5.1 Auth
 
 - `POST /auth/verify-otp` only checks `re.fullmatch(r"\d{6}", code)` — no real SMS verification
-- `POST /auth/verify-otp` for admin uses plain text password from `admin_settings`
+- `POST /auth/verify-otp` for admin verifies a salted hash via a service-role database operation
 - JWT: PyJWT HS256, 30-day TTL, claims include `sub` (phone), `role`, `professional_id` (provider only)
 
 ### 5.2 No Pydantic, no ORM
@@ -252,7 +252,7 @@ These are known, not endorsed. Fix deliberately and update this file:
 
 **Auth/Security:**
 - OTP never verified (no SMS provider)
-- Admin password cleartext in `admin_settings`, default `admin123`
+- Rotate historical admin credentials after the credential migration.
 - CORS defaults to a wildcard; set `CORS_ORIGINS=https://a,https://b` in prod (env-driven since 2026-10)
 - JWT no revocation (30 days)
 

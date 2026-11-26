@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-25
 
 ### Fixed
+- Apply admin sign-in limits per client network and cap concurrent password verification across API workers.
 - Accept partner prices in rupees and paise without stripping pasted decimals.
 - Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 - Match the booking quote’s cent rounding when validating invoice totals.
@@ -20,6 +21,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Show the backend retry guidance when admin login is rate limited.
+- Block Render startup when the database lacks the admin login limiter or its required columns.
 - Commit each KYC decision and its audit event together before notifying the provider.
 - Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Verify the payment method and settled status independently on both staging invoices.
@@ -31,6 +34,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-23
 
 ### Fixed
+- Reject oversized admin passwords before verification.
+- Check booking decline table columns before a Render instance starts serving requests.
 - Keep pasted partner prices intact and validate the complete amount before saving.
 - Show the saved commission in admin settings after cancelling or dismissing a failed edit.
 - Reset customer review drafts when switching bookings and ignore results from a closed review.
@@ -43,6 +48,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Expanded release QA for Android upgrades, OTP, location matching, push and sandbox checkout. Added a cross-role invoice verification script.
 
 ### Fixed
+- Move admin credentials into restricted salted hash storage, scrub historical password-setting audits and require the current password to rotate.
+- Allow Render deployments with pre-applied migrations after verifying database readiness at startup.
 - Keep failed KYC decisions and review notes open for retry.
 - Show failed commission updates and record successful changes through the backend audit trail.
 - Keep partner pricing edits available after a failed save.

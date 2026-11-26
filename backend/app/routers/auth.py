@@ -1,6 +1,7 @@
 import re
+from ipaddress import ip_address, ip_network
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 
 from ..config import OTP_DEBUG, OTP_RESEND_COOLDOWN_SECONDS, OTP_TTL_SECONDS
 from ..db import db, one
@@ -151,19 +152,29 @@ def find_or_create_provider(phone: str, body: dict) -> dict:
     return {"id": professional_id}
 
 
-def verify_admin(client, identifier: str, code: str) -> bool:
+def verify_admin(client, identifier: str, code: str, client_host: str) -> bool:
+    if not 1 <= len(code) <= 1024:
+        return False
     email_row = one(client.table("admin_settings").select("value").eq("key", "admin_email").maybe_single().execute())
-    pass_row = one(client.table("admin_settings").select("value").eq("key", "admin_password").maybe_single().execute())
     admin_email = email_row.get("value") if email_row else None
-    admin_pass = pass_row.get("value") if pass_row else None
     if admin_email:
         if admin_email.lower() != identifier.lower():
             return False
     elif identifier.lower() != "admin":
         return False
-    if admin_pass:
-        return code == admin_pass
-    return code == "admin123"
+    address = ip_address(client_host)
+    if address.version == 6 and address.ipv4_mapped:
+        address = address.ipv4_mapped
+    prefix = 32 if address.version == 4 else 64
+    result = client.rpc("verify_admin_login", {
+        "p_client": str(ip_network((address, prefix), strict=False)),
+        "p_password": code,
+    }).execute().data
+    if result == "limited":
+        raise ApiError(429, "Too many admin sign-in attempts. Try again in a minute.")
+    if result == "busy":
+        raise ApiError(429, "Admin sign-in is busy. Try again in a few seconds.")
+    return result == "verified"
 
 
 @router.post("/request-otp")
@@ -195,7 +206,7 @@ def request_otp(body: dict):
 
 
 @router.post("/verify-otp")
-def verify_otp(body: dict):
+def verify_otp(body: dict, request: Request = None):
     raw = body.get("phone")
     role = body.get("role", "customer")
     if role not in VALID_ROLES:
@@ -204,7 +215,14 @@ def verify_otp(body: dict):
 
     if role == "admin":
         identifier = raw if isinstance(raw, str) else ""
-        if not identifier or not isinstance(code, str) or not verify_admin(db(), identifier, code):
+        if not identifier or not isinstance(code, str):
+            raise ApiError(403, "Invalid admin credentials")
+        try:
+            client_host = request.client.host if request and request.client else ""
+            ip_address(client_host)
+        except ValueError:
+            raise ApiError(503, "Admin sign-in is temporarily unavailable.") from None
+        if not verify_admin(db(), identifier, code, client_host):
             raise ApiError(403, "Invalid admin credentials")
         token = sign_token(identifier, "admin")
         return {"access_token": token, "role": "admin"}

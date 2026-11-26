@@ -429,7 +429,6 @@ Key-value platform configuration.
 **Seed Data:**
 | Key | Default Value |
 |-----|--------------|
-| `admin_password` | `admin123` |
 | `admin_commission_pct` | `10` |
 | `notify_email` | `on` |
 | `notify_push` | `on` |

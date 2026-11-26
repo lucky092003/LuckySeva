@@ -1,0 +1,14 @@
+{
+  "rpc": "decline_provider_booking",
+  "args": {
+    "p_booking_id": null,
+    "p_professional_id": null,
+    "p_accept_deadline": null
+  },
+  "expected": false,
+  "tables": {
+    "bookings": "id,professional_id,professional_name,status,accept_deadline,accept_expired_at,decline_count",
+    "booking_declines": "booking_id,professional_id",
+    "provider_tracking": "booking_id"
+  }
+}

@@ -529,8 +529,21 @@ def delete_service(service_id: str):
 @router.get("/settings")
 def settings():
     client = db()
-    res = client.table("admin_settings").select("*").execute()
+    res = client.table("admin_settings").select("key,value").neq("key", "admin_password").execute()
     return {row["key"]: row["value"] for row in (res.data or [])}
+
+
+@router.post("/password")
+def change_password(body: dict):
+    current, new = body.get("current_password"), body.get("new_password")
+    if not isinstance(current, str) or not current:
+        raise ApiError(400, "Enter the current password")
+    if not isinstance(new, str) or not 12 <= len(new) <= 1024:
+        raise ApiError(400, "Use a password between 12 and 1024 characters")
+    result = db().rpc("rotate_admin_password", {"p_current": current, "p_new": new}).execute()
+    if result.data is not True:
+        raise ApiError(403, "Could not change password. Check the current password.")
+    return {"ok": True}
 
 
 @router.post("/settings")
@@ -544,6 +557,8 @@ def set_setting(body: dict):
     value = body.get("value")
     if not isinstance(key, str):
         raise ApiError(400, "key required")
+    if key == "admin_password":
+        raise ApiError(400, "Use the password change form")
     numeric = {
         "admin_commission_pct",
         "platform_gst_pct",
