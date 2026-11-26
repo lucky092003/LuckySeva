@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-24
+**Last updated:** 2026-11-25
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,21 +10,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-25
+
+### Fixed
+- Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
+
 ## 2026-11-24
 
 ### Fixed
 - Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Preserve decimal commission input and reject invalid percentages before saving.
+- Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
+- Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
+- Exclude settled cash bookings from online collections in the admin revenue report.
 
 ## 2026-11-23
 
 ### Fixed
 - Show the saved commission in admin settings after cancelling or dismissing a failed edit.
+- Read all booking pages when calculating admin revenue totals.
 
 ## 2026-11-22
 
 ### Fixed
 - Show failed commission updates and record successful changes through the backend audit trail.
+- Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
