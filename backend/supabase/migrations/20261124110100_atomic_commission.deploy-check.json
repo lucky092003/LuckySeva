@@ -1,0 +1,7 @@
+{
+  "rpc": "set_admin_commission",
+  "args": {
+    "p_value": null
+  },
+  "expected": false
+}

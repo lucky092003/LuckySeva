@@ -13,13 +13,15 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-25
 
 ### Fixed
-- Match the booking quote’s cent rounding when validating invoice totals.
 - Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
+- Match the booking quote’s cent rounding when validating invoice totals.
 
 ## 2026-11-24
 
 ### Fixed
+- Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Verify the payment method and settled status independently on both staging invoices.
+- Preserve decimal commission input and reject invalid percentages before saving.
 - Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
 - Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
 - Exclude settled cash bookings from online collections in the admin revenue report.
@@ -27,8 +29,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-23
 
 ### Fixed
-- Fail invoice QA when either role is missing a required pricing component.
+- Show the saved commission in admin settings after cancelling or dismissing a failed edit.
 - Read all booking pages when calculating admin revenue totals.
+- Fail invoice QA when either role is missing a required pricing component.
 
 ## 2026-11-22
 
@@ -36,6 +39,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Expanded release QA for Android upgrades, OTP, location matching, push and sandbox checkout. Added a cross-role invoice verification script.
 
 ### Fixed
+- Show failed commission updates and record successful changes through the backend audit trail.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
