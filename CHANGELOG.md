@@ -18,6 +18,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
+- Preserve decimal commission input and reject invalid percentages before saving.
 - Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
 - Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
 - Exclude settled cash bookings from online collections in the admin revenue report.
@@ -25,14 +27,16 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-23
 
 ### Fixed
+- Show the saved commission in admin settings after cancelling or dismissing a failed edit.
 - Reset customer review drafts when switching bookings and ignore results from a closed review.
 - Read all booking pages when calculating admin revenue totals.
 
 ## 2026-11-22
 
 ### Fixed
-- Show a retry action when the customer's review booking cannot load.
+- Show failed commission updates and record successful changes through the backend audit trail.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
+- Show a retry action when the customer's review booking cannot load.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
