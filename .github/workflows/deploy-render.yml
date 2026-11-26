@@ -47,8 +47,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$DATABASE_URL" ]; then
-            echo "::notice::Using pre-applied migrations. Render will verify schema readiness before serving this revision."
-            exit 0
+            echo "::error::SUPABASE_DB_URL is required to apply release migrations before triggering Render."
+            exit 1
           fi
           sudo apt-get update
           sudo apt-get install -y postgresql-client
@@ -66,7 +66,8 @@ jobs:
             migrations+=(-f "$migration")
           done
           PGCONNECT_TIMEOUT=15 psql --no-psqlrc --dbname="$DATABASE_URL" \
-            --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}"
+            --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}" \
+            --command="NOTIFY pgrst, 'reload schema';"
 
       - name: Trigger Render deploy for the checked commit
         if: steps.master.outputs.current == 'true'

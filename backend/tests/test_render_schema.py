@@ -15,8 +15,10 @@ def test_missing_schema_blocks_startup():
 
 def test_probe_does_not_target_a_booking():
     def rpc(name, args):
-        if name == "decline_provider_booking":
+        if name in {"decline_provider_booking", "transition_provider_booking"}:
             assert args["p_booking_id"] is None
+        if name == "transition_provider_booking":
+            return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
         return SimpleNamespace(execute=lambda: SimpleNamespace(data=name in {"admin_login_limiter_v1_ready", "admin_login_client_limits_ready"}))
 
     from unittest.mock import MagicMock
