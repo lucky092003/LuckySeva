@@ -43,6 +43,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Show a retry action when the customer's review booking cannot load.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
+- Update frontend transitive packages flagged by npm audit within existing dependency ranges.
 - Apply required Supabase schema changes before triggering the Render deployment.
 
 ## 2026-11-21
