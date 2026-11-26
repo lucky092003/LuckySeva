@@ -18,6 +18,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-24
 
 ### Fixed
+- Commit each KYC decision and its audit event together before notifying the provider.
 - Commit the platform commission and its audit event together so a failed save leaves the previous rate active.
 - Preserve decimal commission input and reject invalid percentages before saving.
 - Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
@@ -33,6 +34,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-22
 
 ### Fixed
+- Keep failed KYC decisions and review notes open for retry.
 - Show failed commission updates and record successful changes through the backend audit trail.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
