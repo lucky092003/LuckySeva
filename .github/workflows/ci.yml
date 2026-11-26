@@ -265,6 +265,14 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Check database regressions
+        env:
+          PGPASSWORD: postgres
+        run: |
+          for test in tests/sql/*.sql; do
+            psql -h localhost -U postgres -d luckyseva -v ON_ERROR_STOP=1 -q -f "$test"
+          done
+
       - name: Show resulting schema
         run: |
           export PGPASSWORD=postgres
