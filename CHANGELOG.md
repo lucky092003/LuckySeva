@@ -14,24 +14,30 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Apply admin sign-in limits per client network and cap concurrent password verification across API workers.
+- Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 
 ## 2026-11-24
 
 ### Fixed
 - Show the backend retry guidance when admin login is rate limited.
 - Block Render startup when the database lacks the admin login limiter or its required columns.
+- Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
+- Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
+- Exclude settled cash bookings from online collections in the admin revenue report.
 
 ## 2026-11-23
 
 ### Fixed
 - Reject oversized admin passwords before verification.
 - Check booking decline table columns before a Render instance starts serving requests.
+- Read all booking pages when calculating admin revenue totals.
 
 ## 2026-11-22
 
 ### Fixed
 - Move admin credentials into restricted salted hash storage, scrub historical password-setting audits and require the current password to rotate.
 - Allow Render deployments with pre-applied migrations after verifying database readiness at startup.
+- Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 

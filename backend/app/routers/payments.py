@@ -3,9 +3,8 @@
 The whole flow in three calls: open an order, hand it to Razorpay Checkout,
 then prove the result.
 
-`verify` is the only place a booking can become `paid`. It recomputes
-Razorpay's HMAC from the server-side secret, so neither the client nor a
-replayed webhook can mark an order paid without money actually moving.
+The checkout callback and webhook verify Razorpay's signatures before
+settling a booking.
 """
 
 import json
@@ -114,6 +113,65 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
     }
 
 
+REFUND_STATUSES = {"refunded", "partially_refunded"}
+SETTLEABLE_BOOKING_PAYMENT_STATUSES = {None, "cash", "pending", "paid"}
+
+
+def _payment_by_id(client, payment_id: str) -> dict | None:
+    return one(client.table("payments").select("*").eq("id", payment_id).maybe_single().execute())
+
+
+def _payment_matches(payment: dict, payment_ref: str) -> bool:
+    return payment["status"] == "paid" and payment.get("gateway_payment_id") == payment_ref
+
+
+def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
+    payment_status = payment["status"]
+    booking_status = booking.get("payment_status")
+    if (
+        payment_status in REFUND_STATUSES
+        or booking_status not in SETTLEABLE_BOOKING_PAYMENT_STATUSES
+        or booking.get("status") == "cancelled"
+    ):
+        return False
+
+    if payment_status == "paid":
+        if payment.get("gateway_payment_id") and not _payment_matches(payment, payment_ref):
+            raise ApiError(409, "The payment reference changed. Check your booking.", "payment_state_changed")
+        if booking_status == "paid":
+            return False
+    else:
+        changes = {
+            "status": "paid",
+            "gateway_payment_id": payment_ref,
+            "captured_at": _now(),
+            "failure_reason": None,
+        }
+        if signature is not None:
+            changes["gateway_signature"] = signature
+        updated = client.table("payments").update(changes).eq("id", payment["id"]).eq("status", payment_status).execute()
+        if not updated.data:
+            current = _payment_by_id(client, payment["id"])
+            if current and current["status"] in REFUND_STATUSES:
+                return False
+            if not current or not _payment_matches(current, payment_ref):
+                raise ApiError(409, "Payment changed while settling. Please retry.", "payment_state_changed")
+            # The other handler recorded this capture. Either handler can finish the booking.
+
+    update = client.table("bookings").update(
+        {
+            "payment_status": "paid",
+            "payment_method": payment.get("method") or booking.get("payment_method"),
+            "settled_amount": round2(booking.get("total_amount") or 0),
+        }
+    ).eq("id", booking["id"]).neq("status", "cancelled")
+    if booking_status is None:
+        update = update.is_("payment_status", "null")
+    else:
+        update = update.eq("payment_status", booking_status)
+    return bool(update.execute().data)
+
+
 @router.post("/verify")
 def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)):
     """Confirm a payment and settle the booking.
@@ -146,31 +204,30 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     )
     if not payment:
         raise ApiError(404, "No payment was started for this booking")
-    if payment.get("status") == "paid":
-        return {"ok": True, "already_paid": True, "booking": _owned_booking(booking_id, _customer_phone(claims))}
-
     # The order was opened for a specific amount; a tampered client cannot pay
     # less and have it accepted.
     if gateway.to_paise(payment.get("amount") or 0) != gateway.to_paise(booking.get("total_amount") or 0):
         raise ApiError(400, "Payment amount does not match this booking", "amount_mismatch")
 
-    now = _now()
-    client.table("payments").update(
-        {
-            "status": "paid",
-            "gateway_payment_id": payment_ref,
-            "gateway_signature": signature,
-            "captured_at": now,
-            "failure_reason": None,
-        }
-    ).eq("id", payment["id"]).execute()
-    client.table("bookings").update(
-        {
-            "payment_status": "paid",
-            "payment_method": payment.get("method") or booking.get("payment_method"),
-            "settled_amount": round2(booking.get("total_amount") or 0),
-        }
-    ).eq("id", booking_id).execute()
+    settled = _settle_online_payment(client, payment, booking, payment_ref, signature)
+    current_booking = _owned_booking(booking_id, _customer_phone(claims))
+    current_payment = _payment_by_id(client, payment["id"])
+    refund_status = current_booking.get("payment_status")
+    if refund_status == "refund_pending":
+        raise ApiError(409, "A refund is pending. Check your booking for details.", "payment_refunded")
+    if refund_status == "partially_refunded":
+        raise ApiError(409, "This payment was partially refunded. Check your booking for details.", "payment_refunded")
+    if refund_status == "refunded" or (current_payment and current_payment["status"] in REFUND_STATUSES):
+        raise ApiError(409, "A refund was recorded for this payment. Check your booking for details.", "payment_refunded")
+    if (
+        current_booking.get("status") == "cancelled"
+        or current_booking.get("payment_status") != "paid"
+        or not current_payment
+        or not _payment_matches(current_payment, payment_ref)
+    ):
+        raise ApiError(409, "Payment confirmation is pending. Check your booking before paying again.", "payment_state_changed")
+    if not settled:
+        return {"ok": True, "already_paid": True, "booking": current_booking}
 
     if booking.get("professional_id"):
         notify_provider(
@@ -189,7 +246,7 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
         f"{booking.get('service_name')} booking.",
         booking_id,
     )
-    return {"ok": True, "booking": _owned_booking(booking_id, _customer_phone(claims))}
+    return {"ok": True, "booking": current_booking}
 
 
 @router.get("/bookings/{booking_id}")
@@ -255,14 +312,15 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     )
     if not payment:
         return {"status": "ignored", "reason": "unknown order"}
-    # Already terminal: Razorpay retries webhooks, so this must be idempotent.
-    if payment.get("status") == "paid":
+    if payment.get("status") in REFUND_STATUSES:
         return {"status": "ok", "duplicate": True}
 
     if status == "failed":
+        if payment["status"] == "paid":
+            return {"status": "ok", "duplicate": True}
         client.table("payments").update(
             {"status": "failed", "failure_reason": entity.get("error_description") or "Payment failed"}
-        ).eq("id", payment["id"]).execute()
+        ).eq("id", payment["id"]).eq("status", payment["status"]).execute()
         return {"status": "ok", "recorded": "failed"}
 
     booking = one(
@@ -271,15 +329,8 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not booking:
         return {"status": "ignored", "reason": "booking missing"}
 
-    client.table("payments").update(
-        {"status": "paid", "gateway_payment_id": payment_ref, "captured_at": _now()}
-    ).eq("id", payment["id"]).execute()
-    client.table("bookings").update(
-        {
-            "payment_status": "paid",
-            "settled_amount": round2(booking.get("total_amount") or 0),
-        }
-    ).eq("id", booking["id"]).execute()
+    if not _settle_online_payment(client, payment, booking, payment_ref):
+        return {"status": "ok", "duplicate": True}
     if booking.get("professional_id"):
         notify_provider(
             booking["professional_id"],
