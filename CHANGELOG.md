@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-25
 
 ### Fixed
+- Accept partner prices in rupees and paise without stripping pasted decimals.
 - Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 
 ## 2026-11-24
@@ -28,6 +29,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-11-23
 
 ### Fixed
+- Keep pasted partner prices intact and validate the complete amount before saving.
 - Show the saved commission in admin settings after cancelling or dismissing a failed edit.
 - Read all booking pages when calculating admin revenue totals.
 
@@ -36,6 +38,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep failed KYC decisions and review notes open for retry.
 - Show failed commission updates and record successful changes through the backend audit trail.
+- Keep partner pricing edits available after a failed save.
 - Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
