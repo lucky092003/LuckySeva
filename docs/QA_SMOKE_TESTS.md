@@ -27,3 +27,24 @@ Run the checks that match the change on an isolated staging environment or with 
 - **Public sign-in:** Follow any Terms and Privacy Policy references from the affected customer or partner screen. Record missing links or unavailable pages before release.
 
 Record the environment, build role, commit, pass/fail results and any blocked checks in the PR. See [local checks](../CONTRIBUTING.md#local-checks) for lint, build and automated tests.
+
+## Android and payment release evidence
+
+Record each result as pass, fail or blocked alongside the release SHA, deployed API revision, Android model/version and app role. Use staging builds signed with the same test key for upgrade checks. Keep OTPs, push tokens, addresses and payment credentials out of evidence.
+
+| Check | Action and acceptance criteria |
+|---|---|
+| APK install and upgrade | Install each role on a clean device, sign in, then upgrade from the previous signed staging APK without clearing data. Verify the correct role launches, session survives, and the other role's app remains installed. Record both version codes. |
+| OTP | Request and enter a real SMS code for each role when a staging sender is available. Record delivery time and whether the code works once. Debug-code login verifies the UI only. |
+| GPS and dispatch | With location permission granted, use an available provider offering the selected service inside their configured radius. Confirm a second provider outside the radius cannot see the request. Deny permission and verify the user can recover through the available address or location controls. |
+| Push | On a physical partner device grant notification permission and background the app. Create an eligible request and compare the delivered notification with the booking in New Requests. Repeat after disabling push; verify in-app visibility separately. |
+| Checkout recovery | Interrupt booking detail loading, reopen connectivity and tap Retry. Check the original booking and total appear and no order is created until Pay is tapped. |
+| Razorpay and invoices | Use test-mode credentials. Dismiss a checkout and verify the booking stays unpaid. Complete a successful sandbox checkout, then complete the assigned service through the partner app. Compare booking ID, invoice number, status and amount on Customer and Partner. Run the cross-role check below for this booking and for the separate cash journey. |
+
+Set `QA_CUSTOMER_TOKEN` and `QA_PROVIDER_TOKEN` in your local environment to the staging sessions for the booking owner and assigned partner. Run:
+
+```sh
+python scripts/qa/verify_booking_invoice.py "$QA_API_URL" "$QA_BOOKING_ID" 499.00 online
+```
+
+Supply the actual checkout amount. Use `cash` after recording cash collection. Both journeys must have `payment_status=paid` and both roles must report the same payment method. The script requests the same booking through each role's API and checks the completed status, expected payment state, total and matching invoice inputs. Record the visible invoice comparison separately. A missing staging gateway, SMS sender, push configuration or device should be recorded against the affected row.
