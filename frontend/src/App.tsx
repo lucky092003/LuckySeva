@@ -156,7 +156,7 @@ function renderCustomer(screen: ReturnType<typeof useApp>['screen']) {
     case 'tracking': return <TrackingScreen bookingId={screen.bookingId} />;
     case 'invoice': return <InvoiceScreen bookingId={screen.bookingId} />;
     case 'bookings': return <MyBookingsScreen />;
-    case 'reviews': return <ReviewScreen bookingId={screen.bookingId} />;
+    case 'reviews': return <ReviewScreen key={screen.bookingId} bookingId={screen.bookingId} />;
     case 'profile': return <ProfileScreen />;
     case 'help': return <HelpScreen />;
     case 'refunds': return <RefundsScreen />;

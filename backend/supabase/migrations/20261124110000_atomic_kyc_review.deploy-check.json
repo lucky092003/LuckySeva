@@ -1,0 +1,9 @@
+{
+  "rpc": "review_provider_kyc",
+  "args": {
+    "p_professional_id": null,
+    "p_decision": null,
+    "p_note": null
+  },
+  "expected": false
+}
