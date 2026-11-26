@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-23
+**Last updated:** 2026-11-25
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,14 +10,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-11-25
+
+### Fixed
+- Apply admin sign-in limits per client network and cap concurrent password verification across API workers.
+
+## 2026-11-24
+
+### Fixed
+- Show the backend retry guidance when admin login is rate limited.
+- Block Render startup when the database lacks the admin login limiter or its required columns.
+
 ## 2026-11-23
 
 ### Fixed
+- Reject oversized admin passwords before verification.
 - Check booking decline table columns before a Render instance starts serving requests.
 
 ## 2026-11-22
 
 ### Fixed
+- Move admin credentials into restricted salted hash storage, scrub historical password-setting audits and require the current password to rotate.
 - Allow Render deployments with pre-applied migrations after verifying database readiness at startup.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.

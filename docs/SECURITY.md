@@ -150,7 +150,7 @@ Content-Type: application/json
 
 {
   "phone": "admin",
-  "code": "admin123",
+  "code": "<current admin password>",
   "role": "admin"
 }
 ```
@@ -356,7 +356,6 @@ and stays with the process that issued the code.
 | Issue | Severity | Description |
 |-------|----------|-------------|
 | OTP delivery | **HIGH** | The backend generates and verifies codes. It has no SMS delivery integration. |
-| Admin password in cleartext | **HIGH** | `admin_settings.admin_password` stored as plain text. Default: `admin123`. |
 | JWT no revocation | **MEDIUM** | 30-day tokens cannot be invalidated. Logout is client-side only. |
 | Default CORS policy | **MEDIUM** | The default allows all origins. Configure `CORS_ORIGINS` for each deployed frontend and client origin. |
 
@@ -369,7 +368,7 @@ and stays with the process that issued the code.
 ### 7.3 Recommendations for Production
 
 1. **Integrate SMS Provider:** Replace dev OTP with Twilio/MSG91/Mappls.
-2. **Hash Admin Password:** Use bcrypt for `admin_password` storage.
+2. **Rotate historical admin credentials:** Follow [admin password cutover](ADMIN_PASSWORD_CUTOVER.md).
 3. **Add Rate Limiting:** Use FastAPI middleware or API gateway.
 4. **Implement Token Revocation:** Store revoked tokens in Redis/Supabase.
 5. **Narrow CORS:** Set specific origins instead of `*`.

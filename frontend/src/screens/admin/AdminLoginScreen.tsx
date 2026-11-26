@@ -3,7 +3,7 @@ import { Lock, User, Eye, EyeOff, ShieldCheck, LogOut, CheckCircle2 } from 'luci
 import { Logo, Wordmark } from '@/components/Logo';
 import { Button } from '@/components/ui';
 import { useApp } from '@/context/app-context';
-import { api, setApiToken } from '@/services/api';
+import { adminLoginErrorMessage, api, setApiToken } from '@/services/api';
 
 export const AdminLoginScreen = () => {
   const { adminAuthed, setAdminAuthed, navigate } = useApp();
@@ -64,8 +64,8 @@ const AdminLoginForm = () => {
       setApiToken(res.access_token);
       setAdminAuthed(true);
       navigate({ name: 'admin-dashboard' });
-    } catch {
-      setError('Invalid username or password.');
+    } catch (error) {
+      setError(adminLoginErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
