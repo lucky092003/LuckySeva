@@ -14,16 +14,21 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Match the booking quote’s cent rounding when validating invoice totals.
+- Keep cancelled bookings and pending refunds intact when a payment confirmation is replayed, and retain the captured amount in gross collections.
 
 ## 2026-11-24
 
 ### Fixed
 - Verify the payment method and settled status independently on both staging invoices.
+- Reconcile concurrent checkout and webhook confirmations, and show refund status for delayed checkout callbacks.
+- Count webhook-first online settlements even for older bookings that still show cash as their original payment method.
+- Exclude settled cash bookings from online collections in the admin revenue report.
 
 ## 2026-11-23
 
 ### Fixed
 - Fail invoice QA when either role is missing a required pricing component.
+- Read all booking pages when calculating admin revenue totals.
 
 ## 2026-11-22
 
@@ -31,6 +36,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Expanded release QA for Android upgrades, OTP, location matching, push and sandbox checkout. Added a cross-role invoice verification script.
 
 ### Fixed
+- Include booking payment status and refund amounts when reporting gross collections and refunds.
 - Ignore late unauthorized responses from an older session and make booking decline retries safe.
 - Apply required Supabase schema changes before triggering the Render deployment.
 

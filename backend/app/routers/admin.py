@@ -3,6 +3,7 @@ from datetime import date, datetime, timezone
 from fastapi import APIRouter, Depends, Query
 
 from .. import ledger
+from ..payments import is_online
 from ..db import db, one
 from ..dependencies import require_admin
 from ..events import notify_provider
@@ -106,11 +107,20 @@ def revenue_summary_endpoint(days: int = Query(default=30, le=365)):
 
 
 def revenue_summary(client) -> dict:
-    rows = (
-        client.table("bookings")
-        .select("total_amount, platform_fee, provider_earnings, discount_amount, coupon_code, commission_pct, status, created_at")
-        .execute()
-    ).data or []
+    rows = []
+    last_id = None
+    while True:
+        query = client.table("bookings").select(
+            "id, total_amount, platform_fee, provider_earnings, discount_amount, "
+            "payment_method, payment_status, refund_amount, created_at, payments(method,status)"
+        ).order("id").limit(500)
+        if last_id is not None:
+            query = query.gt("id", last_id)
+        page = query.execute().data or []
+        if not page:
+            break
+        rows.extend(page)
+        last_id = page[-1]["id"]
 
     gmv = round2(sum(float(r.get("total_amount") or 0) for r in rows))
     fee = round2(sum(float(r.get("platform_fee") or 0) for r in rows))
@@ -118,7 +128,18 @@ def revenue_summary(client) -> dict:
     discount = round2(sum(float(r.get("discount_amount") or 0) for r in rows))
     provider_owed = round2(sum(float(r.get("provider_earnings") or 0) for r in rows))
     collected = round2(
-        sum(float(r.get("total_amount") or 0) for r in rows if r.get("payment_status") in {"paid", "partially_refunded"})
+        sum(
+            float(r.get("total_amount") or 0)
+            for r in rows
+            if (
+                r.get("payment_status") in {"paid", "refund_pending", "partially_refunded", "refunded"}
+                and is_online(r.get("payment_method"))
+            )
+            or any(
+                is_online(payment.get("method")) and payment.get("status") in {"paid", "refunded"}
+                for payment in r.get("payments") or []
+            )
+        )
     )
     refunded = round2(sum(float(r.get("refund_amount") or 0) for r in rows))
 
