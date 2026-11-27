@@ -29,16 +29,6 @@ def _fresh_deadline(client) -> str:
     return new_accept_deadline(client)
 
 
-def _clear_tracking(client, booking_id: str) -> None:
-    """Delete the live position for a journey that is no longer underway.
-
-    Called on every status change away from `on_the_way` and on a decline, so a
-    finished / re-queued job stops feeding the customer's map immediately
-    instead of leaving a stale pin behind.
-    """
-    client.table("provider_tracking").delete().eq("booking_id", booking_id).execute()
-
-
 def _phone_visible(row: dict, claims: dict) -> bool:
     """Customer contact is released only once this professional owns the job.
 
@@ -691,19 +681,6 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
         raise ApiError(404, "Booking not found")
     if result.get("invalid_transition"):
         raise ApiError(409, "This booking can no longer move to that status", "invalid_booking_transition")
-    return result
-
-
-@router.post("/bookings/{booking_id}/collect-cash")
-def collect_cash(booking_id: str, claims: dict = Depends(require_provider)):
-    result = db().rpc("collect_booking_cash", {
-        "p_booking_id": booking_id,
-        "p_professional_id": provider_id(claims),
-    }).execute().data
-    if result is None:
-        raise ApiError(404, "Booking not found")
-    if result.get("cash_unavailable"):
-        raise ApiError(409, "Cash can only be recorded for completed cash bookings")
     return result
 
 

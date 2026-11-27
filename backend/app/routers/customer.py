@@ -1377,36 +1377,21 @@ def my_reviews(claims: dict = Depends(require_customer)):
 
 @router.post("/reviews", status_code=201)
 def add_review(body: dict, claims: dict = Depends(require_customer)):
-    professional_id = body.get("professional_id")
-    if not isinstance(professional_id, str):
-        raise ApiError(400, "professional_id required")
-    rating = int(body.get("rating") or 5)
-    rating = max(1, min(5, rating))
-    client = db()
-    profile = one(client.table("profiles").select("name").eq("phone", customer_phone(claims)).maybe_single().execute())
-    name = profile.get("name") if profile else customer_phone(claims)
-    res = (
-        client.table("reviews")
-        .insert(
-            {
-                "booking_id": body.get("booking_id") if isinstance(body.get("booking_id"), str) else None,
-                "professional_id": professional_id,
-                "customer_name": name,
-                "rating": rating,
-                "comment": body.get("comment", ""),
-            }
-        )
-        .execute()
-    )
-    if not res.data:
-        raise ApiError(400, "Could not create review")
-    pro = one(client.table("professionals").select("rating, reviews_count").eq("id", professional_id).maybe_single().execute())
-    if pro:
-        old_count = int(pro.get("reviews_count") or 0)
-        old_rating = float(pro.get("rating") or 0)
-        new_count = old_count + 1
-        new_rating = round(((old_rating * old_count) + rating) / new_count, 1) if new_count else rating
-        client.table("professionals").update({"rating": new_rating, "reviews_count": new_count}).eq(
-            "id", professional_id
-        ).execute()
-    return res.data[0]
+    try:
+        booking_id = str(UUID(str(body.get("booking_id"))))
+    except ValueError:
+        raise ApiError(400, "A completed booking is required to leave a review") from None
+    rating = body.get("rating")
+    if type(rating) is not int or not 1 <= rating <= 5:
+        raise ApiError(400, "Choose a rating from 1 to 5")
+    result = db().rpc("submit_booking_review", {
+        "p_booking_id": booking_id,
+        "p_customer_phone": customer_phone(claims),
+        "p_rating": rating,
+        "p_comment": _as_str(body.get("comment")),
+    }).execute().data
+    if result is None:
+        raise ApiError(404, "Completed booking not found")
+    if result.get("already_reviewed"):
+        raise ApiError(409, "You have already rated this booking", "already_reviewed")
+    return result
