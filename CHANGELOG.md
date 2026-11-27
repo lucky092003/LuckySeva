@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Apply required Supabase migrations before triggering Render and refresh the PostgREST schema.
 - Remove private contact, location, verification and payout fields from customer-facing provider responses.
+- Restrict direct Supabase access to provider profiles to the backend service role.
 
 ## 2026-11-25
 

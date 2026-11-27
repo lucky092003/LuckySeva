@@ -1,0 +1,5 @@
+{
+  "tables": {
+    "professionals": "id,kyc_status"
+  }
+}
