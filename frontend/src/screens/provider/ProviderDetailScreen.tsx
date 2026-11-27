@@ -11,6 +11,7 @@ import {
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, Badge } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { paymentStatusLabel } from '@/utils/invoice';
 import { inr, formatRelativeDay } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
 
@@ -59,6 +60,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const [declineError, setDeclineError] = useState('');
   const [rejecting, setRejecting] = useState(false);
   const [showReject, setShowReject] = useState(false);
+  const [showCashConfirmation, setShowCashConfirmation] = useState(false);
   const share = useLocationShareState();
 
   const load = () => {
@@ -157,6 +159,20 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
       setDeclineError(err instanceof Error && err.message ? err.message : 'Could not decline this request.');
     } finally {
       setRejecting(false);
+    }
+  };
+
+  const collectCash = async () => {
+    if (updating) return;
+    setUpdating(true);
+    setActionError(null);
+    try {
+      setBooking(await api.provider.collectCash(bookingId));
+      setShowCashConfirmation(false);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not record the cash payment.');
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -322,12 +338,12 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
           <div className="mt-2 flex items-center justify-between">
             <span className="text-xs text-gray-500 dark:text-gray-400">Status</span>
             <Badge tone={booking.payment_status === 'paid' ? 'success' : 'warning'}>
-              {booking.payment_status === 'paid' ? 'Paid online' : booking.payment_status === 'cash' ? 'Cash on service' : 'Pending'}
+              {paymentStatusLabel(booking)}
             </Badge>
           </div>
           <div className="mt-2 flex items-center justify-between border-t border-gray-50 dark:border-gray-800 pt-2">
-            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Total Earnings</span>
-            <span className="text-base font-bold text-emerald-600">{inr(booking.total_amount)}</span>
+            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Partner earnings</span>
+            <span className="text-base font-bold text-emerald-600">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
           </div>
         </Card>
       </div>
@@ -354,13 +370,29 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
       )}
       {isCompleted && (
-        <div className="flex shrink-0 items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+          {booking.payment_method === 'cash' && booking.payment_status === 'cash' && (
+            <Button variant="outline" onClick={() => { setActionError(null); setShowCashConfirmation(true); }}>
+              Record cash collected
+            </Button>
+          )}
           <Button onClick={() => navigate({ name: 'invoice', bookingId })} className="flex-1">
             <Icons.Receipt size={16} /> Generate Invoice
           </Button>
         </div>
       )}
 
+      <ConfirmDialog
+        open={showCashConfirmation}
+        busy={updating}
+        title="Confirm cash collection"
+        message={`Confirm that you received ${inr(booking.total_amount)} in cash from the customer.`}
+        extra={actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
+        confirmLabel="Record payment"
+        cancelLabel="Cancel"
+        onConfirm={collectCash}
+        onCancel={() => setShowCashConfirmation(false)}
+      />
       <ConfirmDialog
         open={showReject}
         busy={rejecting}

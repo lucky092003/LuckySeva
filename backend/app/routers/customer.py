@@ -1083,60 +1083,34 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
 
 @router.put("/bookings/{booking_id}/payment")
 def pay_booking(booking_id: str, body: dict, claims: dict = Depends(require_customer)):
-    """Record an offline (cash) settlement.
-
-    Online payments are not settled here. This endpoint used to accept
-    `payment_status: paid` for any booking, which let a caller mark an unpaid
-    booking as paid with one PUT. Only cash can be settled client-side now;
-    online goes through `POST /payments/verify`, which checks Razorpay's HMAC.
-    """
+    """Select cash at checkout. The assigned partner records actual collection."""
     client = db()
+    phone = customer_phone(claims)
     existing = one(
-        client.table("bookings")
-        .select("*")
-        .eq("id", booking_id)
-        .eq("customer_phone", customer_phone(claims))
-        .maybe_single()
-        .execute()
+        client.table("bookings").select("*").eq("id", booking_id)
+        .eq("customer_phone", phone).maybe_single().execute()
     )
     if not existing:
         raise ApiError(404, "Booking not found")
-    if existing["status"] == "cancelled":
-        raise ApiError(400, "This booking was cancelled")
-
-    requested = body.get("payment_method")
-    method = gateway.normalise_method(requested if requested is not None else existing.get("payment_method"))
-    if gateway.is_online(method):
-        raise ApiError(
-            400,
-            "Online payments are confirmed by the payment gateway, not by the app",
-            "use_payment_flow",
-        )
-
-    amount = round2(existing.get("total_amount") or 0)
-    payment = ledger.record_payment(existing, gateway.CASH, amount, status="paid")
-
-    client.table("bookings").update(
-        {"payment_method": gateway.CASH, "payment_status": "paid", "settled_amount": amount}
-    ).eq("id", booking_id).execute()
-    row = one(client.table("bookings").select("*").eq("id", booking_id).maybe_single().execute())
-
-    if existing.get("professional_id"):
-        notify_provider(
-            existing["professional_id"],
-            "payment",
-            "Payment received",
-            f"Rs {amount:g} collected in cash for your {existing.get('service_name')} job.",
-            booking_id,
-        )
-    insert_notification(
-        customer_phone(claims),
-        "payment",
-        "Payment Recorded",
-        f"Payment of Rs {amount:g} recorded for your {existing.get('service_name')} booking.",
-        booking_id,
+    if existing["status"] in {"cancelled", "completed"}:
+        raise ApiError(409, "This booking can no longer change its payment method")
+    if gateway.normalise_method(body.get("payment_method")) != gateway.CASH:
+        raise ApiError(400, "Use the online checkout for online payments", "use_payment_flow")
+    if existing.get("payment_status") == "cash":
+        return {"booking": existing, "payment": None}
+    if existing.get("payment_status") != "pending":
+        raise ApiError(409, "The payment method can no longer be changed")
+    order = client.table("payments").select("id").eq("booking_id", booking_id).limit(1).execute()
+    if order.data:
+        raise ApiError(409, "An online payment has already been started. Resume checkout or contact support.")
+    res = (
+        client.table("bookings").update({"payment_method": gateway.CASH, "payment_status": "cash"})
+        .eq("id", booking_id).eq("customer_phone", phone).eq("payment_status", "pending")
+        .not_.in_("status", ["cancelled", "completed"]).select("*").execute()
     )
-    return {"booking": row, "payment": payment}
+    if not res.data:
+        raise ApiError(409, "This booking changed. Reload the booking to continue.")
+    return {"booking": res.data[0], "payment": None}
 
 
 @router.post("/bookings/{booking_id}/refund-request")

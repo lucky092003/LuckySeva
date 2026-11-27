@@ -157,7 +157,7 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
                   </tr>
                 )}
                 <tr>
-                  <td className="pt-2 text-base font-bold text-gray-900">Total Paid ({booking.payment_method.toUpperCase()})</td>
+                  <td className="pt-2 text-base font-bold text-gray-900">{booking.payment_status === 'paid' ? 'Total paid' : 'Booking total'} ({booking.payment_method.toUpperCase()})</td>
                   <td className="pt-2 text-right text-xl font-extrabold text-emerald-600">{inr(total)}</td>
                 </tr>
               </tbody>
