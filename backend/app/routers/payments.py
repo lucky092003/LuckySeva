@@ -8,10 +8,10 @@ settling a booking.
 """
 
 import json
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, Request
 
-from .. import ledger
 from .. import payments as gateway
 from ..db import db, one
 from ..dependencies import require_customer
@@ -70,46 +70,53 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
     if amount <= 0:
         raise ApiError(400, "Nothing to pay for this booking")
 
-    already = ledger.successful_payment(db(), booking_id)
-    if already:
-        raise ApiError(409, "This booking is already paid", "already_paid")
-
     method = gateway.normalise_method(body.get("method"))
     if not gateway.is_online(method):
         raise ApiError(400, "Choose an online payment method")
 
-    order = gateway.create_order(
-        amount_paise=gateway.to_paise(amount),
-        receipt=f"booking_{booking_id[:24]}",
-        notes={"booking_id": booking_id, "service": booking.get("service_name", "")},
-    )
-    payment = one(
-        db().table("payments")
-        .upsert(
-            {
-                "booking_id": booking_id,
-                "customer_phone": booking.get("customer_phone"),
-                "provider": gateway.RAZORPAY,
-                "method": method,
-                "amount": amount,
-                "status": "created",
-                "gateway": gateway.RAZORPAY,
-                "gateway_order_id": order["order_id"],
-            },
-            on_conflict="gateway_order_id",
-        )
-        .select("*")
-        .maybe_single()
-        .execute()
-    )
-    if not payment:
-        raise ApiError(502, "Could not start the payment", "payment_start_failed")
+    client = db()
+    args = {
+        "p_booking_id": booking_id,
+        "p_customer_phone": _customer_phone(claims),
+        "p_claim": str(uuid4()),
+        "p_method": method,
+        "p_amount": amount,
+        "p_order_id": None,
+    }
+    checkout = client.rpc("ensure_razorpay_checkout_order", args).execute().data or {}
+    if checkout.get("state") == "claimed":
+        try:
+            order = gateway.create_order(
+                amount_paise=gateway.to_paise(amount),
+                receipt=f"ls_{args['p_claim']}",
+                notes={"booking_id": booking_id, "service": booking.get("service_name", "")},
+            )
+            if not order.get("order_id"):
+                raise ApiError(502, "Could not start the payment", "payment_start_failed")
+        except ApiError:
+            # No order ID was returned to checkout. Only release our own claim.
+            client.table("bookings").update(
+                {"online_order_claim": None, "online_order_claimed_at": None}
+            ).eq("id", booking_id).eq("online_order_claim", args["p_claim"]).execute()
+            raise
+        args["p_order_id"] = order["order_id"]
+        checkout = client.rpc("ensure_razorpay_checkout_order", args).execute().data or {}
+
+    state = checkout.get("state")
+    if state == "in_progress":
+        raise ApiError(409, "Checkout is opening. Try again in a moment.", "payment_order_in_progress")
+    if state == "needs_reconciliation":
+        raise ApiError(409, "Multiple earlier payment orders need review. Please contact support.",
+                       "payment_order_reconciliation")
+    if state != "ready":
+        raise ApiError(409, "This booking is no longer available for online payment.", "payment_state_changed")
+
     return {
-        "payment_id": payment["id"],
-        "order_id": order["order_id"],
-        "amount": order["amount"],
-        "currency": order["currency"],
-        "key_id": order["key_id"],
+        "payment_id": checkout["payment_id"],
+        "order_id": checkout["order_id"],
+        "amount": amount,
+        "currency": "INR",
+        "key_id": gateway.checkout_key_id(),
     }
 
 

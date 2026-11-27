@@ -1106,7 +1106,7 @@ def pay_booking(booking_id: str, body: dict, claims: dict = Depends(require_cust
     res = (
         client.table("bookings").update({"payment_method": gateway.CASH, "payment_status": "cash"})
         .eq("id", booking_id).eq("customer_phone", phone).eq("payment_status", "pending")
-        .not_.in_("status", ["cancelled", "completed"]).select("*").execute()
+        .is_("online_order_claim", "null").not_.in_("status", ["cancelled", "completed"]).select("*").execute()
     )
     if not res.data:
         raise ApiError(409, "This booking changed. Reload the booking to continue.")
