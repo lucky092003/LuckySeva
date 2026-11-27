@@ -244,12 +244,12 @@ export const api = {
     bookings: () => request<Booking[]>('customer', '/bookings'),
     booking: (id: string) => request<Booking>('customer', `/bookings/${id}`),
     bookingTracking: (id: string) => request<ProviderTracking>('customer', `/bookings/${id}/tracking`),
-    createBooking: (b: Partial<Booking>) => request<Booking>('customer', '/bookings', 'POST', b),
+    createBooking: (b: Partial<Booking> & { request_id: string }) => request<Booking>('customer', '/bookings', 'POST', b),
     cancelBooking: (id: string) => request<Booking>('customer', `/bookings/${id}/cancel`, 'PUT', {}),
     rescheduleBooking: (id: string, payload: { scheduled_date: string; scheduled_time: string }) =>
       request<Booking>('customer', `/bookings/${id}/reschedule`, 'PUT', payload),
     payBooking: (id: string, patch: { payment_method: string; payment_status: 'cash' | 'paid' | 'pending' }) =>
-      request<{ booking: Booking; payment: { id: string; status: string; amount: number; method: string } }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
+      request<{ booking: Booking; payment: null }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
     tickets: () => request<SupportTicket[]>('customer', '/tickets'),
     addTicket: (message: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message }),
     favourites: () => request<Professional[]>('customer', '/favourites'),

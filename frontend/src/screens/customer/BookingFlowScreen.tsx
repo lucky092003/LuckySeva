@@ -87,6 +87,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
   const [date, setDate] = useState(() => toISODate(new Date()));
   const [slot, setSlot] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const checkoutRequests = useRef(new Map<string, string>());
   const [addr, setAddr] = useState<AddressParts>(EMPTY_ADDRESS);
   const [locCoords, setLocCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [savedAddrs, setSavedAddrs] = useState<AddressRow[]>([]);
@@ -412,7 +413,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
     }
     let booking: Booking;
     try {
-      booking = await api.customer.createBooking({
+      const checkout = {
         customer_name: customer.name,
         customer_phone: customer.phone,
         customer_address: address,
@@ -436,9 +437,19 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
         // a 400 ("coupon_invalid") instead of a quiet full-price booking.
         coupon_code: appliedCoupon?.code || null,
         payment_method: method,
-        payment_status: method === 'cash' ? 'cash' : 'pending',
-        status: 'confirmed',
-      });
+      };
+      const intent = JSON.stringify(checkout);
+      let requestId = checkoutRequests.current.get(intent);
+      if (!requestId) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        requestId = crypto.randomUUID?.() ??
+          `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+        checkoutRequests.current.set(intent, requestId);
+      }
+      booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
     } catch (e) {
       setSubmitting(false);
       // Swallowing this made a rejected POST look like the button had frozen.
@@ -548,8 +559,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
 
             {candidates.length === 0 ? (
               <Card className="p-4 text-center text-sm text-gray-500">
-                No professionals are offering this service right now. Continue and we
-                will assign the nearest available one.
+                Add your service address to check whether a verified professional can take this booking.
               </Card>
             ) : (
               <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
