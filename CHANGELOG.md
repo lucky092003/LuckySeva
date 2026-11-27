@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-25
+**Last updated:** 2026-11-27
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-27
+
+### Fixed
+- Apply required Supabase migrations before triggering Render and refresh the PostgREST schema.
+- Remove private contact, location, verification and payout fields from customer-facing provider responses.
+- Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
+- Require completed bookings for reviews and commit provider status transitions with their side effects.
+- Record cash payments after the assigned partner collects them and display the settled amount on invoices.
+- Reuse the same Razorpay order across online checkout retries for a booking.
 
 ## 2026-11-25
 
