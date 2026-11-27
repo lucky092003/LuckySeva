@@ -12,9 +12,10 @@ def verify_render_schema(client):
         raise RuntimeError("Render schema checks are missing from the deployed package")
     for path in manifests:
         check = json.loads(path.read_text())
-        result = client.rpc(check["rpc"], check["args"]).execute()
-        if result.data is not check["expected"]:
-            raise RuntimeError(f"Unexpected response for migration check {path.stem}")
+        if "rpc" in check:
+            result = client.rpc(check["rpc"], check["args"]).execute()
+            if result.data is not check["expected"]:
+                raise RuntimeError(f"Unexpected response for migration check {path.stem}")
         for table, columns in check.get("tables", {}).items():
             client.table(table).select(columns).limit(0).execute()
     if (MIGRATIONS / "20261121150000_provider_support_tickets.sql").is_file():
