@@ -37,4 +37,10 @@ $cash$;
 
 
 REVOKE ALL ON FUNCTION public.collect_booking_cash(uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.collect_booking_cash(uuid, uuid) TO service_role;
+DO $grant$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.collect_booking_cash(uuid, uuid) TO service_role;
+  END IF;
+END;
+$grant$;

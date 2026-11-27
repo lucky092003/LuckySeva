@@ -87,5 +87,11 @@ $review$;
 
 REVOKE ALL ON FUNCTION public.transition_provider_booking(uuid, uuid, text),
   public.submit_booking_review(uuid, text, int, text) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.transition_provider_booking(uuid, uuid, text),
-  public.submit_booking_review(uuid, text, int, text) TO service_role;
+DO $grant$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.transition_provider_booking(uuid, uuid, text),
+      public.submit_booking_review(uuid, text, int, text) TO service_role;
+  END IF;
+END;
+$grant$;
