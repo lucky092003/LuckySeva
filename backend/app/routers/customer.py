@@ -18,7 +18,7 @@ from ..events import (
 from ..exceptions import ApiError
 from ..service_area import COORDINATE_FIELDS, coordinates, covers_location
 from ..pricing import category_slug_for_service, commission_pct_for, compute_split, discount_for, round2
-from .catalog import DEFAULT_NEARBY_RADIUS_KM, _as_float, _nearby_professionals
+from .catalog import DEFAULT_NEARBY_RADIUS_KM, PUBLIC_PROFESSIONAL_FIELDS, _as_float, _nearby_professionals
 
 router = APIRouter(dependencies=[Depends(require_customer)])
 
@@ -1160,7 +1160,7 @@ def favourites(claims: dict = Depends(require_customer)):
     client = db()
     res = (
         client.table("favourites")
-        .select("*, professional:professionals(*)")
+        .select(f"*, professional:professionals({PUBLIC_PROFESSIONAL_FIELDS})")
         .eq("customer_phone", customer_phone(claims))
         .execute()
     )
