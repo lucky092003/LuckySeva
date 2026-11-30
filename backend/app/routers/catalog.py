@@ -13,9 +13,15 @@ DEFAULT_NEARBY_LIMIT = 5
 NEARBY_SCAN_LIMIT = 200
 PUBLIC_PROFESSIONAL_FIELDS = (
     "id,name,category_slug,skills,experience_years,rating,reviews_count,completed_jobs,"
-    "starting_price,avatar_url,distance_km,status,bio,service_area,phone,email,"
-    "latitude,longitude,service_radius_km,kyc_status,accepting_jobs"
+    "starting_price,avatar_url,distance_km,status,bio,service_area,"
+    "kyc_status,accepting_jobs"
 )
+
+LOCATION_FIELDS = f"{PUBLIC_PROFESSIONAL_FIELDS},latitude,longitude,service_radius_km"
+
+
+def _public_professional(row: dict) -> dict:
+    return {field: row[field] for field in PUBLIC_PROFESSIONAL_FIELDS.split(",") if field in row}
 
 
 def _as_float(value) -> float | None:
@@ -57,7 +63,7 @@ def _nearby_professionals(
     client = db()
     res = (
         client.table("professionals")
-        .select(PUBLIC_PROFESSIONAL_FIELDS)
+        .select(LOCATION_FIELDS)
         .eq("category_slug", category_slug)
         .eq("kyc_status", "approved")
         .eq("accepting_jobs", True)
@@ -287,7 +293,7 @@ def service(
         raise ApiError(404, "Service not found")
     providers = (
         client.table("professional_services")
-        .select(f"professional:professionals({PUBLIC_PROFESSIONAL_FIELDS})")
+        .select(f"professional:professionals({LOCATION_FIELDS})")
         .eq("service_id", service_id)
         .execute()
     )
@@ -315,8 +321,8 @@ def service(
         linked = _with_distance(linked, latitude, longitude)
     return {
         "service": svc,
-        "providers": linked,
-        "nearby": nearby,
+        "providers": [_public_professional(row) for row in linked],
+        "nearby": [_public_professional(row) for row in nearby],
         "nearby_radius_km": radius_km,
         "nearby_category_slug": category_slug,
     }
@@ -339,7 +345,7 @@ def professionals(
     customer never sees professionals hundreds of kilometres away.
     """
     client = db()
-    q = client.table("professionals").select(PUBLIC_PROFESSIONAL_FIELDS).eq("kyc_status", "approved")
+    q = client.table("professionals").select(LOCATION_FIELDS).eq("kyc_status", "approved")
     if category_slug and category_slug != "all":
         q = q.eq("category_slug", category_slug)
     if query:
@@ -362,14 +368,14 @@ def professionals(
         nearby.append({**row, "distance_km": round(km, 1)})
 
     nearby.sort(key=lambda r: (r["distance_km"], -_rating_of(r)))
-    return nearby[:limit]
+    return [_public_professional(row) for row in nearby[:limit]]
 
 
 @router.get("/professionals/{professional_id}")
 def professional(professional_id: str):
     client = db()
     pro = one(
-        client.table("professionals").select(PUBLIC_PROFESSIONAL_FIELDS).eq("id", professional_id).maybe_single().execute()
+        client.table("professionals").select(PUBLIC_PROFESSIONAL_FIELDS).eq("kyc_status", "approved").eq("id", professional_id).maybe_single().execute()
     )
     if not pro:
         raise ApiError(404, "Professional not found")

@@ -140,3 +140,19 @@ BEGIN
   END IF;
 END;
 $grant$;
+
+-- Serialize GPS writes with journey transitions, including delayed updates.
+CREATE OR REPLACE FUNCTION public.guard_active_tracking() RETURNS trigger
+LANGUAGE plpgsql SET search_path = '' AS $tracking$
+BEGIN
+  PERFORM 1 FROM public.bookings WHERE id = NEW.booking_id
+    AND professional_id = NEW.professional_id AND status = 'on_the_way' FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+  RETURN NEW;
+END;
+$tracking$;
+DROP TRIGGER IF EXISTS guard_active_tracking ON public.provider_tracking;
+CREATE TRIGGER guard_active_tracking BEFORE INSERT OR UPDATE ON public.provider_tracking
+FOR EACH ROW EXECUTE FUNCTION public.guard_active_tracking();
