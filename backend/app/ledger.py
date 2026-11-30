@@ -333,7 +333,7 @@ def request_refund(booking: dict, reason: str, *, source: str = "manual", amount
                 "amount": value,
                 "reason": reason[:500],
                 "source": "auto" if auto_ok else source,
-                "status": "completed" if auto_ok else "pending",
+                "status": "pending",
             }
         )
         .select("*")
@@ -357,7 +357,7 @@ def request_refund(booking: dict, reason: str, *, source: str = "manual", amount
 
     if auto_ok:
         try:
-            approve_refund(row, note="auto-refund on cancellation", settle=True)
+            return approve_refund(row, note="auto-refund on cancellation", settle=True)
         except ApiError as exc:
             logger.warning("Auto-refund for booking %s deferred: %s", booking.get("id"), exc.message)
     return row
@@ -396,16 +396,26 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
             client.table("payments").select("*").eq("id", refund["payment_id"]).maybe_single().execute()
         )
 
-    gateway_ref = ""
+    gateway_ref = refund.get("gateway_refund_id") or ""
     failure = ""
     needs_gateway = bool(payment and payment.get("gateway") == gateway.RAZORPAY and payment.get("gateway_payment_id"))
+    awaiting_gateway = False
+    if payment and payment.get("gateway") == gateway.RAZORPAY and not needs_gateway:
+        failure = "missing gateway payment reference"
     if needs_gateway:
         if not gateway.payments_enabled():
             failure = "gateway not configured"
         else:
             try:
-                result = gateway.refund_payment(payment["gateway_payment_id"], float(refund["amount"]))
-                gateway_ref = result.get("id") or ""
+                if gateway_ref:
+                    result = gateway.fetch_refund(gateway_ref)
+                else:
+                    result = gateway.refund_payment(payment["gateway_payment_id"], float(refund["amount"]),
+                                                    request_id=str(refund["id"]))
+                gateway_ref = result.get("id") or gateway_ref
+                if result.get("status") == "failed":
+                    failure = "Gateway refund failed"
+                awaiting_gateway = result.get("status") != "processed" or not gateway_ref
             except ApiError as exc:
                 failure = exc.message
 
@@ -415,7 +425,7 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
         )
         raise ApiError(502, failure, "refund_failed")
 
-    status = "completed" if settle else "approved"
+    status = "pending" if awaiting_gateway else ("completed" if settle else "approved")
     row = one(
         client.table("refunds")
         .update(
@@ -423,7 +433,7 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
                 "status": status,
                 "note": note[:500],
                 "gateway_refund_id": gateway_ref,
-                "processed_at": None if not settle else client_time(),
+                "processed_at": client_time() if status == "completed" else None,
             }
         )
         .eq("id", refund["id"])
@@ -434,7 +444,7 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
     if not row:
         raise ApiError(400, "Could not update refund")
 
-    if settle and row.get("booking_id"):
+    if status == "completed" and row.get("booking_id"):
         _apply_refund_to_booking(client, row)
     return row
 
