@@ -73,3 +73,31 @@ BEGIN
   END IF;
 END;
 $grant$;
+
+CREATE OR REPLACE FUNCTION public.select_booking_cash(p_booking_id uuid, p_customer_phone text)
+RETURNS jsonb LANGUAGE plpgsql SET search_path = '' AS $cash$
+DECLARE
+  job public.bookings%ROWTYPE;
+BEGIN
+  SELECT * INTO job FROM public.bookings WHERE id = p_booking_id
+    AND customer_phone = p_customer_phone FOR UPDATE;
+  IF NOT FOUND OR job.status IN ('cancelled','completed') THEN RETURN NULL; END IF;
+  IF job.payment_status = 'cash' THEN RETURN to_jsonb(job); END IF;
+  IF job.payment_status IS DISTINCT FROM 'pending'
+     OR job.online_order_claimed_at > now() - interval '60 seconds'
+     OR EXISTS (SELECT 1 FROM public.payments WHERE booking_id = job.id)
+  THEN RETURN NULL; END IF;
+  UPDATE public.bookings SET payment_method = 'cash', payment_status = 'cash',
+    online_order_claim = NULL, online_order_claimed_at = NULL
+    WHERE id = job.id RETURNING * INTO job;
+  RETURN to_jsonb(job);
+END;
+$cash$;
+REVOKE ALL ON FUNCTION public.select_booking_cash(uuid,text) FROM PUBLIC, anon, authenticated;
+DO $grant$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.select_booking_cash(uuid,text) TO service_role;
+  END IF;
+END;
+$grant$;

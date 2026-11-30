@@ -1103,14 +1103,12 @@ def pay_booking(booking_id: str, body: dict, claims: dict = Depends(require_cust
     order = client.table("payments").select("id").eq("booking_id", booking_id).limit(1).execute()
     if order.data:
         raise ApiError(409, "An online payment has already been started. Resume checkout or contact support.")
-    res = (
-        client.table("bookings").update({"payment_method": gateway.CASH, "payment_status": "cash"})
-        .eq("id", booking_id).eq("customer_phone", phone).eq("payment_status", "pending")
-        .is_("online_order_claim", "null").not_.in_("status", ["cancelled", "completed"]).select("*").execute()
-    )
+    res = client.rpc("select_booking_cash", {
+        "p_booking_id": booking_id, "p_customer_phone": phone,
+    }).execute()
     if not res.data:
         raise ApiError(409, "This booking changed. Reload the booking to continue.")
-    return {"booking": res.data[0], "payment": None}
+    return {"booking": res.data, "payment": None}
 
 
 @router.post("/bookings/{booking_id}/refund-request")
@@ -1192,7 +1190,10 @@ def favourites(claims: dict = Depends(require_customer)):
         .eq("customer_phone", customer_phone(claims))
         .execute()
     )
-    return [row.get("professional") for row in (res.data or []) if row.get("professional")]
+    return [
+        row["professional"] for row in (res.data or [])
+        if row.get("professional") and row["professional"].get("kyc_status") == "approved"
+    ]
 
 
 @router.post("/favourites", status_code=201)
