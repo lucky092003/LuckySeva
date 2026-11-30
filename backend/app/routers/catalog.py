@@ -375,7 +375,7 @@ def professionals(
 def professional(professional_id: str):
     client = db()
     pro = one(
-        client.table("professionals").select(PUBLIC_PROFESSIONAL_FIELDS).eq("id", professional_id).maybe_single().execute()
+        client.table("professionals").select(PUBLIC_PROFESSIONAL_FIELDS).eq("kyc_status", "approved").eq("id", professional_id).maybe_single().execute()
     )
     if not pro:
         raise ApiError(404, "Professional not found")
