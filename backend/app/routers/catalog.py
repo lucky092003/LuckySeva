@@ -39,6 +39,17 @@ def _with_distance(pros: list[dict], latitude: float, longitude: float) -> list[
     return out
 
 
+def _professional_pages(make_query):
+    """Scan candidates in a stable order before applying the distance limit."""
+    offset = 0
+    while True:
+        page = make_query().order("id").range(offset, offset + NEARBY_SCAN_LIMIT - 1).execute().data or []
+        yield from page
+        if len(page) < NEARBY_SCAN_LIMIT:
+            return
+        offset += len(page)
+
+
 def _nearby_professionals(
     category_slug: str | None,
     latitude: float | None,
@@ -50,18 +61,13 @@ def _nearby_professionals(
     if not category_slug:
         return []
     client = db()
-    res = (
-        client.table("professionals")
-        .select("*")
-        .eq("category_slug", category_slug)
-        .order("rating", desc=True)
-        .limit(NEARBY_SCAN_LIMIT)
-        .execute()
-    )
-    rows = res.data or []
+    def make_query():
+        return client.table("professionals").select("*").eq("category_slug", category_slug)
 
     if latitude is None or longitude is None:
+        rows = make_query().order("rating", desc=True).limit(limit).execute().data or []
         return [{**r, "distance_km": _as_float(r.get("distance_km")) or 0.0} for r in rows[:limit]]
+    rows = _professional_pages(make_query)
 
     nearby: list[dict] = []
     for row in rows:
@@ -328,16 +334,18 @@ def professionals(
     customer never sees professionals hundreds of kilometres away.
     """
     client = db()
-    q = client.table("professionals").select("*")
-    if category_slug and category_slug != "all":
-        q = q.eq("category_slug", category_slug)
-    if query:
-        q = q.or_(f"name.ilike.%{query}%,bio.ilike.%{query}%,service_area.ilike.%{query}%")
-    res = q.order("rating", desc=True).limit(NEARBY_SCAN_LIMIT).execute()
-    rows = res.data or []
+
+    def make_query():
+        q = client.table("professionals").select("*")
+        if category_slug and category_slug != "all":
+            q = q.eq("category_slug", category_slug)
+        if query:
+            q = q.or_(f"name.ilike.%{query}%,bio.ilike.%{query}%,service_area.ilike.%{query}%")
+        return q
 
     if latitude is None or longitude is None:
         return []
+    rows = _professional_pages(make_query)
 
     nearby: list[dict] = []
     for row in rows:
