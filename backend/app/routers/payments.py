@@ -209,6 +209,13 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     if gateway.to_paise(payment.get("amount") or 0) != gateway.to_paise(booking.get("total_amount") or 0):
         raise ApiError(400, "Payment amount does not match this booking", "amount_mismatch")
 
+    if payment.get("status") not in REFUND_STATUSES and payment.get("status") != "paid":
+        entity = gateway.fetch_payment(payment_ref)
+        if (entity.get("status") != "captured" or entity.get("id") != payment_ref
+                or entity.get("order_id") != order_id or entity.get("currency") != "INR"
+                or entity.get("amount") != gateway.to_paise(payment["amount"])):
+            raise ApiError(409, "Payment confirmation is pending. Check your bookings before paying again.",
+                           "capture_pending")
     settled = _settle_online_payment(client, payment, booking, payment_ref, signature)
     current_booking = _owned_booking(booking_id, _customer_phone(claims))
     current_payment = _payment_by_id(client, payment["id"])
@@ -303,7 +310,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not (order_id and payment_ref):
         return {"status": "ignored", "reason": "no order in payload"}
 
-    if status not in {"captured", "authorized", "failed"}:
+    if status not in {"captured", "failed"}:
         return {"status": "ignored", "reason": f"unhandled status {status}"}
 
     client = db()
