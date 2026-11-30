@@ -39,6 +39,8 @@ def completed_earnings(client, professional_id: str) -> float:
         .select("provider_earnings, total_amount")
         .eq("professional_id", professional_id)
         .eq("status", "completed")
+        .eq("payment_status", "paid")
+        .in_("payment_method", sorted(gateway.ONLINE_METHODS))
         .execute()
     ).data or []
     return round2(

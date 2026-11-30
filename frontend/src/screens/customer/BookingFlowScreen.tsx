@@ -439,7 +439,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
         payment_method: method,
       };
       const intent = JSON.stringify(checkout);
+      const storageKey = 'luckyseva.pendingCheckout';
       let requestId = checkoutRequests.current.get(intent);
+      try {
+        const pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+        if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
+      } catch { /* In-memory retries still work when browser storage is unavailable. */ }
       if (!requestId) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
         bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -449,7 +454,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
           `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
         checkoutRequests.current.set(intent, requestId);
       }
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({ intent, id: requestId }));
+      } catch { /* Browser storage may be unavailable. */ }
       booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
+      checkoutRequests.current.delete(intent);
+      try { sessionStorage.removeItem(storageKey); } catch { /* Storage unavailable. */ }
     } catch (e) {
       setSubmitting(false);
       // Swallowing this made a rejected POST look like the button had frozen.

@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-11-27
+**Last updated:** 2026-11-30
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-11-30
+
+### Fixed
+- Public provider profiles and favourites only show approved professionals and omit private contact and location fields.
+- Checkout retries reuse the same booking request after a tab refresh.
+- Delayed GPS updates are discarded after the partner arrives.
+- Only completed, paid online bookings contribute to the partner’s withdrawable balance.
 
 ## 2026-11-27
 

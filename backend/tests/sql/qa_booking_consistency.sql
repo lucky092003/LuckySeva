@@ -39,6 +39,9 @@ BEGIN
   INSERT INTO public.provider_tracking (booking_id, professional_id, customer_phone, latitude, longitude)
   VALUES (booking, partner, '9000000100', 28.63, 77.22);
   PERFORM public.transition_provider_booking(booking, partner, 'started');
+  -- A GPS write arriving after the status change must also be discarded.
+  INSERT INTO public.provider_tracking (booking_id, professional_id, customer_phone, latitude, longitude)
+  VALUES (booking, partner, '9000000100', 28.63, 77.22);
   IF EXISTS (SELECT 1 FROM public.provider_tracking WHERE booking_id = booking) THEN
     RAISE EXCEPTION 'position survived arrival';
   END IF;
