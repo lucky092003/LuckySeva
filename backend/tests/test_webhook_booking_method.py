@@ -82,6 +82,9 @@ def checkout(capture, monkeypatch):
     monkeypatch.setattr(payments.gateway, "verify_payment_signature", lambda *_: True)
     monkeypatch.setattr(payments.gateway, "to_paise", lambda value: round(value * 100))
     monkeypatch.setattr(payments, "_owned_booking", lambda *_: capture.booking.copy())
+    monkeypatch.setattr(payments.gateway, "fetch_payment", lambda _: {
+        "id": "payment", "order_id": "order", "currency": "INR", "amount": 50000, "status": "captured",
+    })
     capture.payment["amount"] = 500
     capture.payment_query.select.return_value.eq.return_value.eq.return_value.maybe_single.return_value.execute.side_effect = (
         lambda: SimpleNamespace(data=capture.payment.copy())
@@ -146,5 +149,16 @@ def test_checkout_preserves_pending_refund(checkout):
         checkout.confirm()
 
     assert error.value.code == "payment_refunded"
+    checkout.payment_query.update.assert_not_called()
+    checkout.booking_query.update.assert_not_called()
+
+
+def test_checkout_authorized_only_does_not_settle(checkout, monkeypatch):
+    monkeypatch.setattr(payments.gateway, "fetch_payment", lambda _: {
+        "id": "payment", "order_id": "order", "currency": "INR", "amount": 50000, "status": "authorized",
+    })
+    with pytest.raises(payments.ApiError) as error:
+        checkout.confirm()
+    assert error.value.code == "capture_pending"
     checkout.payment_query.update.assert_not_called()
     checkout.booking_query.update.assert_not_called()
