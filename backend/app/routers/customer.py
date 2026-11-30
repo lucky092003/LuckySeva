@@ -1164,7 +1164,10 @@ def favourites(claims: dict = Depends(require_customer)):
         .eq("customer_phone", customer_phone(claims))
         .execute()
     )
-    return [row.get("professional") for row in (res.data or []) if row.get("professional")]
+    return [
+        row["professional"] for row in (res.data or [])
+        if row.get("professional") and row["professional"].get("kyc_status") == "approved"
+    ]
 
 
 @router.post("/favourites", status_code=201)
