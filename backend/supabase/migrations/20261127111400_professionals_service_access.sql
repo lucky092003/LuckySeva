@@ -7,3 +7,20 @@ DROP POLICY IF EXISTS anon_insert_professionals ON public.professionals;
 DROP POLICY IF EXISTS anon_update_professionals ON public.professionals;
 
 REVOKE ALL PRIVILEGES ON TABLE public.professionals FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.professionals_access_is_restricted()
+RETURNS boolean LANGUAGE sql STABLE SET search_path = '' AS $check$
+  SELECT NOT EXISTS (
+    SELECT 1 FROM unnest(ARRAY['anon','authenticated']) AS roles(role_name)
+    WHERE has_any_column_privilege(role_name, 'public.professionals', 'SELECT,INSERT,UPDATE,REFERENCES')
+       OR has_table_privilege(role_name, 'public.professionals', 'DELETE,TRUNCATE,TRIGGER')
+  );
+$check$;
+REVOKE ALL ON FUNCTION public.professionals_access_is_restricted() FROM PUBLIC, anon, authenticated;
+DO $grant$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    GRANT EXECUTE ON FUNCTION public.professionals_access_is_restricted() TO service_role;
+  END IF;
+END;
+$grant$;

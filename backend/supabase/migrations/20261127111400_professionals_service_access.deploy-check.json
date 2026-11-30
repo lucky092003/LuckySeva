@@ -1,5 +1,8 @@
 {
   "tables": {
     "professionals": "id,kyc_status"
-  }
+  },
+  "rpc": "professionals_access_is_restricted",
+  "args": {},
+  "expected": true
 }
