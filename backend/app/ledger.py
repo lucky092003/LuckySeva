@@ -400,6 +400,8 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
     failure = ""
     needs_gateway = bool(payment and payment.get("gateway") == gateway.RAZORPAY and payment.get("gateway_payment_id"))
     awaiting_gateway = False
+    if refund.get("payment_id") and payment is None:
+        failure = "linked payment not found"
     if payment and payment.get("gateway") == gateway.RAZORPAY and not needs_gateway:
         failure = "missing gateway payment reference"
     if needs_gateway:
@@ -436,7 +438,7 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
                 "processed_at": client_time() if status == "completed" else None,
             }
         )
-        .eq("id", refund["id"])
+        .eq("id", refund["id"]).eq("status", refund["status"])
         .select("*")
         .maybe_single()
         .execute()
