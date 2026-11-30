@@ -37,7 +37,7 @@ export const ProviderEarningsScreen = () => {
   const totalEarnings = completed.reduce((s, b) => s + Number(b.total_amount), 0);
   const withdrawn = payouts.filter((p) => p.status !== 'failed').reduce((s, p) => s + Number(p.amount), 0);
   const available = Math.max(totalEarnings - withdrawn, 0);
-  const hasPendingWithdraw = payouts.some((p) => p.status === 'requested');
+  const hasPendingWithdraw = payouts.some((p) => p.status === 'requested' || p.status === 'approved');
 
   const startOfWeek = (d: Date) => {
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -185,6 +185,7 @@ export const ProviderEarningsScreen = () => {
     setErrorMessage('');
     try {
       const payout = await api.provider.requestPayout(value);
+      if (payout.status === 'failed') throw new Error(payout.note || 'Withdrawal failed');
       setResult(payout);
       setPhase('done');
       reloadPayouts();
@@ -474,7 +475,7 @@ export const ProviderEarningsScreen = () => {
               <Icons.X size={22} />
             </button>
             <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
-              {phase === 'done' ? 'Transfer complete' : 'Withdraw money'}
+              {phase === 'done' ? (result?.status === 'approved' ? 'Transfer processing' : 'Transfer complete') : 'Withdraw money'}
             </p>
             {phase === 'form' && (
               <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
@@ -492,7 +493,7 @@ export const ProviderEarningsScreen = () => {
                 </div>
                 <p className="mt-4 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">{inr(result.amount)}</p>
                 <p className="mt-1 text-sm font-semibold text-emerald-600">
-                  sent to {result.method === 'upi' ? 'your UPI' : 'your bank account'}
+                  {result.status === 'approved' ? 'Processing transfer to' : 'Sent to'} {result.method === 'upi' ? 'your UPI' : 'your bank account'}
                 </p>
                 {result.settlement_ref && (
                   <p className="mt-4 w-full max-w-xs break-all rounded-xl bg-white dark:bg-gray-900 px-4 py-3 text-center text-xs shadow-sm">

@@ -35,7 +35,7 @@ GATEWAY_BASE = "https://api.razorpay.com/v1"
 # RazorpayX payout outcomes we accept as "money has left / is on its way".
 # Anything else - "rejected", "cancelled", "scheduled" queued beyond us -
 # settles as failed so the balance is released and the provider can retry.
-_ACCEPTED_CHAIN_STATUSES = {"queued", "processing", "requested", "processed", "credited"}
+_ACCEPTED_CHAIN_STATUSES = {"processed", "credited"}
 
 
 def transfer_configured() -> bool:
@@ -202,6 +202,11 @@ def execute_payout(professional: dict, amount: float) -> dict:
         return {"status": "failed", "reference": "", "note": exc.message, "method": mode, "via_gateway": True}
 
     status = (res.get("status") or "").lower()
+    if status in {"queued", "processing", "requested", "pending", "scheduled"}:
+        return {
+            "status": "approved", "reference": res.get("id") or "",
+            "note": f"Transfer {status} at the gateway", "method": mode, "via_gateway": True,
+        }
     if status not in _ACCEPTED_CHAIN_STATUSES:
         return {
             "status": "failed",
@@ -220,3 +225,21 @@ def execute_payout(professional: dict, amount: float) -> dict:
         "method": mode,
         "via_gateway": True,
     }
+
+
+def pending_transfer_outcome(reference: str) -> str | None:
+    """Read the final gateway result when a provider refreshes their earnings."""
+    if not reference.startswith("pout_") or not reference.replace("_", "").isalnum():
+        return None
+    try:
+        entity = _gateway_call("get", f"/payouts/{reference}", None, _payout_headers())
+    except ApiError:
+        return None
+    if entity.get("id") != reference:
+        return None
+    status = entity.get("status")
+    if status in _ACCEPTED_CHAIN_STATUSES:
+        return "completed"
+    if status in {"failed", "reversed", "cancelled", "rejected"}:
+        return "failed"
+    return None

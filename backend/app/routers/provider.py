@@ -826,6 +826,7 @@ def earnings(claims: dict = Depends(require_provider)):
         .order("created_at", desc=True)
         .execute()
     )
+    ledger.refresh_pending_transfers(client, payouts.data or [])
     balance = ledger.provider_balance(client, pid)
     return {
         "total_earnings": total,

@@ -176,7 +176,7 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
         "via_gateway": result.get("via_gateway", False),
         "mode": mode,
         "reference": result.get("reference") or "",
-        "instant": True,
+        "instant": result["status"] == "completed",
     }
 
     if result["status"] == "completed":
@@ -192,6 +192,9 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
             "Money sent to your account",
             f"Rs {amount:g} has been transferred to {result.get('method')} · Ref {result.get('reference')}",
         )
+    elif result["status"] == "approved":
+        insert_provider_notification(professional_id, "payment", "Withdrawal processing",
+                                     "Your transfer is being processed by the bank.")
     else:
         insert_provider_notification(
             professional_id,
@@ -221,6 +224,8 @@ def settle_payout(payout_id: str, *, status: str, reference: str = "", note: str
         raise ApiError(400, f"Payout is already {existing['status']}")
 
     patch = {"status": status, "note": note[:500] or existing.get("note") or ""}
+    if reference:
+        patch["settlement_ref"] = reference
     if status == "completed":
         patch["settled_at"] = existing.get("settled_at") or client_time()
         patch["settlement_ref"] = reference or existing.get("settlement_ref") or ""
@@ -498,3 +503,20 @@ def client_time() -> str:
     from datetime import datetime, timezone
 
     return datetime.now(timezone.utc).isoformat()
+
+def refresh_pending_transfers(client, rows: list[dict]) -> None:
+    for payout in rows:
+        if payout.get("status") != "approved" or not payout.get("via_gateway"):
+            continue
+        reference = payout.get("settlement_ref") or ""
+        outcome = transfer.pending_transfer_outcome(reference)
+        if not outcome:
+            continue
+        patch = {"status": outcome, "reviewed_at": client_time(),
+                 "note": f"Gateway confirmed transfer {outcome}"}
+        if outcome == "completed":
+            patch["settled_at"] = patch["reviewed_at"]
+        result = (client.table("payouts").update(patch).eq("id", payout["id"])
+                  .eq("status", "approved").eq("settlement_ref", reference).execute())
+        if result.data:
+            payout.update(patch)
