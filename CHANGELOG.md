@@ -20,6 +20,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Delayed GPS updates are discarded after the partner arrives.
 - Only completed, paid online bookings contribute to the partner’s withdrawable balance.
 - Process auto-refunds before marking them complete.
+- Match payouts to the currently saved UPI or bank account.
 
 ## 2026-11-25
 

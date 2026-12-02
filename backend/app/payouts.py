@@ -137,7 +137,15 @@ def execute_payout(professional: dict, amount: float) -> dict:
         wanted_type = "vpa" if upi else "bank_account"
         fund_id = ""
         for fa in accounts.get("items") or []:
-            if (fa.get("account_type") or "") == wanted_type and fa.get("active", True):
+            if fa.get("account_type") != wanted_type or not fa.get("active", True):
+                continue
+            bank = fa.get("bank_account") or {}
+            matches = (
+                ((fa.get("vpa") or {}).get("address") or "").strip().casefold() == upi.casefold()
+                if upi else bank.get("account_number") == account
+                and (bank.get("ifsc") or "").strip().upper() == ifsc
+            )
+            if matches:
                 fund_id = fa.get("id") or ""
                 break
 
