@@ -191,7 +191,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
         {feedback && (
           <div role={feedback.kind === 'pending' ? 'status' : 'alert'} className={`mb-3 rounded-xl p-3 text-sm ${feedback.kind === 'pending' ? 'bg-amber-50 text-amber-900' : 'bg-red-50 text-red-800'}`}>
             <p className="font-bold">
-              {feedback.kind === 'pending' ? 'Payment confirmation pending' : feedback.kind === 'refunded' ? 'Payment refunded' : 'Could not complete checkout'}
+              {feedback.kind === 'pending' ? 'Payment confirmation pending' : feedback.kind === 'refunded' ? 'Refund status' : 'Could not complete checkout'}
             </p>
             <p className="mt-1">{feedback.message}</p>
           </div>
