@@ -11,6 +11,7 @@ from app.routers import payments
 @pytest.fixture
 def capture(monkeypatch):
     client = MagicMock()
+    client.rpc.return_value.execute.return_value.data = None
     payment_query, booking_query = MagicMock(), MagicMock()
     client.table.side_effect = {"payments": payment_query, "bookings": booking_query}.__getitem__
     payment = {"id": "payment", "booking_id": "booking", "method": "upi", "status": "created"}
@@ -162,3 +163,17 @@ def test_checkout_authorized_only_does_not_settle(checkout, monkeypatch):
     assert error.value.code == "capture_pending"
     checkout.payment_query.update.assert_not_called()
     checkout.booking_query.update.assert_not_called()
+
+
+def test_late_capture_submits_the_durable_refund(capture, monkeypatch):
+    client = payments.db()
+    capture.booking.update(status="cancelled", payment_status="cancelled")
+    refund = {"id": "refund", "status": "pending"}
+    client.rpc.return_value.execute.return_value.data = refund
+    approve = MagicMock()
+    monkeypatch.setattr(payments.ledger, "approve_refund", approve)
+    capture.deliver()
+    client.rpc.assert_called_once_with("record_cancelled_capture", {
+        "p_booking": "booking", "p_payment": "payment", "p_reference": "payment",
+    })
+    approve.assert_called_once_with(refund, note="Payment captured after cancellation")

@@ -918,12 +918,14 @@ def cancel_booking(booking_id: str, body: dict | None = None, claims: dict = Dep
     res = (
         client.table("bookings")
         .update({"status": "cancelled", "payment_status": payment_status})
-        .eq("id", booking_id)
-        .select("*")
-        .execute()
+        .eq("id", booking_id).eq("status", existing["status"])
     )
+    if not payment:
+        prior = existing.get("payment_status")
+        res = res.is_("payment_status", "null") if prior is None else res.eq("payment_status", prior)
+    res = res.select("*").execute()
     if not res.data:
-        raise ApiError(400, "Could not cancel booking")
+        raise ApiError(409, "Booking changed during cancellation. Refresh and retry.")
     # Defensive: a cancel is normally blocked once the journey is underway, but
     # if one ever lands, the customer's map must stop immediately.
     client.table("provider_tracking").delete().eq("booking_id", booking_id).execute()

@@ -396,26 +396,46 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
             client.table("payments").select("*").eq("id", refund["payment_id"]).maybe_single().execute()
         )
 
-    gateway_ref = ""
+    gateway_ref = refund.get("gateway_refund_id") or ""
     failure = ""
     needs_gateway = bool(payment and payment.get("gateway") == gateway.RAZORPAY and payment.get("gateway_payment_id"))
+    awaiting_gateway = False
+    if refund.get("payment_id") and payment is None:
+        failure = "linked payment not found"
+    if payment and payment.get("gateway") == gateway.RAZORPAY and not needs_gateway:
+        failure = "missing gateway payment reference"
     if needs_gateway:
         if not gateway.payments_enabled():
             failure = "gateway not configured"
         else:
             try:
-                result = gateway.refund_payment(payment["gateway_payment_id"], float(refund["amount"]))
-                gateway_ref = result.get("id") or ""
+                if gateway_ref:
+                    result = gateway.fetch_refund(gateway_ref)
+                else:
+                    result = gateway.refund_payment(payment["gateway_payment_id"], float(refund["amount"]),
+                                                    request_id=str(refund["id"]))
+                gateway_ref = result.get("id") or gateway_ref
+                if result.get("status") == "failed":
+                    failure = "Gateway refund failed"
+                awaiting_gateway = result.get("status") != "processed" or not gateway_ref
             except ApiError as exc:
                 failure = exc.message
 
     if failure:
         row = one(
-            client.table("refunds").update({"status": "failed", "note": failure}).eq("id", refund["id"]).select("*").maybe_single().execute()
+            client.table("refunds").update({"status": "failed", "note": failure}).eq("id", refund["id"]).eq("status", refund["status"]).select("*").maybe_single().execute()
         )
         raise ApiError(502, failure, "refund_failed")
 
-    status = "completed" if settle else "approved"
+    status = "pending" if awaiting_gateway else ("completed" if settle else "approved")
+    if status == "completed":
+        row = client.rpc("complete_booking_refund", {
+            "p_id": refund["id"], "p_expected": refund["status"],
+            "p_reference": gateway_ref, "p_note": note[:500],
+        }).execute().data
+        if not row:
+            raise ApiError(409, "Refund changed during settlement")
+        return row
     row = one(
         client.table("refunds")
         .update(
@@ -423,10 +443,10 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
                 "status": status,
                 "note": note[:500],
                 "gateway_refund_id": gateway_ref,
-                "processed_at": None if not settle else client_time(),
+                "processed_at": None,
             }
         )
-        .eq("id", refund["id"])
+        .eq("id", refund["id"]).eq("status", refund["status"])
         .select("*")
         .maybe_single()
         .execute()
@@ -434,8 +454,6 @@ def approve_refund(refund: dict, note: str = "", *, settle: bool = True) -> dict
     if not row:
         raise ApiError(400, "Could not update refund")
 
-    if settle and row.get("booking_id"):
-        _apply_refund_to_booking(client, row)
     return row
 
 
@@ -463,35 +481,6 @@ def reject_refund(refund_id: str, note: str) -> dict:
         existing.get("booking_id"),
     )
     return row
-
-
-def _apply_refund_to_booking(client, refund: dict) -> None:
-    booking_id = refund.get("booking_id")
-    booking = one(client.table("bookings").select("*").eq("id", booking_id).maybe_single().execute())
-    if not booking:
-        return
-    refunded = round2(float(booking.get("refund_amount") or 0) + float(refund.get("amount") or 0))
-    client.table("bookings").update({"refund_amount": refunded}).eq("id", booking_id).execute()
-    client.table("payments").update({"status": "refunded"}).eq("id", refund.get("payment_id")).execute()
-    # Only a full refund clears the paid flag; a partial one keeps it so the
-    # remainder is still owed to the professional.
-    total = float(booking.get("total_amount") or 0)
-    client.table("bookings").update(
-        {"payment_status": "refunded" if refunded >= total and total > 0 else "partially_refunded"}
-    ).eq("id", booking_id).execute()
-    client.table("disputes").update(
-        {"status": "resolved", "resolution": refund.get("note") or "Refunded", "resolved_at": client_time()}
-    ).eq("booking_id", booking_id).eq("status", "open").execute()
-    insert_notification(
-        booking.get("customer_phone"),
-        "payment",
-        "Refund processed",
-        f"Rs {float(refund.get('amount') or 0):g} has been refunded to your payment method.",
-        booking_id,
-    )
-    client.table("audit_logs").insert(
-        {"action": "refund", "detail": f"Rs {float(refund.get('amount') or 0):g} refunded on booking {booking_id}"}
-    ).execute()
 
 
 def client_time() -> str:

@@ -126,12 +126,23 @@ def _payment_matches(payment: dict, payment_ref: str) -> bool:
 
 
 def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
+    def record_late_capture():
+        refund = client.rpc("record_cancelled_capture", {
+            "p_booking": booking["id"], "p_payment": payment["id"], "p_reference": payment_ref,
+        }).execute().data
+        if refund:
+            ledger.approve_refund(refund, note="Payment captured after cancellation")
+
+    if booking.get("status") == "cancelled":
+        if payment.get("status") in REFUND_STATUSES or booking.get("payment_status") in REFUND_STATUSES:
+            return False
+        record_late_capture()
+        return False
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
     if (
         payment_status in REFUND_STATUSES
         or booking_status not in SETTLEABLE_BOOKING_PAYMENT_STATUSES
-        or booking.get("status") == "cancelled"
     ):
         return False
 
@@ -169,7 +180,11 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
         update = update.is_("payment_status", "null")
     else:
         update = update.eq("payment_status", booking_status)
-    return bool(update.execute().data)
+    if update.execute().data:
+        return True
+    # Cancellation can commit between the initial read and this conditional write.
+    record_late_capture()
+    return False
 
 
 @router.post("/verify")
