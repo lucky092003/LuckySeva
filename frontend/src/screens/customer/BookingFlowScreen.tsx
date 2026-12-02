@@ -515,10 +515,10 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
           const n = i + 1;
           return (
             <div key={label} className="flex items-center gap-2">
-              <div className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${step > n ? 'bg-emerald-500 text-white' : step === n ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-400'}`}>
+              <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step > n ? 'bg-emerald-500 text-white' : step === n ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'}`}>
                 {step > n ? <Icons.Check size={12} /> : n}
               </div>
-              <span className={`text-[11px] font-semibold ${step >= n ? 'text-gray-900' : 'text-gray-400'}`}>{label}</span>
+              <span className={`text-xs font-semibold ${step >= n ? 'text-gray-900' : 'text-gray-600'}`}>{label}</span>
               {i < STEPS.length - 1 && <div className="h-px w-4 bg-gray-200" />}
             </div>
           );
@@ -538,11 +538,11 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-gray-900">{service.name}</p>
             {picked ? (
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} charges
               </p>
             ) : (
-              <p className="text-[11px] text-gray-500">
+              <p className="text-xs text-gray-500">
                 {inr(service.starting_price)} onwards · pick a professional
               </p>
             )}
@@ -550,7 +550,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
           {picked && (
             <div className="flex shrink-0 items-center gap-1">
               <Stars rating={picked.rating} size={11} />
-              <span className="text-[11px] font-semibold">{picked.rating}</span>
+              <span className="text-xs font-semibold">{picked.rating}</span>
             </div>
           )}
         </Card>
@@ -559,7 +559,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
           <div>
             <div className="mb-2 flex items-baseline justify-between">
               <h3 className="text-sm font-bold text-gray-900">Choose a Professional</h3>
-              <span className="text-[11px] text-gray-400">
+              <span className="text-xs text-gray-600">
                 {located ? `Top ${candidates.length} within range` : `Top ${candidates.length} rated`}
               </span>
             </div>
@@ -595,12 +595,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5">
                           <Stars rating={pro.rating} size={11} />
-                          <span className="text-[11px] font-semibold text-gray-700">{pro.rating}</span>
-                          <span className="text-[11px] text-gray-400">
+                          <span className="text-xs font-semibold text-gray-700">{pro.rating}</span>
+                          <span className="text-xs text-gray-600">
                             ({pro.reviews_count} {pro.reviews_count === 1 ? 'review' : 'reviews'})
                           </span>
                         </div>
-                        <p className="mt-0.5 truncate text-[11px] text-gray-400">
+                        <p className="mt-0.5 truncate text-xs text-gray-600">
                           {[
                             `${pro.experience_years} yrs exp`,
                             `${pro.completed_jobs} ${pro.completed_jobs === 1 ? 'job' : 'jobs'}`,
@@ -612,13 +612,13 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                       </div>
 
                       <div className="shrink-0 text-right">
-                        <span className="block text-[10px] leading-none text-gray-400">
+                        <span className="block text-xs leading-none text-gray-600">
                           {inr(VISIT_FEE + PRIORITY_FEE)} charges
                         </span>
                         <span className="mt-1 block text-sm font-bold leading-none text-emerald-600">
                           {inr(proPrice)}
                         </span>
-                        <span className="mt-1 block text-[10px] leading-none text-gray-400">
+                        <span className="mt-1 block text-xs leading-none text-gray-600">
                           = {inr(proPrice + VISIT_FEE + PRIORITY_FEE)}
                         </span>
                       </div>
@@ -636,7 +636,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
               </div>
             )}
 
-            <p className="mt-2 text-[11px] leading-relaxed text-gray-400">
+            <p className="mt-2 text-xs leading-relaxed text-gray-600">
               Every booking adds a {inr(VISIT_FEE)} visitation fee for travel and
               tools. Choosing one of these top {candidates.length} recommended
               professionals adds a {inr(PRIORITY_FEE)} priority charge on top. You
@@ -650,7 +650,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
             <div>
               <div className="mb-2 flex items-baseline justify-between">
                 <h3 className="text-sm font-bold text-gray-900">Select Date</h3>
-                <span className="text-[11px] text-gray-400">Next {BOOKING_DAYS} days</span>
+                <span className="text-xs text-gray-600">Next {BOOKING_DAYS} days</span>
               </div>
               <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Select a date">
                 {dates.map((d) => {
@@ -673,15 +673,15 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                           return slotPastOn(iso, chosen.minutes) ? '' : prev;
                         });
                       }}
-                      className={`flex shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 transition-all ${active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+                      className={`flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
                     >
-                      <span className={`text-[10px] font-medium ${active ? 'text-emerald-600' : 'text-gray-400'}`}>
+                      <span className={`text-xs font-medium ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
                         {iso === todayISO
                           ? 'Today'
                           : d.toLocaleDateString('en-IN', { weekday: 'short' })}
                       </span>
                       <span className={`text-base font-bold ${active ? 'text-emerald-600' : 'text-gray-900'}`}>{d.getDate()}</span>
-                      <span className={`text-[10px] ${active ? 'text-emerald-600' : 'text-gray-400'}`}>
+                      <span className={`text-xs ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
                         {d.toLocaleDateString('en-IN', { month: 'short' })}
                       </span>
                     </button>
@@ -693,7 +693,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
               <div className="mb-2 flex items-baseline justify-between">
                 <h3 className="text-sm font-bold text-gray-900">Select Time Slot</h3>
                 {isToday && availableSlots.length > 0 && availableSlots.length < TIME_SLOTS.length && (
-                  <span className="text-[11px] text-amber-600">Same-day from {nextFreeSlot}</span>
+                  <span className="text-xs text-amber-800">Same-day from {nextFreeSlot}</span>
                 )}
               </div>
               {availableSlots.length === 0 ? (
@@ -702,14 +702,14 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                   Please pick another day.
                 </p>
               ) : (
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Select a time slot">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Select a time slot">
                   {availableSlots.map((s) => (
                     <button
                       key={s.label}
                       type="button"
                       aria-pressed={slot === s.label}
                       onClick={() => setSlot(s.label)}
-                      className={`rounded-xl border py-2.5 text-xs font-semibold transition-all ${slot === s.label ? 'border-emerald-500 bg-emerald-50 text-emerald-600' : 'border-gray-200 bg-white text-gray-600'}`}
+                      className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${slot === s.label ? 'border-emerald-500 bg-emerald-50 text-emerald-600' : 'border-gray-200 bg-white text-gray-600'}`}
                     >
                       {s.label}
                     </button>
@@ -725,7 +725,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
             <div>
               <div className="mb-2 flex items-baseline justify-between">
                 <h3 className="text-sm font-bold text-gray-900">Service Address</h3>
-                <span className="text-[11px] text-gray-400">
+                <span className="text-xs text-gray-600">
                   {selectedAddressId ? 'Editing deselects the saved address' : 'Tap a saved one or add new'}
                 </span>
               </div>
@@ -768,7 +768,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-gray-600">{a.full_address}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-gray-600">{a.full_address}</p>
                         </div>
                         <span
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
@@ -786,7 +786,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
               {savedAddrs.length > 0 && (
                 <div className="my-3 flex items-center gap-3">
                   <span className="h-px flex-1 bg-gray-200" />
-                  <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Or add a new address</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-gray-600">Or add a new address</span>
                   <span className="h-px flex-1 bg-gray-200" />
                 </div>
               )}
@@ -801,7 +801,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                 locateError={locError}
               />
               {showAddrErrors && !addrValid && (
-                <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2.5 text-[11px] font-medium text-amber-700">
+                <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700">
                   Please complete: {missing.join(', ')}
                 </p>
               )}
@@ -814,7 +814,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 placeholder="Any specific requirements or instructions for the professional"
-                className="w-full rounded-xl border border-gray-200 p-3.5 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                className="w-full rounded-xl border border-gray-200 p-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
               />
             </div>
           </div>
@@ -839,7 +839,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className={`text-sm font-bold ${selected ? 'text-emerald-700' : 'text-gray-900'}`}>{pm.label}</p>
-                        <p className="text-[11px] text-gray-500">{pm.desc}</p>
+                        <p className="text-xs text-gray-500">{pm.desc}</p>
                       </div>
                       <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-emerald-500' : 'border-gray-300'}`}>
                         {selected && <span className="h-3 w-3 rounded-full bg-emerald-500" />}
@@ -873,7 +873,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
-                    <p className="text-[11px] text-gray-500">You saved {inr(shownDiscount)}</p>
+                    <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>
                   </div>
                   <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">Remove</button>
                 </Card>
@@ -884,7 +884,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                       value={couponCode}
                       onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
                       placeholder="Enter coupon code"
-                      className="flex-1 rounded-xl border border-gray-200 px-3.5 py-3 text-sm uppercase placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                      className="flex-1 rounded-xl border border-gray-200 px-3.5 py-3 text-sm uppercase placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                     />
                     <Button variant="outline" onClick={applyCoupon} disabled={!couponCode.trim()} className="px-5">
                       Apply
@@ -901,8 +901,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                         <Icons.TicketPercent size={15} className="text-emerald-500" />
                         <div className="min-w-0 flex-1">
                           <span className="text-xs font-bold text-gray-900">{c.code}</span>
-                          {c.note && <span className="ml-1.5 text-[10px] text-gray-400">· {c.note}</span>}
-                          <span className="ml-1.5 text-[11px] text-gray-500">· {c.description || couponLabel(c)}</span>
+                          {c.note && <span className="ml-1.5 text-xs text-gray-600">· {c.note}</span>}
+                          <span className="ml-1.5 text-xs text-gray-500">· {c.description || couponLabel(c)}</span>
                         </div>
                       </button>
                     ))}
@@ -927,7 +927,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                   <div className="flex items-start justify-between gap-3">
                     <span className="text-xs text-gray-500">
                       Priority charge
-                      <span className="block text-[10px] text-gray-400">
+                      <span className="block text-xs text-gray-600">
                         Top {candidates.length} recommended
                       </span>
                     </span>
@@ -947,7 +947,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
                     <span className="text-sm font-bold text-gray-900">Total Amount</span>
                     <span className="text-lg font-bold text-emerald-600">{inr(total)}</span>
                   </div>
-                  <p className="mt-1 text-[11px] text-gray-400">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
+                  <p className="mt-1 text-xs text-gray-600">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
                 </div>
               </Card>
             </div>
