@@ -8,6 +8,7 @@ import { Card, Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { inr, formatRelativeDay, slugToLabel } from '@/utils/format';
 import { haversineKm } from '@/services/location';
+import { isVerified, kycStatus, KYC_STATUS_LABEL } from '@/utils/kyc';
 import type { Booking } from '@/types';
 
 const MINUTE_MS = 60000;
@@ -144,7 +145,7 @@ export const ProviderHomeScreen = () => {
   // Earnings snapshot for the strip above the feed
   const completed = myBookings.filter((b) => b.status === 'completed');
   const todayCompleted = completed.filter((b) => isToday(b.scheduled_date));
-  const todayEarnings = todayCompleted.reduce((s, b) => s + Number(b.total_amount), 0);
+  const todayEarnings = todayCompleted.reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
   const weekCompletedCount = completed.filter((b) => isToday(b.scheduled_date) || inLastSevenDays(b.scheduled_date)).length;
 
   const accept = async (b: Booking) => {
@@ -181,6 +182,7 @@ export const ProviderHomeScreen = () => {
   };
 
   // The feed is routed by trade as well as distance, so say so on the header.
+  const verified = isVerified(professional);
   const field = professional?.category_slug ? slugToLabel(professional.category_slug) : '';
   const feedScope = [
     field,
@@ -234,9 +236,9 @@ export const ProviderHomeScreen = () => {
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Respond faster to win more jobs near you.</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${professional?.status === 'available' ? 'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'}`}>
-              <span className={`h-2 w-2 rounded-full ${professional?.status === 'available' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              {professional?.status === 'available' ? 'Available for work' : 'Currently busy'}
+            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${verified && professional?.status === 'available' ? 'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'}`}>
+              <span className={`h-2 w-2 rounded-full ${verified && professional?.status === 'available' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+              {verified ? (professional?.status === 'available' ? 'Available for work' : 'Currently busy') : 'Verification required'}
             </span>
               <button onClick={() => setTick((n) => n + 1)} aria-label="Refresh request feed" className="flex h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-emerald-200 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
               <Icons.RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh feed
@@ -245,6 +247,17 @@ export const ProviderHomeScreen = () => {
         </div>
       </div>
       <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-4 pb-4 pt-3 lg:w-full lg:px-[25px] lg:py-6">
+        {professional && !verified && (
+          <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-3">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Verify your identity to receive requests</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">{KYC_STATUS_LABEL[kycStatus(professional)]}</p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
+              View verification
+            </Button>
+          </Card>
+        )}
         {/* Why the last accept didn't go through (taken / expired / offline). */}
         {actionError && (
           <div className="mb-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
@@ -519,7 +532,7 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span className="text-sm font-bold text-emerald-600">{inr(booking.total_amount)}</span>
+        <span className="text-sm font-bold text-emerald-600">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
         <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${meta.chip}`}>{meta.label}</span>
       </div>
       <Icons.ChevronRight size={16} className="shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5" />
@@ -566,7 +579,7 @@ const RequestCard = ({
         <div className="flex flex-col items-end gap-1">
           <ExpiryBanner deadline={booking.accept_deadline} />
           <span className="shrink-0 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 text-sm font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
-            {inr(booking.total_amount)}
+            {inr(booking.provider_earnings ?? booking.total_amount)}
           </span>
         </div>
       </div>

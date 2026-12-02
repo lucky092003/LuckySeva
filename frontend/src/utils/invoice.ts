@@ -38,9 +38,14 @@ export const invoiceAmounts = (booking: Booking) => {
   return { service, visit, priority, discount, total };
 };
 
-export const paymentStatusLabel = (b: Booking) =>
-  b.payment_status === 'paid'
-    ? 'Paid'
-    : b.payment_status === 'cash'
-      ? 'Cash on service'
-      : 'Pending';
+export const paymentStatusLabel = (booking: Booking) => {
+  switch (booking.payment_status) {
+    case 'paid': return booking.payment_method === 'cash' ? 'Cash received' : 'Paid online';
+    case 'cash': return 'Cash due';
+    case 'refunded': return 'Refunded';
+    case 'partially_refunded': return 'Partially refunded';
+    case 'refund_pending': return 'Refund pending';
+    case 'cancelled': return 'Cancelled';
+    default: return 'Pending';
+  }
+};

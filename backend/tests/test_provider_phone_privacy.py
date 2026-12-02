@@ -78,7 +78,7 @@ def claims() -> dict:
 
 
 def install(monkeypatch: pytest.MonkeyPatch, bookings, declines=None) -> None:
-    client = TablesClient({"bookings": bookings, "booking_declines": declines or [], "professionals": {"latitude": 28.50, "longitude": 77.29}})
+    client = TablesClient({"bookings": bookings, "booking_declines": declines or [], "professionals": {"latitude": 28.50, "longitude": 77.29, "kyc_status": "approved", "accepting_jobs": True}})
     monkeypatch.setattr(provider, "db", lambda: client)
 
 
@@ -163,7 +163,7 @@ def electrician_client(bookings, category_slug="electrician", service_ids=("svc-
         {
             "bookings": bookings,
             "booking_declines": [],
-            "professionals": {"id": PRO_ID, "category_slug": category_slug, "latitude": 28.50, "longitude": 77.29},
+            "professionals": {"id": PRO_ID, "category_slug": category_slug, "latitude": 28.50, "longitude": 77.29, "kyc_status": "approved", "accepting_jobs": True},
             "professional_services": [{"service_id": s} for s in service_ids],
             "categories": [ELEC_CAT, PLUMB_CAT],
         }
@@ -239,7 +239,7 @@ def test_a_provider_with_no_field_at_all_still_sees_the_feed(
     monkeypatch.setattr(provider, "db", lambda: TablesClient({
         "bookings": [request_for(PLUMB_SERVICE)],
         "booking_declines": [],
-        "professionals": {"latitude": 28.50, "longitude": 77.29},
+        "professionals": {"latitude": 28.50, "longitude": 77.29, "kyc_status": "approved", "accepting_jobs": True},
         "professional_services": [],
         "categories": [ELEC_CAT, PLUMB_CAT],
     }))
@@ -291,3 +291,14 @@ def test_legacy_booking_can_reuse_its_saved_address_pin():
     client = TablesClient({"addresses": {"latitude": 28.48, "longitude": 77.29}})
     assert provider._booking_location(client, booking) == (28.48, 77.29)
     assert provider._booking_location(client, {**booking, "address_id": None}) is None
+
+
+def test_unverified_provider_cannot_receive_requests(monkeypatch, claims):
+    client = electrician_client([request_for(ELEC_SERVICE)])
+    client._tables["professionals"]["kyc_status"] = "not_submitted"
+    monkeypatch.setattr(provider, "db", lambda: client)
+    assert provider.feed(claims) == []
+    client._tables["bookings"] = request_for(ELEC_SERVICE)
+    with pytest.raises(ApiError) as err:
+        provider.booking("bk-1", claims)
+    assert err.value.status == 404
