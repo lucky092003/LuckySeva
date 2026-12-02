@@ -97,6 +97,11 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
             navigate({ name: 'booking-success', bookingId });
           } catch (e) {
             setPaying(false);
+            if (e instanceof ApiError && e.code === 'capture_pending') {
+              alert(e.message);
+              navigate({ name: 'bookings' });
+              return;
+            }
             if (e instanceof ApiError && e.code === 'payment_refunded') {
               setRefundMessage(e.message);
               return;

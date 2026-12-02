@@ -53,9 +53,9 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
       if (!mounted.current) return;
       setSubmitting(false);
       navigate({ name: 'bookings' });
-    } catch {
+    } catch (error) {
       if (!mounted.current) return;
-      setError('Could not submit your review. Please try again.');
+      setError(error instanceof Error ? error.message : 'Could not submit your review. Please try again.');
       setSubmitting(false);
     }
   };
@@ -91,6 +91,8 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
             {[1, 2, 3, 4, 5].map((i) => (
               <button
                 key={i}
+                aria-label={`Rate ${i} out of 5`}
+                aria-pressed={rating === i}
                 onMouseEnter={() => setHover(i)}
                 onMouseLeave={() => setHover(0)}
                 onClick={() => setRating(i)}
