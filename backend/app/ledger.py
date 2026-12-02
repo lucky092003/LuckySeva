@@ -105,6 +105,8 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
     amount = round2(amount)
     if amount <= 0:
         raise ApiError(400, "Enter a valid amount")
+    if not transfer.transfer_configured():
+        raise ApiError(503, "Withdrawals are temporarily unavailable", "payout_gateway_unconfigured")
     balance = provider_balance(client, professional_id)
     if amount < balance["payout_minimum"]:
         raise ApiError(400, f"Minimum payout is Rs {balance['payout_minimum']:g}")

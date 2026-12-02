@@ -22,6 +22,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Process auto-refunds before marking them complete.
 - Match payouts to the currently saved UPI or bank account.
 - Confirm online payments only after capture.
+- Stop withdrawals when the payout gateway is unavailable.
 
 ## 2026-11-25
 
