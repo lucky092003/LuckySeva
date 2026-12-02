@@ -23,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Match payouts to the currently saved UPI or bank account.
 - Confirm online payments only after capture.
 - Stop withdrawals when the payout gateway is unavailable.
+- Keep pending bank transfers on hold until the gateway confirms settlement.
 
 ## 2026-11-25
 
