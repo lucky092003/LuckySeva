@@ -25,6 +25,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Stop withdrawals when the payout gateway is unavailable.
 - Keep pending bank transfers on hold until the gateway confirms settlement.
 - Refresh the service location after address edits.
+- Include nearby professionals beyond the first catalog page.
 
 ## 2026-11-25
 

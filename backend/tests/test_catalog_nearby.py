@@ -33,14 +33,26 @@ class FakeQuery:
     def eq(self, *_a, **_k):
         return self
 
+    def gte(self, column, value):
+        self.rows = [r for r in self.rows if r.get(column) is not None and r[column] >= value]
+        return self
+
+    def lte(self, column, value):
+        self.rows = [r for r in self.rows if r.get(column) is not None and r[column] <= value]
+        return self
+
     def order(self, *_a, **_k):
         return self
 
     def limit(self, *_a, **_k):
         return self
 
+    def range(self, start, end):
+        self.page = self.rows[start:end + 1]
+        return self
+
     def execute(self):
-        return type("Res", (), {"data": self.rows})()
+        return type("Res", (), {"data": getattr(self, "page", self.rows)})()
 
 
 class FakeClient:
@@ -176,3 +188,10 @@ def test_professionals_ignores_professionals_without_coordinates(fake_pros) -> N
         category_slug="electrician", latitude=HOME_LAT, longitude=HOME_LNG, radius_km=30.0, limit=5
     )
     assert [p["name"] for p in result] == ["near"]
+
+
+def test_nearby_includes_provider_after_first_page(fake_pros):
+    distant = [pro(str(i), HOME_LAT + 0.24, HOME_LNG + 0.24, 5.0) for i in range(catalog.NEARBY_SCAN_LIMIT)]
+    fake_pros([*distant, pro("local", HOME_LAT, HOME_LNG, 4.0)])
+    rows = catalog._nearby_professionals("electrician", HOME_LAT, HOME_LNG, 30, 5)
+    assert [row["id"] for row in rows] == ["local"]
