@@ -39,6 +39,8 @@ def completed_earnings(client, professional_id: str) -> float:
         .select("provider_earnings, total_amount")
         .eq("professional_id", professional_id)
         .eq("status", "completed")
+        .eq("payment_status", "paid")
+        .in_("payment_method", sorted(gateway.ONLINE_METHODS))
         .execute()
     ).data or []
     return round2(
@@ -333,7 +335,7 @@ def request_refund(booking: dict, reason: str, *, source: str = "manual", amount
                 "amount": value,
                 "reason": reason[:500],
                 "source": "auto" if auto_ok else source,
-                "status": "completed" if auto_ok else "pending",
+                "status": "pending",
             }
         )
         .select("*")
@@ -357,7 +359,7 @@ def request_refund(booking: dict, reason: str, *, source: str = "manual", amount
 
     if auto_ok:
         try:
-            approve_refund(row, note="auto-refund on cancellation", settle=True)
+            return approve_refund(row, note="auto-refund on cancellation", settle=True)
         except ApiError as exc:
             logger.warning("Auto-refund for booking %s deferred: %s", booking.get("id"), exc.message)
     return row

@@ -4,7 +4,7 @@ Run the checks that match the change on an isolated staging environment or with 
 
 ## Prepare the test data
 
-- One customer with a serviceable address and one provider who offers the exact service, has location coordinates and covers the address. Use a second provider outside the request's eligibility rules to check visibility.
+- One customer with a serviceable address and one KYC-approved provider accepting jobs who offers the exact service, has location coordinates and covers the address. Use a second provider outside the request's eligibility rules to check visibility.
 - One admin test account and an enabled catalog service. For payment or push checks, use the [integration setup](INTEGRATIONS.md).
 - The current OTP handler generates and verifies codes but has no SMS delivery integration. For local QA, use the generated code with `OTP_DEBUG` as described in [setup](SETUP.md). Record staging SMS verification as blocked if delivery is unavailable.
 
@@ -18,6 +18,8 @@ Run the checks that match the change on an isolated staging environment or with 
 | 4 | Accept as the eligible provider. | The customer sees the assignment and the request leaves the open feed. The assigned provider can open its details. |
 | 5 | Advance the booking through on the way, started and completed. | Customer tracking or booking history shows the new status. The completed booking appears in the provider history. |
 | 6 | Open the same booking in the admin dashboard and try admin access with the customer session. | Admin sees the updated booking. The customer session cannot use admin routes. |
+| 7 | Open the cash invoice, then record cash collection on the completed booking in the partner app. Reopen the customer invoice. | The booking shows a cash balance due until collection, then both roles show the same paid amount and invoice number. |
+| 8 | Retry checkout after dropping the first response, repeat completion and submit a second review. | The original booking is returned, completion side effects occur once and the second review is rejected. |
 
 ## Checks by change
 

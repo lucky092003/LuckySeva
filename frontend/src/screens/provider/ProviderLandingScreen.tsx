@@ -88,7 +88,7 @@ function PartnerLoginCard() {
       <div className="mb-6 flex items-center gap-3">
         <Logo size={42} className="rounded-xl ring-1 ring-slate-200" />
         <div>
-          <p className="text-lg font-extrabold tracking-tight text-slate-900">Lucky<span className="text-orange-500">Seva</span></p>
+          <p className="text-lg font-extrabold tracking-tight text-slate-900">Lucky<span className="text-orange-700">Seva</span></p>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Partner account</p>
         </div>
         <span className="ml-auto rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Secure sign in</span>
@@ -145,10 +145,10 @@ export const ProviderLandingScreen = () => {
     <main data-theme="light" className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900">
       <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-6 px-5 sm:px-8">
-          <button type="button" onClick={() => scrollTo('top')} className="flex shrink-0 items-center gap-3" aria-label="LuckySeva Partner home">
+          <button type="button" onClick={() => scrollTo('top')} className="flex shrink-0 items-center gap-3">
             <Logo size={42} className="rounded-xl" />
             <span className="text-left">
-              <span className="block text-xl font-extrabold leading-none tracking-tight">Lucky<span className="text-orange-500">Seva</span></span>
+              <span className="block text-xl font-extrabold leading-none tracking-tight">Lucky<span className="text-orange-700">Seva</span></span>
               <span className="mt-1 block text-[9px] font-bold uppercase tracking-[0.24em] text-slate-500">For professionals</span>
             </span>
           </button>
@@ -312,7 +312,7 @@ export const ProviderLandingScreen = () => {
 
       <footer className="border-t border-slate-700 bg-slate-900">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-500">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">For professionals</p></div></div>
+          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-300">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">For professionals</p></div></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-emerald-200">{item.label}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-emerald-200">Partner support</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-emerald-200">Customer website <ArrowUpRight size={13} /></a></div>
           <button type="button" onClick={goToLogin} className="text-sm font-bold text-emerald-300 hover:text-emerald-200">Partner login <ArrowRight size={14} className="ml-1 inline" /></button>
         </div>

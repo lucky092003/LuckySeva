@@ -9,15 +9,18 @@ the right notifier with the right recipient. Delivery of the bell row itself
 """
 
 import sys
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.exceptions import ApiError  # noqa: E402
 from app.routers import customer  # noqa: E402
 
 SERVICE_ID = "svc-1"
+FUTURE_DATE = (date.today() + timedelta(days=5)).isoformat()
 CLAIMS = {"phone": "9999999999"}
 
 
@@ -37,6 +40,8 @@ class Query:
         return self
 
     def maybe_single(self):
+        if isinstance(self._data, list):
+            return Query(self._data[0] if self._data else None)
         return self
 
     def insert(self, *_a, **_k):
@@ -71,7 +76,7 @@ def base_body(**overrides) -> dict:
         "latitude": 28.48,
         "longitude": 77.29,
         "service_id": SERVICE_ID,
-        "scheduled_date": "2026-10-05",
+        "scheduled_date": FUTURE_DATE,
         "scheduled_time": "10:00 AM",
     }
     body.update(overrides)
@@ -155,8 +160,8 @@ def test_broadcast_request_is_fanned_out_to_the_field(create) -> None:
 def test_pre_picked_professional_gets_the_assignment_notification(create) -> None:
     _create, calls = create
     _create(
-        base_body(professional_id="pro-9"),
-        tables={"professionals": {"id": "pro-9", "name": "Ravi", "latitude": 28.50, "longitude": 77.29}},
+        base_body(professional_id="pro-9"), professional_services=[{"professional_id": "pro-9"}],
+        tables={"professionals": {"id": "pro-9", "name": "Ravi", "kyc_status": "approved", "accepting_jobs": True, "latitude": 28.50, "longitude": 77.29}},
     )
 
     assert calls["assigned"] == {
@@ -171,8 +176,16 @@ def test_pre_picked_professional_gets_the_assignment_notification(create) -> Non
 def test_customer_still_gets_the_confirmation_alongside(create) -> None:
     """The provider ping must not replace the customer's own confirmation."""
     _create, calls = create
-    _create(base_body(professional_id="pro-9"), tables={"professionals": {"id": "pro-9", "name": "Ravi", "latitude": 28.50, "longitude": 77.29}})
+    _create(base_body(professional_id="pro-9"), professional_services=[{"professional_id": "pro-9"}], tables={"professionals": {"id": "pro-9", "name": "Ravi", "kyc_status": "approved", "accepting_jobs": True, "latitude": 28.50, "longitude": 77.29}})
 
     phone, type_, title, _message, booking_id = calls["customer"]
     assert (phone, type_, booking_id) == ("9999999999", "booking", "booking-1")
     assert "confirmed" in title.lower()
+
+
+def test_no_local_provider_rejects_booking_without_notifying(create) -> None:
+    create_booking, calls = create
+    with pytest.raises(ApiError) as err:
+        create_booking(base_body())
+    assert err.value.code == "no_provider_available"
+    assert all(value is None for value in calls.values())

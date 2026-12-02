@@ -29,16 +29,6 @@ def _fresh_deadline(client) -> str:
     return new_accept_deadline(client)
 
 
-def _clear_tracking(client, booking_id: str) -> None:
-    """Delete the live position for a journey that is no longer underway.
-
-    Called on every status change away from `on_the_way` and on a decline, so a
-    finished / re-queued job stops feeding the customer's map immediately
-    instead of leaving a stale pin behind.
-    """
-    client.table("provider_tracking").delete().eq("booking_id", booking_id).execute()
-
-
 def _phone_visible(row: dict, claims: dict) -> bool:
     """Customer contact is released only once this professional owns the job.
 
@@ -462,7 +452,7 @@ def set_payout_account(body: dict, claims: dict = Depends(require_provider)):
 
 def _service_area(client, pid: str) -> dict:
     return one(
-        client.table("professionals").select(COORDINATE_FIELDS)
+        client.table("professionals").select(f"kyc_status, accepting_jobs, {COORDINATE_FIELDS}")
         .eq("id", pid).maybe_single().execute()
     ) or {}
 
@@ -492,6 +482,10 @@ def _booking_location(client, row: dict) -> tuple[float, float] | None:
 @router.get("/bookings")
 def feed(claims: dict = Depends(require_provider)):
     client = db()
+    pid = provider_id(claims)
+    area = _service_area(client, pid)
+    if area.get("kyc_status") != "approved" or area.get("accepting_jobs") is not True:
+        return []
     # Lapse anything that timed out before deciding what this provider can see,
     # so an expired request never shows as accept-able and then 400s on accept.
     sweep_expired_requests(client)
@@ -499,8 +493,6 @@ def feed(claims: dict = Depends(require_provider)):
     declined = client.table("booking_declines").select("booking_id").eq("professional_id", provider_id(claims)).execute()
     declined_ids = {row["booking_id"] for row in (declined.data or [])}
     in_my_field = _field_filter(client, claims)
-    area = _service_area(client, provider_id(claims))
-    pid = provider_id(claims)
     feed_rows = []
     page_size = 50
     offset = 0
@@ -557,12 +549,16 @@ def booking(booking_id: str, claims: dict = Depends(require_provider)):
         raise ApiError(404, "Booking not found")
     # 404, not 403: a provider outside this field should not learn the booking exists.
     assigned_to = row.get("professional_id")
+    if row.get("status") == "confirmed":
+        area = _service_area(client, provider_id(claims))
+        if area.get("kyc_status") != "approved":
+            raise ApiError(404, "Booking not found")
     if assigned_to != provider_id(claims):
         is_open = assigned_to is None and row.get("status") == "confirmed" and not row.get("accept_expired_at")
         if (
             not is_open
             or not _field_filter(client, claims)(row)
-            or not covers_location(_service_area(client, provider_id(claims)), _booking_location(client, row))
+            or not covers_location(area, _booking_location(client, row))
         ):
             raise ApiError(404, "Booking not found")
     return _hide_phone(_unembed(row), claims)
@@ -574,13 +570,15 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     pid = provider_id(claims)
     pro = one(
         client.table("professionals")
-        .select(f"name, accepting_jobs, {COORDINATE_FIELDS}")
+        .select(f"name, kyc_status, accepting_jobs, {COORDINATE_FIELDS}")
         .eq("id", pid)
         .maybe_single()
         .execute()
     )
     if not pro:
         raise ApiError(404, "Professional profile not found")
+    if pro.get("kyc_status") != "approved":
+        raise ApiError(403, "Complete partner verification before accepting jobs", "provider_not_verified")
     if pro.get("accepting_jobs") is not True:
         raise ApiError(400, "Turn on 'Accept new requests' to take this job", "provider_offline")
 
@@ -674,58 +672,29 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
     status = body.get("status")
     if status not in VALID:
         raise ApiError(400, f"status must be one of {', '.join(sorted(VALID))}")
-    client = db()
-    booking_row = one(
-        client.table("bookings")
-        .select("professional_id, status, customer_phone, service_name")
-        .eq("id", booking_id)
-        .maybe_single()
-        .execute()
-    )
-    if not booking_row:
+    result = db().rpc("transition_provider_booking", {
+        "p_booking_id": booking_id,
+        "p_professional_id": provider_id(claims),
+        "p_status": status,
+    }).execute().data
+    if result is None:
         raise ApiError(404, "Booking not found")
-    if booking_row.get("professional_id") != provider_id(claims):
-        raise ApiError(403, "Not your booking")
-    res = client.table("bookings").update({"status": status}).eq("id", booking_id).select("*").execute()
-    if status != "on_the_way":
-        # Started / completed / cancelled all end the journey: stop the map.
-        _clear_tracking(client, booking_id)
-    if status == "completed":
-        pro = one(
-            client.table("professionals")
-            .select("completed_jobs")
-            .eq("id", provider_id(claims))
-            .maybe_single()
-            .execute()
-        )
-        jobs = int(pro.get("completed_jobs") or 0) if pro else 0
-        client.table("professionals").update({"completed_jobs": jobs + 1}).eq(
-            "id", provider_id(claims)
-        ).execute()
-    customer_phone = booking_row.get("customer_phone")
-    if status == "on_the_way" and customer_phone:
-        client.table("notifications").insert(
-            {
-                "customer_phone": customer_phone,
-                "type": "provider",
-                "title": "Provider On The Way",
-                "message": "Your service provider is on the way to your location.",
-                "booking_id": booking_id,
-                "read": False,
-            }
-        ).execute()
-    if status == "completed" and customer_phone:
-        client.table("notifications").insert(
-            {
-                "customer_phone": customer_phone,
-                "type": "review",
-                "title": "Service Completed",
-                "message": "Your service is complete. Please leave a review.",
-                "booking_id": booking_id,
-                "read": False,
-            }
-        ).execute()
-    return res.data[0]
+    if result.get("invalid_transition"):
+        raise ApiError(409, "This booking can no longer move to that status", "invalid_booking_transition")
+    return result
+
+
+@router.post("/bookings/{booking_id}/collect-cash")
+def collect_cash(booking_id: str, claims: dict = Depends(require_provider)):
+    result = db().rpc("collect_booking_cash", {
+        "p_booking_id": booking_id,
+        "p_professional_id": provider_id(claims),
+    }).execute().data
+    if result is None:
+        raise ApiError(404, "Booking not found")
+    if result.get("cash_unavailable"):
+        raise ApiError(409, "Cash can only be recorded for completed cash bookings")
+    return result
 
 
 @router.post("/bookings/{booking_id}/location")
@@ -905,7 +874,7 @@ def cancel_payout(payout_id: str, claims: dict = Depends(require_provider)):
 @router.get("/dashboard")
 def dashboard(claims: dict = Depends(require_provider)):
     client = db()
-    mine = client.table("bookings").select("status, total_amount, created_at").eq("professional_id", provider_id(claims)).execute()
+    mine = client.table("bookings").select("status, provider_earnings, total_amount, created_at").eq("professional_id", provider_id(claims)).execute()
     rows = mine.data or []
     active = sum(1 for r in rows if r.get("status") in {"assigned", "on_the_way", "started"})
     completed = [r for r in rows if r.get("status") == "completed"]
@@ -913,10 +882,12 @@ def dashboard(claims: dict = Depends(require_provider)):
     # UTC — date.today() answered with the server's local zone and split the
     # day at the wrong midnight, putting morning-IST jobs on yesterday's card.
     today = datetime.now(timezone.utc).date().isoformat()
-    today_earnings = sum(
-        float(r.get("total_amount") or 0) for r in completed if (r.get("created_at") or "")[:10] == today
-    )
-    total_earnings = sum(float(r.get("total_amount") or 0) for r in completed)
+    def net(row: dict) -> float:
+        amount = row.get("provider_earnings")
+        return float(amount if amount is not None else row.get("total_amount") or 0)
+
+    today_earnings = round2(sum(net(r) for r in completed if (r.get("created_at") or "")[:10] == today))
+    total_earnings = round2(sum(net(r) for r in completed))
     return {
         "active": active,
         "completed_jobs": len(completed),
