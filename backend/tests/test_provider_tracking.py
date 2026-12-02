@@ -239,22 +239,17 @@ def test_another_customer_cannot_read_the_position(client):
     assert err.value.status == 404
 
 
-# --- lifecycle ------------------------------------------------------------------
+# Lifecycle writes now live in the transition RPC. Their effects on stored
+# location and repeated completion are covered by the SQL regression suite.
+def test_status_update_uses_the_booking_and_assigned_provider(monkeypatch):
+    from unittest.mock import MagicMock
 
-
-@pytest.mark.parametrize("status", ["started", "completed", "cancelled"])
-def test_moving_past_on_the_way_clears_the_position(client, status):
-    provider.publish_location(BOOKING_ID, {"latitude": 19.076, "longitude": 72.8777}, PRO_CLAIMS)
-
-    provider.update_status(BOOKING_ID, {"status": status}, PRO_CLAIMS)
-
-    assert client.tables["provider_tracking"] == []
-    assert ("provider_tracking", {"booking_id": BOOKING_ID}) in client.deleted
-
-
-def test_starting_the_journey_keeps_the_position(client):
-    provider.publish_location(BOOKING_ID, {"latitude": 19.076, "longitude": 72.8777}, PRO_CLAIMS)
-
-    provider.update_status(BOOKING_ID, {"status": "on_the_way"}, PRO_CLAIMS)
-
-    assert len(client.tables["provider_tracking"]) == 1
+    db = MagicMock()
+    db.rpc.return_value.execute.return_value.data = booking(status="started")
+    monkeypatch.setattr(provider, "db", lambda: db)
+    assert provider.update_status(BOOKING_ID, {"status": "started"}, PRO_CLAIMS)["status"] == "started"
+    db.rpc.assert_called_once_with("transition_provider_booking", {
+        "p_booking_id": BOOKING_ID,
+        "p_professional_id": PRO_CLAIMS["professional_id"],
+        "p_status": "started",
+    })

@@ -46,6 +46,10 @@ def payments_enabled() -> bool:
     return is_payments_enabled() and gateway_configured()
 
 
+def checkout_key_id() -> str:
+    return RAZORPAY_KEY_ID
+
+
 def to_paise(amount: float) -> int:
     """Razorpay takes paise, and must never be handed a float with a fraction."""
     return int(round(float(amount or 0) * 100))

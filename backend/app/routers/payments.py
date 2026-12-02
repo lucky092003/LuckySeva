@@ -8,10 +8,10 @@ settling a booking.
 """
 
 import json
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, Request
 
-from .. import ledger
 from .. import payments as gateway
 from ..db import db, one
 from ..dependencies import require_customer
@@ -70,46 +70,53 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
     if amount <= 0:
         raise ApiError(400, "Nothing to pay for this booking")
 
-    already = ledger.successful_payment(db(), booking_id)
-    if already:
-        raise ApiError(409, "This booking is already paid", "already_paid")
-
     method = gateway.normalise_method(body.get("method"))
     if not gateway.is_online(method):
         raise ApiError(400, "Choose an online payment method")
 
-    order = gateway.create_order(
-        amount_paise=gateway.to_paise(amount),
-        receipt=f"booking_{booking_id[:24]}",
-        notes={"booking_id": booking_id, "service": booking.get("service_name", "")},
-    )
-    payment = one(
-        db().table("payments")
-        .upsert(
-            {
-                "booking_id": booking_id,
-                "customer_phone": booking.get("customer_phone"),
-                "provider": gateway.RAZORPAY,
-                "method": method,
-                "amount": amount,
-                "status": "created",
-                "gateway": gateway.RAZORPAY,
-                "gateway_order_id": order["order_id"],
-            },
-            on_conflict="gateway_order_id",
-        )
-        .select("*")
-        .maybe_single()
-        .execute()
-    )
-    if not payment:
-        raise ApiError(502, "Could not start the payment", "payment_start_failed")
+    client = db()
+    args = {
+        "p_booking_id": booking_id,
+        "p_customer_phone": _customer_phone(claims),
+        "p_claim": str(uuid4()),
+        "p_method": method,
+        "p_amount": amount,
+        "p_order_id": None,
+    }
+    checkout = client.rpc("ensure_razorpay_checkout_order", args).execute().data or {}
+    if checkout.get("state") == "claimed":
+        try:
+            order = gateway.create_order(
+                amount_paise=gateway.to_paise(amount),
+                receipt=f"ls_{args['p_claim']}",
+                notes={"booking_id": booking_id, "service": booking.get("service_name", "")},
+            )
+            if not order.get("order_id"):
+                raise ApiError(502, "Could not start the payment", "payment_start_failed")
+        except ApiError:
+            # No order ID was returned to checkout. Only release our own claim.
+            client.table("bookings").update(
+                {"online_order_claim": None, "online_order_claimed_at": None}
+            ).eq("id", booking_id).eq("online_order_claim", args["p_claim"]).execute()
+            raise
+        args["p_order_id"] = order["order_id"]
+        checkout = client.rpc("ensure_razorpay_checkout_order", args).execute().data or {}
+
+    state = checkout.get("state")
+    if state == "in_progress":
+        raise ApiError(409, "Checkout is opening. Try again in a moment.", "payment_order_in_progress")
+    if state == "needs_reconciliation":
+        raise ApiError(409, "Multiple earlier payment orders need review. Please contact support.",
+                       "payment_order_reconciliation")
+    if state != "ready":
+        raise ApiError(409, "This booking is no longer available for online payment.", "payment_state_changed")
+
     return {
-        "payment_id": payment["id"],
-        "order_id": order["order_id"],
-        "amount": order["amount"],
-        "currency": order["currency"],
-        "key_id": order["key_id"],
+        "payment_id": checkout["payment_id"],
+        "order_id": checkout["order_id"],
+        "amount": amount,
+        "currency": "INR",
+        "key_id": gateway.checkout_key_id(),
     }
 
 
@@ -125,7 +132,8 @@ def _payment_matches(payment: dict, payment_ref: str) -> bool:
     return payment["status"] == "paid" and payment.get("gateway_payment_id") == payment_ref
 
 
-def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
+def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None,
+                           method: str | None = None) -> bool:
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
     if (
@@ -147,6 +155,8 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
             "captured_at": _now(),
             "failure_reason": None,
         }
+        if method in gateway.ONLINE_METHODS:
+            changes["method"] = method
         if signature is not None:
             changes["gateway_signature"] = signature
         updated = client.table("payments").update(changes).eq("id", payment["id"]).eq("status", payment_status).execute()
@@ -158,10 +168,11 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
                 raise ApiError(409, "Payment changed while settling. Please retry.", "payment_state_changed")
             # The other handler recorded this capture. Either handler can finish the booking.
 
+    settled_method = method if method in gateway.ONLINE_METHODS else payment.get("method")
     update = client.table("bookings").update(
         {
             "payment_status": "paid",
-            "payment_method": payment.get("method") or booking.get("payment_method"),
+            "payment_method": settled_method or booking.get("payment_method"),
             "settled_amount": round2(booking.get("total_amount") or 0),
         }
     ).eq("id", booking["id"]).neq("status", "cancelled")
@@ -209,7 +220,16 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     if gateway.to_paise(payment.get("amount") or 0) != gateway.to_paise(booking.get("total_amount") or 0):
         raise ApiError(400, "Payment amount does not match this booking", "amount_mismatch")
 
-    settled = _settle_online_payment(client, payment, booking, payment_ref, signature)
+    method = payment.get("method")
+    if payment.get("status") not in REFUND_STATUSES and payment.get("status") != "paid":
+        entity = gateway.fetch_payment(payment_ref)
+        if (entity.get("id") != payment_ref or entity.get("order_id") != order_id
+                or entity.get("status") != "captured" or entity.get("currency") != "INR"
+                or entity.get("amount") != gateway.to_paise(payment["amount"])
+                or entity.get("method") not in gateway.ONLINE_METHODS):
+            raise ApiError(409, "Payment confirmation is pending.", "payment_state_changed")
+        method = entity["method"]
+    settled = _settle_online_payment(client, payment, booking, payment_ref, signature, method)
     current_booking = _owned_booking(booking_id, _customer_phone(claims))
     current_payment = _payment_by_id(client, payment["id"])
     refund_status = current_booking.get("payment_status")
@@ -303,7 +323,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not (order_id and payment_ref):
         return {"status": "ignored", "reason": "no order in payload"}
 
-    if status not in {"captured", "authorized", "failed"}:
+    if status not in {"captured", "failed"}:
         return {"status": "ignored", "reason": f"unhandled status {status}"}
 
     client = db()
@@ -329,7 +349,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not booking:
         return {"status": "ignored", "reason": "booking missing"}
 
-    if not _settle_online_payment(client, payment, booking, payment_ref):
+    if not _settle_online_payment(client, payment, booking, payment_ref, method=entity.get("method")):
         return {"status": "ok", "duplicate": True}
     if booking.get("professional_id"):
         notify_provider(
