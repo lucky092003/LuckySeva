@@ -1,5 +1,9 @@
 from datetime import date, datetime, timedelta, timezone
 import secrets
+import json
+from hashlib import sha256
+from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
 
@@ -429,10 +433,64 @@ def bookings(claims: dict = Depends(require_customer)):
     return res.data or []
 
 
+BOOKING_INTENT_FIELDS = (
+    "service_id", "professional_id", "scheduled_date", "scheduled_time", "customer_address",
+    "address_id", "latitude", "longitude", "notes", "coupon_code", "payment_method", "visit_fee",
+)
+SERVICE_TIMEZONE = ZoneInfo("Asia/Kolkata")
+
+
+def _previous_booking(client, phone: str, request_id: str, intent: str) -> dict | None:
+    row = one(
+        client.table("bookings").select("*").eq("customer_phone", phone)
+        .eq("request_id", request_id).maybe_single().execute()
+    )
+    if row and row.get("request_fingerprint") != intent:
+        raise ApiError(409, "This checkout was already used for a different booking", "checkout_conflict")
+    return row
+
+
+def _future_slot(scheduled_date: date, scheduled_time: str) -> bool:
+    for time_format in ("%I:%M %p", "%H:%M"):
+        try:
+            slot = datetime.strptime(scheduled_time.upper(), time_format).time()
+            return datetime.combine(scheduled_date, slot, SERVICE_TIMEZONE) > datetime.now(SERVICE_TIMEZONE)
+        except ValueError:
+            continue
+    return False
+
+
 @router.post("/bookings", status_code=201)
 def create_booking(body: dict, claims: dict = Depends(require_customer)):
     client = db()
-    profile = one(client.table("profiles").select("*").eq("phone", customer_phone(claims)).maybe_single().execute())
+    phone = customer_phone(claims)
+    raw_request_id = body.get("request_id")
+    request_id = intent = None
+    if raw_request_id is not None:
+        try:
+            request_id = str(UUID(str(raw_request_id)))
+        except ValueError:
+            raise ApiError(400, "request_id must be a UUID") from None
+        intent = sha256(json.dumps([body.get(key) for key in BOOKING_INTENT_FIELDS]).encode()).hexdigest()
+        previous = _previous_booking(client, phone, request_id, intent)
+        if previous:
+            events.push.deliver_checkout(previous["id"])
+            return previous
+
+    raw_date = body.get("scheduled_date")
+    try:
+        scheduled_date = date.fromisoformat(raw_date) if isinstance(raw_date, str) else None
+    except ValueError:
+        scheduled_date = None
+    if scheduled_date is None:
+        raise ApiError(400, "scheduled_date must be an ISO date (YYYY-MM-DD)")
+    scheduled_time = _as_str(body.get("scheduled_time"))
+    if not scheduled_time:
+        raise ApiError(400, "scheduled_time is required")
+    if not _future_slot(scheduled_date, scheduled_time):
+        raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
+
+    profile = one(client.table("profiles").select("*").eq("phone", phone).maybe_single().execute())
     service_id = body.get("service_id") if isinstance(body.get("service_id"), str) else None
     professional_id = body.get("professional_id") if isinstance(body.get("professional_id"), str) else None
     base = 0.0
@@ -446,13 +504,18 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     location = coordinates(body)
     if location is None:
         raise ApiError(400, "Confirm the map pin for your service address before booking", "booking_location_required")
+    category_slug = category_slug_for_service(client, service_id)
+    service_candidates = providers_for_service(client, service_id, category_slug)
     if professional_id:
         pro = one(
-            client.table("professionals").select(f"name, {COORDINATE_FIELDS}")
+            client.table("professionals").select(f"name, kyc_status, accepting_jobs, {COORDINATE_FIELDS}")
             .eq("id", professional_id).maybe_single().execute()
         )
         if not pro or not covers_location(pro, location):
             raise ApiError(400, "This professional does not cover your service address", "outside_service_area")
+        if (pro.get("kyc_status") != "approved" or pro.get("accepting_jobs") is not True
+                or professional_id not in service_candidates):
+            raise ApiError(409, "This professional is unavailable for this service", "provider_unavailable")
         professional_name = pro.get("name") or professional_name
 
     # Fees and total are computed here, never read from the body. Taking them
@@ -494,24 +557,8 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
 
     # The platform's take and the professional's share, frozen at booking time
     # so a later commission change never rewrites history.
-    commission_pct = commission_pct_for(client, category_slug_for_service(client, service_id))
+    commission_pct = commission_pct_for(client, category_slug)
     platform_fee, provider_earnings = compute_split(total, commission_pct)
-
-    # `scheduled_date` is a real Postgres `date`, so a missing or malformed value
-    # used to reach the driver as a 22P02 and surface as an unhandled 500. Check
-    # it here instead and answer with the message the client can actually show.
-    raw_date = body.get("scheduled_date")
-    try:
-        scheduled_date = date.fromisoformat(raw_date) if isinstance(raw_date, str) else None
-    except ValueError:
-        scheduled_date = None
-    if scheduled_date is None:
-        raise ApiError(400, "scheduled_date must be an ISO date (YYYY-MM-DD)")
-
-    scheduled_time = body.get("scheduled_time")
-    if not isinstance(scheduled_time, str) or not scheduled_time.strip():
-        raise ApiError(400, "scheduled_time is required")
-    scheduled_time = scheduled_time.strip()
 
     # Only accept an address the customer actually owns, so a booking can never
     # be linked to somebody else's saved address.
@@ -530,56 +577,64 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
 
     candidates = []
     if not professional_id:
-        candidates = providers_for_service(
-            client, service_id, category_slug_for_service(client, service_id)
-        )
-        if candidates:
+        if service_candidates:
             profiles = (
                 client.table("professionals").select(f"id, {COORDINATE_FIELDS}")
-                .in_("id", candidates).execute()
+                .in_("id", service_candidates)
+                .eq("kyc_status", "approved").eq("accepting_jobs", True)
+                .execute()
             ).data or []
             candidates = [pro["id"] for pro in profiles if covers_location(pro, location)]
+        if not candidates:
+            raise ApiError(409, "No verified professional is available for this service address", "no_provider_available")
 
     method = gateway.normalise_method(body.get("payment_method"))
     # Cash collects offline later; anything else must be authorised online, so it
     # starts as `pending` and only the verified callback flips it to `paid`.
-    res = (
-        client.table("bookings")
-        .insert(
-            {
-                "customer_name": name,
-                "customer_phone": customer_phone(claims),
-                "customer_address": _as_str(body.get("customer_address")),
-                "address_id": address_id,
-                "service_id": service_id,
-                "service_name": service_name,
-                "professional_id": professional_id,
-                "professional_name": professional_name if isinstance(professional_name, str) else "Auto-assign",
-                "scheduled_date": scheduled_date.isoformat(),
-                "scheduled_time": scheduled_time,
-                "notes": _as_str(body.get("notes")),
-                "base_price": base,
-                "visit_fee": visit_fee,
-                "priority_fee": priority_fee,
-                "discount_amount": discount,
-                "coupon_code": coupon["code"] if coupon else None,
-                "commission_pct": commission_pct,
-                "platform_fee": platform_fee,
-                "provider_earnings": provider_earnings,
-                "total_amount": total,
-                "payment_method": method,
-                "payment_status": "cash" if method == gateway.CASH else "pending",
-                "status": "confirmed",
-                # The window a provider has to take this job. Always set, even for
-                # a pre-picked professional, so nobody waits forever.
-                "accept_deadline": new_accept_deadline(client),
-                "latitude": body.get("latitude") if isinstance(body.get("latitude"), (int, float)) else None,
-                "longitude": body.get("longitude") if isinstance(body.get("longitude"), (int, float)) else None,
-            }
-        )
-        .select("*")
-        .execute()
-    )
+    values = {
+        "customer_name": name,
+        "customer_phone": customer_phone(claims),
+        "customer_address": _as_str(body.get("customer_address")),
+        "address_id": address_id,
+        "service_id": service_id,
+        "service_name": service_name,
+        "professional_id": professional_id,
+        "professional_name": professional_name if isinstance(professional_name, str) else "Auto-assign",
+        "scheduled_date": scheduled_date.isoformat(),
+        "scheduled_time": scheduled_time,
+        "notes": _as_str(body.get("notes")),
+        "base_price": base,
+        "visit_fee": visit_fee,
+        "priority_fee": priority_fee,
+        "discount_amount": discount,
+        "coupon_code": coupon["code"] if coupon else None,
+        "commission_pct": commission_pct,
+        "platform_fee": platform_fee,
+        "provider_earnings": provider_earnings,
+        "total_amount": total,
+        "payment_method": method,
+        "payment_status": "cash" if method == gateway.CASH else "pending",
+        "status": "confirmed",
+        # The window a provider has to take this job. Always set, even for
+        # a pre-picked professional, so nobody waits forever.
+        "accept_deadline": new_accept_deadline(client),
+        "latitude": body.get("latitude") if isinstance(body.get("latitude"), (int, float)) else None,
+        "longitude": body.get("longitude") if isinstance(body.get("longitude"), (int, float)) else None,
+    }
+    if request_id:
+        values.update(request_id=request_id, request_fingerprint=intent)
+        targets = [professional_id] if professional_id else candidates
+        booking_row = client.rpc("commit_customer_checkout", {
+            "p_values": values, "p_targets": targets,
+        }).execute().data
+        if not booking_row:
+            previous = _previous_booking(client, phone, request_id, intent)
+            if previous:
+                return previous
+            raise ApiError(409, "Checkout could not be completed")
+        events.push.deliver_checkout(booking_row["id"])
+        return booking_row
+    res = client.table("bookings").insert(values).select("*").execute()
     if not res.data:
         raise ApiError(400, "Could not create booking")
     booking_row = res.data[0]
@@ -991,6 +1046,9 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
     if not isinstance(raw_time, str) or not raw_time.strip():
         raise ApiError(400, "scheduled_time is required")
     new_time = raw_time.strip()
+
+    if not _future_slot(new_date, new_time):
+        raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
 
     if new_date == current_date and new_time == existing.get("scheduled_time"):
         raise ApiError(400, "The booking is already scheduled for this date and time")

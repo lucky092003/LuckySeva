@@ -492,6 +492,10 @@ def _booking_location(client, row: dict) -> tuple[float, float] | None:
 @router.get("/bookings")
 def feed(claims: dict = Depends(require_provider)):
     client = db()
+    pid = provider_id(claims)
+    area = _service_area(client, pid)
+    if area.get("kyc_status") != "approved" or area.get("accepting_jobs") is not True:
+        return []
     # Lapse anything that timed out before deciding what this provider can see,
     # so an expired request never shows as accept-able and then 400s on accept.
     sweep_expired_requests(client)
@@ -499,8 +503,6 @@ def feed(claims: dict = Depends(require_provider)):
     declined = client.table("booking_declines").select("booking_id").eq("professional_id", provider_id(claims)).execute()
     declined_ids = {row["booking_id"] for row in (declined.data or [])}
     in_my_field = _field_filter(client, claims)
-    area = _service_area(client, provider_id(claims))
-    pid = provider_id(claims)
     feed_rows = []
     page_size = 50
     offset = 0
@@ -557,12 +559,16 @@ def booking(booking_id: str, claims: dict = Depends(require_provider)):
         raise ApiError(404, "Booking not found")
     # 404, not 403: a provider outside this field should not learn the booking exists.
     assigned_to = row.get("professional_id")
+    if row.get("status") == "confirmed":
+        area = _service_area(client, provider_id(claims))
+        if area.get("kyc_status") != "approved":
+            raise ApiError(404, "Booking not found")
     if assigned_to != provider_id(claims):
         is_open = assigned_to is None and row.get("status") == "confirmed" and not row.get("accept_expired_at")
         if (
             not is_open
             or not _field_filter(client, claims)(row)
-            or not covers_location(_service_area(client, provider_id(claims)), _booking_location(client, row))
+            or not covers_location(area, _booking_location(client, row))
         ):
             raise ApiError(404, "Booking not found")
     return _hide_phone(_unembed(row), claims)
@@ -574,13 +580,15 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     pid = provider_id(claims)
     pro = one(
         client.table("professionals")
-        .select(f"name, accepting_jobs, {COORDINATE_FIELDS}")
+        .select(f"name, kyc_status, accepting_jobs, {COORDINATE_FIELDS}")
         .eq("id", pid)
         .maybe_single()
         .execute()
     )
     if not pro:
         raise ApiError(404, "Professional profile not found")
+    if pro.get("kyc_status") != "approved":
+        raise ApiError(403, "Complete partner verification before accepting jobs", "provider_not_verified")
     if pro.get("accepting_jobs") is not True:
         raise ApiError(400, "Turn on 'Accept new requests' to take this job", "provider_offline")
 
