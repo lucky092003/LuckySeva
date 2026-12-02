@@ -961,24 +961,28 @@ def cancel_booking(booking_id: str, body: dict | None = None, claims: dict = Dep
     reason = payload.get("reason") if isinstance(payload.get("reason"), str) and payload.get("reason").strip() else "Cancelled by customer"
     refund_note = ""
     payment = ledger.successful_payment(client, booking_id)
-    if payment:
-        try:
-            ledger.request_refund(existing, reason, source="auto")
-            refund_note = "Refund initiated."
-        except ApiError as exc:
-            # The cancellation still stands; the admin console picks the refund up.
-            refund_note = f"Refund pending review: {exc.message}"
-
     payment_status = "refund_pending" if payment else "cancelled"
     res = (
         client.table("bookings")
         .update({"status": "cancelled", "payment_status": payment_status})
-        .eq("id", booking_id)
+        .eq("id", booking_id).eq("status", existing["status"])
         .select("*")
         .execute()
     )
     if not res.data:
         raise ApiError(400, "Could not cancel booking")
+    if payment:
+        try:
+            refund = ledger.request_refund(existing, reason, source="auto")
+            refund_note = "Refund initiated."
+            if refund.get("status") == "completed":
+                refreshed = one(client.table("bookings").select("*").eq("id", booking_id).maybe_single().execute())
+                if refreshed:
+                    res.data[0] = refreshed
+        except ApiError as exc:
+            # The cancellation still stands; the admin console picks the refund up.
+            refund_note = f"Refund pending review: {exc.message}"
+
     # Defensive: a cancel is normally blocked once the journey is underway, but
     # if one ever lands, the customer's map must stop immediately.
     client.table("provider_tracking").delete().eq("booking_id", booking_id).execute()

@@ -15,7 +15,11 @@ def test_missing_schema_blocks_startup():
 
 def test_probe_does_not_target_a_booking():
     def rpc(name, args):
-        if name in {"commit_customer_checkout", "ensure_razorpay_checkout_order"}:
+        if name in {
+            "commit_customer_checkout",
+            "complete_booking_refund",
+            "ensure_razorpay_checkout_order",
+        }:
             assert all(value is None for value in args.values())
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
         if name in {"decline_provider_booking", "transition_provider_booking"}:

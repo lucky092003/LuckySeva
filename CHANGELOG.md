@@ -19,6 +19,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Checkout retries reuse the same booking request after a tab refresh.
 - Delayed GPS updates are discarded after the partner arrives.
 - Only completed, paid online bookings contribute to the partner’s withdrawable balance.
+- Process auto-refunds before marking them complete.
 
 ## 2026-11-25
 
