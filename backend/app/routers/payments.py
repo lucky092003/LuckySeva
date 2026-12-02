@@ -85,7 +85,7 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
     )
     payment = one(
         db().table("payments")
-        .upsert(
+        .insert(
             {
                 "booking_id": booking_id,
                 "customer_phone": booking.get("customer_phone"),
@@ -96,7 +96,6 @@ def create_order(booking_id: str, body: dict, claims: dict = Depends(require_cus
                 "gateway": gateway.RAZORPAY,
                 "gateway_order_id": order["order_id"],
             },
-            on_conflict="gateway_order_id",
         )
         .select("*")
         .maybe_single()
