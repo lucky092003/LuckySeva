@@ -1,0 +1,8 @@
+{
+  "rpc": "commit_customer_checkout",
+  "args": {
+    "p_values": null,
+    "p_targets": null
+  },
+  "expected": null
+}
