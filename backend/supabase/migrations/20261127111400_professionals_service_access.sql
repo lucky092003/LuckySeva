@@ -13,7 +13,12 @@ RETURNS boolean LANGUAGE sql STABLE SET search_path = '' AS $check$
   SELECT NOT EXISTS (
     SELECT 1 FROM unnest(ARRAY['anon','authenticated']) AS roles(role_name)
     WHERE has_any_column_privilege(role_name, 'public.professionals', 'SELECT,INSERT,UPDATE,REFERENCES')
-       OR has_table_privilege(role_name, 'public.professionals', 'DELETE,TRUNCATE,TRIGGER')
+       OR EXISTS (
+         SELECT 1 FROM pg_catalog.pg_class AS relation
+         CROSS JOIN LATERAL pg_catalog.aclexplode(pg_catalog.acldefault('r', relation.relowner)) AS privilege
+         WHERE relation.oid = 'public.professionals'::regclass
+           AND has_table_privilege(role_name, relation.oid, privilege.privilege_type)
+       )
   );
 $check$;
 REVOKE ALL ON FUNCTION public.professionals_access_is_restricted() FROM PUBLIC, anon, authenticated;
