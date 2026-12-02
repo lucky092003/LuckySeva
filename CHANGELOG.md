@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Public provider profiles and favourites only show approved professionals and omit private contact and location fields.
 - Checkout retries reuse the same booking request after a tab refresh.
 - Delayed GPS updates are discarded after the partner arrives.
+- Only completed, paid online bookings contribute to the partner’s withdrawable balance.
 
 ## 2026-11-27
 
@@ -24,6 +25,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Remove private contact, location, verification and payout fields from customer-facing provider responses.
 - Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
 - Require completed bookings for reviews and commit provider status transitions with their side effects.
+- Record cash payments after the assigned partner collects them and display the settled amount on invoices.
 
 ## 2026-11-25
 
