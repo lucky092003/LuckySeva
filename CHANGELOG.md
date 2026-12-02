@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Checkout retries reuse the same booking request after a tab refresh.
 - Delayed GPS updates are discarded after the partner arrives.
 - Only completed, paid online bookings contribute to the partner’s withdrawable balance.
+- Customers can switch to cash after an abandoned online checkout claim expires.
 
 ## 2026-11-27
 
@@ -26,6 +27,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
 - Require completed bookings for reviews and commit provider status transitions with their side effects.
 - Record cash payments after the assigned partner collects them and display the settled amount on invoices.
+- Reuse the same Razorpay order across online checkout retries for a booking.
 
 ## 2026-11-25
 
