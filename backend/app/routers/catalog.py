@@ -1,3 +1,4 @@
+import math
 import time
 
 from fastapi import APIRouter, Query
@@ -11,6 +12,11 @@ router = APIRouter()
 DEFAULT_NEARBY_RADIUS_KM = 30.0
 DEFAULT_NEARBY_LIMIT = 5
 NEARBY_SCAN_LIMIT = 200
+CATALOG_FIELDS = (
+    "id,name,category_slug,skills,experience_years,rating,reviews_count,completed_jobs,"
+    "starting_price,avatar_url,distance_km,status,bio,service_area,kyc_status,accepting_jobs"
+)
+LOCATION_FIELDS = CATALOG_FIELDS + ",latitude,longitude,service_radius_km"
 
 
 def _as_float(value) -> float | None:
@@ -39,11 +45,20 @@ def _with_distance(pros: list[dict], latitude: float, longitude: float) -> list[
     return out
 
 
-def _professional_pages(make_query):
-    """Scan candidates in a stable order before applying the distance limit."""
+def _professional_pages(make_query, latitude, longitude, radius_km):
+    angle = radius_km / 6371.0
+    lat_span = math.degrees(angle) + 1e-8
+    south, north = max(-90, latitude - lat_span), min(90, latitude + lat_span)
+    lon_span = 180.0
+    if south > -90 and north < 90:
+        lon_span = math.degrees(math.asin(min(1.0, math.sin(angle) / math.cos(math.radians(latitude))))) + 1e-8
     offset = 0
     while True:
-        page = make_query().order("id").range(offset, offset + NEARBY_SCAN_LIMIT - 1).execute().data or []
+        query = make_query().gte("latitude", south).lte("latitude", north)
+        # Crossing the date line needs both longitude ranges. Latitude alone is a safe prefilter there.
+        if longitude - lon_span >= -180 and longitude + lon_span <= 180:
+            query = query.gte("longitude", longitude - lon_span).lte("longitude", longitude + lon_span)
+        page = query.order("id").range(offset, offset + NEARBY_SCAN_LIMIT - 1).execute().data or []
         yield from page
         if len(page) < NEARBY_SCAN_LIMIT:
             return
@@ -62,12 +77,12 @@ def _nearby_professionals(
         return []
     client = db()
     def make_query():
-        return client.table("professionals").select("*").eq("category_slug", category_slug)
+        return client.table("professionals").select(LOCATION_FIELDS).eq("category_slug", category_slug)
 
     if latitude is None or longitude is None:
         rows = make_query().order("rating", desc=True).limit(limit).execute().data or []
         return [{**r, "distance_km": _as_float(r.get("distance_km")) or 0.0} for r in rows[:limit]]
-    rows = _professional_pages(make_query)
+    rows = _professional_pages(make_query, latitude, longitude, radius_km)
 
     nearby: list[dict] = []
     for row in rows:
@@ -336,7 +351,7 @@ def professionals(
     client = db()
 
     def make_query():
-        q = client.table("professionals").select("*")
+        q = client.table("professionals").select(LOCATION_FIELDS)
         if category_slug and category_slug != "all":
             q = q.eq("category_slug", category_slug)
         if query:
@@ -345,7 +360,7 @@ def professionals(
 
     if latitude is None or longitude is None:
         return []
-    rows = _professional_pages(make_query)
+    rows = _professional_pages(make_query, latitude, longitude, radius_km)
 
     nearby: list[dict] = []
     for row in rows:
