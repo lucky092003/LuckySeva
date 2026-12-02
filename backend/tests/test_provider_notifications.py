@@ -182,7 +182,7 @@ def test_notify_provider_without_a_professional_does_nothing(client: Client, mon
 
 def test_new_request_pings_only_accepting_professionals(client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     client.tables["professionals"] = [
-        {"id": PRO_ID, "accepting_jobs": True},
+        {"id": PRO_ID, "accepting_jobs": True, "kyc_status": "approved"},
         {"id": OTHER_ID, "accepting_jobs": False},
     ]
     pushes = []

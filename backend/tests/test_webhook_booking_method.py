@@ -25,7 +25,7 @@ def capture(monkeypatch):
     monkeypatch.setattr(payments, "db", lambda: client)
     monkeypatch.setattr(payments.gateway, "payments_enabled", lambda: True)
     monkeypatch.setattr(payments.gateway, "verify_webhook_signature", lambda *_: True)
-    entity = {"id": "payment", "order_id": "order", "status": "captured"}
+    entity = {"id": "payment", "order_id": "order", "status": "captured", "method": "card"}
     request = SimpleNamespace(body=AsyncMock(return_value=json.dumps({"payload": {"payment": {"entity": entity}}}).encode()))
 
     def deliver():
@@ -38,7 +38,7 @@ def capture(monkeypatch):
 def test_webhook_first_sets_booking_method_from_the_settled_order(capture):
     assert capture.deliver() == {"status": "ok"}
     capture.booking_query.update.assert_called_once_with(
-        {"payment_method": "upi", "payment_status": "paid", "settled_amount": 500}
+        {"payment_method": "card", "payment_status": "paid", "settled_amount": 500}
     )
 
 
@@ -82,6 +82,10 @@ def checkout(capture, monkeypatch):
     monkeypatch.setattr(payments.gateway, "verify_payment_signature", lambda *_: True)
     monkeypatch.setattr(payments.gateway, "to_paise", lambda value: round(value * 100))
     monkeypatch.setattr(payments, "_owned_booking", lambda *_: capture.booking.copy())
+    monkeypatch.setattr(payments.gateway, "fetch_payment", lambda _: {
+        "id": "payment", "order_id": "order", "status": "captured",
+        "currency": "INR", "amount": 50000, "method": "card",
+    })
     capture.payment["amount"] = 500
     capture.payment_query.select.return_value.eq.return_value.eq.return_value.maybe_single.return_value.execute.side_effect = (
         lambda: SimpleNamespace(data=capture.payment.copy())
