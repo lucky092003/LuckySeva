@@ -244,12 +244,12 @@ export const api = {
     bookings: () => request<Booking[]>('customer', '/bookings'),
     booking: (id: string) => request<Booking>('customer', `/bookings/${id}`),
     bookingTracking: (id: string) => request<ProviderTracking>('customer', `/bookings/${id}/tracking`),
-    createBooking: (b: Partial<Booking>) => request<Booking>('customer', '/bookings', 'POST', b),
+    createBooking: (b: Partial<Booking> & { request_id: string }) => request<Booking>('customer', '/bookings', 'POST', b),
     cancelBooking: (id: string) => request<Booking>('customer', `/bookings/${id}/cancel`, 'PUT', {}),
     rescheduleBooking: (id: string, payload: { scheduled_date: string; scheduled_time: string }) =>
       request<Booking>('customer', `/bookings/${id}/reschedule`, 'PUT', payload),
     payBooking: (id: string, patch: { payment_method: string; payment_status: 'cash' | 'paid' | 'pending' }) =>
-      request<{ booking: Booking; payment: { id: string; status: string; amount: number; method: string } }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
+      request<{ booking: Booking; payment: null }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
     tickets: () => request<SupportTicket[]>('customer', '/tickets'),
     addTicket: (message: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message }),
     favourites: () => request<Professional[]>('customer', '/favourites'),
@@ -345,6 +345,7 @@ export const api = {
       request<{ service_ids: string[]; starting_price: number; linked: number }>('provider', '/services', 'PUT', { service_ids }),
     myBookings: () => request<Booking[]>('provider', '/bookings/mine'),
     booking: (id: string) => request<Booking>('provider', `/bookings/${id}`),
+    collectCash: (id: string) => request<Booking>('provider', `/bookings/${id}/collect-cash`, 'POST'),
     accept: (id: string) => request<Booking>('provider', `/bookings/${id}/accept`, 'POST'),
     decline: (id: string) => request<{ ok: boolean }>('provider', `/bookings/${id}/decline`, 'POST'),
     updateStatus: (id: string, status: string) =>
@@ -353,7 +354,7 @@ export const api = {
     // this provider owns the booking and its status is `on_the_way`.
     updateLocation: (id: string, coords: { latitude: number; longitude: number; accuracy?: number }) =>
       request<{ ok: boolean; updated_at: string }>('provider', `/bookings/${id}/location`, 'POST', coords),
-    earnings: () => request<{ total_earnings: number; by_date: Record<string, number>; payouts: Payout[]; available: number }>('provider', '/earnings'),
+    earnings: () => request<{ total_earnings: number; by_date: Record<string, number>; payouts: Payout[]; available: number; on_hold: number; settled: number }>('provider', '/earnings'),
     // Where settlements go: stored on `professionals` bank_account / bank_upi_id /
     // bank_ifsc and read back so the edit sheet shows what is already on file.
     payoutAccount: () =>

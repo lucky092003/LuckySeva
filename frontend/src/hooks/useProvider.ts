@@ -20,17 +20,22 @@ export const useProfessionalWithFallback = (_providerId: string | null) => {
 export const usePayouts = (_professionalId: string | null, status?: string) => {
   const [data, setData] = useState<Payout[]>([]);
   const [loading, setLoading] = useState(true);
+  const [balance, setBalance] = useState<{ available: number; onHold: number; settled: number } | null>(null);
   const load = useCallback(() => {
     setLoading(true);
     api.provider
       .earnings()
       .then((res) => {
         const list = status ? (res.payouts || []).filter((p) => p.status === status) : res.payouts || [];
-        setData(list as Payout[]);
+        setData(list);
+        setBalance({ available: res.available, onHold: res.on_hold, settled: res.settled });
       })
-      .catch(() => setData([]))
+      .catch(() => {
+        setData([]);
+        setBalance(null);
+      })
       .finally(() => setLoading(false));
   }, [status]);
   useEffect(load, [load]);
-  return { payouts: data, loading, reload: load };
+  return { payouts: data, balance, loading, reload: load };
 };

@@ -9,6 +9,7 @@ must not fail because a partner's phone was off.
 
 import json
 import logging
+from datetime import datetime, timedelta, timezone
 
 from .config import FCM_CREDENTIALS_JSON, FCM_PROJECT_ID, push_configured
 from .db import db
@@ -76,6 +77,33 @@ def enqueue(role: str, owner_id: str, title: str, body: str, data: dict | None =
         return "failed"
 
     outbox_id = (res.data or [{}])[0].get("id")
+    return _deliver(client, outbox_id, role, owner_id, title, body, payload)
+
+
+def deliver_checkout(booking_id: str) -> None:
+    """Deliver committed checkout events. A repeated checkout can reclaim an interrupted send."""
+    try:
+        if not _get_sender():
+            return
+        client = db()
+        now = datetime.now(timezone.utc)
+        cutoff = (now - timedelta(minutes=10)).isoformat()
+        rows = client.table("push_outbox").select("*").eq("checkout_booking_id", booking_id).in_(
+            "status", ["queued", "failed", "sending"]
+        ).execute().data or []
+        for row in rows:
+            claim = client.table("push_outbox").update({
+                "status": "sending", "delivery_claimed_at": now.isoformat(),
+            }).eq("id", row["id"]).eq("status", row["status"])
+            if row["status"] == "sending":
+                claim = claim.lt("delivery_claimed_at", cutoff)
+            if claim.execute().data:
+                _deliver(client, row["id"], row["role"], row["owner_id"], row["title"], row["body"], row["data"])
+    except Exception as exc:
+        logger.warning("Checkout push delivery deferred for %s: %s", booking_id, exc)
+
+
+def _deliver(client, outbox_id, role, owner_id, title, body, payload) -> str:
     sender = _get_sender()
     if not sender:
         return "queued"

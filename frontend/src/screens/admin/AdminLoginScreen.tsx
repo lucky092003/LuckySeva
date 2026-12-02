@@ -126,7 +126,7 @@ const AdminLoginForm = () => {
               onChange={(v) => setPassword(v)}
               onEnter={canSubmit ? handleLogin : undefined}
               right={
-                <button onClick={() => setShowPw(!showPw)} className="text-gray-400 hover:text-gray-600">
+                <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(!showPw)} className="text-gray-400 hover:text-gray-600">
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               }
