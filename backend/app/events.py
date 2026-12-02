@@ -163,11 +163,7 @@ def sweep_expired_requests(client) -> int:
 
 
 def providers_for_service(client, service_id: str | None, category_slug: str | None) -> list[str]:
-    """Professionals who could take this service, restricted to those accepting.
-
-    `professional_services` is the authoritative link table (see links.py); the
-    category is only a fallback for rows predating it.
-    """
+    """Use explicit service links, with a trade fallback for legacy providers."""
     if service_id:
         rows = (
             client.table("professional_services")
@@ -182,12 +178,13 @@ def providers_for_service(client, service_id: str | None, category_slug: str | N
         return []
     rows = (
         client.table("professionals")
-        .select("id")
+        .select("id, professional_services(service_id)")
         .eq("category_slug", category_slug)
         .eq("accepting_jobs", True)
+        .eq("kyc_status", "approved")
         .execute()
     ).data or []
-    return [r["id"] for r in rows]
+    return [r["id"] for r in rows if not r.get("professional_services")]
 
 
 def accepting_professionals(client, professional_ids: list[str]) -> list[str]:
@@ -199,6 +196,7 @@ def accepting_professionals(client, professional_ids: list[str]) -> list[str]:
         .select("id")
         .in_("id", professional_ids)
         .eq("accepting_jobs", True)
+        .eq("kyc_status", "approved")
         .execute()
     ).data or []
     return [r["id"] for r in rows if r.get("id")]

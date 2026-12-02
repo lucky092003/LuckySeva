@@ -18,7 +18,7 @@ export const ProviderEarningsScreen = () => {
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
   const { bookings, loading } = useProviderBookings(professional?.id || null, 'completed');
-  const { payouts, reload: reloadPayouts } = usePayouts(professional?.id || null);
+  const { payouts, balance, reload: reloadPayouts } = usePayouts(professional?.id || null);
   const [showStatement, setShowStatement] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('week');
@@ -34,10 +34,11 @@ export const ProviderEarningsScreen = () => {
   const sending = phase === 'sending';
 
   const completed = bookings.filter((b) => b.status === 'completed');
-  const totalEarnings = completed.reduce((s, b) => s + Number(b.total_amount), 0);
-  const withdrawn = payouts.filter((p) => p.status !== 'failed').reduce((s, p) => s + Number(p.amount), 0);
-  const available = Math.max(totalEarnings - withdrawn, 0);
-  const hasPendingWithdraw = payouts.some((p) => p.status === 'requested');
+  const totalEarnings = completed.reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
+  const withdrawn = balance?.settled ?? 0;
+  const available = balance?.available ?? 0;
+  const onHold = balance?.onHold ?? 0;
+  const hasPendingWithdraw = payouts.some((p) => p.status === 'requested' || p.status === 'approved');
 
   const startOfWeek = (d: Date) => {
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -53,7 +54,7 @@ export const ProviderEarningsScreen = () => {
       const d = new Date(b.scheduled_date + 'T00:00:00');
       return d >= weekStart && d < weekEnd;
     })
-    .reduce((s, b) => s + Number(b.total_amount), 0);
+    .reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
 
   const avgRating = professional?.rating || 0;
 
@@ -63,14 +64,14 @@ export const ProviderEarningsScreen = () => {
       const d = new Date(b.scheduled_date + 'T00:00:00');
       return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     })
-    .reduce((s, b) => s + Number(b.total_amount), 0);
+    .reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
 
   const thisYear = completed
     .filter((b) => {
       const d = new Date(b.scheduled_date + 'T00:00:00');
       return d.getFullYear() === now.getFullYear();
     })
-    .reduce((s, b) => s + Number(b.total_amount), 0);
+    .reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
 
   const weekMap = new Map<string, number>();
   DAY_KEYS.forEach((d) => weekMap.set(d, 0));
@@ -80,7 +81,7 @@ export const ProviderEarningsScreen = () => {
     if (isThisWeek) {
       const day = d.getDay();
       const key = DAY_KEYS[(day + 6) % 7];
-      weekMap.set(key, (weekMap.get(key) || 0) + Number(b.total_amount));
+      weekMap.set(key, (weekMap.get(key) || 0) + Number(b.provider_earnings ?? b.total_amount));
     }
   });
   const chartData = DAY_KEYS.map((d) => ({ label: d, amount: weekMap.get(d) || 0 }));
@@ -91,7 +92,7 @@ export const ProviderEarningsScreen = () => {
   completed.forEach((b) => {
     const d = new Date(b.scheduled_date + 'T00:00:00');
     if (d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()) {
-      dayMap.set(d.getDate(), (dayMap.get(d.getDate()) || 0) + Number(b.total_amount));
+      dayMap.set(d.getDate(), (dayMap.get(d.getDate()) || 0) + Number(b.provider_earnings ?? b.total_amount));
     }
   });
   const monthData = Array.from({ length: daysInMonth }, (_, i) => i + 1).map((d) => ({
@@ -105,7 +106,7 @@ export const ProviderEarningsScreen = () => {
     const d = new Date(b.scheduled_date + 'T00:00:00');
     if (d.getFullYear() === now.getFullYear()) {
       const key = MONTH_KEYS[d.getMonth()];
-      yearMap.set(key, (yearMap.get(key) || 0) + Number(b.total_amount));
+      yearMap.set(key, (yearMap.get(key) || 0) + Number(b.provider_earnings ?? b.total_amount));
     }
   });
   const yearData = MONTH_KEYS.map((m) => ({ label: m, amount: yearMap.get(m) || 0 }));
@@ -122,7 +123,7 @@ export const ProviderEarningsScreen = () => {
     return d >= from && d < to;
   };
   const sumRange = (from: Date, to: Date) =>
-    completed.filter((b) => inRange(b, from, to)).reduce((s, b) => s + Number(b.total_amount), 0);
+    completed.filter((b) => inRange(b, from, to)).reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
 
   const periodTotal = period === 'week' ? thisWeek : period === 'month' ? thisMonth : thisYear;
   const prevPeriodTotal =
@@ -237,7 +238,7 @@ export const ProviderEarningsScreen = () => {
             <div className="relative">
               <p className="text-sm text-white/80">Available Balance</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight">{inr(available)}</p>
-              {hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(withdrawn)} requested — processing</p>}
+              {hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" onClick={openWithdraw} disabled={sending || available <= 0 || hasPendingWithdraw} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
                   {sending ? 'Requesting...' : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? 'Withdrawal Pending' : 'Withdraw'}</>}
@@ -455,7 +456,7 @@ export const ProviderEarningsScreen = () => {
                         <td className="px-5 py-4 text-gray-500 dark:text-gray-400">{b.customer_name}</td>
                         <td className="px-5 py-4 text-gray-400 dark:text-gray-500 hidden md:table-cell">{formatDate(b.scheduled_date)}</td>
                         <td className="whitespace-nowrap px-5 py-4">
-                          <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-sm font-bold text-emerald-600">+{inr(b.total_amount)}</span>
+                          <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-sm font-bold text-emerald-600">+{inr(b.provider_earnings ?? b.total_amount)}</span>
                         </td>
                       </tr>
                     ))}
@@ -714,7 +715,7 @@ export const ProviderEarningsScreen = () => {
                     <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{b.service_name}</p>
                     <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(b.scheduled_date)} · {b.customer_name}</p>
                   </div>
-                  <span className="text-sm font-bold text-emerald-600">+{inr(b.total_amount)}</span>
+                  <span className="text-sm font-bold text-emerald-600">+{inr(b.provider_earnings ?? b.total_amount)}</span>
                 </Card>
               ))
             )}

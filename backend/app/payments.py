@@ -46,6 +46,10 @@ def payments_enabled() -> bool:
     return is_payments_enabled() and gateway_configured()
 
 
+def checkout_key_id() -> str:
+    return RAZORPAY_KEY_ID
+
+
 def to_paise(amount: float) -> int:
     """Razorpay takes paise, and must never be handed a float with a fraction."""
     return int(round(float(amount or 0) * 100))
@@ -72,12 +76,12 @@ def _auth_header() -> dict:
     return {"Authorization": f"Basic {base64.b64encode(raw).decode()}"}
 
 
-def _post(path: str, body: dict) -> dict:
+def _post(path: str, body: dict, extra_headers: dict | None = None) -> dict:
     import httpx
 
     url = f"{API_BASE}{path}"
     try:
-        res = httpx.post(url, json=body, headers={**_auth_header(), "Content-Type": "application/json"},
+        res = httpx.post(url, json=body, headers={**_auth_header(), "Content-Type": "application/json", **(extra_headers or {})},
                          timeout=REQUEST_TIMEOUT_SECONDS)
     except httpx.HTTPError as exc:
         # A gateway timeout must not read as "payment failed" to the customer:
@@ -140,27 +144,36 @@ def verify_webhook_signature(raw_body: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, signature.strip())
 
 
-def refund_payment(gateway_payment_id: str, amount: float) -> dict:
+def refund_payment(gateway_payment_id: str, amount: float, *, request_id: str | None = None) -> dict:
     """Refund all or part of a captured payment."""
     if not gateway_payment_id:
         raise ApiError(400, "This payment has no gateway reference to refund")
     paise = to_paise(amount)
     if paise <= 0:
         raise ApiError(400, "Refund amount must be greater than zero")
-    return _post(f"/payments/{gateway_payment_id}/refund", {"amount": paise})
+    headers = {"X-Refund-Idempotency": request_id} if request_id else {}
+    return _post(f"/payments/{gateway_payment_id}/refund", {"amount": paise}, headers)
 
 
 def fetch_payment(gateway_payment_id: str) -> dict:
+    return _fetch(f"/payments/{gateway_payment_id}")
+
+
+def fetch_refund(refund_id: str) -> dict:
+    return _fetch(f"/refunds/{refund_id}")
+
+
+def _fetch(path: str) -> dict:
     import httpx
 
     try:
         res = httpx.get(
-            f"{API_BASE}/payments/{gateway_payment_id}",
+            f"{API_BASE}{path}",
             headers=_auth_header(),
             timeout=REQUEST_TIMEOUT_SECONDS,
         )
     except httpx.HTTPError as exc:
-        logger.warning("Razorpay fetch_payment %s failed: %s", gateway_payment_id, exc)
+        logger.warning("Razorpay lookup %s failed: %s", path, exc)
         return {}
     if res.status_code >= 400:
         return {}
