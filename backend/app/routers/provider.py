@@ -29,16 +29,6 @@ def _fresh_deadline(client) -> str:
     return new_accept_deadline(client)
 
 
-def _clear_tracking(client, booking_id: str) -> None:
-    """Delete the live position for a journey that is no longer underway.
-
-    Called on every status change away from `on_the_way` and on a decline, so a
-    finished / re-queued job stops feeding the customer's map immediately
-    instead of leaving a stale pin behind.
-    """
-    client.table("provider_tracking").delete().eq("booking_id", booking_id).execute()
-
-
 def _phone_visible(row: dict, claims: dict) -> bool:
     """Customer contact is released only once this professional owns the job.
 
@@ -682,58 +672,16 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
     status = body.get("status")
     if status not in VALID:
         raise ApiError(400, f"status must be one of {', '.join(sorted(VALID))}")
-    client = db()
-    booking_row = one(
-        client.table("bookings")
-        .select("professional_id, status, customer_phone, service_name")
-        .eq("id", booking_id)
-        .maybe_single()
-        .execute()
-    )
-    if not booking_row:
+    result = db().rpc("transition_provider_booking", {
+        "p_booking_id": booking_id,
+        "p_professional_id": provider_id(claims),
+        "p_status": status,
+    }).execute().data
+    if result is None:
         raise ApiError(404, "Booking not found")
-    if booking_row.get("professional_id") != provider_id(claims):
-        raise ApiError(403, "Not your booking")
-    res = client.table("bookings").update({"status": status}).eq("id", booking_id).select("*").execute()
-    if status != "on_the_way":
-        # Started / completed / cancelled all end the journey: stop the map.
-        _clear_tracking(client, booking_id)
-    if status == "completed":
-        pro = one(
-            client.table("professionals")
-            .select("completed_jobs")
-            .eq("id", provider_id(claims))
-            .maybe_single()
-            .execute()
-        )
-        jobs = int(pro.get("completed_jobs") or 0) if pro else 0
-        client.table("professionals").update({"completed_jobs": jobs + 1}).eq(
-            "id", provider_id(claims)
-        ).execute()
-    customer_phone = booking_row.get("customer_phone")
-    if status == "on_the_way" and customer_phone:
-        client.table("notifications").insert(
-            {
-                "customer_phone": customer_phone,
-                "type": "provider",
-                "title": "Provider On The Way",
-                "message": "Your service provider is on the way to your location.",
-                "booking_id": booking_id,
-                "read": False,
-            }
-        ).execute()
-    if status == "completed" and customer_phone:
-        client.table("notifications").insert(
-            {
-                "customer_phone": customer_phone,
-                "type": "review",
-                "title": "Service Completed",
-                "message": "Your service is complete. Please leave a review.",
-                "booking_id": booking_id,
-                "read": False,
-            }
-        ).execute()
-    return res.data[0]
+    if result.get("invalid_transition"):
+        raise ApiError(409, "This booking can no longer move to that status", "invalid_booking_transition")
+    return result
 
 
 @router.post("/bookings/{booking_id}/location")

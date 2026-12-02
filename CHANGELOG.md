@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Public provider profiles and favourites only show approved professionals and omit private contact and location fields.
 - Checkout retries reuse the same booking request after a tab refresh.
+- Delayed GPS updates are discarded after the partner arrives.
 
 ## 2026-11-27
 
@@ -22,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Apply required Supabase migrations before triggering Render and refresh the PostgREST schema.
 - Remove private contact, location, verification and payout fields from customer-facing provider responses.
 - Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
+- Require completed bookings for reviews and commit provider status transitions with their side effects.
 
 ## 2026-11-25
 
