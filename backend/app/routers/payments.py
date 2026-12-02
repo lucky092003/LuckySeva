@@ -132,7 +132,8 @@ def _payment_matches(payment: dict, payment_ref: str) -> bool:
     return payment["status"] == "paid" and payment.get("gateway_payment_id") == payment_ref
 
 
-def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None) -> bool:
+def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None,
+                           method: str | None = None) -> bool:
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
     if (
@@ -154,6 +155,8 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
             "captured_at": _now(),
             "failure_reason": None,
         }
+        if method in gateway.ONLINE_METHODS:
+            changes["method"] = method
         if signature is not None:
             changes["gateway_signature"] = signature
         updated = client.table("payments").update(changes).eq("id", payment["id"]).eq("status", payment_status).execute()
@@ -165,10 +168,11 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
                 raise ApiError(409, "Payment changed while settling. Please retry.", "payment_state_changed")
             # The other handler recorded this capture. Either handler can finish the booking.
 
+    settled_method = method if method in gateway.ONLINE_METHODS else payment.get("method")
     update = client.table("bookings").update(
         {
             "payment_status": "paid",
-            "payment_method": payment.get("method") or booking.get("payment_method"),
+            "payment_method": settled_method or booking.get("payment_method"),
             "settled_amount": round2(booking.get("total_amount") or 0),
         }
     ).eq("id", booking["id"]).neq("status", "cancelled")
@@ -216,7 +220,16 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
     if gateway.to_paise(payment.get("amount") or 0) != gateway.to_paise(booking.get("total_amount") or 0):
         raise ApiError(400, "Payment amount does not match this booking", "amount_mismatch")
 
-    settled = _settle_online_payment(client, payment, booking, payment_ref, signature)
+    method = payment.get("method")
+    if payment.get("status") not in REFUND_STATUSES and payment.get("status") != "paid":
+        entity = gateway.fetch_payment(payment_ref)
+        if (entity.get("id") != payment_ref or entity.get("order_id") != order_id
+                or entity.get("status") != "captured" or entity.get("currency") != "INR"
+                or entity.get("amount") != gateway.to_paise(payment["amount"])
+                or entity.get("method") not in gateway.ONLINE_METHODS):
+            raise ApiError(409, "Payment confirmation is pending.", "payment_state_changed")
+        method = entity["method"]
+    settled = _settle_online_payment(client, payment, booking, payment_ref, signature, method)
     current_booking = _owned_booking(booking_id, _customer_phone(claims))
     current_payment = _payment_by_id(client, payment["id"])
     refund_status = current_booking.get("payment_status")
@@ -310,7 +323,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not (order_id and payment_ref):
         return {"status": "ignored", "reason": "no order in payload"}
 
-    if status not in {"captured", "authorized", "failed"}:
+    if status not in {"captured", "failed"}:
         return {"status": "ignored", "reason": f"unhandled status {status}"}
 
     client = db()
@@ -336,7 +349,7 @@ async def razorpay_webhook(request: Request, x_razorpay_signature: str = Header(
     if not booking:
         return {"status": "ignored", "reason": "booking missing"}
 
-    if not _settle_online_payment(client, payment, booking, payment_ref):
+    if not _settle_online_payment(client, payment, booking, payment_ref, method=entity.get("method")):
         return {"status": "ok", "duplicate": True}
     if booking.get("professional_id"):
         notify_provider(
