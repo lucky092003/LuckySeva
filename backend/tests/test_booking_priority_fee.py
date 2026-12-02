@@ -24,6 +24,15 @@ class Query:
     def eq(self, *_a, **_k):
         return self
 
+    def gte(self, column, value):
+        return Query([row for row in self._data if row.get(column) is not None and row[column] >= value])
+
+    def lte(self, column, value):
+        return Query([row for row in self._data if row.get(column) is not None and row[column] <= value])
+
+    def range(self, first, last):
+        return Query(self._data[first:last + 1])
+
     def order(self, *_a, **_k):
         return self
 
