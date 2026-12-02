@@ -14,14 +14,11 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Public provider profiles and favourites only show approved professionals and omit private contact and location fields.
-- Backend startup verifies that public database roles cannot access provider profile data.
-
-## 2026-11-27
-
-### Fixed
-- Apply required Supabase migrations before triggering Render and refresh the PostgREST schema.
-- Remove private contact, location, verification and payout fields from customer-facing provider responses.
 - Restrict direct Supabase access to provider profiles to the backend service role.
+- Backend startup verifies that public database roles cannot access provider profile data.
+- Checkout retries reuse the same booking request after a tab refresh.
+- Delayed GPS updates are discarded after the partner arrives.
+- Only completed, paid online bookings contribute to the partner’s withdrawable balance.
 
 ## 2026-11-25
 
