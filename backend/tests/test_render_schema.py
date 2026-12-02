@@ -15,7 +15,10 @@ def test_missing_schema_blocks_startup():
 
 def test_probe_does_not_target_a_booking():
     def rpc(name, args):
-        if name in {"transition_provider_booking", "collect_booking_cash", "ensure_razorpay_checkout_order"}:
+        if name == "commit_customer_checkout":
+            assert all(value is None for value in args.values())
+            return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
+        if name in {"transition_provider_booking", "collect_booking_cash", "select_booking_cash", "ensure_razorpay_checkout_order"}:
             assert args["p_booking_id"] is None
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
         if name == "decline_provider_booking":

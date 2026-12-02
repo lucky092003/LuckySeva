@@ -1,0 +1,1 @@
+{"rpc":"select_booking_cash","args":{"p_booking_id":null,"p_customer_phone":null},"expected":null}
