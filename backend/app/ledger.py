@@ -158,18 +158,12 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
         status=result["status"],
         reference=result.get("reference") or "",
         note=result.get("note") or "",
+        transfer_result=result,
     )
     # The mode columns let the history lists show how each payout went out:
     # `method` stays the coarse UPI/bank split the old rows used, and
     # `transfer_*` records the automated execution itself.
     mode = result.get("method") or "BANK"
-    client.table("payouts").update(
-        {
-            "method": "upi" if mode.upper() == "UPI" else "bank",
-            "transfer_mode": mode.upper(),
-            "via_gateway": bool(result.get("via_gateway")),
-        }
-    ).eq("id", row["id"]).execute()
     settled = dict(settled)
     settled["method"] = mode
     settled["transfer"] = {
@@ -205,7 +199,8 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
     return settled
 
 
-def settle_payout(payout_id: str, *, status: str, reference: str = "", note: str = "") -> dict:
+def settle_payout(payout_id: str, *, status: str, reference: str = "", note: str = "",
+                  transfer_result: dict | None = None) -> dict:
     """Move a payout to `approved`, `completed`, `rejected`, `cancelled` or `failed`.
 
     A rejection or failure releases the held amount back to the provider's
@@ -224,6 +219,10 @@ def settle_payout(payout_id: str, *, status: str, reference: str = "", note: str
         raise ApiError(400, f"Payout is already {existing['status']}")
 
     patch = {"status": status, "note": note[:500] or existing.get("note") or ""}
+    if transfer_result is not None:
+        mode = (transfer_result.get("method") or "BANK").upper()
+        patch.update(method="upi" if mode == "UPI" else "bank", transfer_mode=mode,
+                     via_gateway=bool(transfer_result.get("via_gateway")))
     if reference:
         patch["settlement_ref"] = reference
     if status == "completed":
@@ -506,7 +505,7 @@ def client_time() -> str:
 
 def refresh_pending_transfers(client, rows: list[dict]) -> None:
     for payout in rows:
-        if payout.get("status") != "approved" or not payout.get("via_gateway"):
+        if payout.get("status") != "approved":
             continue
         reference = payout.get("settlement_ref") or ""
         outcome = transfer.pending_transfer_outcome(reference)
