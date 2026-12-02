@@ -474,6 +474,7 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
         intent = sha256(json.dumps([body.get(key) for key in BOOKING_INTENT_FIELDS]).encode()).hexdigest()
         previous = _previous_booking(client, phone, request_id, intent)
         if previous:
+            events.push.deliver_checkout(previous["id"])
             return previous
 
     raw_date = body.get("scheduled_date")
@@ -620,18 +621,21 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
         "latitude": body.get("latitude") if isinstance(body.get("latitude"), (int, float)) else None,
         "longitude": body.get("longitude") if isinstance(body.get("longitude"), (int, float)) else None,
     }
-    query = client.table("bookings")
     if request_id:
         values.update(request_id=request_id, request_fingerprint=intent)
-        query = query.upsert(values, on_conflict="customer_phone,request_id", ignore_duplicates=True)
-    else:
-        query = query.insert(values)
-    res = query.select("*").execute()
-    if not res.data:
-        if request_id:
+        targets = [professional_id] if professional_id else candidates
+        booking_row = client.rpc("commit_customer_checkout", {
+            "p_values": values, "p_targets": targets,
+        }).execute().data
+        if not booking_row:
             previous = _previous_booking(client, phone, request_id, intent)
             if previous:
                 return previous
+            raise ApiError(409, "Checkout could not be completed")
+        events.push.deliver_checkout(booking_row["id"])
+        return booking_row
+    res = client.table("bookings").insert(values).select("*").execute()
+    if not res.data:
         raise ApiError(400, "Could not create booking")
     booking_row = res.data[0]
 
