@@ -24,6 +24,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Confirm online payments only after capture.
 - Stop withdrawals when the payout gateway is unavailable.
 - Keep pending bank transfers on hold until the gateway confirms settlement.
+- Refresh the service location after address edits.
 
 ## 2026-11-25
 
