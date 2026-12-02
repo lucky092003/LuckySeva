@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, Depends, Header, Request
 
+from .. import ledger
 from .. import payments as gateway
 from ..db import db, one
 from ..dependencies import require_customer
@@ -134,12 +135,23 @@ def _payment_matches(payment: dict, payment_ref: str) -> bool:
 
 def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: str, signature: str | None = None,
                            method: str | None = None) -> bool:
+    def record_late_capture():
+        refund = client.rpc("record_cancelled_capture", {
+            "p_booking": booking["id"], "p_payment": payment["id"], "p_reference": payment_ref,
+        }).execute().data
+        if refund:
+            ledger.approve_refund(refund, note="Payment captured after cancellation")
+
+    if booking.get("status") == "cancelled":
+        if payment.get("status") in REFUND_STATUSES or booking.get("payment_status") in REFUND_STATUSES:
+            return False
+        record_late_capture()
+        return False
     payment_status = payment["status"]
     booking_status = booking.get("payment_status")
     if (
         payment_status in REFUND_STATUSES
         or booking_status not in SETTLEABLE_BOOKING_PAYMENT_STATUSES
-        or booking.get("status") == "cancelled"
     ):
         return False
 
@@ -180,7 +192,11 @@ def _settle_online_payment(client, payment: dict, booking: dict, payment_ref: st
         update = update.is_("payment_status", "null")
     else:
         update = update.eq("payment_status", booking_status)
-    return bool(update.execute().data)
+    if update.execute().data:
+        return True
+    # Cancellation can commit between the initial read and this conditional write.
+    record_late_capture()
+    return False
 
 
 @router.post("/verify")
@@ -227,7 +243,8 @@ def verify(booking_id: str, body: dict, claims: dict = Depends(require_customer)
                 or entity.get("status") != "captured" or entity.get("currency") != "INR"
                 or entity.get("amount") != gateway.to_paise(payment["amount"])
                 or entity.get("method") not in gateway.ONLINE_METHODS):
-            raise ApiError(409, "Payment confirmation is pending.", "payment_state_changed")
+            raise ApiError(409, "Payment confirmation is pending. Check your bookings before paying again.",
+                           "capture_pending")
         method = entity["method"]
     settled = _settle_online_payment(client, payment, booking, payment_ref, signature, method)
     current_booking = _owned_booking(booking_id, _customer_phone(claims))

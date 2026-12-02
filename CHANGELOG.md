@@ -21,6 +21,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Only completed, paid online bookings contribute to the partner’s withdrawable balance.
 - Process auto-refunds before marking them complete.
 - Match payouts to the currently saved UPI or bank account.
+- Confirm online payments only after capture.
 
 ## 2026-11-25
 
