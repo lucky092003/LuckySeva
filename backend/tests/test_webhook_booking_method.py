@@ -11,6 +11,7 @@ from app.routers import payments
 @pytest.fixture
 def capture(monkeypatch):
     client = MagicMock()
+    client.rpc.return_value.execute.return_value.data = None
     payment_query, booking_query = MagicMock(), MagicMock()
     client.table.side_effect = {"payments": payment_query, "bookings": booking_query}.__getitem__
     payment = {"id": "payment", "booking_id": "booking", "method": "upi", "status": "created"}
@@ -25,7 +26,7 @@ def capture(monkeypatch):
     monkeypatch.setattr(payments, "db", lambda: client)
     monkeypatch.setattr(payments.gateway, "payments_enabled", lambda: True)
     monkeypatch.setattr(payments.gateway, "verify_webhook_signature", lambda *_: True)
-    entity = {"id": "payment", "order_id": "order", "status": "captured"}
+    entity = {"id": "payment", "order_id": "order", "status": "captured", "method": "card"}
     request = SimpleNamespace(body=AsyncMock(return_value=json.dumps({"payload": {"payment": {"entity": entity}}}).encode()))
 
     def deliver():
@@ -38,7 +39,7 @@ def capture(monkeypatch):
 def test_webhook_first_sets_booking_method_from_the_settled_order(capture):
     assert capture.deliver() == {"status": "ok"}
     capture.booking_query.update.assert_called_once_with(
-        {"payment_method": "upi", "payment_status": "paid", "settled_amount": 500}
+        {"payment_method": "card", "payment_status": "paid", "settled_amount": 500}
     )
 
 
@@ -82,6 +83,10 @@ def checkout(capture, monkeypatch):
     monkeypatch.setattr(payments.gateway, "verify_payment_signature", lambda *_: True)
     monkeypatch.setattr(payments.gateway, "to_paise", lambda value: round(value * 100))
     monkeypatch.setattr(payments, "_owned_booking", lambda *_: capture.booking.copy())
+    monkeypatch.setattr(payments.gateway, "fetch_payment", lambda _: {
+        "id": "payment", "order_id": "order", "status": "captured",
+        "currency": "INR", "amount": 50000, "method": "card",
+    })
     capture.payment["amount"] = 500
     capture.payment_query.select.return_value.eq.return_value.eq.return_value.maybe_single.return_value.execute.side_effect = (
         lambda: SimpleNamespace(data=capture.payment.copy())
@@ -148,3 +153,28 @@ def test_checkout_preserves_pending_refund(checkout):
     assert error.value.code == "payment_refunded"
     checkout.payment_query.update.assert_not_called()
     checkout.booking_query.update.assert_not_called()
+
+
+def test_checkout_authorized_only_does_not_settle(checkout, monkeypatch):
+    monkeypatch.setattr(payments.gateway, "fetch_payment", lambda _: {
+        "id": "payment", "order_id": "order", "currency": "INR", "amount": 50000, "status": "authorized",
+    })
+    with pytest.raises(payments.ApiError) as error:
+        checkout.confirm()
+    assert error.value.code == "capture_pending"
+    checkout.payment_query.update.assert_not_called()
+    checkout.booking_query.update.assert_not_called()
+
+
+def test_late_capture_submits_the_durable_refund(capture, monkeypatch):
+    client = payments.db()
+    capture.booking.update(status="cancelled", payment_status="cancelled")
+    refund = {"id": "refund", "status": "pending"}
+    client.rpc.return_value.execute.return_value.data = refund
+    approve = MagicMock()
+    monkeypatch.setattr(payments.ledger, "approve_refund", approve)
+    capture.deliver()
+    client.rpc.assert_called_once_with("record_cancelled_capture", {
+        "p_booking": "booking", "p_payment": "payment", "p_reference": "payment",
+    })
+    approve.assert_called_once_with(refund, note="Payment captured after cancellation")

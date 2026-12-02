@@ -371,11 +371,12 @@ Get booking details.
 ---
 
 #### `POST /customer/bookings`
-Create new booking.
+Create a booking for a future slot in India time. There must be a verified partner accepting the service in range. Reuse the same `request_id` and booking details for a checkout retry. A legacy client can omit `request_id`.
 
 **Request:**
 ```json
 {
+  "request_id": "uuid",
   "service_id": "uuid",
   "service_name": "Electrician",
   "professional_id": "uuid (optional, null for auto-assign)",
@@ -452,7 +453,7 @@ Cancel booking.
 ---
 
 #### `PUT /customer/bookings/{booking_id}/payment`
-Record cash payment.
+Select cash before starting online payment. Cash remains due until the assigned partner records collection after completion.
 
 **Request:**
 ```json
@@ -465,7 +466,7 @@ Record cash payment.
 ```json
 {
   "booking": { ... },
-  "payment": { ... }
+  "payment": null
 }
 ```
 
@@ -827,7 +828,7 @@ Get booking details.
 ---
 
 #### `POST /provider/bookings/{booking_id}/accept`
-Accept a booking request.
+Accept a booking request as a verified partner who is accepting jobs.
 
 **Response:** `Booking`
 
@@ -845,14 +846,21 @@ Decline a booking request.
 ---
 
 #### `PUT /provider/bookings/{booking_id}/status`
-Update booking status.
+Advance an assigned booking through the work stages or cancel an active job. A repeated request for the current status returns the existing booking.
 
 **Request:**
 ```json
 {
-  "status": "assigned | on_the_way | started | completed | cancelled"
+  "status": "on_the_way | started | completed | cancelled"
 }
 ```
+
+**Response:** `Booking`
+
+---
+
+#### `POST /provider/bookings/{booking_id}/collect-cash`
+Record actual cash collection on a completed cash booking as the assigned partner. A retry returns the same settled booking.
 
 **Response:** `Booking`
 

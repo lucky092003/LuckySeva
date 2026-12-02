@@ -103,7 +103,7 @@ const BookingRow = ({ booking, onClick }: { booking: Booking; onClick: () => voi
       </div>
       <div className="mt-2 flex items-center justify-between border-t border-gray-50 dark:border-gray-800 pt-2">
         <span className="text-[11px] text-slate-500 dark:text-slate-400">{formatDate(booking.scheduled_date)}</span>
-        <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">{inr(booking.total_amount)}</span>
+        <span className="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
       </div>
     </Card>
   );

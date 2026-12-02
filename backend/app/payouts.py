@@ -1,28 +1,6 @@
-"""Instant provider payouts.
-
-The old flow made the provider wait for an admin to click "approve" before any
-money moved - and even then nothing moved, because settlement was a manual DB
-status update. This module removes that step: the moment a provider confirms a
-withdrawal, `execute_payout()` settles it in the same request.
-
-Two modes:
-
-* **Gateway mode** - when Razorpay credentials are configured, the payout goes
-  out through the RazorpayX Payouts API (contact -> fund account -> payout,
-  UPI mode for VPA destinations, IMPS for bank accounts). The gateway's payout
-  id plus UTR become the retrieval-proof settlement reference.
-* **Instant mode** - with no gateway configured there are no money rails to
-  move real money on, so the payout is settled immediately with an internal
-  reference instead of sitting in a queue no one was watching. Once real
-  RazorpayX credentials reach the environment, every withdrawal automatically
-  becomes a real transfer without a code change.
-
-There is deliberately no admin approval in either mode; the admin console
-keeps its settle/reject endpoints only as a manual override for edge cases.
-"""
+"""Transfer partner withdrawals through the configured RazorpayX gateway."""
 
 import logging
-import secrets
 
 from . import payments as gateway
 from .config import RAZORPAYX_ACCOUNT_NUMBER
@@ -101,16 +79,7 @@ def execute_payout(professional: dict, amount: float) -> dict:
         )
 
     if not transfer_configured():
-        # No money rails present - settle instantly with an internal reference
-        # rather than parking the request in an approval queue. Honest about
-        # the mode in the note so ops can tell the two apart later.
-        return {
-            "status": "completed",
-            "reference": f"INST-{secrets.token_hex(6).upper()}",
-            "note": "Instant transfer (payout gateway not configured)",
-            "method": "UPI" if upi else "BANK",
-            "via_gateway": False,
-        }
+        raise ApiError(503, "Withdrawals are temporarily unavailable", "payout_gateway_unconfigured")
 
     headers = _payout_headers()
     fail_method = "UPI" if upi else "BANK"
@@ -137,7 +106,15 @@ def execute_payout(professional: dict, amount: float) -> dict:
         wanted_type = "vpa" if upi else "bank_account"
         fund_id = ""
         for fa in accounts.get("items") or []:
-            if (fa.get("account_type") or "") == wanted_type and fa.get("active", True):
+            if fa.get("account_type") != wanted_type or not fa.get("active", True):
+                continue
+            bank = fa.get("bank_account") or {}
+            matches = (
+                ((fa.get("vpa") or {}).get("address") or "").strip().casefold() == upi.casefold()
+                if upi else bank.get("account_number") == account
+                and (bank.get("ifsc") or "").strip().upper() == ifsc
+            )
+            if matches:
                 fund_id = fa.get("id") or ""
                 break
 
