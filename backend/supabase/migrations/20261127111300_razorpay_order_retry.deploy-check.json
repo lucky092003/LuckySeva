@@ -1,0 +1,15 @@
+{
+  "rpc": "ensure_razorpay_checkout_order",
+  "args": {
+    "p_booking_id": null,
+    "p_customer_phone": null,
+    "p_claim": null,
+    "p_method": null,
+    "p_amount": null,
+    "p_order_id": null
+  },
+  "expected": null,
+  "tables": {
+    "bookings": "online_order_claim,online_order_claimed_at"
+  }
+}

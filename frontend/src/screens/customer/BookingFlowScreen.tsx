@@ -87,6 +87,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
   const [date, setDate] = useState(() => toISODate(new Date()));
   const [slot, setSlot] = useState('');
   const [submitError, setSubmitError] = useState('');
+  const checkoutRequests = useRef(new Map<string, string>());
   const [addr, setAddr] = useState<AddressParts>(EMPTY_ADDRESS);
   const [locCoords, setLocCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [savedAddrs, setSavedAddrs] = useState<AddressRow[]>([]);
@@ -128,6 +129,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
 
   /** Any hand edit means the form no longer matches the selected saved address. */
   const updateAddr = (patch: Partial<AddressParts>) => {
+    setLocCoords(null);
     setSelectedAddressId(null);
     setAddr((prev) => ({ ...prev, ...patch }));
   };
@@ -412,7 +414,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
     }
     let booking: Booking;
     try {
-      booking = await api.customer.createBooking({
+      const checkout = {
         customer_name: customer.name,
         customer_phone: customer.phone,
         customer_address: address,
@@ -436,9 +438,25 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
         // a 400 ("coupon_invalid") instead of a quiet full-price booking.
         coupon_code: appliedCoupon?.code || null,
         payment_method: method,
-        payment_status: method === 'cash' ? 'cash' : 'pending',
-        status: 'confirmed',
-      });
+      };
+      const intent = JSON.stringify(checkout);
+      const storageKey = 'luckyseva.pendingCheckout';
+      let requestId = checkoutRequests.current.get(intent);
+      try {
+        const pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+        if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
+      } catch { /* In-memory retries still work when browser storage is unavailable. */ }
+      if (!requestId) {
+        requestId = crypto.randomUUID?.() ??
+          Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        checkoutRequests.current.set(intent, requestId);
+      }
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({ intent, id: requestId }));
+      } catch { /* Browser storage may be unavailable. */ }
+      booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
+      checkoutRequests.current.delete(intent);
+      try { sessionStorage.removeItem(storageKey); } catch { /* Storage unavailable. */ }
     } catch (e) {
       setSubmitting(false);
       // Swallowing this made a rejected POST look like the button had frozen.
@@ -548,8 +566,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
 
             {candidates.length === 0 ? (
               <Card className="p-4 text-center text-sm text-gray-500">
-                No professionals are offering this service right now. Continue and we
-                will assign the nearest available one.
+                Add your service address to check whether a verified professional can take this booking.
               </Card>
             ) : (
               <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">

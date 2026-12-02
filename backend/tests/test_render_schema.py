@@ -15,9 +15,19 @@ def test_missing_schema_blocks_startup():
 
 def test_probe_does_not_target_a_booking():
     def rpc(name, args):
-        if name == "decline_provider_booking":
+        if name in {
+            "commit_customer_checkout",
+            "complete_booking_refund",
+            "ensure_razorpay_checkout_order",
+            "record_cancelled_capture",
+        }:
+            assert all(value is None for value in args.values())
+            return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
+        if name in {"decline_provider_booking", "transition_provider_booking"}:
             assert args["p_booking_id"] is None
-        return SimpleNamespace(execute=lambda: SimpleNamespace(data=name in {"admin_login_limiter_v1_ready", "admin_login_client_limits_ready", "catalog_coordinate_index_ready"}))
+        if name == "transition_provider_booking":
+            return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
+        return SimpleNamespace(execute=lambda: SimpleNamespace(data=name in {"admin_login_limiter_v1_ready", "admin_login_client_limits_ready", "professionals_access_is_restricted", "catalog_coordinate_index_ready"}))
 
     from unittest.mock import MagicMock
 
