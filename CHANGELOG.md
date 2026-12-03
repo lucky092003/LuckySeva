@@ -13,8 +13,10 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-03
 
 ### Fixed
-- Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
 - Reserve partner withdrawal balances before starting a transfer.
+- Refund a late payment capture even when an earlier refund request was rejected.
+- Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
+- Keep a payment marked partially refunded until its full amount has been refunded.
 
 ## 2026-11-30
 
@@ -32,6 +34,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Keep pending bank transfers on hold until the gateway confirms settlement.
 - Refresh the service location after address edits.
 - Include nearby professionals beyond the first catalog page.
+- Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
+- Require completed bookings for reviews and commit provider status transitions with their side effects.
 
 ## 2026-11-25
 
