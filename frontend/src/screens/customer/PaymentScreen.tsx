@@ -43,7 +43,8 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   // it as the initial pick so the radio they chose there is honoured here.
   const [method, setMethod] = useState<string>(() => localStorage.getItem('luckyseva.paymentMethod') || 'upi');
   const [paying, setPaying] = useState(false);
-  const [refundMessage, setRefundMessage] = useState('');
+  const [feedback, setFeedback] = useState<{ kind: 'retry' | 'pending' | 'refunded'; message: string } | null>(null);
+  const paymentLocked = feedback?.kind === 'pending' || feedback?.kind === 'refunded';
 
   useEffect(() => {
     let active = true;
@@ -64,7 +65,8 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   }, [bookingId, attempt]);
 
   const pay = async () => {
-    if (!booking || refundMessage) return;
+    if (!booking || paying || paymentLocked) return;
+    setFeedback(null);
     setPaying(true);
     try {
       if (method === 'cash') {
@@ -76,7 +78,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
       // Online: create Razorpay order
       const order = await api.customer.createPaymentOrder(bookingId, method);
       if (!window.Razorpay) {
-        throw new Error('Razorpay SDK not loaded');
+        throw new Error('Online checkout could not load. Please check your connection and try again.');
       }
       const options = {
         key: order.key_id,
@@ -97,16 +99,14 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
             navigate({ name: 'booking-success', bookingId });
           } catch (e) {
             setPaying(false);
-            if (e instanceof ApiError && e.code === 'capture_pending') {
-              alert(e.message);
-              navigate({ name: 'bookings' });
-              return;
-            }
             if (e instanceof ApiError && e.code === 'payment_refunded') {
-              setRefundMessage(e.message);
+              setFeedback({ kind: 'refunded', message: e.message });
               return;
             }
-            alert(e instanceof Error ? e.message : 'Payment verification failed');
+            setFeedback({
+              kind: 'pending',
+              message: 'Check your booking status before trying another payment.',
+            });
           }
         },
         prefill: booking.customer_name
@@ -122,7 +122,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
       rzp.open();
     } catch (e) {
       setPaying(false);
-      alert(e instanceof Error ? e.message : 'Could not start payment');
+      setFeedback({ kind: 'retry', message: e instanceof Error ? e.message : 'Please check your connection and try again.' });
     }
   };
 
@@ -143,22 +143,24 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
       <TopBar title="Payment" />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Amount */}
-        <div className="mb-4 flex flex-col items-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white">
+        <div className="mb-4 flex flex-col items-center rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 p-6 text-white">
           <p className="text-sm text-white/80">Amount Payable</p>
           <p className="mt-1 text-3xl font-extrabold">{inr(booking.total_amount)}</p>
-          <p className="mt-1 text-xs text-white/70">{booking.service_name}</p>
+          <p className="mt-1 text-xs text-white/90">{booking.service_name}</p>
         </div>
 
         {/* Methods */}
         <h3 className="mb-2 text-sm font-bold text-gray-900">Choose Payment Method</h3>
-        <div className="space-y-2.5">
+        <div role="group" aria-label="Payment method" className="space-y-2.5">
           {METHODS.map((m) => {
             const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[m.icon];
             const selected = method === m.key;
             return (
               <button
                 key={m.key}
-                onClick={() => setMethod(m.key)}
+                aria-pressed={selected}
+                disabled={paying || paymentLocked}
+                onClick={() => { setMethod(m.key); setFeedback(null); }}
                 className={`flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all ${selected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-100 bg-white'}`}
               >
                 <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'}`}>
@@ -177,15 +179,27 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
 
         {/* Razorpay note */}
-        <Card className="mt-4 flex items-center gap-2 p-3">
-          <Icons.ShieldCheck size={16} className="text-emerald-500" />
-          <p className="text-[11px] text-gray-500">Secured by Razorpay. 256-bit encryption.</p>
-        </Card>
+        {method !== 'cash' && (
+          <Card className="mt-4 flex items-center gap-2 p-3">
+            <Icons.ShieldCheck size={16} className="text-emerald-700" />
+            <p className="text-xs text-gray-600">Online payments are processed by Razorpay.</p>
+          </Card>
+        )}
       </div>
 
       <div className="shrink-0 border-t border-gray-100 bg-white p-3">
-        {refundMessage && <p role="alert" className="mb-2 text-sm text-red-700">{refundMessage}</p>}
-        <Button onClick={pay} disabled={paying || Boolean(refundMessage)} className="w-full">
+        {feedback && (
+          <div role={feedback.kind === 'pending' ? 'status' : 'alert'} className={`mb-3 rounded-xl p-3 text-sm ${feedback.kind === 'pending' ? 'bg-amber-50 text-amber-900' : 'bg-red-50 text-red-800'}`}>
+            <p className="font-bold">
+              {feedback.kind === 'pending' ? 'Payment confirmation pending' : feedback.kind === 'refunded' ? 'Refund status' : 'Could not complete checkout'}
+            </p>
+            <p className="mt-1">{feedback.message}</p>
+          </div>
+        )}
+        {paymentLocked ? (
+          <Button onClick={() => navigate({ name: 'bookings' })} className="w-full">Check booking status</Button>
+        ) : (
+        <Button onClick={pay} disabled={paying} className="w-full">
           {paying ? (
             <span className="flex items-center gap-2"><Spinner className="p-0 [&>div]:h-4 [&>div]:w-4 [&>div]:border-white/30 [&>div]:border-t-white" /> Processing...</span>
           ) : method === 'cash' ? (
@@ -194,6 +208,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
             `Pay ${inr(booking.total_amount)}`
           )}
         </Button>
+        )}
       </div>
     </div>
   );
