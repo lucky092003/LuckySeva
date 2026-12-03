@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-03
 
 ### Fixed
+- Refund a late payment capture even when an earlier refund request was rejected.
 - Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
 
 ## 2026-11-30
