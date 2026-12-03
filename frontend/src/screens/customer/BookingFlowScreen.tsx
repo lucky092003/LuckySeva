@@ -129,6 +129,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
 
   /** Any hand edit means the form no longer matches the selected saved address. */
   const updateAddr = (patch: Partial<AddressParts>) => {
+    setLocCoords(null);
     setSelectedAddressId(null);
     setAddr((prev) => ({ ...prev, ...patch }));
   };

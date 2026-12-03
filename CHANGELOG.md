@@ -14,14 +14,18 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Public provider profiles and favourites only show approved professionals and omit private contact and location fields.
+- Restrict direct Supabase access to provider profiles to the backend service role.
+- Backend startup verifies that public database roles cannot access provider profile data.
 - Checkout retries reuse the same booking request after a tab refresh.
 - Delayed GPS updates are discarded after the partner arrives.
-
-## 2026-11-27
-
-### Fixed
-- Apply required Supabase migrations before triggering Render and refresh the PostgREST schema.
-- Remove private contact, location, verification and payout fields from customer-facing provider responses.
+- Only completed, paid online bookings contribute to the partner’s withdrawable balance.
+- Process auto-refunds before marking them complete.
+- Match payouts to the currently saved UPI or bank account.
+- Confirm online payments only after capture.
+- Stop withdrawals when the payout gateway is unavailable.
+- Keep pending bank transfers on hold until the gateway confirms settlement.
+- Refresh the service location after address edits.
+- Include nearby professionals beyond the first catalog page.
 - Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
 - Require completed bookings for reviews and commit provider status transitions with their side effects.
 

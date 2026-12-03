@@ -197,7 +197,7 @@ const STEPS: { title: string; body: string }[] = [
 ];
 
 const FAQS = [
-  { q: 'Are the professionals verified?', a: 'Yes. Every professional is background-verified, trade-tested and government-ID checked before onboarding. Their profile shows their rating and completed jobs.' },
+  { q: 'Are the professionals verified?', a: 'Professionals need approved identity verification before accepting work. Their profiles show their ratings and completed jobs.' },
   { q: 'How does pricing work?', a: 'Every service has an upfront starting price. You see the total before confirming, and any additional work is approved by you in the app before it is billed.' },
   { q: 'Can I cancel or reschedule?', a: 'You can cancel from My Bookings. To move a service to another day, cancel the existing booking and rebook the slot that suits you.' },
   { q: 'What if I am not satisfied?', a: 'Every booking carries a 30-day service warranty. Raise the issue from the booking details and the support team will resolve it within 24 hours.' },
@@ -215,7 +215,7 @@ const SectionLabel = ({ children }: { children: ReactNode }) => (
 );
 
 const Stars = ({ size = 12, value = 5 }: { size?: number; value?: number }) => (
-  <span className="flex items-center gap-0.5" aria-label={`${value} out of 5`}>
+  <span className="flex items-center gap-0.5" role="img" aria-label={`${value} out of 5`}>
     {[0, 1, 2, 3, 4].map((star) => (
       <Star
         key={star}

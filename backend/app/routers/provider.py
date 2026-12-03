@@ -452,7 +452,7 @@ def set_payout_account(body: dict, claims: dict = Depends(require_provider)):
 
 def _service_area(client, pid: str) -> dict:
     return one(
-        client.table("professionals").select(COORDINATE_FIELDS)
+        client.table("professionals").select(f"kyc_status, accepting_jobs, {COORDINATE_FIELDS}")
         .eq("id", pid).maybe_single().execute()
     ) or {}
 
@@ -684,6 +684,19 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
     return result
 
 
+@router.post("/bookings/{booking_id}/collect-cash")
+def collect_cash(booking_id: str, claims: dict = Depends(require_provider)):
+    result = db().rpc("collect_booking_cash", {
+        "p_booking_id": booking_id,
+        "p_professional_id": provider_id(claims),
+    }).execute().data
+    if result is None:
+        raise ApiError(404, "Booking not found")
+    if result.get("cash_unavailable"):
+        raise ApiError(409, "Cash can only be recorded for completed cash bookings")
+    return result
+
+
 @router.post("/bookings/{booking_id}/location")
 def publish_location(booking_id: str, body: dict, claims: dict = Depends(require_provider)):
     """Stream this provider's live GPS for a journey that is underway.
@@ -782,6 +795,7 @@ def earnings(claims: dict = Depends(require_provider)):
         .order("created_at", desc=True)
         .execute()
     )
+    ledger.refresh_pending_transfers(client, payouts.data or [])
     balance = ledger.provider_balance(client, pid)
     return {
         "total_earnings": total,
@@ -861,7 +875,7 @@ def cancel_payout(payout_id: str, claims: dict = Depends(require_provider)):
 @router.get("/dashboard")
 def dashboard(claims: dict = Depends(require_provider)):
     client = db()
-    mine = client.table("bookings").select("status, total_amount, created_at").eq("professional_id", provider_id(claims)).execute()
+    mine = client.table("bookings").select("status, provider_earnings, total_amount, created_at").eq("professional_id", provider_id(claims)).execute()
     rows = mine.data or []
     active = sum(1 for r in rows if r.get("status") in {"assigned", "on_the_way", "started"})
     completed = [r for r in rows if r.get("status") == "completed"]
@@ -869,10 +883,12 @@ def dashboard(claims: dict = Depends(require_provider)):
     # UTC — date.today() answered with the server's local zone and split the
     # day at the wrong midnight, putting morning-IST jobs on yesterday's card.
     today = datetime.now(timezone.utc).date().isoformat()
-    today_earnings = sum(
-        float(r.get("total_amount") or 0) for r in completed if (r.get("created_at") or "")[:10] == today
-    )
-    total_earnings = sum(float(r.get("total_amount") or 0) for r in completed)
+    def net(row: dict) -> float:
+        amount = row.get("provider_earnings")
+        return float(amount if amount is not None else row.get("total_amount") or 0)
+
+    today_earnings = round2(sum(net(r) for r in completed if (r.get("created_at") or "")[:10] == today))
+    total_earnings = round2(sum(net(r) for r in completed))
     return {
         "active": active,
         "completed_jobs": len(completed),
