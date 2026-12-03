@@ -31,6 +31,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Keep pending bank transfers on hold until the gateway confirms settlement.
 - Refresh the service location after address edits.
 - Include nearby professionals beyond the first catalog page.
+- Reject checkout outside verified provider coverage and deduplicate repeated booking requests.
+- Require completed bookings for reviews and commit provider status transitions with their side effects.
 
 ## 2026-11-25
 
