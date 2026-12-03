@@ -182,7 +182,7 @@ export const ProviderEarningsScreen = () => {
 
   const withdraw = async () => {
     const value = Number(amount);
-    if (!value || value <= 0) return;
+    if (!value || value <= 0 || hasPendingWithdraw || sending) return;
     setPhase('sending');
     setErrorMessage('');
     try {
@@ -192,9 +192,8 @@ export const ProviderEarningsScreen = () => {
       setPhase('done');
       reloadPayouts();
     } catch (err) {
-      // A failed transfer releases the amount back to the balance - say so,
-      // keep the sheet open, and drop the provider back to the editable form.
-      setErrorMessage(err instanceof Error ? err.message : 'Transfer failed. Please try again.');
+      setErrorMessage(err instanceof Error ? err.message : 'The withdrawal status could not be confirmed.');
+      reloadPayouts();
       setPhase('form');
     }
   };
@@ -526,12 +525,12 @@ export const ProviderEarningsScreen = () => {
               /* ---------- Form ---------- */
               <>
                 {errorMessage && (
-                  <div className="mb-3 flex items-start gap-2.5 rounded-2xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-900/20 p-3.5">
+                  <div role="alert" className="mb-3 flex items-start gap-2.5 rounded-2xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-900/20 p-3.5">
                     <Icons.AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-500" />
                     <div>
-                      <p className="text-xs font-bold text-red-600 dark:text-red-400">Transfer did not go through</p>
+                      <p className="text-xs font-bold text-red-600 dark:text-red-400">Could not confirm withdrawal</p>
                       <p className="mt-0.5 text-[11px] leading-4 text-red-500/90 dark:text-red-400/80">
-                        {errorMessage} The amount is back in your balance — please try again.
+                        {errorMessage} Check your withdrawal history before trying again.
                       </p>
                     </div>
                   </div>
@@ -636,7 +635,7 @@ export const ProviderEarningsScreen = () => {
             <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
               <Button
                 onClick={withdraw}
-                disabled={!hasDestination || !Number(amount) || Number(amount) <= 0 || sending}
+                disabled={!hasDestination || !Number(amount) || Number(amount) <= 0 || sending || hasPendingWithdraw}
                 className="flex h-12 w-full items-center justify-center gap-2 py-3 text-sm"
               >
                 {sending ? (
