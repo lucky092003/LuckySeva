@@ -18,6 +18,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
 - Keep the payment method selected at booking when checkout opens.
 - Keep a payment marked partially refunded until its full amount has been refunded.
+- Show a retry when the admin refund queue cannot load and release refund row actions after settlement requests.
 
 ## 2026-11-30
 
