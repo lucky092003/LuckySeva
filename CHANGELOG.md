@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
+- Reserve partner withdrawal balances before starting a transfer.
 
 ## 2026-11-30
 

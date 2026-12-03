@@ -107,11 +107,9 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
         raise ApiError(400, "Enter a valid amount")
     if not transfer.transfer_configured():
         raise ApiError(503, "Withdrawals are temporarily unavailable", "payout_gateway_unconfigured")
-    balance = provider_balance(client, professional_id)
-    if amount < balance["payout_minimum"]:
-        raise ApiError(400, f"Minimum payout is Rs {balance['payout_minimum']:g}")
-    if amount > balance["available"]:
-        raise ApiError(400, f"You can withdraw at most Rs {balance['available']:g} right now")
+    minimum = payout_minimum(client)
+    if amount < minimum:
+        raise ApiError(400, f"Minimum payout is Rs {minimum:g}")
 
     professional = one(
         client.table("professionals")
@@ -133,15 +131,17 @@ def create_payout(client, professional_id: str, amount: float) -> dict:
             "no_payout_account",
         )
 
-    row = one(
-        client.table("payouts")
-        .insert({"professional_id": professional_id, "amount": amount, "status": "requested"})
-        .select("*")
-        .maybe_single()
-        .execute()
-    )
-    if not row:
+    reservation = client.rpc("reserve_provider_payout", {
+        "p_professional_id": professional_id,
+        "p_amount": amount,
+        "p_online_methods": sorted(gateway.ONLINE_METHODS),
+    }).execute().data
+    if not reservation:
         raise ApiError(400, "Could not request payout")
+    if "available" in reservation:
+        available = float(reservation["available"])
+        raise ApiError(400, f"You can withdraw at most Rs {available:g} right now")
+    row = reservation["payout"]
     client.table("audit_logs").insert(
         {"action": "payout_request", "detail": f"Rs {amount:g} requested by {professional_id}"}
     ).execute()

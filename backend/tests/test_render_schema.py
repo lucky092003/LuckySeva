@@ -20,6 +20,7 @@ def test_probe_does_not_target_a_booking():
             "complete_booking_refund",
             "ensure_razorpay_checkout_order",
             "record_cancelled_capture",
+            "reserve_provider_payout",
         }:
             assert all(value is None for value in args.values())
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
