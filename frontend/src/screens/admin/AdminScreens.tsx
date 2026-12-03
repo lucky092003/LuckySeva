@@ -208,7 +208,7 @@ export const AdminCustomers = () => {
         {customers.length === 0 ? (
           <EmptyState icon={<Icons.Users size={28} />} title="No customers yet" />
         ) : (
-          <Card className="overflow-hidden">
+          <Card className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400">
@@ -739,7 +739,7 @@ export const AdminServices = () => {
           ))}
         </div>
 
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400">
@@ -894,7 +894,7 @@ export const AdminBookings = () => {
         {filtered.length === 0 ? (
           <EmptyState icon={<Icons.CalendarCheck size={28} />} title="No bookings" />
         ) : (
-          <Card className="overflow-hidden">
+          <Card className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400">
@@ -1271,7 +1271,7 @@ export const AdminCoupons = () => {
           <Button onClick={async () => { await api.admin.createCoupon({ code: form.code, discount_pct: Number(form.discount_pct), min_amount: Number(form.min_amount), expires_at: form.expires_at || null }); setActionError(''); load(); setForm({ code: '', discount_pct: '10', min_amount: '0', expires_at: '', active: true }); }} disabled={!form.code}>Add</Button>
         </Card>
         {actionError && <p className="text-xs font-semibold text-red-500">{actionError}</p>}
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Code</th><th className="px-5 py-3">Discount</th><th className="px-5 py-3">Min</th><th className="px-5 py-3">Expires</th><th className="px-5 py-3">Active</th><th className="px-5 py-3">Actions</th></tr></thead>
             <tbody>{coupons.map((c) => (
@@ -1370,7 +1370,7 @@ export const AdminPayouts = () => {
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
       <AdminHeader title="Payouts" subtitle={`${payouts.length} payouts`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Provider</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Destination</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note / Ref</th><th className="px-5 py-3">Actions</th></tr></thead>
             <tbody>{payouts.map((p) => {
@@ -1461,7 +1461,7 @@ export const AdminRefunds = () => {
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
       <AdminHeader title="Refunds" subtitle={`${refunds.length} refunds`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Booking</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Reason</th><th className="px-5 py-3">Note</th><th className="px-5 py-3">Actions</th></tr></thead>
             <tbody>{refunds.map((r) => {
@@ -1517,7 +1517,7 @@ export const AdminDisputes = () => {
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
       <AdminHeader title="Disputes" subtitle={`${disputes.length} disputes`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">ID</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note</th></tr></thead>
             <tbody>{disputes.map((d: unknown) => { const dd = d as { id?: string; status?: string; note?: string }; return (<tr key={dd.id||''} className="border-b border-gray-50 hover:bg-gray-50/60"><td className="px-5 py-3 font-mono text-xs">{dd.id?.slice(0,8)}</td><td className="px-5 py-3">{dd.status||'—'}</td><td className="px-5 py-3 text-xs">{dd.note||'—'}</td></tr>); })}</tbody>

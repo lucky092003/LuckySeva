@@ -28,15 +28,17 @@ const AdminNavItem = ({ item, active }: { item: NavItem; active: boolean }) => {
   return (
     <button
       onClick={() => navigate(item.screen)}
-      className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all"
+      aria-current={active ? 'page' : undefined}
+      title={item.label}
+      className="relative flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-300 md:w-full md:justify-center xl:justify-start xl:gap-3"
       style={{
         backgroundColor: active ? 'var(--admin-nav-active-bg)' : 'transparent',
         color: active ? 'white' : 'var(--admin-nav-text)',
       }}
     >
       <Icon size={18} strokeWidth={active ? 2.4 : 2} />
-      <span className="flex-1 text-left">{item.label}</span>
-      {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+      <span className="flex-1 text-left md:sr-only xl:not-sr-only">{item.label}</span>
+      {active && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-white xl:static" />}
     </button>
   );
 };
@@ -53,11 +55,11 @@ export const AdminSidebar = () => {
   const isActive = (s: Screen) => screen.name === s.name;
 
   return (
-    <div style={{ backgroundColor: 'var(--admin-nav-bg)', color: 'var(--admin-nav-text)' }} className="flex w-64 shrink-0 flex-col border-r border-white/10">
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
+    <div style={{ backgroundColor: 'var(--admin-nav-bg)', color: 'var(--admin-nav-text)' }} className="flex w-full shrink-0 flex-col border-b border-white/10 md:w-16 md:border-b-0 md:border-r xl:w-64">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 md:flex-col xl:flex-row xl:px-5 xl:py-5">
         <div className="flex items-center gap-3">
           <Logo size={38} />
-          <div>
+          <div className="md:sr-only xl:not-sr-only">
             <p className="text-base font-bold text-white">LuckySeva</p>
             <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-emerald-400">
               Admin Console
@@ -67,24 +69,24 @@ export const AdminSidebar = () => {
         <button
           onClick={toggleTheme}
           style={{ color: 'var(--admin-nav-text)' }}
-          className="flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+          className="flex h-11 w-11 items-center justify-center rounded-lg transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-emerald-300"
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
           {theme === 'dark' ? <Icons.Sun size={16} /> : <Icons.Moon size={16} />}
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto no-scrollbar space-y-6 px-3 py-5">
-        <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
+      <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto px-2 py-2 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto xl:gap-6 xl:px-3 xl:py-5">
+        <div className="flex gap-1 md:block">
+          <p className="hidden xl:block mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
             Main
           </p>
           {MAIN.map((item) => (
             <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} />
           ))}
         </div>
-        <div>
-          <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
+        <div className="flex gap-1 md:block">
+          <p className="hidden xl:block mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
             Account
           </p>
           {ACCOUNT.map((item) => (
@@ -93,8 +95,8 @@ export const AdminSidebar = () => {
         </div>
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="mb-3 flex items-center gap-3 rounded-xl p-3" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+      <div className="border-t border-white/10 p-2 xl:p-4">
+        <div className="mb-3 hidden items-center gap-3 rounded-xl p-3 xl:flex" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-xs font-bold text-white">
             @
           </div>
@@ -106,10 +108,10 @@ export const AdminSidebar = () => {
         </div>
         <button
           onClick={logout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition-colors hover:bg-white/5"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border text-xs font-semibold transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-emerald-300"
           style={{ color: 'var(--admin-nav-text)', borderColor: 'rgba(255,255,255,0.1)' }}
         >
-          <Icons.LogOut size={14} /> Logout
+          <Icons.LogOut size={16} aria-hidden="true" /> <span className="md:sr-only xl:not-sr-only">Logout</span>
         </button>
       </div>
     </div>

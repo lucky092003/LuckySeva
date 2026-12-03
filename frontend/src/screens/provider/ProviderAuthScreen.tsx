@@ -51,9 +51,9 @@ function categoryFor(profession: string): string {
   return 'other';
 }
 
-export const ProviderAuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => {
+export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { initialPhone?: string; initialSignup?: boolean } = {}) => {
   const { setProviderId, navigate } = useApp();
-  const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>('phone');
+  const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>(initialSignup ? 'signup' : 'phone');
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [verifying, setVerifying] = useState(false);

@@ -30,6 +30,7 @@ export const ProviderEarningsScreen = () => {
   const [amount, setAmount] = useState('');
   const [phase, setPhase] = useState<'form' | 'sending' | 'done'>('form');
   const [result, setResult] = useState<Payout | null>(null);
+  const [selectedBar, setSelectedBar] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
   const sending = phase === 'sending';
 
@@ -301,7 +302,9 @@ export const ProviderEarningsScreen = () => {
               {(['week', 'month', 'year'] as Period[]).map((p) => (
                 <button
                   key={p}
-                  onClick={() => setPeriod(p)}
+                  type="button"
+                  aria-pressed={period === p}
+                  onClick={() => { setPeriod(p); setSelectedBar(null); }}
                   className={`flex-1 rounded-lg py-1.5 text-[11px] font-semibold capitalize transition-all ${
                     period === p ? 'bg-white dark:bg-gray-900 text-emerald-600 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
                   }`}
@@ -316,7 +319,7 @@ export const ProviderEarningsScreen = () => {
               <div className="min-w-0 flex-1">
                 {/* Bars */}
                 <div className="relative h-40">
-                  <div className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
+                  <div aria-hidden="true" className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
                     {chartBars.map(({ label, amount }, idx) => {
                       const isToday =
                         period === 'week'
@@ -328,15 +331,7 @@ export const ProviderEarningsScreen = () => {
                       const heightPct = amount > 0 ? Math.max(4, Math.round((amount / periodMax) * 100)) : 0;
 
                       return (
-                        <div key={label} className="group/bar relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end">
-                          {/* Tooltip, floats above the bar top */}
-                          <div
-                            style={{ bottom: `calc(${heightPct}% + 6px)` }}
-                            className="pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-md bg-gray-900 dark:bg-gray-700 px-2 py-1 text-[9px] font-bold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/bar:opacity-100"
-                          >
-                            {period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label} · ` : ''}
-                            {inr(amount)}
-                          </div>
+                        <div key={label} onClick={() => setSelectedBar(label)} className={`relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-t-md ${selectedBar === label ? 'bg-emerald-100 dark:bg-emerald-950' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
                           {/* Column bar (only for days/dates/months with earnings) */}
                           {amount > 0 && (
                             <div
@@ -373,7 +368,7 @@ export const ProviderEarningsScreen = () => {
                     return (
                       <span
                         key={label}
-                        className={`min-w-0 flex-1 truncate text-center text-[8px] leading-none ${
+                        className={`min-w-0 flex-1 truncate text-center text-[10px] leading-none ${
                           isToday ? 'font-bold text-emerald-600' : 'text-gray-400 dark:text-gray-500'
                         }`}
                       >
@@ -383,6 +378,24 @@ export const ProviderEarningsScreen = () => {
                   })}
                 </div>
               </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+              <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
+              <select
+                id="earnings-chart-period"
+                value={selectedBar ?? ''}
+                onChange={(event) => setSelectedBar(event.target.value || null)}
+                className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              >
+                <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
+                {chartBars.map(({ label }) => (
+                  <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
+                ))}
+              </select>
+              <output htmlFor="earnings-chart-period" className="font-bold text-emerald-800 dark:text-emerald-300">
+                {selectedBar && inr(chartBars.find(({ label }) => label === selectedBar)?.amount ?? 0)}
+              </output>
             </div>
 
             {/* Chart footer: best day & daily average */}
