@@ -5,6 +5,7 @@ import { api, ApiError } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button, Spinner } from '@/components/ui';
 import { inr } from '@/utils/format';
+import { initialCheckoutPaymentMethod } from '@/utils/checkoutPaymentMethod';
 import type { Booking } from '@/types';
 
 declare global {
@@ -39,9 +40,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  // The Profile screen saves the customer's preferred method to storage; use
-  // it as the initial pick so the radio they chose there is honoured here.
-  const [method, setMethod] = useState<string>(() => localStorage.getItem('luckyseva.paymentMethod') || 'upi');
+  const [method, setMethod] = useState('upi');
   const [paying, setPaying] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'retry' | 'pending' | 'refunded'; message: string } | null>(null);
   const paymentLocked = feedback?.kind === 'pending' || feedback?.kind === 'refunded';
@@ -53,6 +52,11 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
       .then((data) => {
         if (!active) return;
         setBooking(data);
+        let preference: string | null = null;
+        try {
+          preference = localStorage.getItem('luckyseva.paymentMethod');
+        } catch { /* Browser storage may be unavailable. */ }
+        setMethod(initialCheckoutPaymentMethod(data?.payment_method, preference));
         setLoading(false);
       })
       .catch((err: unknown) => {

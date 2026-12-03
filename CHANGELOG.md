@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Reserve partner withdrawal balances before starting a transfer.
 - Refund a late payment capture even when an earlier refund request was rejected.
 - Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
+- Keep the payment method selected at booking when checkout opens.
 - Keep a payment marked partially refunded until its full amount has been refunded.
 
 ## 2026-11-30
