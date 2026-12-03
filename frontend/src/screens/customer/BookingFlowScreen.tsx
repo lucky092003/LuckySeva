@@ -447,8 +447,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
         if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
       } catch { /* In-memory retries still work when browser storage is unavailable. */ }
       if (!requestId) {
+        const bytes = crypto.getRandomValues(new Uint8Array(16));
+        bytes[6] = (bytes[6] & 0x0f) | 0x40;
+        bytes[8] = (bytes[8] & 0x3f) | 0x80;
+        const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
         requestId = crypto.randomUUID?.() ??
-          Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+          `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
         checkoutRequests.current.set(intent, requestId);
       }
       try {
