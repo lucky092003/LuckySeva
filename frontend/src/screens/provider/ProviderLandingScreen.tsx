@@ -47,7 +47,7 @@ const steps = [
 
 const faqs = [
   { q: 'Is there a joining fee?', a: 'You can start the partner application without a joining fee. Any applicable platform fee is shown with the job details before you accept a request.' },
-  { q: 'How do I register as a professional?', a: 'Start with your mobile number, verify it with OTP and follow the partner application steps to add your details and trade.' },
+  { q: 'How do I register as a professional?', a: 'Start your partner application, enter your details and trade, then verify your number with OTP.' },
   { q: 'Can I choose which requests to accept?', a: 'Yes. Review the request details and accept only the work that suits your trade, service area and availability.' },
   { q: 'What information do I need to register?', a: 'You will be asked for your name, mobile number, profession and service area. Email and experience details can also be provided. Any additional verification requirements will be shown in the application.' },
 ];
@@ -59,7 +59,7 @@ function EarningsCalculator() {
   const [averageJobValue, setAverageJobValue] = useState(800);
   const gross = jobsPerWeek * averageJobValue * 4.33;
   const fee = gross * 0.15;
-  const estimatedTakeHome = gross - fee;
+  const estimatedEarnings = gross - fee;
   return (
     <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm sm:p-8">
       <div className="flex items-center justify-between gap-4"><label htmlFor="jobs-per-week" className="text-sm font-semibold text-slate-700">Jobs per week</label><output htmlFor="jobs-per-week" className="text-2xl font-extrabold text-slate-950">{jobsPerWeek}</output></div>
@@ -67,7 +67,7 @@ function EarningsCalculator() {
       <div className="mt-6"><p className="text-sm font-semibold text-slate-700">Average job value</p><div className="mt-3 grid grid-cols-3 gap-2">
         {[500, 800, 1200].map((value) => <button key={value} type="button" onClick={() => setAverageJobValue(value)} aria-pressed={averageJobValue === value} className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${averageJobValue === value ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'}`}>{formatINR(value)}</button>)}
       </div></div>
-      <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Estimated monthly take-home</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedTakeHome)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>Gross: {formatINR(gross)}</span><span>Estimated 15% fee: {formatINR(fee)}</span></div></div>
+      <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Example monthly earnings</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedEarnings)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>Gross: {formatINR(gross)}</span><span>Assumed 15% fee: {formatINR(fee)}</span></div></div>
     </div>
   );
 }
@@ -80,7 +80,7 @@ function PartnerLoginCard() {
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setTouched(true);
-    if (valid) navigate({ name: 'provider-auth', phone });
+    if (valid) navigate({ name: 'provider-auth', phone, signup: true });
   };
 
   return (
@@ -91,10 +91,9 @@ function PartnerLoginCard() {
           <p className="text-lg font-extrabold tracking-tight text-slate-900">Lucky<span className="text-orange-700">Seva</span></p>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">Partner account</p>
         </div>
-        <span className="ml-auto rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">Secure sign in</span>
       </div>
-      <h2 className="text-2xl font-bold tracking-tight text-slate-900">Start with your mobile number</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-500">Sign in to your partner account or begin your application.</p>
+      <h2 className="text-2xl font-bold tracking-tight text-slate-900">Start your partner application</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-500">Enter your mobile number to start. You’ll add your trade and service area before verifying with OTP.</p>
       <form onSubmit={submit} className="mt-6">
         <label htmlFor="partner-phone" className="text-sm font-semibold text-slate-800">Mobile number</label>
         <div className={`mt-2 flex h-[52px] items-center rounded-xl border bg-white px-4 focus-within:ring-4 focus-within:ring-emerald-100 ${touched && !valid ? 'border-red-400' : 'border-slate-200 focus-within:border-emerald-400'}`}>
@@ -110,12 +109,12 @@ function PartnerLoginCard() {
             placeholder="Enter mobile number"
             aria-invalid={touched && !valid}
             aria-describedby={touched && !valid ? 'partner-phone-error' : undefined}
-            className="h-full min-w-0 flex-1 bg-transparent pl-3 text-sm text-slate-900 outline-none placeholder:text-slate-500"
+            className="h-full min-w-0 flex-1 scroll-mt-28 bg-transparent pl-3 text-base text-slate-900 outline-none placeholder:text-slate-500"
           />
         </div>
         {touched && !valid && <p id="partner-phone-error" className="mt-2 text-xs text-red-700">Enter a valid 10-digit mobile number.</p>}
-        <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none">
-          Continue with OTP <ArrowRight size={16} />
+        <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 disabled:shadow-none">
+          Continue application <ArrowRight size={16} aria-hidden="true" />
         </button>
       </form>
       <div className="mt-4 text-center text-xs leading-5 text-slate-500">How we use your information{' '}<PrivacyNotice role="partner" /></div>
@@ -123,7 +122,8 @@ function PartnerLoginCard() {
         <ShieldCheck size={14} className="text-emerald-600" /> Your sign-in is protected with OTP
       </div>
       <p className="mt-5 border-t border-slate-100 pt-4 text-center text-xs leading-5 text-slate-500">
-        New to LuckySeva? Use your number to start the partner application.
+        Already a partner?{' '}
+        <button type="button" onClick={() => navigate({ name: 'provider-auth' })} className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline underline-offset-4">Sign in</button>
       </p>
     </div>
   );
@@ -133,6 +133,10 @@ export const ProviderLandingScreen = () => {
   const { navigate } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const goToLogin = () => navigate({ name: 'provider-auth' });
+  const startApplication = () => {
+    setMenuOpen(false);
+    document.getElementById('partner-phone')?.focus();
+  };
   const navItems = [
     { label: 'Benefits', id: 'benefits' },
     { label: 'How it works', id: 'how-it-works' },
@@ -157,7 +161,7 @@ export const ProviderLandingScreen = () => {
           </nav>
           <div className="ml-auto hidden items-center gap-3 xl:flex">
             <button type="button" onClick={goToLogin} className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">Partner login</button>
-            <button type="button" onClick={goToLogin} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowUpRight size={15} /></button>
+            <button type="button" onClick={startApplication} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowUpRight size={15} /></button>
           </div>
           <button
             type="button"
@@ -173,7 +177,7 @@ export const ProviderLandingScreen = () => {
         <nav id="partner-mobile-nav" aria-label="Partner navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-100 bg-white px-5 py-4 xl:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
             {navItems.map((item) => <button key={item.id} type="button" onClick={() => { scrollTo(item.id); setMenuOpen(false); }} className="rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-emerald-50">{item.label}</button>)}
-            <button type="button" onClick={goToLogin} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner</button>
+            <button type="button" onClick={startApplication} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner</button>
           </div>
         </nav>
       </header>
@@ -201,7 +205,7 @@ export const ProviderLandingScreen = () => {
               Get discovered by customers nearby, choose the jobs that suit you and manage your work in one place.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={goToLogin} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+              <button type="button" onClick={startApplication} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
                 Become a partner <ArrowRight size={17} aria-hidden="true" />
               </button>
               <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-slate-500 px-7 text-sm font-bold text-slate-100 transition hover:border-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
@@ -251,7 +255,7 @@ export const ProviderLandingScreen = () => {
 
       <section id="earnings" className="scroll-mt-24 bg-white py-20 sm:py-24">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Illustration only, calculated using the 15% per-job platform fee shown in the previous provider calculator. Actual fees and earnings may vary by current platform rules, job, trade and location. This is not a promise or guarantee of income.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Actual fees and earnings vary by job, trade and location.</p></div>
           <EarningsCalculator />
         </div>
       </section>
@@ -266,7 +270,7 @@ export const ProviderLandingScreen = () => {
               <button
                 key={trade.slug}
                 type="button"
-                onClick={goToLogin}
+                onClick={startApplication}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-emerald-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
               >
                 <img
@@ -306,7 +310,7 @@ export const ProviderLandingScreen = () => {
       <section className="bg-slate-950 py-16 text-white sm:py-20">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-400">Join the partner network</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to grow with LuckySeva?</h2><p className="mt-4 text-sm leading-7 text-slate-300">Create your partner account and take the first step towards managing more local service opportunities.</p></div>
-          <button type="button" onClick={goToLogin} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowRight size={17} /></button>
+          <button type="button" onClick={startApplication} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowRight size={17} /></button>
         </div>
       </section>
 
