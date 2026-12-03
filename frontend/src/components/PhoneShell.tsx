@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import { useApp } from '@/context/app-context';
-import { isNative } from '@/utils/native';
+import { useApp } from '../context/app-context';
+import { isNative } from '../utils/native';
 
 const showPhoneMockup =
   isNative === false &&
@@ -64,10 +64,12 @@ export const TopBar = ({
       {alignRight && <div className="flex-1" />}
       {showBack && (
         <button
+          type="button"
+          aria-label="Go back"
           onClick={onBack || back}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
         >
-          <ChevronLeft size={22} />
+          <ChevronLeft size={22} aria-hidden="true" />
         </button>
       )}
       <h1 className={`${alignRight ? 'text-right' : 'flex-1'} truncate text-lg font-bold text-gray-900 dark:text-gray-100`}>{title}</h1>

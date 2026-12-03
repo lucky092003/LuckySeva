@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
 import { RefundQueueNotice } from './RefundQueueNotice';
+import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
@@ -16,7 +17,7 @@ const AdminHeader = ({
   right,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   right?: ReactNode;
 }) => (
   <header style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)' }} className="flex shrink-0 items-center justify-between border-b px-6 py-4">
@@ -24,7 +25,7 @@ const AdminHeader = ({
       <Logo size={30} />
       <div>
         <h1 className="text-xl font-extrabold" style={{ color: 'var(--admin-text)' }}>{title}</h1>
-        <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{subtitle}</p>
+        {subtitle !== undefined && <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{subtitle}</p>}
       </div>
     </div>
     <div className="flex items-center gap-3">
@@ -1451,7 +1452,7 @@ export const AdminRefunds = () => {
   useEffect(load, []);
 
   const resolve = async (r: Refund, action: 'approve' | 'reject') => {
-    if (busyId !== null) return;
+    if (busyId !== null || (action === 'reject' && !canRejectRefund(r))) return;
     setRowError((s) => ({ ...s, [r.id]: '' }));
     setBusyId(r.id);
     try {
@@ -1501,7 +1502,7 @@ export const AdminRefunds = () => {
                     {open ? (
                       <div className="flex gap-2">
                         <Button size="sm" disabled={busyId !== null} onClick={() => resolve(r, 'approve')}>{busy ? '…' : 'Approve'}</Button>
-                        <Button size="sm" variant="danger" disabled={busyId !== null} onClick={() => resolve(r, 'reject')}>Reject</Button>
+                        <Button size="sm" variant="danger" disabled={busyId !== null || !canRejectRefund(r)} onClick={() => resolve(r, 'reject')}>Reject</Button>
                       </div>
                     ) : (
                       <span className="text-[10px] uppercase tracking-wider text-gray-300">No action</span>

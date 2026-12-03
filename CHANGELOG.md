@@ -13,12 +13,14 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-03
 
 ### Fixed
+- Label the shared back button for screen readers and enlarge its touch target.
 - Reserve partner withdrawal balances before starting a transfer.
 - Refund a late payment capture even when an earlier refund request was rejected.
 - Clarify checkout and refund feedback, improve partner onboarding and withdrawal controls, and make admin layouts easier to use on mobile.
 - Keep the payment method selected at booking when checkout opens.
 - Keep a payment marked partially refunded until its full amount has been refunded.
-- Show a retry when the admin refund queue cannot load and release refund row actions after settlement requests.
+- Ask partners to check withdrawal history after an unconfirmed request.
+- Show a retry when the admin refund queue cannot load and release refund row actions after settlement requests. Prevent the queue from offering rejection once a refund has a gateway reference.
 
 ## 2026-11-30
 
