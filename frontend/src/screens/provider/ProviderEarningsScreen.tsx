@@ -6,6 +6,7 @@ import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, EmptyState } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
+import { canRequestWithdrawal } from '@/utils/withdrawalEligibility';
 import type { Booking, Payout } from '@/types';
 
 const DAY_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -18,7 +19,7 @@ export const ProviderEarningsScreen = () => {
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
   const { bookings, loading } = useProviderBookings(professional?.id || null, 'completed');
-  const { payouts, balance, reload: reloadPayouts } = usePayouts(professional?.id || null);
+  const { payouts, balance, loading: payoutsLoading, reload: reloadPayouts } = usePayouts(professional?.id || null);
   const [showStatement, setShowStatement] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('week');
@@ -180,9 +181,16 @@ export const ProviderEarningsScreen = () => {
   const hasBank = Boolean(account?.bank_account) && Boolean(account?.bank_ifsc);
   const hasDestination = hasUpi || hasBank;
 
+  const value = Number(amount);
+  const canSubmitWithdrawal = canRequestWithdrawal(value, {
+    balanceReady: !payoutsLoading && balance !== null,
+    hasDestination,
+    hasPendingWithdraw,
+    sending,
+  });
+
   const withdraw = async () => {
-    const value = Number(amount);
-    if (!value || value <= 0 || hasPendingWithdraw || sending) return;
+    if (!canSubmitWithdrawal) return;
     setPhase('sending');
     setErrorMessage('');
     try {
@@ -635,7 +643,7 @@ export const ProviderEarningsScreen = () => {
             <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
               <Button
                 onClick={withdraw}
-                disabled={!hasDestination || !Number(amount) || Number(amount) <= 0 || sending || hasPendingWithdraw}
+                disabled={!canSubmitWithdrawal}
                 className="flex h-12 w-full items-center justify-center gap-2 py-3 text-sm"
               >
                 {sending ? (
