@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Show a retry action when customer or partner bookings fail to load.
 - Keep overdue visits in active booking history with rescheduling and support.
+- Make tracking, rescheduling and cancellation controls readable on narrow booking cards.
 
 ## 2026-12-03
 
