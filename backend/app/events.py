@@ -91,7 +91,7 @@ def notify_provider(professional_id: str | None, type: str, title: str, message:
 def setting_minutes(client, key: str, fallback: int) -> int:
     try:
         row = client.table("admin_settings").select("value").eq("key", key).maybe_single().execute()
-        raw = (row.data or {}).get("value") if row.data else None
+        raw = (row.data or {}).get("value") if row and row.data else None
         return max(1, int(raw)) if raw not in (None, "") else fallback
     except (TypeError, ValueError):
         return fallback
@@ -144,7 +144,11 @@ def sweep_expired_requests(client) -> int:
     rows = pending.data or []
     for row in rows:
         try:
-            client.table("bookings").update({"accept_expired_at": now_iso()}).eq("id", row["id"]).execute()
+            expired = (client.table("bookings").update({"accept_expired_at": now_iso()})
+                       .eq("id", row["id"]).eq("status", "confirmed")
+                       .is_("accept_expired_at", "null").lt("accept_deadline", now_iso()).execute())
+            if not expired.data:
+                continue
         except Exception as exc:
             logger.warning("Could not expire booking %s: %s", row.get("id"), exc)
             continue

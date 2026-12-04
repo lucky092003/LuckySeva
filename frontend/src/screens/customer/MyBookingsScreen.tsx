@@ -7,7 +7,8 @@ import { TopBar } from '@/components/PhoneShell';
 import { BookingListError } from '@/components/BookingListError';
 import { Card, Spinner, EmptyState, Badge, Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
-import { inr, formatRelativeDay, toISODate } from '@/utils/format';
+import { inr, formatRelativeDay } from '@/utils/format';
+import { isVisitOverdue, serviceToday, timeInputValue } from '@/utils/visitSchedule';
 import type { Booking, BookingStatus } from '@/types';
 
 const TABS: {
@@ -95,8 +96,8 @@ export const MyBookingsScreen = () => {
 
   const openReschedule = (b: Booking) => {
     setRescheduleBooking(b);
-    setRescheduleDate(b.scheduled_date);
-    setRescheduleTime(b.scheduled_time);
+    setRescheduleDate(b.scheduled_date < serviceToday() ? serviceToday() : b.scheduled_date);
+    setRescheduleTime(timeInputValue(b.scheduled_time));
     setRescheduleError('');
   };
 
@@ -305,7 +306,7 @@ export const MyBookingsScreen = () => {
             <input
               type="date"
               value={rescheduleDate}
-              min={new Date().toISOString().slice(0, 10)}
+              min={serviceToday()}
               onChange={(e) => setRescheduleDate(e.target.value)}
               className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
             />
@@ -345,7 +346,7 @@ const BookingCard = ({
   onReschedule: () => void;
   onSupport: () => void;
 }) => {
-  const overdue = CANCELLABLE.includes(booking.status) && booking.scheduled_date < toISODate(new Date());
+  const overdue = isVisitOverdue(booking);
   const refundInfo =
     (booking.status === 'cancelled' || booking.status === 'completed') &&
     booking.payment_status in REFUND_LABEL
