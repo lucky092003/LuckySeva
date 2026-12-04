@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 import secrets
 import json
 from hashlib import sha256
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
@@ -1306,21 +1306,19 @@ def create_ticket(body: dict, claims: dict = Depends(require_customer)):
     if not isinstance(message, str) or not message.strip():
         raise ApiError(400, "message required")
     client = db()
-    res = (
-        client.table("support_tickets")
-        .insert(
-            {
-                "customer_phone": customer_phone(claims),
-                "message": message.strip(),
-                "status": "open",
-            }
-        )
-        .select("*")
-        .execute()
-    )
-    if not res.data:
-        raise ApiError(400, "Could not create ticket")
-    return res.data[0]
+    phone = customer_phone(claims)
+    payload = {"customer_phone": phone, "message": message.strip(), "status": "open"}
+    key = body.get("request_id")
+    if key is None:
+        return client.table("support_tickets").insert(payload).execute().data[0]
+    try:
+        request_id = UUID(str(key))
+    except ValueError:
+        raise ApiError(400, "Invalid support request reference") from None
+    ticket_id = str(uuid5(NAMESPACE_URL, f"luckyseva/customer-ticket/{phone}/{request_id}"))
+    payload["id"] = ticket_id
+    client.table("support_tickets").upsert(payload, on_conflict="id", ignore_duplicates=True).execute()
+    return one(client.table("support_tickets").select("*").eq("id", ticket_id).eq("customer_phone", phone).single().execute())
 
 
 @router.get("/reviews")
