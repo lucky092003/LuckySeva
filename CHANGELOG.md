@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
+- Put partner sign-in in the mobile header.
 
 ## 2026-12-03
 
