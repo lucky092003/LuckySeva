@@ -15,6 +15,7 @@ vi.mock('@/hooks', () => ({
 vi.mock('@/context/app-context', () => ({
   useApp: () => ({ navigate: vi.fn(), providerId: null, customer: null }),
 }));
+vi.mock('@/services/api', () => ({ api: {} }));
 vi.mock('@/components/PhoneShell', () => ({ TopBar: () => null }));
 
 describe.each([
