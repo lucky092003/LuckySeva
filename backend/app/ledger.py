@@ -470,13 +470,29 @@ def reject_refund(refund_id: str, note: str) -> dict:
     existing = one(client.table("refunds").select("*").eq("id", refund_id).maybe_single().execute())
     if not existing:
         raise ApiError(404, "Refund not found")
-    if existing.get("status") == "completed":
+    status = existing["status"]
+    if status == "completed":
         raise ApiError(400, "A completed refund cannot be rejected")
-    row = one(
-        client.table("refunds").update({"status": "rejected", "note": note[:500]}).eq("id", refund_id).select("*").maybe_single().execute()
+    if status == "rejected":
+        return existing
+    gateway_ref = existing.get("gateway_refund_id")
+    if gateway_ref:
+        raise ApiError(409, "A refund submitted to the payment gateway cannot be rejected")
+
+    # A gateway reference can arrive while the refund status remains pending.
+    query = (
+        client.table("refunds")
+        .update({"status": "rejected", "note": note[:500]})
+        .eq("id", refund_id)
+        .eq("status", status)
     )
+    if gateway_ref is None:
+        query = query.is_("gateway_refund_id", "null")
+    else:
+        query = query.eq("gateway_refund_id", gateway_ref)
+    row = one(query.select("*").maybe_single().execute())
     if not row:
-        raise ApiError(400, "Could not reject refund")
+        raise ApiError(409, "Refund changed during review. Refresh and try again.")
     if existing.get("booking_id"):
         client.table("disputes").update({"status": "rejected", "resolution": note[:500]}).eq(
             "booking_id", existing["booking_id"]
