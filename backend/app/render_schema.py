@@ -17,5 +17,5 @@ def verify_render_schema(client):
             raise RuntimeError(f"Unexpected response for migration check {path.stem}")
         for table, columns in check.get("tables", {}).items():
             client.table(table).select(columns).limit(0).execute()
-    if (MIGRATIONS / "20261121150000_provider_support_tickets.sql").is_file():
+    if any(MIGRATIONS.glob("*_partner_support.sql")) or (MIGRATIONS / "20261121150000_provider_support_tickets.sql").is_file():
         client.table("provider_support_tickets").select("id,professional_id,message,status,created_at,reply").limit(0).execute()

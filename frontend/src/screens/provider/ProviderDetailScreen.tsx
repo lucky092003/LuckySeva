@@ -328,6 +328,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
           </Card>
         )}
 
+        <Button variant="outline" onClick={() => navigate({ name: 'help', bookingId })}>Get help with this job</Button>
         {/* Payment */}
         <Card className="p-4">
           <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">Payment</h3>

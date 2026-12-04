@@ -320,6 +320,9 @@ export const api = {
   },
 
   provider: {
+    tickets: () => request<SupportTicket[]>('provider', '/tickets'),
+    addTicket: (message: string, requestId: string, topic: string, reference?: string) =>
+      request<SupportTicket>('provider', '/tickets', 'POST', { message, topic, reference, request_id: requestId }),
     me: () => request<{ professional: Professional; services: { service: Service }[] }>('provider', '/me'),
     updateMe: (patch: { status?: string; starting_price?: number | string; service_radius_km?: number | string; bio?: string; service_area?: string; latitude?: number; longitude?: number; name?: string }) =>
       request<Professional>('provider', '/me', 'PUT', patch),

@@ -88,7 +88,8 @@ export type PayoutRequest = {
 
 export type SupportTicket = {
   id: string;
-  customer_phone: string;
+  customer_phone?: string;
+  reply?: string | null;
   message: string;
   status: string;
   created_at: string;

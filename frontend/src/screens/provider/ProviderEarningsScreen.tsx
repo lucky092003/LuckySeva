@@ -686,6 +686,7 @@ export const ProviderEarningsScreen = () => {
                       </div>
                       <span className="text-sm font-bold text-gray-900 dark:text-gray-100">-{inr(p.amount)}</span>
                     </div>
+                    <Button variant="outline" onClick={() => navigate({ name: 'help', payoutId: p.id })}>Get help with this payout</Button>
                     {p.status === 'completed' && p.settlement_ref && (
                       <p className="mt-2 min-w-0 break-all rounded-lg bg-gray-50 dark:bg-gray-800 px-2.5 py-1.5 text-[10px] text-gray-400 dark:text-gray-500">
                      <span className="font-semibold text-gray-500 dark:text-gray-400">Ref · </span>

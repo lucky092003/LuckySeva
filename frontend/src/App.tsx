@@ -179,7 +179,7 @@ function renderProvider(screen: ReturnType<typeof useApp>['screen']) {
     // shows this professional's bell, not a customer's.
     case 'notifications': return <NotificationsScreen />;
     case 'assistant': return <AssistantScreen />;
-    case 'help': return <HelpScreen />;
+    case 'help': return <HelpScreen bookingId={screen.bookingId} payoutId={screen.payoutId} verification={screen.verification} />;
     case 'invoice': return <InvoiceScreen bookingId={screen.bookingId} />;
     default: return <ProviderHomeScreen />;
   }

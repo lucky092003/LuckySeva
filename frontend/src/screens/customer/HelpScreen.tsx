@@ -15,10 +15,13 @@ const FAQS = [
   { q: 'Are the professionals verified?', a: 'Yes. Every professional on LuckySeva is background-verified, skill-tested, and carries a government ID check before being onboarded.' },
 ];
 
-export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
-  const { customer } = useApp();
-  const { tickets, reload } = useSupportTickets(customer?.phone || null);
-  const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
+export const HelpScreen = ({ bookingId, payoutId, verification }: { bookingId?: string; payoutId?: string; verification?: boolean }) => {
+  const { customer, providerId, role } = useApp();
+  const partner = role === 'provider';
+  const owner = partner ? providerId : customer?.phone;
+  const [topic, setTopic] = useState(payoutId ? 'Payout' : verification ? 'Verification' : 'Job');
+  const { tickets, reload } = useSupportTickets(owner || null, partner);
+  const [chatOpen, setChatOpen] = useState(Boolean(bookingId || payoutId || verification));
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -28,14 +31,17 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const inFlight = useRef(false);
 
   const sendMessage = async () => {
-    if (!customer || !draft.trim() || inFlight.current) return;
-    const message = bookingId ? `Booking #${bookingId}\n${draft.trim()}` : draft.trim();
+    if (!owner || !draft.trim() || inFlight.current) return;
+    const message = !partner && bookingId ? `Booking #${bookingId}\n${draft.trim()}` : draft.trim();
     inFlight.current = true;
     setSending(true);
     setReceipt('');
     try {
-      if (attempt.current?.message !== message) attempt.current = { message, id: crypto.randomUUID() };
-      const ticket = await api.customer.addTicket(message, attempt.current.id);
+      const intent = JSON.stringify([topic, bookingId, payoutId, message]);
+      if (attempt.current?.message !== intent) attempt.current = { message: intent, id: crypto.randomUUID() };
+      const ticket = partner
+        ? await api.provider.addTicket(message, attempt.current.id, topic, bookingId || payoutId)
+        : await api.customer.addTicket(message, attempt.current.id);
       setReceipt(ticket.id);
       setDraft('');
       setFailed(false);
@@ -92,7 +98,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
         {/* FAQs */}
         <h3 className="mb-2 text-sm font-bold text-gray-900">Frequently Asked Questions</h3>
         <div className="space-y-2">
-          {FAQS.map((faq, i) => (
+          {(!partner ? FAQS : [{ q: "How do I get help with a job or withdrawal?", a: "Open the job or withdrawal and choose Get help to include its reference." }]).map((faq, i) => (
             <FaqItem key={i} q={faq.q} a={faq.a} />
           ))}
         </div>
@@ -132,6 +138,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               tickets.map((t) => (
                 <div key={t.id} className="rounded-2xl rounded-tr-sm bg-white px-4 py-2.5 shadow-sm">
                   <p className="text-sm text-gray-800">{t.message}</p>
+                  {t.reply && <p className="mt-2 text-sm">Support reply · {t.reply}</p>}
                   <p className={`mt-1 text-[10px] font-semibold ${t.status === 'open' ? 'text-amber-600' : 'text-emerald-600'}`}>
                     {t.status === 'open' ? 'Sent · awaiting reply' : t.status}
                   </p>
@@ -140,6 +147,12 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
             )}
           </div>
 
+          {partner && <label className="px-4 py-2 text-sm font-semibold">Support topic
+            <select className="ml-2 rounded-lg border p-2" value={topic} disabled={sending || !!bookingId || !!payoutId} onChange={e => setTopic(e.target.value)}>
+              {['Job', 'Payout', 'Verification'].map(item => <option key={item}>{item}</option>)}
+            </select>
+            {payoutId && <span className="ml-2">Payout #{payoutId.slice(0, 8)}</span>}
+          </label>}
           {failed && <p role="alert" className="px-4 py-2 text-sm text-red-700">Could not send your message. Your draft is saved here.</p>}
           {receipt && <p role="status" className="break-all px-4 py-2 text-sm text-emerald-800">Ticket #{receipt} received.</p>}
           <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
@@ -147,11 +160,11 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder={customer ? 'Type a message...' : 'Sign in to chat with support'}
-              disabled={!customer || sending}
+              placeholder={owner ? 'Type a message...' : 'Sign in to chat with support'}
+              disabled={!owner || sending}
               className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
             />
-            <Button onClick={sendMessage} disabled={!draft.trim() || sending || !customer} ariaLabel={failed ? 'Retry' : 'Send message'} className="h-11 px-3">
+            <Button onClick={sendMessage} disabled={!draft.trim() || sending || !owner} ariaLabel={failed ? 'Retry' : 'Send message'} className="h-11 px-3">
               {failed ? 'Retry' : <Icons.Send size={18} />}
             </Button>
           </div>

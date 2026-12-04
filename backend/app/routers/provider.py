@@ -1,4 +1,5 @@
 import re
+from uuid import NAMESPACE_URL, UUID, uuid5
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends
@@ -895,3 +896,42 @@ def dashboard(claims: dict = Depends(require_provider)):
         "today_earnings": today_earnings,
         "total_earnings": total_earnings,
     }
+
+@router.get("/tickets")
+def support_tickets(claims: dict = Depends(require_provider)):
+    return (db().table("provider_support_tickets").select("id,message,status,reply,created_at")
+            .eq("professional_id", provider_id(claims)).order("created_at", desc=True).execute().data or [])
+
+
+@router.post("/tickets", status_code=201)
+def create_support_ticket(body: dict, claims: dict = Depends(require_provider)):
+    pid = provider_id(claims)
+    topic = body.get("topic")
+    message = body.get("message")
+    if topic not in ("Job", "Payout", "Verification") or not isinstance(message, str) or not message.strip():
+        raise ApiError(400, "Choose a topic and enter a message")
+    try:
+        key = UUID(str(body.get("request_id")))
+        reference = str(UUID(str(body["reference"]))) if body.get("reference") else None
+    except ValueError:
+        raise ApiError(400, "Invalid support reference") from None
+    client = db()
+    ticket_id = str(uuid5(NAMESPACE_URL, f"luckyseva/provider-ticket/{pid}/{key}"))
+    table = client.table("provider_support_tickets")
+    existing = one(table.select("*").eq("professional_id", pid).eq("id", ticket_id).maybe_single().execute())
+    if existing:
+        return existing
+    if reference:
+        if topic == "Job":
+            booking(reference, claims)
+        elif topic == "Payout":
+            payout = one(client.table("payouts").select("id").eq("professional_id", pid)
+                         .eq("id", reference).maybe_single().execute())
+            if not payout:
+                raise ApiError(404, "Payout not found")
+        else:
+            raise ApiError(400, "Unexpected reference for verification")
+    label = f"{topic} #{reference}" if reference else topic
+    table.upsert({"id": ticket_id, "professional_id": pid, "message": f"{label}\n{message.strip()}",
+                  "status": "open"}, on_conflict="id", ignore_duplicates=True).execute()
+    return one(table.select("*").eq("professional_id", pid).eq("id", ticket_id).single().execute())

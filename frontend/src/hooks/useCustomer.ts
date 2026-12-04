@@ -171,17 +171,18 @@ export async function toggleFavourite(_customerPhone: string | null, professiona
   }
 }
 
-export const useSupportTickets = (_customerPhone: string | null) => {
+export const useSupportTickets = (owner: string | null, partner = false) => {
   const [data, setData] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const load = useCallback(() => {
     setLoading(true);
-    api.customer
-      .tickets()
+    if (!owner) { setData([]); setLoading(false); return; }
+    const request = partner ? api.provider.tickets() : api.customer.tickets();
+    request
       .then((d) => setData(d))
       .catch(() => setData([]))
       .finally(() => setLoading(false));
-  }, []);
+  }, [owner, partner]);
   useEffect(load, [load]);
   return { tickets: data, loading, reload: load };
 };
