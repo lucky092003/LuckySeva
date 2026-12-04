@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Show Retry when the partner withdrawal form cannot load saved payout details.
+- Show retry and last-update information when partner requests or withdrawal balances are unavailable.
 
 ## 2026-12-03
 
