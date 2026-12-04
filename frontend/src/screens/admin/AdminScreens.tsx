@@ -1,4 +1,6 @@
 import * as Icons from 'lucide-react';
+import { RefundQueueNotice } from './RefundQueueNotice';
+import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
@@ -15,7 +17,7 @@ const AdminHeader = ({
   right,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   right?: ReactNode;
 }) => (
   <header style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)' }} className="flex shrink-0 items-center justify-between border-b px-6 py-4">
@@ -23,7 +25,7 @@ const AdminHeader = ({
       <Logo size={30} />
       <div>
         <h1 className="text-xl font-extrabold" style={{ color: 'var(--admin-text)' }}>{title}</h1>
-        <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{subtitle}</p>
+        {subtitle !== undefined && <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{subtitle}</p>}
       </div>
     </div>
     <div className="flex items-center gap-3">
@@ -1434,22 +1436,32 @@ export const AdminPayouts = () => {
 export const AdminRefunds = () => {
   const [refunds, setRefunds] = useState<Refund[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState<Record<string, string>>({});
   const [rowError, setRowError] = useState<Record<string, string>>({});
 
-  const load = () => { setLoading(true); api.admin.refunds().then((r) => { setRefunds(r || []); setLoading(false); }).catch(() => setLoading(false)); };
+  const load = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    api.admin.refunds()
+      .then((rows) => setRefunds(rows || []))
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
+  };
   useEffect(load, []);
 
   const resolve = async (r: Refund, action: 'approve' | 'reject') => {
+    if (busyId !== null || (action === 'reject' && !canRejectRefund(r))) return;
     setRowError((s) => ({ ...s, [r.id]: '' }));
     setBusyId(r.id);
     try {
       await api.admin.settleRefund(r.id, action, note[r.id] || '');
       load();
     } catch (err) {
-      setBusyId(null);
       setRowError((s) => ({ ...s, [r.id]: err instanceof Error ? err.message : 'Something went wrong' }));
+    } finally {
+      setBusyId(null);
     }
   };
 
@@ -1459,8 +1471,11 @@ export const AdminRefunds = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <AdminHeader title="Refunds" subtitle={`${refunds.length} refunds`} />
+      <AdminHeader title="Refunds" subtitle={loadFailed ? undefined : `${refunds.length} refunds`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+        {loadFailed || refunds.length === 0 ? (
+          <RefundQueueNotice failed={loadFailed} onRetry={load} />
+        ) : (
         <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Booking</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Reason</th><th className="px-5 py-3">Note</th><th className="px-5 py-3">Actions</th></tr></thead>
@@ -1486,8 +1501,8 @@ export const AdminRefunds = () => {
                   <td className="px-5 py-3">
                     {open ? (
                       <div className="flex gap-2">
-                        <Button size="sm" disabled={busy} onClick={() => resolve(r, 'approve')}>{busy ? '…' : 'Approve'}</Button>
-                        <Button size="sm" variant="danger" disabled={busy} onClick={() => resolve(r, 'reject')}>Reject</Button>
+                        <Button size="sm" disabled={busyId !== null} onClick={() => resolve(r, 'approve')}>{busy ? '…' : 'Approve'}</Button>
+                        <Button size="sm" variant="danger" disabled={busyId !== null || !canRejectRefund(r)} onClick={() => resolve(r, 'reject')}>Reject</Button>
                       </div>
                     ) : (
                       <span className="text-[10px] uppercase tracking-wider text-gray-300">No action</span>
@@ -1499,6 +1514,7 @@ export const AdminRefunds = () => {
             })}</tbody>
           </table>
         </Card>
+        )}
       </div>
     </div>
   );
