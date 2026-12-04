@@ -1,4 +1,6 @@
-fastapi
+fastapi==0.165.1
+# FastAPI telemetry uses the pre-1.46 positional logger API.
+opentelemetry-api==1.45.0
 uvicorn[standard]
 pydantic
 supabase==2.34.1
