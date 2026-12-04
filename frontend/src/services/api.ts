@@ -443,6 +443,7 @@ export type ServiceNearbyOpts = {
 };
 
 export type ServiceDetailResponse = {
+  covers_location?: boolean | null;
   service: Service;
   providers: Professional[];
   nearby: Professional[];

@@ -14,10 +14,12 @@ export const APP_ROLE: Role =
   : import.meta.env.VITE_APP_ROLE === 'admin' ? 'admin'
   : 'customer';
 
+export type PublicSelection = { serviceId: string; pincode: string; latitude: number; longitude: number };
+
 export type Screen =
   | { name: 'landing' }
   | { name: 'splash' }
-  | { name: 'auth'; phone?: string }
+  | { name: 'auth'; phone?: string; selection?: PublicSelection }
   | { name: 'home' }
   | { name: 'services' }
   | { name: 'search'; q?: string }
@@ -27,7 +29,7 @@ export type Screen =
   | { name: 'service'; id: string }
   | { name: 'professionals'; slug: string }
   | { name: 'professional'; id: string }
-  | { name: 'booking'; serviceId: string; professionalId?: string }
+  | { name: 'booking'; serviceId: string; professionalId?: string; selection?: PublicSelection }
   | { name: 'payment'; bookingId: string }
   | { name: 'booking-success'; bookingId: string }
   | { name: 'tracking'; bookingId: string }

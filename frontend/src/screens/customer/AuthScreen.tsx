@@ -97,7 +97,9 @@ const ErrorNote = ({ children }: { children: React.ReactNode }) => (
   <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800">{children}</p>
 );
 
-export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => {
+import type { PublicSelection } from '@/context/app-context';
+
+export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string; selection?: PublicSelection } = {}) => {
   const { navigate, setCustomer } = useApp();
   const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>('phone');
   const [phone, setPhone] = useState(initialPhone ?? '');
@@ -226,7 +228,7 @@ export const AuthScreen = ({ initialPhone }: { initialPhone?: string } = {}) => 
         location: profile?.location || location || '',
       });
       registerPush('customer', (body) => api.customer.deviceToken(body.token, body.platform));
-      navigate({ name: 'home' });
+      navigate(selection ? { name: 'booking', serviceId: selection.serviceId, selection } : { name: 'home' });
     } catch (e) {
       if (!isSignup && isSignupRequired(e)) {
         // The number vanished from the database between the OTP and this verify.
