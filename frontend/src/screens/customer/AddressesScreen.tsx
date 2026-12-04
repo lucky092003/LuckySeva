@@ -205,6 +205,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
               <AddressForm
                 value={addr}
                 onChange={setAddr}
+                onFieldChange={() => setCoords(null)}
                 errors={addrErrors}
                 showErrors={showErrors}
                 onLocate={detectLocation}

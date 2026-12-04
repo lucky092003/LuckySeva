@@ -32,3 +32,20 @@ it('saves address text when coordinates are unavailable', async () => {
     longitude: null,
   });
 });
+
+it('geocodes the edited address when retrying without the old pin', async () => {
+  const editedAddress = { ...address, houseNo: '44 Updated Street' };
+  const updatedCoords = { latitude: 28.72, longitude: 77.14 };
+  addAddress.mockRejectedValueOnce(new Error('Unavailable'));
+  geocode.mockResolvedValue(updatedCoords);
+
+  await expect(saveCustomerAddress('Home', address, coords)).rejects.toThrow('Unavailable');
+  await expect(saveCustomerAddress('Home', editedAddress, null)).resolves.toEqual(updatedCoords);
+
+  expect(geocode).toHaveBeenCalledExactlyOnceWith(editedAddress);
+  expect(addAddress).toHaveBeenLastCalledWith({
+    label: 'Home',
+    full_address: '44 Updated Street, Test Colony, Delhi, Delhi, 110001',
+    ...updatedCoords,
+  });
+});
