@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Keep customer support drafts after a failed send and return a ticket reference on success.
+- Give signed-in professionals support tickets for jobs, payouts and verification.
 
 ## 2026-12-03
 
