@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
+- Show the cash due, platform fee and partner earnings before a job is accepted.
 
 ## 2026-12-03
 
