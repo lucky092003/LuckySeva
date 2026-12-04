@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-04
 
 ### Changed
+- Document production Supabase session pooler credentials, automatic migration and Render deployment ordering, and safe migration history troubleshooting in the setup guide.
 - Apply pending Supabase migrations using tracked migration history after successful master CI and before Render deployment. Block deployment when database credentials are missing or migration checks fail.
 
 ### Fixed
