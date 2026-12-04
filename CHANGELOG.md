@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Apply pending Supabase migrations using tracked migration history after successful master CI and before Render deployment. Block deployment when database credentials are missing or migration checks fail.
 
 ### Fixed
+- Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Keep the selected checkout payment method readable in dark mode.
 
