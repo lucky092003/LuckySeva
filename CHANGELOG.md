@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Explain that sign-in is required to check service availability from the customer landing page.
+- Let customers check service coverage by PIN code and resume the selected booking after sign-in.
 
 ## 2026-12-03
 
