@@ -9,3 +9,5 @@ python-dotenv
 firebase-admin
 httpx==0.28.1
 google-genai==3.6.1
+# Keep FastAPI's logging integration compatible until the logger API is updated.
+opentelemetry-api==1.45.3
