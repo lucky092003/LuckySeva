@@ -1,4 +1,5 @@
 import * as Icons from 'lucide-react';
+import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { ReactNode, useEffect, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
@@ -1332,6 +1333,7 @@ export const AdminCoupons = () => {
 export const AdminPayouts = () => {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState<Record<string, string>>({});
   const [ref, setRef] = useState<Record<string, string>>({});
@@ -1341,7 +1343,14 @@ export const AdminPayouts = () => {
   // terminal and the manual override below only applies to what is still open.
   const TERMINAL = new Set(['completed', 'rejected', 'cancelled', 'failed']);
 
-  const load = () => { setLoading(true); api.admin.payouts().then((p) => { setPayouts(p || []); setLoading(false); }).catch(() => setLoading(false)); };
+  const load = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    void api.admin.payouts()
+      .then((rows) => setPayouts(rows || []))
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
+  };
   useEffect(load, []);
 
   const settle = async (p: Payout, status: 'completed' | 'rejected') => {
@@ -1368,8 +1377,11 @@ export const AdminPayouts = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <AdminHeader title="Payouts" subtitle={`${payouts.length} payouts`} />
+      <AdminHeader title="Payouts" subtitle={loadFailed ? 'Review withdrawal requests' : `${payouts.length} payouts`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+        {loadFailed || payouts.length === 0 ? (
+          <AdminPayoutQueueNotice failed={loadFailed} onRetry={load} />
+        ) : (
         <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Provider</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Destination</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note / Ref</th><th className="px-5 py-3">Actions</th></tr></thead>
@@ -1426,6 +1438,7 @@ export const AdminPayouts = () => {
             })}</tbody>
           </table>
         </Card>
+        )}
       </div>
     </div>
   );
