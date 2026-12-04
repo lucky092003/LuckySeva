@@ -180,6 +180,7 @@ export type Payment = {
 
 export type Refund = {
   id: string;
+  gateway_refund_id?: string | null;
   booking_id: string | null;
   amount: number;
   status: string;
