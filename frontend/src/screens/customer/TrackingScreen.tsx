@@ -306,7 +306,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           ) : (
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600/40"><Icons.Phone size={18} /></span>
           )}
-          <button onClick={() => navigate({ name: 'help' })} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600">
+          <button onClick={() => navigate({ name: 'help', bookingId })} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600">
             <Icons.MessageCircle size={18} />
           </button>
         </div>
