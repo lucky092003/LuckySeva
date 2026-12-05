@@ -36,6 +36,8 @@ export const ProviderHomeScreen = () => {
   const [myBookings, setMyBookings] = useState<Booking[]>([]);
   const [declined, setDeclined] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [feedFailed, setFeedFailed] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('nearest');
   const [declining, setDeclining] = useState<Booking | null>(null);
   const [declineError, setDeclineError] = useState('');
@@ -46,6 +48,8 @@ export const ProviderHomeScreen = () => {
   useEffect(() => {
     if (!professional?.id) {
       setRequests([]);
+      setLastUpdated(null);
+      setFeedFailed(false);
       setLoading(false);
       return;
     }
@@ -55,11 +59,13 @@ export const ProviderHomeScreen = () => {
       .then((data) => {
         if (cancelled) return;
         setRequests(data || []);
+        setLastUpdated(new Date());
+        setFeedFailed(false);
         setLoading(false);
       })
       .catch(() => {
         if (!cancelled) {
-          setRequests([]);
+          setFeedFailed(true);
           setLoading(false);
         }
       });
@@ -151,6 +157,12 @@ export const ProviderHomeScreen = () => {
   const accept = async (b: Booking) => {
     setActionError(null);
     try {
+      if (feedFailed) {
+        const fresh = await api.provider.bookings();
+        if (!fresh.some(request => request.id === b.id && request.status === 'confirmed')) {
+          throw new Error('This request is no longer available.');
+        }
+      }
       await api.provider.accept(b.id);
     } catch (err) {
       // Taken, expired or the availability toggle is off - the backend has
@@ -333,7 +345,7 @@ export const ProviderHomeScreen = () => {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-7">
         {/* Incoming work is the primary desktop task; active jobs live in a stable side rail. */}
         <section className="order-2 min-w-0 lg:order-1 lg:col-start-1 lg:row-start-1">
-          <SectionHeading title="New requests" count={newRequests.length} tone="emerald" hint={feedScope} />
+          <SectionHeading title="New requests" count={lastUpdated ? newRequests.length : '—'} tone="emerald" hint={feedScope} />
           <div className="mb-3 flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800 lg:w-fit">
             {SORTS.map((s) => (
               <button
@@ -346,11 +358,15 @@ export const ProviderHomeScreen = () => {
             ))}
           </div>
 
-          {loading ? (
+          {lastUpdated && <p className="mb-2 text-xs">Last updated {lastUpdated.toLocaleTimeString()}</p>}
+          {feedFailed && <div role="alert" className="mb-3 rounded-xl border p-3">
+            Could not refresh requests. <button className="font-bold underline" onClick={() => setTick(n => n + 1)}>Retry</button>
+          </div>}
+          {loading || (!lastUpdated && !feedFailed) ? (
             <div className="space-y-3 pb-2 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
               <SkeletonCard /><SkeletonCard /><SkeletonCard />
             </div>
-          ) : orderedRequests.length === 0 ? (
+          ) : feedFailed && orderedRequests.length === 0 ? null : orderedRequests.length === 0 ? (
             <Card className="px-5 py-6 text-center shadow-sm">
               <div className="flex flex-col items-center text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500"><Icons.Inbox size={22} /></div>
@@ -435,7 +451,7 @@ const SectionHeading = ({
   tone,
 }: {
   title: string;
-  count: number;
+  count: number | string;
   hint?: string;
   tone: 'sky' | 'emerald';
 }) => (

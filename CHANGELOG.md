@@ -20,6 +20,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Show Retry when the partner withdrawal form cannot load saved payout details.
+- Show retry and last-update information when partner requests or withdrawal balances are unavailable.
 - Explain that sign-in is required to check service availability from the customer landing page.
 - Show a retry action when customer or partner bookings fail to load.
 - Keep the selected checkout payment method readable in dark mode.
