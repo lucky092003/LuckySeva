@@ -52,13 +52,42 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 npx supabase db push
 ```
 
-…or paste every file from `backend/supabase/migrations/` into the Supabase
-SQL Editor in filename order. All migrations are idempotent, so re-running one
-is safe.
+Use the CLI rather than pasting SQL into the dashboard: the CLI records migration
+versions. Do not assume every migration is safe to replay. Files ending in
+`.deploy-check.json` are metadata, not SQL migrations.
 
 Verify: several tables exist (`categories`, `services`, `professionals`,
 `bookings`, `admin_settings`, …). The migrations also seed demo data —
 categories, services, sample professionals and admin settings.
+
+### Production: automatic migrations and Render deployment
+
+Production uses [Deploy to Render](../.github/workflows/deploy-render.yml).
+Configure repository Settings → Secrets and variables → Actions:
+
+- `SUPABASE_DB_URL`: copy the **Session pooler URI** from Supabase Connect
+  (port 5432). Replace the password placeholder, remove placeholder brackets,
+  and percent-encode reserved characters in the password. The direct database
+  endpoint may require IPv6, which GitHub-hosted runners may not have.
+- `RENDER_DEPLOY_HOOK_URL`: the backend service's deploy hook URL.
+
+Keep both values secret and disable Render auto-deploy so the workflow controls
+deployment order. Do not use production credentials for local development.
+
+After a push or PR merge to master:
+
+1. CI must succeed.
+2. The deploy workflow checks that the commit is still current master.
+3. Supabase CLI lists migration history, performs a dry run, applies pending
+   migrations with `--include-all`, and lists history again.
+4. Only after successful migrations does the workflow trigger Render for the
+   checked commit and verify its health and database access.
+
+Migration failures block deployment. For a history mismatch, compare the
+repository SQL, recorded remote statements and actual schema before repairing
+history; never blindly mark migrations reverted or reset production. Historical
+version markers are retained for compatibility. The CLI ignores deploy-check
+JSON metadata. See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment details.
 
 ## 3. Backend (FastAPI)
 
