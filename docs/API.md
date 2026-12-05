@@ -127,33 +127,20 @@ Get current user profile.
 ### AI Assistant (Customer or Provider JWT)
 
 #### `POST /assistant/chat`
-Send the recent conversation to the role-aware assistant. The server applies its
-customer/provider instructions and calls the configured Gemini Interactions API.
+Send the recent conversation to the role-aware assistant. The server applies
+local guidance rules to the latest user message.
 
-**Request:**
-```json
-{
-  "messages": [
-    {"role": "user", "content": "How do I track a booking?"}
-  ]
-}
-```
+`{"messages":[{"role":"user","content":"How do I track a booking?"}]}`
 
-The request accepts at most 16 messages, with a maximum of 2,000 characters per
-message. The server uses the Gemini Interactions API with `store=false`, and the
-server-side `AI_API_KEY` is never returned to the app. Without that key, the
-endpoint responds with `503` and code `ai_not_configured`.
+The request accepts at most 16 messages, with up to 2,000 characters per message.
+The final message must have the `user` role.
 
 **Response:** `{"reply": "..."}`
 
 #### `POST /assistant/transcribe`
-Transcribe a raw audio request body (`Content-Type: audio/webm`, `audio/mp4`, etc.)
-into text for the chat composer. Maximum size: 8 MB. Audio is sent inline to
-Gemini Interactions and is not stored as an interaction.
+Returns `501 voice_unavailable` for older clients. Customers can type a message.
 
-**Response:** `{"text": "..."}`
-
-Both routes require a customer or provider JWT; admin tokens are rejected.
+Both routes require a customer or provider JWT.
 
 ---
 

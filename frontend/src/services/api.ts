@@ -193,7 +193,6 @@ export const api = {
   assistant: {
     chat: (messages: { role: 'user' | 'assistant'; content: string }[]) =>
       request<{ reply: string }>('assistant', '/chat', 'POST', { messages }),
-    transcribe: (audio: Blob) => request<{ text: string }>('assistant', '/transcribe', 'POST', audio),
   },
 
   catalog: {

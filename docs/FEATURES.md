@@ -357,18 +357,11 @@ and `backend/` for the backend.
 
 ## 11. AI Assistant (Customer + Provider)
 
-- The same assistant screen is available to signed-in customer and provider roles.
-- Text chat uses the authenticated `POST /assistant/chat` endpoint. The server
-  selects a role-specific prompt, limits conversation size, and calls an
-  asynchronous Google Gemini Interactions API request.
-- Voice input records a short note with MediaRecorder and transcribes it through
-  the configured backend AI provider; assistant replies can be read aloud with
-  device speech synthesis. Typing remains available if microphone permission or
-  recording support is unavailable.
-- Configure `AI_API_KEY` on the backend (local `backend/.env` or Render
-  environment). `AI_MODEL` is optional and defaults to `gemini-3.8-flash`. The
-  key is never sent to a client. Without a key, chat and voice transcription
-  show a clear “not configured” message.
-- The assistant is guidance-only: it cannot read live account data, create or
-  change bookings, accept provider jobs, or handle payments. Never share OTPs,
-  passwords, or payment PINs in chat.
+- Signed-in customers and providers can use the same assistant screen.
+- Text chat runs local guidance rules through the authenticated
+  `POST /assistant/chat` endpoint. It requires zero AI API credentials.
+- Customers complete booking, tracking and checkout in the existing app screens.
+  Providers manage jobs and payouts in the Partner app.
+- Replies can be read aloud using device speech synthesis.
+- The shared rules come from
+  [LuckySeva-AI](https://github.com/lucky092003/LuckySeva-AI).
