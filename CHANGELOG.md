@@ -19,6 +19,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
+- Show the cash due, platform fee and partner earnings before a job is accepted.
 - Keep customer support drafts after a failed send and return a ticket reference on success.
 - Show the recorded booking stage and reserve live tracking for a recent location fix.
 - Show Retry when the admin payouts queue fails to load.

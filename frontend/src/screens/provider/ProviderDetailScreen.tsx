@@ -1,3 +1,4 @@
+import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -336,10 +337,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
               {paymentStatusLabel(booking)}
             </Badge>
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-gray-50 dark:border-gray-800 pt-2">
-            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Partner earnings</span>
-            <span className="text-base font-bold text-emerald-600">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
-          </div>
+          <JobOfferAmounts booking={booking} />
         </Card>
       </div>
 
