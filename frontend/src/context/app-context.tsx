@@ -35,7 +35,7 @@ export type Screen =
   | { name: 'bookings' }
   | { name: 'reviews'; bookingId: string }
   | { name: 'profile' }
-  | { name: 'help'; bookingId?: string }
+  | { name: 'help'; bookingId?: string; payoutId?: string; verification?: boolean }
   | { name: 'refunds' }
   | { name: 'addresses'; detected?: string }
   | { name: 'favourites' }

@@ -313,6 +313,7 @@ export const ProviderProfileScreen = () => {
 
         {/* KYC / Verification */}
         <KycCard pro={pro} onComplete={reload} />
+        <Button variant="outline" onClick={() => navigate({ name: 'help', verification: true })}>Get verification help</Button>
 
         {/* Service area = my location + radius */}
         <Card className="mt-3 p-4">
