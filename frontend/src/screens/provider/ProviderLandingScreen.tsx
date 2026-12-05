@@ -163,10 +163,13 @@ export const ProviderLandingScreen = () => {
             <button type="button" onClick={goToLogin} className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700">Partner login</button>
             <button type="button" onClick={startApplication} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowUpRight size={15} /></button>
           </div>
+          <button type="button" onClick={goToLogin} className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-full border border-slate-200 px-3 text-sm font-bold text-emerald-800 xl:hidden">
+            Partner login
+          </button>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 xl:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 xl:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="partner-mobile-nav"
