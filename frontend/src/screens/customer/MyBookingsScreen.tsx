@@ -393,7 +393,7 @@ const BookingCard = ({
         </span>
       </div>
 
-      <div className="mt-3 flex items-stretch gap-2 border-t border-slate-50 pt-3">
+      <div className="mt-3 flex flex-wrap items-stretch gap-2 border-t border-slate-50 pt-3">
         {/* Primary actions */ }
         {booking.status === 'completed' ? (
           <>
@@ -429,40 +429,21 @@ const BookingCard = ({
               <span className="min-w-0 truncate">Request Refund</span>
             </Button>
           ) : null
-        ) : (
-          <>
-            {CANCELLABLE.includes(booking.status) ? (
-              <Button
-                size="sm"
-                variant="outline"
-                className="min-w-0 flex-1 text-red-500"
-                onClick={onCancel}
-                disabled={cancelling}
-              >
-                {cancelling ? (
-                  <span className="min-w-0 truncate">Cancelling...</span>
-                ) : (
-                  <>
-                    <Icons.X size={14} className="shrink-0" />
-                    <span className="min-w-0 truncate">Cancel</span>
-                  </>
-                )}
-              </Button>
-            ) : null}
-            {booking.status === 'confirmed' || booking.status === 'assigned' ? (
-              <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onReschedule}>
-                <Icons.CalendarClock size={14} className="shrink-0" />
-                <span className="min-w-0 truncate">Reschedule</span>
-              </Button>
-            ) : null}
-          </>
-        )}
-
-        {/* Track / Support actions */ }
-        <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onTrack}>
-          <Icons.Navigation size={14} className="shrink-0" />
-          <span className="min-w-0 truncate">Track Booking</span>
+        ) : null}
+        <Button size="sm" className="min-h-11 w-full" onClick={onTrack}>
+          <Icons.Navigation size={14} /> Track booking
         </Button>
+        {CANCELLABLE.includes(booking.status) && (
+          <details className="w-full rounded-xl border border-slate-200 px-3">
+            <summary className="cursor-pointer py-3 text-sm font-semibold">Manage booking</summary>
+            <div className="flex flex-wrap gap-2 pb-3">
+              <Button size="sm" variant="outline" onClick={onReschedule}>Reschedule</Button>
+              <Button size="sm" variant="outline" onClick={onCancel} disabled={cancelling}>
+                {cancelling ? 'Cancelling…' : 'Cancel'}
+              </Button>
+            </div>
+          </details>
+        )}
         {(overdue || ONGOING.includes(booking.status)) ? (
           <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onSupport}>
             <Icons.Headphones size={14} className="shrink-0" />
