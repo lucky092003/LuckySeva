@@ -12,10 +12,21 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-04
 
+### Changed
+- Document production Supabase session pooler credentials, automatic migration and Render deployment ordering, and safe migration history troubleshooting in the setup guide.
+- Apply pending Supabase migrations using tracked migration history after successful master CI and before Render deployment. Block deployment when database credentials are missing or migration checks fail.
+
 ### Fixed
+- Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Keep customer support drafts after a failed send and return a ticket reference on success.
 - Give signed-in professionals support tickets for jobs, payouts and verification.
+- Show the recorded booking stage and reserve live tracking for a recent location fix.
+- Show Retry when the admin payouts queue fails to load.
+- Show Retry when the partner withdrawal form cannot load saved payout details.
+- Explain that sign-in is required to check service availability from the customer landing page.
+- Show a retry action when customer or partner bookings fail to load.
+- Keep the selected checkout payment method readable in dark mode.
 
 ## 2026-12-03
 

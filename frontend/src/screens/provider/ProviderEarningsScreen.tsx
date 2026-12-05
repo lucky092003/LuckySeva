@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { PayoutAccountNotice } from './PayoutAccountNotice';
 import { useApp } from '@/context/app-context';
 import { useProviderBookings, useProfessionalWithFallback, usePayouts } from '@/hooks';
 import { api } from '@/services/api';
@@ -27,6 +28,8 @@ export const ProviderEarningsScreen = () => {
   /* Withdraw sheet: details → amount → instant transfer → receipt. */
   const [showWithdraw, setShowWithdraw] = useState(false);
   const [accountLoading, setAccountLoading] = useState(false);
+  const [accountLoadFailed, setAccountLoadFailed] = useState(false);
+  const accountRequest = useRef(0);
   const [account, setAccount] = useState<PayoutAccount | null>(null);
   const [amount, setAmount] = useState('');
   const [phase, setPhase] = useState<'form' | 'sending' | 'done'>('form');
@@ -169,12 +172,23 @@ export const ProviderEarningsScreen = () => {
     setResult(null);
     setErrorMessage('');
     setAmount(String(Math.floor(available)));
+    void loadPayoutAccount();
+  };
+
+  const loadPayoutAccount = async () => {
+    const request = ++accountRequest.current;
+    setAccount(null);
+    setAccountLoadFailed(false);
     setAccountLoading(true);
-    api.provider
-      .payoutAccount()
-      .then(setAccount)
-      .catch(() => setAccount(null))
-      .finally(() => setAccountLoading(false));
+    try {
+      const destination = await api.provider.payoutAccount();
+      if (request !== accountRequest.current) return;
+      setAccount(destination?.bank_account || destination?.bank_upi_id ? destination : null);
+    } catch {
+      if (request === accountRequest.current) setAccountLoadFailed(true);
+    } finally {
+      if (request === accountRequest.current) setAccountLoading(false);
+    }
   };
 
   const hasUpi = Boolean(account?.bank_upi_id);
@@ -552,15 +566,11 @@ export const ProviderEarningsScreen = () => {
                       <span className="text-xs text-gray-400 dark:text-gray-500">Loading payout details…</span>
                     </div>
                   ) : !account ? (
-                    <>
-                      <p className="text-sm font-bold text-gray-900 dark:text-gray-100">Add where the money goes</p>
-                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        A UPI ID or bank account is needed before a withdrawal can be created.
-                      </p>
-                      <Button onClick={() => navigate({ name: 'provider-profile' })} variant="outline" className="mt-3 gap-1.5 py-2 text-xs">
-                        <Icons.CreditCard size={13} /> Add payout details
-                      </Button>
-                    </>
+                    <PayoutAccountNotice
+                      failed={accountLoadFailed}
+                      onRetry={loadPayoutAccount}
+                      onAdd={() => navigate({ name: 'provider-profile' })}
+                    />
                   ) : (
                     <div className="flex items-start gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600">

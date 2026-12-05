@@ -15,6 +15,8 @@ import { paymentStatusLabel } from '@/utils/invoice';
 import { inr, formatRelativeDay } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
 
+import { bookingStage } from '@/utils/bookingStage';
+
 const MINUTE_MS = 60000;
 
 const NEXT_STATUS: Record<BookingStatus, BookingStatus | null> = {
@@ -41,14 +43,7 @@ const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
   return <span className="text-[11px] font-semibold text-emerald-700">Expires in {mins}m</span>;
 };
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  confirmed: 'New Request',
-  assigned: 'Accepted',
-  on_the_way: 'On the way',
-  started: 'Service started',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-};
+
 
 export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const { back, navigate, providerId } = useApp();
@@ -210,7 +205,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         {/* Status */}
         <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-500' : isCompleted ? 'bg-emerald-600' : 'bg-gradient-to-r from-emerald-500 to-teal-600'}`}>
           <p className="text-xs text-white/80">Current Status</p>
-          <p className="text-lg font-bold">{STATUS_LABEL[booking.status]}</p>
+          <p className="text-lg font-bold">{bookingStage[booking.status]}</p>
         </div>
 
         {/* Customer info */}

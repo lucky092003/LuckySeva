@@ -4,6 +4,7 @@ import { useApp } from '@/context/app-context';
 import { useBookings, BookingFilter } from '@/hooks';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
+import { BookingListError } from '@/components/BookingListError';
 import { Card, Spinner, EmptyState, Badge, Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { inr, formatRelativeDay } from '@/utils/format';
@@ -90,7 +91,7 @@ export const MyBookingsScreen = () => {
   const [rescheduleTime, setRescheduleTime] = useState('');
   const [rescheduleError, setRescheduleError] = useState('');
   const [rescheduling, setRescheduling] = useState(false);
-  const { bookings, loading, reload } = useBookings(tab, customer?.phone || undefined);
+  const { bookings, loading, loadFailed, reload } = useBookings(tab, customer?.phone || undefined);
 
   const openReschedule = (b: Booking) => {
     setRescheduleBooking(b);
@@ -202,6 +203,8 @@ export const MyBookingsScreen = () => {
         <div className="mx-auto w-full">
           {loading ? (
             <Spinner className="py-16" />
+          ) : loadFailed ? (
+            <BookingListError onRetry={reload} />
           ) : bookings.length === 0 ? (
             <EmptyState
               icon={<Icons.CalendarCheck size={32} className="text-slate-400" />}
