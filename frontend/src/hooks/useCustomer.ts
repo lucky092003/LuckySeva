@@ -189,14 +189,16 @@ export const useSupportTickets = (_customerPhone: string | null) => {
 export const useRefunds = () => {
   const [data, setData] = useState<Refund[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(() => {
     setLoading(true);
+    setLoadFailed(false);
     api.customer
       .refunds()
       .then((d) => setData(d))
-      .catch(() => setData([]))
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
-  return { refunds: data, loading, reload: load };
+  return { refunds: data, loading, loadFailed, reload: load };
 };
