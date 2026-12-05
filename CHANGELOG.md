@@ -12,11 +12,17 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-04
 
+### Changed
+- Document production Supabase session pooler credentials, automatic migration and Render deployment ordering, and safe migration history troubleshooting in the setup guide.
+- Apply pending Supabase migrations using tracked migration history after successful master CI and before Render deployment. Block deployment when database credentials are missing or migration checks fail.
+
 ### Fixed
+- Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Show a retry action when customer or partner bookings fail to load.
 - Keep overdue visits in active booking history with rescheduling and support.
 - Make tracking, rescheduling and cancellation controls readable on narrow booking cards.
+- Keep the selected checkout payment method readable in dark mode.
 
 ## 2026-12-03
 
