@@ -233,7 +233,7 @@ export const MyBookingsScreen = () => {
                   cancelling={cancellingId === b.id}
                   onRefund={() => { setRefundBooking(b); setRefundReason(''); setRefundError(''); }}
                   onReschedule={() => openReschedule(b)}
-                  onSupport={() => navigate({ name: 'help' })}
+                  onSupport={() => navigate({ name: 'help', bookingId: b.id })}
                 />
               ))}
             </div>
