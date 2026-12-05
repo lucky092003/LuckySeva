@@ -3,6 +3,7 @@ import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api, ApiError } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
+import { CheckoutPaymentMethods } from './CheckoutPaymentMethods';
 import { Card, Button, Spinner } from '@/components/ui';
 import { inr } from '@/utils/format';
 import { initialCheckoutPaymentMethod } from '@/utils/checkoutPaymentMethod';
@@ -26,13 +27,6 @@ declare global {
     };
   }
 }
-
-const METHODS = [
-  { key: 'upi', label: 'UPI', desc: 'GPay, PhonePe, Paytm', icon: 'Smartphone' },
-  { key: 'card', label: 'Card', desc: 'Credit / Debit card', icon: 'CreditCard' },
-  { key: 'netbanking', label: 'Net Banking', desc: 'All major banks', icon: 'Building2' },
-  { key: 'cash', label: 'Cash', desc: 'Pay after service', icon: 'Wallet' },
-] as const;
 
 export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
@@ -155,32 +149,11 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
 
         {/* Methods */}
         <h3 className="mb-2 text-sm font-bold text-gray-900">Choose Payment Method</h3>
-        <div role="group" aria-label="Payment method" className="space-y-2.5">
-          {METHODS.map((m) => {
-            const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[m.icon];
-            const selected = method === m.key;
-            return (
-              <button
-                key={m.key}
-                aria-pressed={selected}
-                disabled={paying || paymentLocked}
-                onClick={() => { setMethod(m.key); setFeedback(null); }}
-                className={`flex w-full items-center gap-3 rounded-2xl border-2 p-4 text-left transition-all ${selected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-100 bg-white'}`}
-              >
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'}`}>
-                  <Icon size={20} />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-gray-900">{m.label}</p>
-                  <p className="text-[11px] text-gray-500">{m.desc}</p>
-                </div>
-                <div className={`h-5 w-5 rounded-full border-2 ${selected ? 'border-emerald-500 bg-emerald-500' : 'border-gray-300'}`}>
-                  {selected && <Icons.Check size={12} className="m-auto text-white" />}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <CheckoutPaymentMethods
+          method={method}
+          disabled={paying || paymentLocked}
+          onSelect={(selection) => { setMethod(selection); setFeedback(null); }}
+        />
 
         {/* Razorpay note */}
         {method !== 'cash' && (
