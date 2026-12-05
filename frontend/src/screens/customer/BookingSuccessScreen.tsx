@@ -4,6 +4,7 @@ import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
 import { Button, Spinner } from '@/components/ui';
 import { inr, formatRelativeDay } from '@/utils/format';
+import { confirmPublicBooking } from '@/services/publicBookingEvents';
 import type { Booking } from '@/types';
 
 export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
@@ -15,6 +16,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
     api.customer
       .booking(bookingId)
       .then((data) => {
+        if (data.status !== 'cancelled' && (data.payment_status === 'cash' || data.payment_status === 'paid')) confirmPublicBooking(data.id);
         setBooking(data);
         setLoading(false);
       })

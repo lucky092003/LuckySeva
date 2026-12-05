@@ -59,8 +59,8 @@ jobs:
           fi
           test -d supabase/migrations
           supabase migration list --db-url "$DATABASE_URL"
-          supabase db push --db-url "$DATABASE_URL" --dry-run
-          supabase db push --db-url "$DATABASE_URL"
+          supabase db push --include-all --db-url "$DATABASE_URL" --dry-run
+          supabase db push --include-all --db-url "$DATABASE_URL"
           supabase migration list --db-url "$DATABASE_URL"
 
       - name: Trigger Render deploy for the checked commit
