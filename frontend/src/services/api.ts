@@ -251,7 +251,7 @@ export const api = {
     payBooking: (id: string, patch: { payment_method: string; payment_status: 'cash' | 'paid' | 'pending' }) =>
       request<{ booking: Booking; payment: null }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
     tickets: () => request<SupportTicket[]>('customer', '/tickets'),
-    addTicket: (message: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message }),
+    addTicket: (message: string, requestId: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message, request_id: requestId }),
     favourites: () => request<Professional[]>('customer', '/favourites'),
     addFavourite: (professional_id: string) => request<Favourite>('customer', '/favourites', 'POST', { professional_id }),
     removeFavourite: (professionalId: string) => request<{ ok: boolean }>('customer', `/favourites/${professionalId}`, 'DELETE'),
