@@ -431,7 +431,7 @@ export const LandingScreen = () => {
             </span>
             <div>
               <p className="text-sm font-bold text-slate-900">Find services near you</p>
-              <p className="mt-0.5 text-sm text-slate-600">Check which services are available at your address.</p>
+              <p className="mt-0.5 text-sm text-slate-600">Sign in to see which services are available at your address.</p>
             </div>
           </div>
           <button
@@ -439,7 +439,7 @@ export const LandingScreen = () => {
             onClick={goToLogin}
             className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:shrink-0 sm:self-auto"
           >
-            Check availability <ArrowUpRight size={15} aria-hidden="true" />
+            Sign in to check availability <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         </div>
       </div>

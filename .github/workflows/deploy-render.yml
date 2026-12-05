@@ -40,34 +40,28 @@ jobs:
           ref: ${{ env.DEPLOY_SHA }}
           persist-credentials: false
 
-      - name: Apply required Supabase migrations
+      - name: Setup Supabase CLI
         if: steps.master.outputs.current == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.79.0
+
+      - name: Apply pending Supabase migrations
+        if: steps.master.outputs.current == 'true'
+        working-directory: backend
         env:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
           if [ -z "$DATABASE_URL" ]; then
-            echo "::notice::Using pre-applied migrations. Render will verify schema readiness before serving this revision."
-            exit 0
+            echo "::error::SUPABASE_DB_URL is required for production migrations."
+            exit 1
           fi
-          sudo apt-get update
-          sudo apt-get install -y postgresql-client
-          migrations=()
-          for migration in \
-            backend/supabase/migrations/20261121150000_provider_support_tickets.sql; do
-            if [[ -f "$migration" ]]; then
-              migrations+=(-f "$migration")
-            fi
-          done
-          for check in backend/supabase/migrations/*.deploy-check.json; do
-            [[ -f "$check" ]] || continue
-            migration="${check%.deploy-check.json}.sql"
-            [[ -f "$migration" ]] || { echo "::error::Missing migration $migration"; exit 1; }
-            migrations+=(-f "$migration")
-          done
-          PGCONNECT_TIMEOUT=15 psql --no-psqlrc --dbname="$DATABASE_URL" \
-            --set=ON_ERROR_STOP=1 --single-transaction "${migrations[@]}" \
-            --command="NOTIFY pgrst, 'reload schema';"
+          test -d supabase/migrations
+          supabase migration list --db-url "$DATABASE_URL"
+          supabase db push --include-all --db-url "$DATABASE_URL" --dry-run
+          supabase db push --include-all --db-url "$DATABASE_URL"
+          supabase migration list --db-url "$DATABASE_URL"
 
       - name: Trigger Render deploy for the checked commit
         if: steps.master.outputs.current == 'true'
