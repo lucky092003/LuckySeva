@@ -27,6 +27,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show Retry when the partner withdrawal form cannot load saved payout details.
 - Explain that sign-in is required to check service availability from the customer landing page.
 - Show a retry action when customer or partner bookings fail to load.
+- Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
 
 ## 2026-12-03
