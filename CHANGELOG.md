@@ -20,6 +20,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
 - Show a retry action when customer or partner bookings fail to load.
+- Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
 
 ## 2026-12-03
