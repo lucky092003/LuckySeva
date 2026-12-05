@@ -9,7 +9,7 @@ const updateMe = vi.mocked(api.provider.updateMe);
 
 beforeEach(() => updateMe.mockReset());
 
-it.each(['', '0', '-1', '1.5', '1000'])('rejects invalid radius %j before writing', async (value) => {
+it.each(['', '0', '-1', '1.5', '1000', '1e2', '25 km'])('rejects invalid radius %j before writing', async (value) => {
   await expect(saveServiceRadius(value)).rejects.toThrow(RangeError);
   expect(updateMe).not.toHaveBeenCalled();
 });

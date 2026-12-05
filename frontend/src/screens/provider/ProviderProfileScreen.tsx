@@ -376,7 +376,7 @@ export const ProviderProfileScreen = () => {
                 <input
                   value={radius}
                   disabled={savingRadius}
-                  onChange={(e) => setRadius(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
+                  onChange={(e) => setRadius(e.target.value)}
                   inputMode="numeric"
                   placeholder="?"
                   aria-label="Custom service radius in km"
