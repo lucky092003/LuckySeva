@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useApp } from '@/context/app-context';
 import { useProviderBookings, useProfessionalWithFallback } from '@/hooks';
 import { TopBar } from '@/components/PhoneShell';
+import { BookingListError } from '@/components/BookingListError';
 import { Card, Spinner, EmptyState, Badge } from '@/components/ui';
 import { inr, formatRelativeDay, formatDate } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
@@ -23,7 +24,7 @@ export const ProviderBookingsScreen = () => {
   // not-yet-finished job (confirmed/assigned/on_the_way/started), so it filters
   // client-side on the full list instead.
   const status = tab === 'upcoming' || tab === 'all' ? undefined : tab;
-  const { bookings, loading } = useProviderBookings(professional?.id || null, status);
+  const { bookings, loading, loadFailed, reload } = useProviderBookings(professional?.id || null, status);
 
   const shown =
     tab === 'upcoming'
@@ -62,6 +63,8 @@ export const ProviderBookingsScreen = () => {
         <div className="w-full">
         {loading ? (
           <Spinner className="py-16" />
+        ) : loadFailed ? (
+          <BookingListError onRetry={reload} />
         ) : shown.length === 0 ? (
           <EmptyState
             icon={<Icons.CalendarCheck size={28} />}
