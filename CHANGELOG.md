@@ -1,6 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -14,6 +15,14 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Show Retry when customer or partner notifications fail to load.
+- Let customers retry loading a professional profile after a temporary error.
+## 2026-12-06
+
+### Fixed
+- Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
+- Let admins retry loading the disputes queue after an error.
+- Show Retry when customer search cannot load the service catalog.
+- Preserve a customer's booking address while saved addresses load or when returning from review.
 
 ## 2026-12-04
 

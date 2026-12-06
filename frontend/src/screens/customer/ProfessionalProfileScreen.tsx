@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useIsFavourite, toggleFavourite, useCustomerCoords } from '@/hooks';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
 import { haversineKm } from '@/services/location';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Stars, Badge, Button, EmptyState, VerifiedBadge, Avatar } from '@/components/ui';
@@ -61,6 +61,36 @@ const ReviewCard = ({ review }: { review: Review }) => {
   );
 };
 
+export const ProfessionalProfileLoadError = ({
+  unavailable,
+  onRetry,
+}: { unavailable: boolean; onRetry: () => void }) => (
+  <div className="flex flex-1 flex-col">
+    <TopBar title="Profile" />
+    {unavailable ? (
+      <EmptyState
+        icon={<Icons.UserRound size={28} />}
+        title="This profile is unavailable"
+        subtitle="Go back to browse other professionals."
+      />
+    ) : (
+      <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+        <Icons.WifiOff size={28} className="text-slate-500 dark:text-slate-400" />
+        <p role="alert" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          Couldn't load this profile.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        >
+          Retry
+        </button>
+      </div>
+    )}
+  </div>
+);
+
 export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
   const { navigate, customer } = useApp();
   const { isFav } = useIsFavourite(customer?.phone || null, id);
@@ -70,7 +100,8 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
   const [services, setServices] = useState<Service[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [fav, setFav] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
 
@@ -81,7 +112,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
   useEffect(() => {
     let active = true;
     setLoading(true);
-    setFailed(false);
+    setUnavailable(false);
     api.catalog
       .professional(id)
       .then((res) => {
@@ -90,10 +121,10 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         setServices((res.services || []).map((r) => r.service).filter(Boolean));
         setReviews(res.reviews || []);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
         setProfessional(null);
-        setFailed(true);
+        setUnavailable(error instanceof ApiError && error.status === 404);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -101,7 +132,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
     return () => {
       active = false;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   // Recompute distance only when the customer actually has saved coordinates.
   const distanceKm = useMemo(() => {
@@ -132,16 +163,15 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
     );
   }
 
-  if (failed || !professional) {
+  if (!professional) {
     return (
-      <div className="flex flex-1 flex-col">
-        <TopBar title="Profile" />
-        <EmptyState
-          icon={<Icons.WifiOff size={28} />}
-          title="Couldn't load this profile"
-          subtitle="Check your connection and try again"
-        />
-      </div>
+      <ProfessionalProfileLoadError
+        unavailable={unavailable}
+        onRetry={() => {
+          setLoading(true);
+          setAttempt((value) => value + 1);
+        }}
+      />
     );
   }
 
