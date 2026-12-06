@@ -32,7 +32,7 @@ const servicesErrorMessage = (e: unknown) => {
 export const ProviderProfileScreen = () => {
   const { logout, navigate, providerId } = useApp();
   const { theme, setTheme } = useTheme();
-  const { professional: pro, setProfessional, loading, reload } = useProfessionalWithFallback(providerId);
+  const { professional: pro, confirmAvailability, loading, reload } = useProfessionalWithFallback(providerId);
   const { reviews, loading: revLoading } = useReviews(pro?.id || null);
   const { reload: reloadPayouts } = usePayouts(pro?.id || null);
   const { unread } = useUnreadNotifications(providerId);
@@ -163,7 +163,7 @@ export const ProviderProfileScreen = () => {
     setAvailabilityError('');
     try {
       const updated = await api.provider.setAcceptingJobs(pro.accepting_jobs !== true);
-      setProfessional((current) => current?.id === pro.id ? { ...current, accepting_jobs: updated.accepting_jobs } : current);
+      confirmAvailability(pro.id, updated.accepting_jobs);
     } catch {
       setAvailabilityError('Could not confirm availability. Try again.');
     } finally {
