@@ -1533,25 +1533,62 @@ export const AdminRefunds = () => {
   );
 };
 
+export const AdminDisputesNotice = ({ failed, onRetry }: { failed: boolean; onRetry: () => void }) => (
+  <div className="space-y-3 px-4 py-10 text-center" style={{ color: 'var(--admin-text)' }}>
+    {failed ? (
+      <>
+        <p role="alert" className="font-semibold">Could not load disputes.</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        >
+          Retry
+        </button>
+      </>
+    ) : (
+      <p>No disputes yet.</p>
+    )}
+  </div>
+);
+
 export const AdminDisputes = () => {
   const [disputes, setDisputes] = useState<unknown[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const load = () => { setLoading(true); api.admin.disputes().then((d) => { setDisputes(d || []); setLoading(false); }).catch(() => setLoading(false)); };
-  useEffect(load, []);
+  useEffect(() => {
+    let active = true;
+    api.admin.disputes()
+      .then((rows) => { if (active) setDisputes(rows || []); })
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
-  if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+  const retry = () => {
+    setLoadFailed(false);
+    setLoading(true);
+    setAttempt((value) => value + 1);
+  };
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <AdminHeader title="Disputes" subtitle={`${disputes.length} disputes`} />
+      <AdminHeader title="Disputes" subtitle={loading || loadFailed ? undefined : `${disputes.length} disputes`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">ID</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note</th></tr></thead>
-            <tbody>{disputes.map((d: unknown) => { const dd = d as { id?: string; status?: string; note?: string }; return (<tr key={dd.id||''} className="border-b border-gray-50 hover:bg-gray-50/60"><td className="px-5 py-3 font-mono text-xs">{dd.id?.slice(0,8)}</td><td className="px-5 py-3">{dd.status||'—'}</td><td className="px-5 py-3 text-xs">{dd.note||'—'}</td></tr>); })}</tbody>
-          </table>
-        </Card>
+        {loading ? (
+          <Spinner className="py-10" />
+        ) : loadFailed || disputes.length === 0 ? (
+          <Card><AdminDisputesNotice failed={loadFailed} onRetry={retry} /></Card>
+        ) : (
+          <Card className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">ID</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note</th></tr></thead>
+              <tbody>{disputes.map((d: unknown) => { const dd = d as { id?: string; status?: string; note?: string }; return (<tr key={dd.id||''} className="border-b border-gray-50 hover:bg-gray-50/60"><td className="px-5 py-3 font-mono text-xs">{dd.id?.slice(0,8)}</td><td className="px-5 py-3">{dd.status||'—'}</td><td className="px-5 py-3 text-xs">{dd.note||'—'}</td></tr>); })}</tbody>
+            </table>
+          </Card>
+        )}
       </div>
     </div>
   );
