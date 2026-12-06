@@ -8,6 +8,7 @@ import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, EmptyState } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
 import { canRequestWithdrawal } from '@/utils/withdrawalEligibility';
+import { payoutCancellationFailure } from '@/utils/payoutCancellation';
 import type { Booking, Payout } from '@/types';
 
 const DAY_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -23,6 +24,7 @@ export const ProviderEarningsScreen = () => {
   const { payouts, balance, loading: payoutsLoading, reload: reloadPayouts } = usePayouts(professional?.id || null);
   const [showStatement, setShowStatement] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [cancellationError, setCancellationError] = useState('');
   const [period, setPeriod] = useState<Period>('week');
 
   /* Withdraw sheet: details → amount → instant transfer → receipt. */
@@ -217,6 +219,21 @@ export const ProviderEarningsScreen = () => {
       setErrorMessage(err instanceof Error ? err.message : 'The withdrawal status could not be confirmed.');
       reloadPayouts();
       setPhase('form');
+    }
+  };
+
+  const cancelWithdrawal = async (id: string) => {
+    setCancellingId(id);
+    setCancellationError('');
+    try {
+      await api.provider.cancelPayout(id);
+      reloadPayouts();
+    } catch (error) {
+      const failure = payoutCancellationFailure(error);
+      setCancellationError(failure.message);
+      if (failure.refreshStatement) reloadPayouts();
+    } finally {
+      setCancellingId(null);
     }
   };
 
@@ -679,6 +696,11 @@ export const ProviderEarningsScreen = () => {
             <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">Statement</p>
           </div>
           <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
+            {cancellationError && (
+              <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-200">
+                {cancellationError}
+              </p>
+            )}
             {payouts.length > 0 && (
               <>
                 <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Withdrawals</h3>
@@ -710,19 +732,9 @@ export const ProviderEarningsScreen = () => {
                         <p className="text-[10px] text-gray-400 dark:text-gray-500">Waiting to transfer — you can still cancel.</p>
                         <button
                           type="button"
-                          disabled={cancellingId === p.id}
-                          onClick={async () => {
-                            setCancellingId(p.id);
-                            try {
-                              await api.provider.cancelPayout(p.id);
-                              reloadPayouts();
-                            } catch {
-                              // Terminal rows are refused server-side; a silent
-                              // miss here just leaves the row as it is.
-                            }
-                            setCancellingId(null);
-                          }}
-                          className="shrink-0 rounded-full border border-red-200 dark:border-red-900/40 px-2.5 py-1 text-[10px] font-bold text-red-500 disabled:opacity-50"
+                          disabled={cancellingId !== null || payoutsLoading}
+                          onClick={() => cancelWithdrawal(p.id)}
+                          className="min-h-11 shrink-0 rounded-full border border-red-200 px-3 text-xs font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-50 dark:border-red-900/40 dark:text-red-300"
                         >
                           {cancellingId === p.id ? 'Cancelling…' : 'Cancel'}
                         </button>
