@@ -3,6 +3,7 @@ import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useNotifications } from '@/hooks';
 import { api } from '@/services/api';
+import { NotificationLoadError } from '@/components/NotificationLoadError';
 import { CountBadge, Spinner } from '@/components/ui';
 import { TYPE_ICON, TYPE_TONE } from '@/components/notificationTheme';
 import { timeAgo } from '@/utils/format';
@@ -10,7 +11,7 @@ import type { Notification } from '@/types';
 
 export const NotificationBell = () => {
   const { screen, navigate, customer, role } = useApp();
-  const { notifications, unread, loading, marking, markAllRead, reload } = useNotifications(
+  const { notifications, unread, loading, loadFailed, marking, markAllRead, reload } = useNotifications(
     customer?.phone || null
   );
   const [open, setOpen] = useState(false);
@@ -95,6 +96,8 @@ export const NotificationBell = () => {
           <div className="max-h-[380px] overflow-y-auto">
             {loading ? (
               <Spinner className="py-10" />
+            ) : loadFailed ? (
+              <NotificationLoadError onRetry={() => reload()} />
             ) : notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
                 <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-400">

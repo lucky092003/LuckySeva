@@ -1,5 +1,6 @@
 # Changelog
 
+**Last updated:** 2026-12-05
 **Last updated:** 2026-12-06
 
 All notable changes to **LuckySeva** are documented in this file.
@@ -10,6 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-12-05
+
+### Fixed
+- Keep address drafts when saving fails and allow customers to save another address without leaving the screen.
+- Keep the last confirmed partner service radius visible and allow retries when a radius update fails.
+- Show a retry action when customer refund history fails to load.
+- Show a retry message when a customer cannot remove a favourite professional.
+- Show Retry when customer or partner notifications fail to load.
+- Let customers retry loading a professional profile after a temporary error.
 ## 2026-12-06
 
 ### Fixed
@@ -37,6 +47,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show a retry action when customer or partner bookings fail to load.
 - Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
+- Improve admin sign-in labels and touch targets and prevent repeated submissions.
 - Let customers check service coverage by PIN code before sign-in and resume the selected booking after sign-in.
 
 ## 2026-12-03
