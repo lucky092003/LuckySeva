@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useFavourites, useProfessional } from '@/hooks';
@@ -11,9 +12,21 @@ export const FavouritesScreen = () => {
   const { navigate } = useApp();
   const { favourites, loading, reload } = useFavourites(null);
 
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+
   const remove = async (professionalId: string) => {
-    await api.customer.removeFavourite(professionalId).catch(() => {});
-    reload();
+    if (removing) return;
+    setRemoving(professionalId);
+    setRemoveError(null);
+    try {
+      await api.customer.removeFavourite(professionalId);
+      reload();
+    } catch {
+      setRemoveError(professionalId);
+    } finally {
+      setRemoving(null);
+    }
   };
 
   return (
@@ -39,6 +52,8 @@ export const FavouritesScreen = () => {
                 pro={pro}
                 onOpen={() => navigate({ name: 'professional', id: pro.id })}
                 onRemove={() => remove(pro.id)}
+                removeFailed={removeError === pro.id}
+                removeDisabled={removing !== null}
               />
             ))}
           </div>
@@ -48,7 +63,9 @@ export const FavouritesScreen = () => {
   );
 };
 
-const FavCard = ({ pro, onOpen, onRemove }: { pro: Professional; onOpen: () => void; onRemove: () => void }) => {
+const FavCard = ({ pro, onOpen, onRemove, removeFailed, removeDisabled }: {
+  pro: Professional; onOpen: () => void; onRemove: () => void; removeFailed: boolean; removeDisabled: boolean;
+}) => {
   const { professional } = useProfessional(pro.id);
   const current = professional || pro;
   return (
@@ -62,8 +79,9 @@ const FavCard = ({ pro, onOpen, onRemove }: { pro: Professional; onOpen: () => v
           <span>· {inr(current.starting_price)} onwards</span>
           {current.service_area && <span className="truncate">· {current.service_area.split(',')[0]}</span>}
         </div>
+        {removeFailed && <p role="alert" className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">Could not remove this favourite. Try again.</p>}
       </div>
-      <button onClick={onRemove} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500">
+      <button type="button" aria-label={`Remove ${current.name} from favourites`} disabled={removeDisabled} onClick={onRemove} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500 disabled:opacity-50">
         <Icons.Heart size={16} className="fill-red-500" />
       </button>
     </Card>
