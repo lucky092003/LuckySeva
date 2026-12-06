@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-05
 
 ### Fixed
+- Keep the last confirmed partner service radius visible and allow retries when a radius update fails.
 - Show a retry action when customer refund history fails to load.
 - Show a retry message when a customer cannot remove a favourite professional.
 - Show Retry when customer or partner notifications fail to load.
