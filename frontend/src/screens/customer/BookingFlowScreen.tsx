@@ -19,6 +19,7 @@ import { AddressForm } from '@/components/AddressForm';
 import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/components/ui';
 import { inr, toISODate } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
+import { bookingDefaultAddress } from '@/utils/bookingDefaultAddress';
 import type { Booking, AddressRow, Service } from '@/types';
 
 /**
@@ -75,9 +76,13 @@ const couponLabel = (c: { discount_type: 'percent' | 'flat'; discount_value: num
   return `₹${Math.round(c.discount_value)} OFF`;
 };
 
-export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: string; professionalId?: string }) => {
+import type { PublicSelection } from '@/context/app-context';
+import { rememberPublicBooking } from '@/services/publicBookingEvents';
+
+export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { serviceId: string; professionalId?: string; selection?: PublicSelection }) => {
   const { navigate, customer } = useApp();
-  const coords = useCustomerCoords();
+  const savedCoords = useCustomerCoords();
+  const coords = selection ?? savedCoords;
   const { service, providers, nearby, loading, located } = useServiceDetail(serviceId, coords);
 
   const [step, setStep] = useState(1);
@@ -88,12 +93,13 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
   const [slot, setSlot] = useState('');
   const [submitError, setSubmitError] = useState('');
   const checkoutRequests = useRef(new Map<string, string>());
-  const [addr, setAddr] = useState<AddressParts>(EMPTY_ADDRESS);
+  const [addr, setAddr] = useState<AddressParts>({ ...EMPTY_ADDRESS, pincode: selection?.pincode ?? '' });
   const [locCoords, setLocCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [savedAddrs, setSavedAddrs] = useState<AddressRow[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [showAddrErrors, setShowAddrErrors] = useState(false);
-  const defaultAppliedRef = useRef(false);
+  // Default only before the customer chooses or edits the address for this booking.
+  const addressChosen = useRef(false);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState('');
   const [notes, setNotes] = useState('');
@@ -129,12 +135,14 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
 
   /** Any hand edit means the form no longer matches the selected saved address. */
   const updateAddr = (patch: Partial<AddressParts>) => {
+    addressChosen.current = true;
     setLocCoords(null);
     setSelectedAddressId(null);
     setAddr((prev) => ({ ...prev, ...patch }));
   };
 
   const applySavedAddress = (a: AddressRow) => {
+    addressChosen.current = true;
     setAddr(splitAddress(a.full_address));
     setLocCoords(a.latitude != null && a.longitude != null ? { latitude: a.latitude, longitude: a.longitude } : null);
     setSelectedAddressId(a.id);
@@ -158,25 +166,20 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
   };
 
   useEffect(() => {
-    if (step !== ADDR_STEP) {
-      defaultAppliedRef.current = false;
-      setSavedAddrs([]);
-      setSelectedAddressId(null);
-      return;
-    }
+    if (step !== ADDR_STEP) return;
+    let active = true;
     api.customer
       .addresses()
-      .then((data) => setSavedAddrs(sortSavedAddresses(data || [])))
-      .catch(() => setSavedAddrs([]));
-  }, [step]);
-
-  useEffect(() => {
-    if (step !== ADDR_STEP || defaultAppliedRef.current) return;
-    const def = savedAddrs.find((a) => a.is_default);
-    if (!def) return;
-    defaultAppliedRef.current = true;
-    applySavedAddress(def);
-  }, [step, savedAddrs]);
+      .then((data) => {
+        if (!active) return;
+        const addresses = sortSavedAddresses(data || []);
+        setSavedAddrs(addresses);
+        const savedDefault = bookingDefaultAddress(addresses, addressChosen.current, selection?.pincode);
+        if (savedDefault) applySavedAddress(savedDefault);
+      })
+      .catch(() => { if (active) setSavedAddrs([]); });
+    return () => { active = false; };
+  }, [step, selection?.pincode]);
 
   // Pinned once per mount. Rebuilding it every render meant that leaving the app
   // open across midnight re-labelled every chip and silently moved the selected
@@ -459,6 +462,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
         sessionStorage.setItem(storageKey, JSON.stringify({ intent, id: requestId }));
       } catch { /* Browser storage may be unavailable. */ }
       booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
+      if (selection) rememberPublicBooking(booking.id);
       checkoutRequests.current.delete(intent);
       try { sessionStorage.removeItem(storageKey); } catch { /* Storage unavailable. */ }
     } catch (e) {
@@ -478,6 +482,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId }: { serviceId: st
   };
 
   const fetchLocation = async () => {
+    addressChosen.current = true;
     setLocating(true);
     setLocError('');
     try {

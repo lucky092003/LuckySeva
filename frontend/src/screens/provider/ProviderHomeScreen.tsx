@@ -1,3 +1,4 @@
+import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -578,11 +579,11 @@ const RequestCard = ({
         </div>
         <div className="flex flex-col items-end gap-1">
           <ExpiryBanner deadline={booking.accept_deadline} />
-          <span className="shrink-0 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 text-sm font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
-            {inr(booking.provider_earnings ?? booking.total_amount)}
-          </span>
+
         </div>
       </div>
+
+      <JobOfferAmounts booking={booking} />
 
       {/* Meta pills */}
       <div className="mt-3 flex flex-wrap gap-2">

@@ -4,11 +4,6 @@ import type { Booking } from '@/types';
 
 export type BookingFilter = 'upcoming' | 'ongoing' | 'completed' | 'cancelled';
 
-const localToday = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
 function useBookingList(fetchBookings: () => Promise<Booking[]>) {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,14 +37,7 @@ function useBookingList(fetchBookings: () => Promise<Booking[]>) {
 
 export const useBookings = (filter: BookingFilter, _customerPhone?: string) => {
   const fetchBookings = useCallback(async () => {
-    const rows = await api.customer.bookings();
-    const today = localToday();
-    // Keep stale confirmed/assigned bookings out of Upcoming.
-    const list = (rows || []).map((b) =>
-      (b.status === 'confirmed' || b.status === 'assigned') && b.scheduled_date < today
-        ? { ...b, status: 'completed' as Booking['status'] }
-        : b,
-    );
+    const list = (await api.customer.bookings()) || [];
     if (filter === 'upcoming') {
       return list
         .filter((b) => b.status === 'confirmed' || b.status === 'assigned')

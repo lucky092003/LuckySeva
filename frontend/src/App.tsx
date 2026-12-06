@@ -140,7 +140,7 @@ function renderCustomer(screen: ReturnType<typeof useApp>['screen']) {
   switch (screen.name) {
     case 'landing': return <LandingScreen />;
     case 'splash': return <SplashScreen />;
-    case 'auth': return <AuthScreen initialPhone={screen.phone} />;
+    case 'auth': return <AuthScreen initialPhone={screen.phone} selection={screen.selection} />;
     case 'home': return <HomeScreen />;
     case 'services': return <ServicesScreen />;
     case 'search': return <SearchScreen />;
@@ -150,7 +150,7 @@ function renderCustomer(screen: ReturnType<typeof useApp>['screen']) {
     case 'service': return <ServiceDetailScreen id={screen.id} />;
     case 'professionals': return <ProfessionalListScreen slug={screen.slug} />;
     case 'professional': return <ProfessionalProfileScreen id={screen.id} />;
-    case 'booking': return <BookingFlowScreen serviceId={screen.serviceId} professionalId={screen.professionalId} />;
+    case 'booking': return <BookingFlowScreen selection={screen.selection} serviceId={screen.serviceId} professionalId={screen.professionalId} />;
     case 'payment': return <PaymentScreen key={screen.bookingId} bookingId={screen.bookingId} />;
     case 'booking-success': return <BookingSuccessScreen bookingId={screen.bookingId} />;
     case 'tracking': return <TrackingScreen bookingId={screen.bookingId} />;
@@ -158,7 +158,7 @@ function renderCustomer(screen: ReturnType<typeof useApp>['screen']) {
     case 'bookings': return <MyBookingsScreen />;
     case 'reviews': return <ReviewScreen key={screen.bookingId} bookingId={screen.bookingId} />;
     case 'profile': return <ProfileScreen />;
-    case 'help': return <HelpScreen />;
+    case 'help': return <HelpScreen bookingId={screen.bookingId} />;
     case 'refunds': return <RefundsScreen />;
     case 'addresses': return <AddressesScreen detected={screen.detected} />;
     case 'favourites': return <FavouritesScreen />;

@@ -3,6 +3,7 @@ import { useApp } from '@/context/app-context';
 import { useNotifications } from '@/hooks';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
+import { NotificationLoadError } from '@/components/NotificationLoadError';
 import { TYPE_ICON, TYPE_TONE } from '@/components/notificationTheme';
 import { Card, Spinner } from '@/components/ui';
 import { timeAgo } from '@/utils/format';
@@ -10,7 +11,7 @@ import type { Notification } from '@/types';
 
 export const NotificationsScreen = () => {
   const { navigate, role } = useApp();
-  const { notifications, unread: unreadCount, loading, marking, markAllRead, reload } = useNotifications(null);
+  const { notifications, unread: unreadCount, loading, loadFailed, marking, markAllRead, reload } = useNotifications(null);
 
   const open = async (n: Notification) => {
     if (!n.read) {
@@ -52,6 +53,8 @@ export const NotificationsScreen = () => {
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-3">
         {loading ? (
           <Spinner className="py-16" />
+        ) : loadFailed ? (
+          <NotificationLoadError onRetry={() => reload()} />
         ) : notifications.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center">
             <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">
