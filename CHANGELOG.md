@@ -46,6 +46,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show a retry action when customer or partner bookings fail to load.
 - Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
+- Improve admin sign-in labels and touch targets and prevent repeated submissions.
 - Let customers check service coverage by PIN code before sign-in and resume the selected booking after sign-in.
 
 ## 2026-12-03
