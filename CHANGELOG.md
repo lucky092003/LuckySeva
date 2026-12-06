@@ -14,6 +14,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
+- Let admins retry loading the disputes queue after an error.
+- Show Retry when customer search cannot load the service catalog.
+- Preserve a customer's booking address while saved addresses load or when returning from review.
 
 ## 2026-12-04
 
