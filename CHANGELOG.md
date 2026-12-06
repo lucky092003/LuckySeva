@@ -1,6 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -14,6 +15,17 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Keep the last confirmed partner service radius visible and allow retries when a radius update fails.
+- Show a retry action when customer refund history fails to load.
+- Show a retry message when a customer cannot remove a favourite professional.
+- Show Retry when customer or partner notifications fail to load.
+- Let customers retry loading a professional profile after a temporary error.
+## 2026-12-06
+
+### Fixed
+- Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
+- Let admins retry loading the disputes queue after an error.
+- Show Retry when customer search cannot load the service catalog.
+- Preserve a customer's booking address while saved addresses load or when returning from review.
 
 ## 2026-12-04
 
@@ -24,8 +36,16 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
+- Put partner sign-in in the mobile header.
+- Show the cash due, platform fee and partner earnings before a job is accepted.
+- Keep customer support drafts after a failed send and return a ticket reference on success.
+- Show the recorded booking stage and reserve live tracking for a recent location fix.
+- Show Retry when the admin payouts queue fails to load.
+- Show Retry when the partner withdrawal form cannot load saved payout details.
 - Show a retry action when customer or partner bookings fail to load.
+- Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
+- Let customers check service coverage by PIN code before sign-in and resume the selected booking after sign-in.
 
 ## 2026-12-03
 

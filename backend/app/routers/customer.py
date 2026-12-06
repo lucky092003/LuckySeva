@@ -2,7 +2,7 @@ from datetime import date, datetime, timedelta, timezone
 import secrets
 import json
 from hashlib import sha256
-from uuid import UUID
+from uuid import NAMESPACE_URL, UUID, uuid5
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends
@@ -1030,13 +1030,11 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
     if existing["status"] == "cancelled":
         raise ApiError(400, "This booking was cancelled")
 
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(SERVICE_TIMEZONE).date()
     try:
         current_date = date.fromisoformat(existing["scheduled_date"])
     except (ValueError, TypeError):
         current_date = None
-    if current_date is not None and current_date < today:
-        raise ApiError(400, "Past bookings cannot be rescheduled")
 
     raw_date = body.get("scheduled_date")
     try:
@@ -1059,14 +1057,19 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
     if new_date == current_date and new_time == existing.get("scheduled_time"):
         raise ApiError(400, "The booking is already scheduled for this date and time")
 
+    patch = {"scheduled_date": new_date.isoformat(), "scheduled_time": new_time}
+    if existing["status"] == "confirmed" and (
+        existing.get("accept_expired_at")
+        or (current_date and not _future_slot(current_date, existing["scheduled_time"]))
+    ):
+        patch.update(accept_expired_at=None, accept_deadline=new_accept_deadline(client))
     res = (
         client.table("bookings")
-        .update({"scheduled_date": new_date.isoformat(), "scheduled_time": new_time})
+        .update(patch)
         .eq("id", booking_id)
-        .neq("status", "on_the_way")
-        .neq("status", "started")
-        .neq("status", "completed")
-        .neq("status", "cancelled")
+        .eq("status", existing["status"])
+        .eq("scheduled_date", existing["scheduled_date"])
+        .eq("scheduled_time", existing["scheduled_time"])
         .select("*")
         .execute()
     )
@@ -1306,21 +1309,19 @@ def create_ticket(body: dict, claims: dict = Depends(require_customer)):
     if not isinstance(message, str) or not message.strip():
         raise ApiError(400, "message required")
     client = db()
-    res = (
-        client.table("support_tickets")
-        .insert(
-            {
-                "customer_phone": customer_phone(claims),
-                "message": message.strip(),
-                "status": "open",
-            }
-        )
-        .select("*")
-        .execute()
-    )
-    if not res.data:
-        raise ApiError(400, "Could not create ticket")
-    return res.data[0]
+    phone = customer_phone(claims)
+    payload = {"customer_phone": phone, "message": message.strip(), "status": "open"}
+    key = body.get("request_id")
+    if key is None:
+        return client.table("support_tickets").insert(payload).execute().data[0]
+    try:
+        request_id = UUID(str(key))
+    except ValueError:
+        raise ApiError(400, "Invalid support request reference") from None
+    ticket_id = str(uuid5(NAMESPACE_URL, f"luckyseva/customer-ticket/{phone}/{request_id}"))
+    payload["id"] = ticket_id
+    client.table("support_tickets").upsert(payload, on_conflict="id", ignore_duplicates=True).execute()
+    return one(client.table("support_tickets").select("*").eq("id", ticket_id).eq("customer_phone", phone).single().execute())
 
 
 @router.get("/reviews")

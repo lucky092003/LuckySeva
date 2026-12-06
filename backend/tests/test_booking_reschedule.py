@@ -51,6 +51,8 @@ class Client:
         self.existing = existing
 
     def table(self, name):
+        if name == "admin_settings":
+            return Query([])
         assert name == "bookings"
         return Query([self.existing])
 
@@ -114,3 +116,15 @@ def test_malformed_date_is_rejected(env) -> None:
     with pytest.raises(ApiError) as err:
         reschedule({"scheduled_date": "next friday", "scheduled_time": "10:00 AM"})
     assert "scheduled_date" in str(err.value)
+
+@pytest.mark.parametrize("status", ["confirmed", "assigned"])
+def test_move_overdue_visit_to_future_slot(env, status):
+    row, reschedule = env
+    row.update(status=status, scheduled_date="2020-01-01", accept_expired_at="2020-01-01T12:00:00Z")
+    future = (date.today() + timedelta(days=5)).isoformat()
+    updated = reschedule({"scheduled_date": future, "scheduled_time": "14:00"})
+    assert updated["scheduled_date"] == future
+    assert updated["status"] == status
+    if status == "confirmed":
+        assert updated["accept_expired_at"] is None
+        assert updated["accept_deadline"]
