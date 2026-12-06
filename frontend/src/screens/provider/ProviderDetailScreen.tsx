@@ -1,3 +1,4 @@
+import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -14,6 +15,8 @@ import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { paymentStatusLabel } from '@/utils/invoice';
 import { inr, formatRelativeDay } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
+
+import { bookingStage } from '@/utils/bookingStage';
 
 const MINUTE_MS = 60000;
 
@@ -41,14 +44,7 @@ const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
   return <span className="text-[11px] font-semibold text-emerald-700">Expires in {mins}m</span>;
 };
 
-const STATUS_LABEL: Record<BookingStatus, string> = {
-  confirmed: 'New Request',
-  assigned: 'Accepted',
-  on_the_way: 'On the way',
-  started: 'Service started',
-  completed: 'Completed',
-  cancelled: 'Cancelled',
-};
+
 
 export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const { back, navigate, providerId } = useApp();
@@ -210,7 +206,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         {/* Status */}
         <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-500' : isCompleted ? 'bg-emerald-600' : 'bg-gradient-to-r from-emerald-500 to-teal-600'}`}>
           <p className="text-xs text-white/80">Current Status</p>
-          <p className="text-lg font-bold">{STATUS_LABEL[booking.status]}</p>
+          <p className="text-lg font-bold">{bookingStage[booking.status]}</p>
         </div>
 
         {/* Customer info */}
@@ -341,10 +337,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
               {paymentStatusLabel(booking)}
             </Badge>
           </div>
-          <div className="mt-2 flex items-center justify-between border-t border-gray-50 dark:border-gray-800 pt-2">
-            <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Partner earnings</span>
-            <span className="text-base font-bold text-emerald-600">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
-          </div>
+          <JobOfferAmounts booking={booking} />
         </Card>
       </div>
 

@@ -1,5 +1,5 @@
 import * as Icons from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useApp } from '@/context/app-context';
 import { useSupportTickets } from '@/hooks';
 import { api } from '@/services/api';
@@ -15,20 +15,38 @@ const FAQS = [
   { q: 'Are the professionals verified?', a: 'Yes. Every professional on LuckySeva is background-verified, skill-tested, and carries a government ID check before being onboarded.' },
 ];
 
-export const HelpScreen = () => {
+export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const { customer } = useApp();
   const { tickets, reload } = useSupportTickets(customer?.phone || null);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
+  const [failed, setFailed] = useState(false);
+  const [receipt, setReceipt] = useState('');
+  const attempt = useRef<{ message: string; id: string } | null>(null);
+  const inFlight = useRef(false);
+
   const sendMessage = async () => {
-    if (!customer || !draft.trim()) return;
+    if (!customer || !draft.trim() || inFlight.current) return;
+    const message = bookingId ? `Booking #${bookingId}\n${draft.trim()}` : draft.trim();
+    inFlight.current = true;
     setSending(true);
-    await api.customer.addTicket(draft.trim()).catch(() => {});
-    setDraft('');
-    setSending(false);
-    reload();
+    setReceipt('');
+    try {
+      if (attempt.current?.message !== message) attempt.current = { message, id: crypto.randomUUID() };
+      const ticket = await api.customer.addTicket(message, attempt.current.id);
+      setReceipt(ticket.id);
+      setDraft('');
+      setFailed(false);
+      attempt.current = null;
+      reload();
+    } catch {
+      setFailed(true);
+    } finally {
+      inFlight.current = false;
+      setSending(false);
+    }
   };
 
   return (
@@ -52,7 +70,7 @@ export const HelpScreen = () => {
                 <Icons.MessageCircle size={20} />
               </div>
               <p className="mt-2 text-xs font-bold text-gray-900">Chat</p>
-              <p className="text-[11px] text-gray-500">24x7 support</p>
+              <p className="text-[11px] text-gray-500">Send a support ticket</p>
             </Card>
           </button>
         </div>
@@ -103,7 +121,7 @@ export const HelpScreen = () => {
             </div>
             <div>
               <p className="text-sm font-bold text-gray-900">LuckySeva Support</p>
-              <p className="text-[11px] text-emerald-600">● Online · replies instantly</p>
+              <p className="text-[11px] text-emerald-600">{bookingId ? `Booking #${bookingId.slice(0, 8)}` : 'Support tickets'}</p>
             </div>
           </div>
 
@@ -122,17 +140,19 @@ export const HelpScreen = () => {
             )}
           </div>
 
+          {failed && <p role="alert" className="px-4 py-2 text-sm text-red-700">Could not send your message. Your draft is saved here.</p>}
+          {receipt && <p role="status" className="break-all px-4 py-2 text-sm text-emerald-800">Ticket #{receipt} received.</p>}
           <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
               placeholder={customer ? 'Type a message...' : 'Sign in to chat with support'}
-              disabled={!customer}
+              disabled={!customer || sending}
               className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
             />
-            <Button onClick={sendMessage} disabled={!draft.trim() || sending || !customer} className="h-11 w-11 px-0">
-              <Icons.Send size={18} />
+            <Button onClick={sendMessage} disabled={!draft.trim() || sending || !customer} ariaLabel={failed ? 'Retry' : 'Send message'} className="h-11 px-3">
+              {failed ? 'Retry' : <Icons.Send size={18} />}
             </Button>
           </div>
         </div>

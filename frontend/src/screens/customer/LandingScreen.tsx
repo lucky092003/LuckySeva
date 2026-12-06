@@ -308,11 +308,18 @@ const LoginCard = () => {
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
+import { PublicAvailability } from './PublicAvailability';
+
 export const LandingScreen = () => {
   const { navigate } = useApp();
   const { data } = useLandingData();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [publicCategory, setPublicCategory] = useState<string | null>(null);
+  const openFinder = (category: string) => {
+    setPublicCategory(category);
+    requestAnimationFrame(() => scrollToId('public-availability'));
+  };
   const goToLogin = () => navigate({ name: 'auth' });
 
   const cards = toCards(data);
@@ -431,12 +438,12 @@ export const LandingScreen = () => {
             </span>
             <div>
               <p className="text-sm font-bold text-slate-900">Find services near you</p>
-              <p className="mt-0.5 text-sm text-slate-600">Check which services are available at your address.</p>
+              <p className="mt-0.5 text-sm text-slate-600">Choose a service and check coverage with your PIN code.</p>
             </div>
           </div>
           <button
             type="button"
-            onClick={goToLogin}
+            onClick={() => openFinder('')}
             className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:shrink-0 sm:self-auto"
           >
             Check availability <ArrowUpRight size={15} aria-hidden="true" />
@@ -445,6 +452,9 @@ export const LandingScreen = () => {
       </div>
 
       {/* ---------------------------------------------------------------- */}
+      <div id="public-availability" className="scroll-mt-24">
+        {publicCategory !== null && <PublicAvailability key={publicCategory} category={publicCategory} />}
+      </div>
       {/* Services                                                         */}
       {/* ---------------------------------------------------------------- */}
       <section id="services" className="scroll-mt-[76px] relative overflow-hidden bg-[#F8FAFC] py-20 sm:py-24">
@@ -479,7 +489,7 @@ export const LandingScreen = () => {
                 <button
                   key={category.slug}
                   type="button"
-                  onClick={goToLogin}
+                  onClick={() => openFinder(category.slug)}
                   className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-emerald-500 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                 >
                   {photo ? (
@@ -545,7 +555,7 @@ export const LandingScreen = () => {
           </div>
 
           <p className="mt-5 flex items-center gap-2 text-[12px] font-medium text-[#94A3B8]">
-            <LockKeyhole size={12} /> Sign in to see live availability and exact pricing near you.
+            <LockKeyhole size={12} /> Check PIN code coverage before you sign in.
           </p>
         </div>
       </section>

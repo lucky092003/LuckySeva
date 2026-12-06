@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,10 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
-## 2026-12-05
+## 2026-12-06
 
 ### Fixed
-- Restore backend dependency installation by keeping a single FastAPI-compatible OpenTelemetry pin.
+- Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
+- Let admins retry loading the disputes queue after an error.
+- Show Retry when customer search cannot load the service catalog.
+- Preserve a customer's booking address while saved addresses load or when returning from review.
 
 ## 2026-12-04
 
@@ -24,8 +27,16 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Preserve historical Supabase migration versions, restore the missing provider support tickets migration, and allow older pending migrations to be included in deployment migration checks.
 - Keep refunds already submitted to the payment gateway from being rejected and avoid duplicate rejection notices.
+- Put partner sign-in in the mobile header.
+- Show the cash due, platform fee and partner earnings before a job is accepted.
+- Keep customer support drafts after a failed send and return a ticket reference on success.
+- Show the recorded booking stage and reserve live tracking for a recent location fix.
+- Show Retry when the admin payouts queue fails to load.
+- Show Retry when the partner withdrawal form cannot load saved payout details.
 - Show a retry action when customer or partner bookings fail to load.
+- Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
+- Let customers check service coverage by PIN code before sign-in and resume the selected booking after sign-in.
 
 ## 2026-12-03
 
