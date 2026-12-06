@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-05
 
 ### Fixed
+- Show Retry when customer or partner notifications fail to load.
 - Let customers retry loading a professional profile after a temporary error.
 ## 2026-12-06
 
