@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-06
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-06
+
+### Fixed
+- Show Retry when customer search cannot load the service catalog.
 
 ## 2026-12-04
 
@@ -25,10 +30,10 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show the recorded booking stage and reserve live tracking for a recent location fix.
 - Show Retry when the admin payouts queue fails to load.
 - Show Retry when the partner withdrawal form cannot load saved payout details.
-- Explain that sign-in is required to check service availability from the customer landing page.
 - Show a retry action when customer or partner bookings fail to load.
 - Keep overdue visits in active booking history with rescheduling and support.
 - Keep the selected checkout payment method readable in dark mode.
+- Let customers check service coverage by PIN code before sign-in and resume the selected booking after sign-in.
 
 ## 2026-12-03
 

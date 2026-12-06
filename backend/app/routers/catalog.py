@@ -342,6 +342,7 @@ def service(
         linked = _with_distance(linked, latitude, longitude)
     return {
         "service": svc,
+        "covers_location": any(covers_location(row, (latitude, longitude)) for row in linked) if has_coords else None,
         "providers": [_public_professional(row) for row in linked],
         "nearby": [_public_professional(row) for row in nearby],
         "nearby_radius_km": radius_km,
