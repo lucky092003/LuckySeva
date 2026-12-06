@@ -1,11 +1,11 @@
 import * as Icons from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { api } from '@/services/api';
-import { fetchCurrentLocation, geocodeAddress } from '@/services/location';
+import { fetchCurrentLocation } from '@/services/location';
+import { saveCustomerAddress } from '@/services/savedAddress';
 import {
   EMPTY_ADDRESS,
   applyDetails,
-  composeAddress,
   isAddressValid,
   missingAddressFields,
   splitAddress,
@@ -30,12 +30,12 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   const [locError, setLocError] = useState('');
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [showErrors, setShowErrors] = useState(false);
 
-  const fullAddress = composeAddress(addr);
   const addrErrors = validateAddress(addr);
   const addrValid = isAddressValid(addr);
-  const canSave = Boolean(label.trim()) && addrValid && !saving;
+  const canSave = Boolean(label.trim()) && addrValid;
 
   const resetForm = () => {
     setLabel('');
@@ -43,6 +43,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
     setCoords(null);
     setLocError('');
     setShowErrors(false);
+    setSaveError('');
   };
 
   const openForm = () => {
@@ -108,25 +109,24 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   useEffect(load, []);
 
   const add = async () => {
+    if (saving || locating) return;
     if (!canSave) {
       setShowErrors(true);
       return;
     }
     setSaving(true);
-    let latitude: number | null = coords?.latitude ?? null;
-    let longitude: number | null = coords?.longitude ?? null;
-    if (latitude === null || longitude === null) {
-      const geo = await geocodeAddress(addr);
-      if (geo) {
-        latitude = geo.latitude;
-        longitude = geo.longitude;
-      }
+    setSaveError('');
+    try {
+      const savedCoords = await saveCustomerAddress(label, addr, coords);
+      if (savedCoords) cacheCoords(savedCoords);
+      resetForm();
+      setAdding(false);
+      load();
+    } catch {
+      setSaveError('Could not save your address. Please try again.');
+    } finally {
+      setSaving(false);
     }
-    await api.customer.addAddress({ label: label.trim(), full_address: fullAddress, latitude, longitude }).catch(() => {});
-    if (latitude !== null && longitude !== null) cacheCoords({ latitude, longitude });
-    resetForm();
-    setAdding(false);
-    load();
   };
 
   const remove = async (id: string) => {
@@ -160,78 +160,87 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
         )}
 
         {adding && (
-          <Card className="mb-4 space-y-4 border-emerald-200 p-4">
-            <div>
-              <h3 className="text-sm font-bold text-gray-900">Add New Address</h3>
-              <p className="mt-0.5 text-[11px] text-gray-500">
-                Saved addresses can be picked later while booking.
-              </p>
-            </div>
-
-            <div>
-              <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">Label</span>
-              <input
-                value={label}
-                onChange={(e) => setLabel(e.target.value)}
-                placeholder="Home, Work, Other"
-                className={`w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
-                  showErrors && !label.trim()
-                    ? 'border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-red-100'
-                    : 'border-gray-200 focus:border-emerald-500 focus:ring-emerald-100'
-                }`}
-              />
-              <div className="mt-2 flex gap-1.5">
-                {LABEL_SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setLabel(s)}
-                    className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
-                      label.trim().toLowerCase() === s.toLowerCase()
-                        ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                        : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
-                    }`}
-                  >
-                    {s}
-                  </button>
-                ))}
+          <Card className="mb-4 border-emerald-200 p-4">
+            <fieldset disabled={saving} className="min-w-0 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-gray-900">Add New Address</h3>
+                <p className="mt-0.5 text-[11px] text-gray-500">
+                  Saved addresses can be picked later while booking.
+                </p>
               </div>
-              {showErrors && !label.trim() && (
-                <p className="mt-1 text-[11px] font-medium text-red-500">Give this address a label</p>
+
+              <div>
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">Label</span>
+                <input
+                  value={label}
+                  onChange={(e) => setLabel(e.target.value)}
+                  placeholder="Home, Work, Other"
+                  className={`w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
+                    showErrors && !label.trim()
+                      ? 'border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-red-100'
+                      : 'border-gray-200 focus:border-emerald-500 focus:ring-emerald-100'
+                  }`}
+                />
+                <div className="mt-2 flex gap-1.5">
+                  {LABEL_SUGGESTIONS.map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setLabel(s)}
+                      className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        label.trim().toLowerCase() === s.toLowerCase()
+                          ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
+                          : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+                {showErrors && !label.trim() && (
+                  <p className="mt-1 text-[11px] font-medium text-red-500">Give this address a label</p>
+                )}
+              </div>
+
+              <AddressForm
+                value={addr}
+                onChange={setAddr}
+                onFieldChange={() => setCoords(null)}
+                errors={addrErrors}
+                showErrors={showErrors}
+                onLocate={detectLocation}
+                locating={locating}
+                locateError={locError}
+              />
+
+              {showErrors && !addrValid && (
+                <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-[11px] font-medium text-amber-700">
+                  Please complete: {missingAddressFields(addrErrors).join(', ')}
+                </p>
               )}
-            </div>
 
-            <AddressForm
-              value={addr}
-              onChange={setAddr}
-              errors={addrErrors}
-              showErrors={showErrors}
-              onLocate={detectLocation}
-              locating={locating}
-              locateError={locError}
-            />
+              {saveError && (
+                <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+                  {saveError}
+                </p>
+              )}
 
-            {showErrors && !addrValid && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-[11px] font-medium text-amber-700">
-                Please complete: {missingAddressFields(addrErrors).join(', ')}
-              </p>
-            )}
-
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  resetForm();
-                  setAdding(false);
-                }}
-                className="flex-1 py-2.5 text-xs"
-              >
-                Cancel
-              </Button>
-              <Button onClick={add} disabled={saving} className="flex-1 py-2.5 text-xs">
-                {saving ? 'Saving...' : 'Save Address'}
-              </Button>
-            </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    resetForm();
+                    setAdding(false);
+                  }}
+                  className="flex-1 py-2.5 text-xs"
+                >
+                  Cancel
+                </Button>
+                <Button onClick={add} disabled={saving || locating} className="flex-1 py-2.5 text-xs">
+                  {saving ? 'Saving...' : 'Save Address'}
+                </Button>
+              </div>
+            </fieldset>
           </Card>
         )}
 
