@@ -32,11 +32,12 @@ const servicesErrorMessage = (e: unknown) => {
 export const ProviderProfileScreen = () => {
   const { logout, navigate, providerId } = useApp();
   const { theme, setTheme } = useTheme();
-  const { professional: pro, loading, reload } = useProfessionalWithFallback(providerId);
+  const { professional: pro, setProfessional, loading, reload } = useProfessionalWithFallback(providerId);
   const { reviews, loading: revLoading } = useReviews(pro?.id || null);
   const { reload: reloadPayouts } = usePayouts(pro?.id || null);
   const { unread } = useUnreadNotifications(providerId);
   const [updatingAvail, setUpdatingAvail] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState('');
   const [sheet, setSheet] = useState<'services' | 'pricing' | 'reviews' | 'bank' | 'settings' | null>(null);
   const [bank, setBank] = useState({ bank_account_number: '', bank_ifsc: '', upi_id: '' });
   const [savingBank, setSavingBank] = useState(false);
@@ -157,11 +158,17 @@ export const ProviderProfileScreen = () => {
   const dirty = picked.length !== savedIds.length || picked.some((id) => !savedIds.includes(id));
 
   const toggleAvailability = async () => {
-    if (!pro) return;
+    if (updatingAvail) return;
     setUpdatingAvail(true);
-    await api.provider.updateAvailability({ status: pro.status === 'available' ? 'busy' : 'available' }).catch(() => {});
-    setUpdatingAvail(false);
-    reload();
+    setAvailabilityError('');
+    try {
+      const updated = await api.provider.setAcceptingJobs(pro.accepting_jobs !== true);
+      setProfessional((current) => current?.id === pro.id ? { ...current, accepting_jobs: updated.accepting_jobs } : current);
+    } catch {
+      setAvailabilityError('Could not confirm availability. Try again.');
+    } finally {
+      setUpdatingAvail(false);
+    }
   };
 
   const savePricing = async () => {
@@ -212,12 +219,6 @@ export const ProviderProfileScreen = () => {
     setUpdatingLoc(true);
     try {
       const loc = await fetchCurrentLocation();
-      await api.provider
-        .updateAvailability({
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-        })
-        .catch(() => {});
       await api.provider
         .updateMe({
           latitude: loc.latitude,
@@ -307,20 +308,27 @@ export const ProviderProfileScreen = () => {
         </div>
 
         {/* Availability toggle */}
-        <Card className="mt-3 flex items-center justify-between p-4">
-          <div>
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Availability</p>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Accept new booking requests</p>
+        <Card className="mt-3 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Availability</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">Accept new booking requests</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              onClick={toggleAvailability}
+              disabled={updatingAvail}
+              aria-label="Accept new booking requests"
+              aria-checked={pro.accepting_jobs === true}
+              className="flex h-11 w-12 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-60"
+            >
+              <span aria-hidden="true" className={`relative h-7 w-12 rounded-full transition-colors ${pro.accepting_jobs ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pro.accepting_jobs ? 'left-[22px]' : 'left-0.5'}`} />
+              </span>
+            </button>
           </div>
-          <button
-            onClick={toggleAvailability}
-            disabled={updatingAvail}
-            aria-label={`Set availability ${pro.status === 'available' ? 'busy' : 'available'}`}
-            aria-pressed={pro.status === 'available'}
-            className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 disabled:opacity-60 ${pro.status === 'available' ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'}`}
-          >
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pro.status === 'available' ? 'left-[22px]' : 'left-0.5'}`} />
-          </button>
+          {availabilityError && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{availabilityError}</p>}
         </Card>
 
         {/* KYC / Verification */}

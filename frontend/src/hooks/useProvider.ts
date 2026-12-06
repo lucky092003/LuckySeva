@@ -14,7 +14,7 @@ export const useProfessionalWithFallback = (_providerId: string | null) => {
       .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
-  return { professional, loading, reload: load };
+  return { professional, setProfessional, loading, reload: load };
 };
 
 export const usePayouts = (_professionalId: string | null, status?: string) => {
