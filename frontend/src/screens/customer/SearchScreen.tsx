@@ -10,6 +10,21 @@ import type { Service, Professional, Category } from '@/types';
 // the chip silently returns nothing.
 const TRENDING = ['AC Service', 'Deep Cleaning', 'Plumber', 'Mens Haircut', 'House Shifting'];
 
+export const SearchLoadError = ({ onRetry }: { onRetry: () => void }) => (
+  <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
+    <p role="alert" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+      Could not load the service catalog.
+    </p>
+    <button
+      type="button"
+      onClick={onRetry}
+      className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+    >
+      Retry
+    </button>
+  </div>
+);
+
 export const SearchScreen = () => {
   const { navigate, back, screen } = useApp();
   const initialQ = screen.name === 'search' ? screen.q || '' : '';
@@ -18,6 +33,8 @@ export const SearchScreen = () => {
   const [pros, setPros] = useState<Professional[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   // The global nav search pushes a fresh query here on every keystroke; keep
   // the screen input in sync without stealing focus from the user.
@@ -27,15 +44,24 @@ export const SearchScreen = () => {
   }, [screen]);
 
   useEffect(() => {
+    let active = true;
     Promise.all([api.catalog.services(), api.catalog.professionals(), api.catalog.categories()])
       .then(([s, p, c]) => {
+        if (!active) return;
         setServices(s);
         setPros(p);
         setCategories(c);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  const retry = () => {
+    setLoadFailed(false);
+    setLoading(true);
+    setAttempt((value) => value + 1);
+  };
 
   const q = query.toLowerCase().trim();
   const matchedServices = useMemo(
@@ -76,7 +102,10 @@ export const SearchScreen = () => {
       </div>
 
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
-        {!q && (
+        {loading && <Spinner className="py-12" />}
+        {loadFailed && <SearchLoadError onRetry={retry} />}
+
+        {!q && !loading && !loadFailed && (
           <>
             {/* Trending searches */}
             <div className="mb-5">
@@ -115,9 +144,7 @@ export const SearchScreen = () => {
           </>
         )}
 
-        {q && loading && <Spinner className="py-12" />}
-
-        {q && !loading && (
+        {q && !loading && !loadFailed && (
           <>
             {/* Matched services */}
             {matchedServices.length > 0 && (
