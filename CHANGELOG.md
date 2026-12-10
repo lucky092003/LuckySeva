@@ -28,6 +28,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show Retry when customer search cannot load the service catalog.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
+- Keep the customer tracking screen visible when the live map opens.
 
 ## 2026-12-04
 
