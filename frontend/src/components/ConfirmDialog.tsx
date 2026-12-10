@@ -2,6 +2,8 @@ import { AlertTriangle } from 'lucide-react';
 import { Button } from './ui';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 
+const FOCUSABLE = 'button:not(:disabled), input:not(:disabled), textarea:not(:disabled), select:not(:disabled), a[href]';
+
 /**
  * In-app replacement for `window.confirm`.
  *
@@ -32,28 +34,29 @@ export const ConfirmDialog = ({
   extra?: ReactNode;
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const fallbackRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const messageId = useId();
+  const supportsModal = typeof HTMLDialogElement !== 'undefined' &&
+    typeof HTMLDialogElement.prototype.showModal === 'function';
 
   useLayoutEffect(() => {
+    if (!open) return;
     const dialog = dialogRef.current;
-    if (!open || !dialog) return;
+    if (dialog) {
+      dialog.showModal();
+      return () => dialog.close();
+    }
+    const fallback = fallbackRef.current;
+    if (!fallback) return;
+    const opener = document.activeElement;
+    (fallback.querySelector<HTMLElement>(FOCUSABLE) ?? fallback).focus();
+    return () => { if (opener instanceof HTMLElement) opener.focus(); };
+  }, [open, supportsModal]);
 
-    dialog.showModal();
-    return () => dialog.close();
-  }, [open]);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      aria-describedby={message ? messageId : undefined}
-      onCancel={(event) => {
-        event.preventDefault();
-        if (!busy) onCancel();
-      }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh_-_3rem)] w-[calc(100%_-_3rem)] max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-gray-900/50"
-    >
+  const labels = { 'aria-labelledby': titleId, 'aria-describedby': message ? messageId : undefined };
+  const content = (
+    <>
       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-500">
         <AlertTriangle size={20} />
       </div>
@@ -68,6 +71,54 @@ export const ConfirmDialog = ({
           {busy ? 'Working...' : confirmLabel}
         </Button>
       </div>
-    </dialog>
+    </>
+  );
+
+  if (supportsModal) {
+    return (
+      <dialog
+        ref={dialogRef}
+        {...labels}
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!busy) onCancel();
+        }}
+        className="fixed inset-0 m-auto max-h-[calc(100dvh_-_3rem)] w-[calc(100%_-_3rem)] max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl backdrop:bg-gray-900/50"
+      >
+        {content}
+      </dialog>
+    );
+  }
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 px-6">
+      <div
+        ref={fallbackRef}
+        role="dialog"
+        aria-modal="true"
+        {...labels}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            if (!busy) onCancel();
+          }
+          if (event.key !== 'Tab') return;
+          const controls = event.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE);
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          const active = document.activeElement;
+          if (!first || active === event.currentTarget || active === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first)?.focus();
+          }
+        }}
+        className="max-h-[calc(100%_-_3rem)] w-full max-w-sm overflow-y-auto rounded-2xl bg-white p-5 shadow-xl"
+      >
+        {content}
+      </div>
+    </div>
   );
 };
