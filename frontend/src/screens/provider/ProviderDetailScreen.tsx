@@ -12,6 +12,7 @@ import {
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, Badge } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
+import { ProviderBookingLoadError } from './ProviderBookingLoadError';
 import { paymentStatusLabel } from '@/utils/invoice';
 import { inr, formatRelativeDay } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
@@ -50,7 +51,8 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const { back, navigate, providerId } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
   const [updating, setUpdating] = useState(false);
   const [declineError, setDeclineError] = useState('');
@@ -59,31 +61,30 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const [showCashConfirmation, setShowCashConfirmation] = useState(false);
   const share = useLocationShareState();
 
-  const load = () => {
+  const reload = () => {
+    setLoading(true);
+    setLoadAttempt((attempt) => attempt + 1);
+  };
+
+  useEffect(() => {
+    let current = true;
     setLoading(true);
     api.provider
       .booking(bookingId)
       .then((data) => {
+        if (!current) return;
         setBooking(data);
-        setLoadError(null);
-        setLoading(false);
       })
       .catch((err: unknown) => {
+        if (!current) return;
         setBooking(null);
-        // This screen is usually reached from a bell tap, so a 404 means the
-        // request vanished (taken, expired, no longer in this provider's
-        // field) - say that instead of leaving a header with nothing under it.
-        setLoadError(
-          err instanceof ApiError && err.status === 404
-            ? 'This request is no longer available. It may have been accepted by another provider or cancelled by the customer.'
-            : err instanceof Error
-              ? err.message
-              : 'Could not load this booking. Please try again.',
-        );
-        setLoading(false);
+        setUnavailable(err instanceof ApiError && err.status === 404);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
       });
-  };
-  useEffect(load, [bookingId]);
+    return () => { current = false; };
+  }, [bookingId, loadAttempt]);
 
   /** Ask for GPS, publish the first fix, and remember what the customer can see. */
   const startSharing = async (id: string) => {
@@ -134,7 +135,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
       setUpdating(false);
     }
     // Re-read either way: the failure usually means the booking moved on.
-    load();
+    reload();
   };
 
   const retrySharing = async () => {
@@ -174,21 +175,14 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Booking Details" /><Spinner className="py-20" /></div>;
   if (!booking) {
-    // Reached from a notification tap far more often than from a fresh feed,
-    // so the dead end needs an explanation and a way out, not a blank header.
     return (
       <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
         <TopBar title="Booking Details" />
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <Icons.AlertCircle size={40} className="text-gray-300 dark:text-gray-600" />
-          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Request unavailable</p>
-          <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-            {loadError || 'Could not load this booking. Please try again.'}
-          </p>
-          <Button variant="outline" onClick={back}>
-            Go back
-          </Button>
-        </div>
+        <ProviderBookingLoadError
+          unavailable={unavailable}
+          onRetry={reload}
+          onBack={back}
+        />
       </div>
     );
   }
