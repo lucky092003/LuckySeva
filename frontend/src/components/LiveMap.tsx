@@ -80,7 +80,7 @@ export const LiveMap = ({
       } else {
         routeLine.current.setLatLngs(linePts.map((p) => [p.latitude, p.longitude] as [number, number]));
         if (solid) {
-          routeLine.current.setStyle({ color: '#10b981', weight: 5, opacity: 0.95 });
+          routeLine.current.setStyle({ color: '#10b981', weight: 5, opacity: 0.95, dashArray: '' });
         } else {
           routeLine.current.setStyle({ color: '#10b981', weight: 2, opacity: 0.9, dashArray: '1 8', lineCap: 'round' });
         }

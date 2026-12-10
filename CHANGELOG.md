@@ -27,6 +27,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Let admins retry loading the disputes queue after an error.
 - Show Retry when customer search cannot load the service catalog.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
+- Keep the customer tracking map and arrival estimate aligned with the latest provider position when road directions are unavailable.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
 
 ## 2026-12-04
