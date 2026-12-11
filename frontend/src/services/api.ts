@@ -324,8 +324,8 @@ export const api = {
     updateMe: (patch: { status?: string; starting_price?: number | string; service_radius_km?: number | string; bio?: string; service_area?: string; latitude?: number; longitude?: number; name?: string }) =>
       request<Professional>('provider', '/me', 'PUT', patch),
     bookings: () => request<Booking[]>('provider', '/bookings'),
-    updateAvailability: (payload: { status?: string; latitude?: number; longitude?: number }) =>
-      request<{ ok: boolean }>('provider', '/availability', 'PUT', payload),
+    setAcceptingJobs: (acceptingJobs: boolean) =>
+      request<{ accepting_jobs: boolean }>('provider', '/availability', 'PUT', { accepting_jobs: acceptingJobs }),
     heartbeat: (coords?: { latitude: number; longitude: number }) =>
       request<{ ok: boolean; online: boolean }>('provider', '/heartbeat', 'POST', coords ?? {}),
     deviceToken: (token: string, platform = 'web') =>
