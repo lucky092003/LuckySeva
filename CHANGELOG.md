@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Keep address drafts when saving fails and allow customers to save another address without leaving the screen.
 - Keep the last confirmed partner service radius visible and allow retries when a radius update fails.
+- Let partners retry loading booking details after a temporary error.
 - Show a retry action when customer refund history fails to load.
 - Show a retry message when a customer cannot remove a favourite professional.
 - Show Retry when customer or partner notifications fail to load.
