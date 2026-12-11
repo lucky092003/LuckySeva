@@ -1,24 +1,26 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { ApiError, api } from "@/services/api";
+import { ApiError, api, getApiToken, workflowAssistantEnabled } from "@/services/api";
+import type { AssistantAction, AssistantReply } from "@/services/api";
 
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
   failed?: boolean;
+  workflow?: AssistantReply;
 };
 
 const CUSTOMER_PROMPTS = [
   "Which service should I book for a leaking tap?",
-  "How does live booking tracking work?",
+  "Show my bookings",
   "How do I reschedule a booking?",
 ];
 const PROVIDER_PROMPTS = [
-  "How do I start a customer journey?",
-  "When should I share my live location?",
-  "How do I manage incoming requests?",
+  "Show my assigned jobs",
+  "Show my earnings this month",
+  "Check my payout status",
 ];
 
 const createMessage = (
@@ -36,7 +38,9 @@ const createMessage = (
 });
 
 export const AssistantScreen = () => {
-  const { role, back } = useApp();
+  const { role, back, navigate } = useApp();
+  const conversationId = useRef<string>();
+  const sendingRef = useRef(false);
   const isProvider = role === "provider";
   const prompts = isProvider ? PROVIDER_PROMPTS : CUSTOMER_PROMPTS;
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -76,9 +80,11 @@ export const AssistantScreen = () => {
     [],
   );
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, action?: AssistantAction) => {
     const content = text.trim();
-    if (!content || sending) return;
+    if (!content || sendingRef.current) return;
+    sendingRef.current = true;
+    const requestToken = getApiToken();
 
     const outgoing = createMessage("user", content);
     const history = [...messages, outgoing];
@@ -87,6 +93,13 @@ export const AssistantScreen = () => {
     setVoiceError("");
     setSending(true);
     try {
+      if (workflowAssistantEnabled) {
+        const response = await api.assistant.workflow(action ? "" : content, conversationId.current, action);
+        if (getApiToken() !== requestToken) return;
+        conversationId.current = response.conversation_id;
+        setMessages((current) => [...current, { ...createMessage("assistant", response.reply.text), workflow: response.reply }]);
+        return;
+      }
       const response = await api.assistant.chat(
         history
           .slice(-16)
@@ -111,7 +124,26 @@ export const AssistantScreen = () => {
         createMessage("assistant", message, true),
       ]);
     } finally {
+      sendingRef.current = false;
       setSending(false);
+    }
+  };
+
+  const followAction = (action: AssistantReply["actions"][number]) => {
+    if (action.type === "login") {
+      navigate({ name: isProvider ? "provider-auth" : "auth" });
+    } else if (action.type === "navigate") {
+      switch (action.screen) {
+        case "booking": if (action.id) navigate({ name: "booking", serviceId: action.id }); break;
+        case "service": if (action.id) navigate({ name: "service", id: action.id }); break;
+        case "invoice": if (action.id) navigate({ name: "invoice", bookingId: action.id }); break;
+        case "bookings": navigate({ name: "bookings" }); break;
+        case "help": navigate({ name: "help" }); break;
+        case "provider-profile": navigate({ name: "provider-profile" }); break;
+      }
+    } else if (action.type !== "link") {
+      const { type, token, value } = action as AssistantAction;
+      void sendMessage(action.label, { type, token, value });
     }
   };
 
@@ -367,6 +399,29 @@ export const AssistantScreen = () => {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
+                    {message.workflow?.cards.map((card, index) => (
+                      <div key={index} className="mt-2 border-t border-gray-200 pt-2 dark:border-gray-700">
+                        {card.title && <p className="font-semibold">{card.title}</p>}
+                        {card.subtitle && <p>{card.subtitle}</p>}
+                        {card.price && <p>{card.price}</p>}
+                        {card.note && <p>{card.note}</p>}
+                        {card.status && <p>{card.status}</p>}
+                        {card.when && <p>{card.when}</p>}
+                        {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
+                      </div>
+                    ))}
+                    {message === messages[messages.length - 1] && message.workflow && (
+                      <div className="flex flex-wrap gap-2">
+                        {message.workflow.quick_replies.map((item, index) => (
+                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                            onClick={() => void sendMessage(item.message || item.label, item.action)}>{item.label}</button>
+                        ))}
+                        {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
+                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                            onClick={() => followAction(action)}>{action.label}</button>
+                        ))}
+                      </div>
+                    )}
                     {message.role === "assistant" && !message.failed && (
                       <button
                         onClick={() => speak(message.content)}
