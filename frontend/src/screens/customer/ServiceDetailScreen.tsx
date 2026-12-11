@@ -2,6 +2,7 @@ import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useServiceDetail, useCustomerCoords, NEARBY_LIMIT } from '@/hooks';
 import { TopBar } from '@/components/PhoneShell';
+import { ServiceLoadError } from './ServiceLoadError';
 import { Card, Spinner, Button, Stars, VerifiedBadge, Avatar } from '@/components/ui';
 import { inr } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
@@ -9,10 +10,15 @@ import { isVerified } from '@/utils/kyc';
 export const ServiceDetailScreen = ({ id }: { id: string }) => {
   const { navigate } = useApp();
   const coords = useCustomerCoords();
-  const { service, providers, nearby, radiusKm, loading, located } = useServiceDetail(id, coords);
+  const { service, providers, nearby, radiusKm, loading, unavailable, retry, located } = useServiceDetail(id, coords);
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Service" /><Spinner className="py-20" /></div>;
-  if (!service) return <div className="flex flex-1 flex-col"><TopBar title="Service" /></div>;
+  if (!service) return (
+    <div className="flex flex-1 flex-col overflow-y-auto bg-gray-50">
+      <TopBar title="Service" />
+      <ServiceLoadError unavailable={unavailable} onRetry={retry} />
+    </div>
+  );
 
   const pros = providers.filter((p) => p.reviews_count > 0);
   const totalReviews = pros.reduce((s, p) => s + p.reviews_count, 0);
