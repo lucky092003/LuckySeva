@@ -28,6 +28,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Let admins retry loading the disputes queue after an error.
 - Keep admin dashboard actions and notifications visible on narrow screens.
 - Show Retry when customer search cannot load the service catalog.
+- Let partners retry failed earnings history requests and distinguish unavailable history from zero earnings.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
 - Show a retry action when the admin dashboard cannot load its figures.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
