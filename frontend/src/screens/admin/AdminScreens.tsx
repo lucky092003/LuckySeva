@@ -80,7 +80,9 @@ export const AdminNotificationBell = () => {
     <div className="relative">
       <button
         onClick={() => { setOpen(!open); if (!open) load(); }}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+        aria-label="Notifications"
+        aria-expanded={open}
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
         style={{ color: 'var(--admin-text-muted)' }}
       >
         <Icons.Bell size={20} />
@@ -94,7 +96,7 @@ export const AdminNotificationBell = () => {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-80 rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
+          <div className="absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-3rem)] rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: 'var(--admin-border)' }}>
               <p className="text-sm font-bold" style={{ color: 'var(--admin-text)' }}>Notifications</p>
               <div className="flex items-center gap-3">
