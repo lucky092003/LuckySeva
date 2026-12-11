@@ -2,30 +2,49 @@ import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
-import { Card, Spinner, EmptyState } from '@/components/ui';
+import { Button, Card, Spinner, EmptyState } from '@/components/ui';
 import { inr } from '@/utils/format';
 import { useEffect, useState } from 'react';
 import type { Category, Service } from '@/types';
 
+type CategoryResult =
+  | { slug: string; status: 'ready'; category: Category; services: Service[] }
+  | { slug: string; status: 'failed' };
+
+export function CategoryLoadError({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="space-y-3 px-4 py-10 text-center">
+      <p role="alert" className="font-semibold text-gray-900 dark:text-gray-100">Could not load services in this category.</p>
+      <Button className="min-h-11" onClick={onRetry}>Retry</Button>
+    </div>
+  );
+}
+
 export const CategoryScreen = ({ slug }: { slug: string }) => {
   const { navigate } = useApp();
-  const [category, setCategory] = useState<Category | null>(null);
-  const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<CategoryResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const current = result?.slug === slug ? result : null;
+  const category = current?.status === 'ready' ? current.category : null;
+  const services = current?.status === 'ready' ? current.services : [];
+
   useEffect(() => {
-    setLoading(true);
+    let active = true;
     api.catalog
       .category(slug)
       .then((res) => {
-        setCategory(res.category);
-        setServices(res.services);
+        if (active) setResult({ slug, status: 'ready', category: res.category, services: res.services });
       })
       .catch(() => {
-        setCategory(null);
-        setServices([]);
-      })
-      .finally(() => setLoading(false));
-  }, [slug]);
+        if (active) setResult({ slug, status: 'failed' });
+      });
+    return () => { active = false; };
+  }, [slug, attempt]);
+
+  const retry = () => {
+    setResult(null);
+    setAttempt((value) => value + 1);
+  };
 
   const color = category?.color || '#10b981';
   const Icon = category
@@ -49,8 +68,10 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
         )}
         <div className="px-5 py-4">
           <h3 className="mb-3 text-sm font-bold text-gray-900">All Services</h3>
-          {loading ? (
+          {!current ? (
             <Spinner className="py-10" />
+          ) : current.status === 'failed' ? (
+            <CategoryLoadError onRetry={retry} />
           ) : services.length === 0 ? (
             <EmptyState icon={<Icons.Wrench size={28} />} title="No services yet" subtitle="Check back soon for new offerings." />
           ) : (
