@@ -23,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-06
 
 ### Fixed
+- Let partners pause new booking requests and keep availability unchanged when updating their service location.
 - Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
 - Let admins retry loading the disputes queue after an error.
 - Show Retry when customer search cannot load the service catalog.
