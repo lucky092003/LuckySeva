@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-11
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-11
+
+### Fixed
+- Label unpaid and refunded booking documents as invoices and reserve payment receipts for paid bookings.
 
 ## 2026-12-05
 

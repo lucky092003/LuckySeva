@@ -49,3 +49,9 @@ export const paymentStatusLabel = (booking: Booking) => {
     default: return 'Pending';
   }
 };
+
+/** Only a settled payment can be presented as proof of payment. */
+export const invoicePaymentCopy = (status: Booking['payment_status']) =>
+  status === 'paid'
+    ? { receipt: true, title: 'PAYMENT RECEIPT', totalLabel: 'Total paid' }
+    : { receipt: false, title: 'BOOKING INVOICE', totalLabel: 'Booking total' };
