@@ -24,11 +24,20 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-06
 
 ### Fixed
+- Let partners pause new booking requests and keep availability unchanged when updating their service location.
 - Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
+- Keep keyboard focus inside confirmation dialogs and restore it after dismissal.
 - Let admins retry loading the disputes queue after an error.
+- Remove the guaranteed refund amount from the customer booking cancellation dialog.
+- Keep admin dashboard actions and notifications visible on narrow screens.
 - Show Retry when customer search cannot load the service catalog.
+- Let partners retry failed earnings history requests and distinguish unavailable history from zero earnings.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
+- Keep the customer tracking map and arrival estimate aligned with the latest provider position when road directions are unavailable.
+- Show a retry action when the admin dashboard cannot load its figures.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
+- Keep the customer tracking screen visible when the live map opens.
+- Show the verified booking status after checkout and let customers retry a failed confirmation lookup.
 
 ## 2026-12-04
 

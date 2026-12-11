@@ -1,6 +1,7 @@
 import * as Icons from 'lucide-react';
 import { useRef, useState } from 'react';
 import { PayoutAccountNotice } from './PayoutAccountNotice';
+import { EarningsHistoryError } from './EarningsHistoryError';
 import { useApp } from '@/context/app-context';
 import { useProviderBookings, useProfessionalWithFallback, usePayouts } from '@/hooks';
 import { api } from '@/services/api';
@@ -20,7 +21,7 @@ type PayoutAccount = { bank_account: string | null; bank_upi_id: string | null; 
 export const ProviderEarningsScreen = () => {
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
-  const { bookings, loading } = useProviderBookings(professional?.id || null, 'completed');
+  const { bookings, loading, loadFailed, reload: reloadHistory } = useProviderBookings(professional?.id || null, 'completed');
   const { payouts, balance, loading: payoutsLoading, reload: reloadPayouts } = usePayouts(professional?.id || null);
   const [showStatement, setShowStatement] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -40,6 +41,7 @@ export const ProviderEarningsScreen = () => {
   const [errorMessage, setErrorMessage] = useState('');
   const sending = phase === 'sending';
 
+  const historyReady = !loading && !loadFailed;
   const completed = bookings.filter((b) => b.status === 'completed');
   const totalEarnings = completed.reduce((s, b) => s + Number(b.provider_earnings ?? b.total_amount), 0);
   const withdrawn = balance?.settled ?? 0;
@@ -246,9 +248,9 @@ export const ProviderEarningsScreen = () => {
 
   const stats = [
     { label: 'Available Balance', value: inr(available), icon: Icons.Wallet, grad: 'from-emerald-500 to-teal-600', highlight: true },
-    { label: 'This Week', value: inr(thisWeek), icon: Icons.TrendingUp, grad: 'from-sky-500 to-blue-600', highlight: false },
-    { label: 'Total Earned', value: inr(totalEarnings), icon: Icons.IndianRupee, grad: 'from-violet-500 to-purple-600', highlight: false },
-    { label: 'Jobs Done', value: `${completed.length}`, icon: Icons.CheckCircle2, grad: 'from-amber-500 to-orange-600', highlight: false },
+    { label: 'This Week', value: historyReady ? inr(thisWeek) : '—', icon: Icons.TrendingUp, grad: 'from-sky-500 to-blue-600', highlight: false },
+    { label: 'Total Earned', value: historyReady ? inr(totalEarnings) : '—', icon: Icons.IndianRupee, grad: 'from-violet-500 to-purple-600', highlight: false },
+    { label: 'Jobs Done', value: historyReady ? completed.length : '—', icon: Icons.CheckCircle2, grad: 'from-amber-500 to-orange-600', highlight: false },
   ];
 
   return (
@@ -314,6 +316,11 @@ export const ProviderEarningsScreen = () => {
         {/* Chart + Transaction History */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-8 lg:gap-5">
           {/* Earnings Chart - 60% */}
+          {loading || loadFailed ? (
+            <Card className="p-4 lg:col-span-5">
+              {loading ? <Spinner className="py-8" /> : <EarningsHistoryError onRetry={reloadHistory} />}
+            </Card>
+          ) : (
           <Card className="relative overflow-hidden p-4 shadow-md transition-all duration-300 hover:shadow-lg lg:col-span-5">
             <div className="mb-3 flex items-start justify-between">
               <div>
@@ -449,6 +456,7 @@ export const ProviderEarningsScreen = () => {
               </span>
             </div>
           </Card>
+          )}
 
           {/* Quick Stats - 40% */}
           <Card className="relative overflow-hidden p-4 shadow-md transition-all duration-300 hover:shadow-lg lg:col-span-3">
@@ -456,7 +464,7 @@ export const ProviderEarningsScreen = () => {
             <p className="text-[10px] text-gray-400 dark:text-gray-500">Key metrics</p>
             <div className="mt-4 space-y-2">
               {[
-                { icon: Icons.CheckCircle2, label: 'Jobs Completed', value: completed.length, bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600' },
+                { icon: Icons.CheckCircle2, label: 'Jobs Completed', value: historyReady ? completed.length : '—', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600' },
                 { icon: Icons.Star, label: 'Avg. Rating', value: avgRating ? avgRating.toFixed(1) : '—', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-600' },
                 { icon: Icons.ArrowDownToLine, label: 'Withdrawn', value: inr(withdrawn), bg: 'bg-violet-50 dark:bg-violet-900/30', text: 'text-violet-600' },
                 { icon: Icons.Wallet, label: 'Available', value: inr(available), bg: 'bg-sky-50 dark:bg-sky-900/30', text: 'text-sky-600' },
@@ -483,6 +491,8 @@ export const ProviderEarningsScreen = () => {
           <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100 lg:text-base">Recent Transactions</h3>
           {loading ? (
             <Spinner className="py-8" />
+          ) : loadFailed ? (
+            <p className="text-sm text-gray-600 dark:text-gray-400">Transaction history is unavailable.</p>
           ) : completed.length === 0 ? (
             <Card className="p-8 text-center shadow-md">
               <EmptyState icon={<Icons.Wallet size={32} />} title="No earnings yet" subtitle="Complete jobs to start earning." />
@@ -746,7 +756,11 @@ export const ProviderEarningsScreen = () => {
               </>
             )}
             <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Earnings</h3>
-            {completed.length === 0 ? (
+            {loading ? (
+              <Spinner className="py-8" />
+            ) : loadFailed ? (
+              <EarningsHistoryError onRetry={reloadHistory} />
+            ) : completed.length === 0 ? (
               <EmptyState icon={<Icons.Wallet size={26} />} title="No earnings yet" subtitle="Complete jobs to start earning." />
             ) : (
               completed.map((b: Booking) => (
@@ -764,7 +778,7 @@ export const ProviderEarningsScreen = () => {
             )}
             <div className="mt-1 flex items-center justify-between rounded-xl bg-white dark:bg-gray-900 p-4 shadow-sm">
               <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Total earned</span>
-              <span className="text-base font-bold text-emerald-600">{inr(totalEarnings)}</span>
+              <span className="text-base font-bold text-emerald-600">{historyReady ? inr(totalEarnings) : '—'}</span>
             </div>
           </div>
         </div>
