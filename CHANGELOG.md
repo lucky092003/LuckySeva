@@ -30,6 +30,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show Retry when customer search cannot load the service catalog.
 - Let partners retry failed earnings history requests and distinguish unavailable history from zero earnings.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
+- Keep the customer tracking map and arrival estimate aligned with the latest provider position when road directions are unavailable.
 - Show a retry action when the admin dashboard cannot load its figures.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
 - Keep the customer tracking screen visible when the live map opens.
