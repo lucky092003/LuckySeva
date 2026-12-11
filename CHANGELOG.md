@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-12-12
+
+### Fixed
+- Let partners retry loading Bank Details in their profile before editing or saving a payout destination.
+
 ## 2026-12-05
 
 ### Fixed

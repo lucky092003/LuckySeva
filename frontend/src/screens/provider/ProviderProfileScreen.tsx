@@ -40,6 +40,8 @@ export const ProviderProfileScreen = () => {
   const [availabilityError, setAvailabilityError] = useState('');
   const [sheet, setSheet] = useState<'services' | 'pricing' | 'reviews' | 'bank' | 'settings' | null>(null);
   const [bank, setBank] = useState({ bank_account_number: '', bank_ifsc: '', upi_id: '' });
+  const [bankLoad, setBankLoad] = useState<'loading' | 'failed' | 'ready'>('loading');
+  const [bankAttempt, setBankAttempt] = useState(0);
   const [savingBank, setSavingBank] = useState(false);
   const [bankMsg, setBankMsg] = useState('');
   const [catalog, setCatalog] = useState<OfferedService[]>([]);
@@ -62,13 +64,21 @@ export const ProviderProfileScreen = () => {
   const [updatingLoc, setUpdatingLoc] = useState(false);
   const [savingRadius, setSavingRadius] = useState(false);
   useEffect(() => {
-    if (sheet === 'bank') {
-      api.provider
-        .payoutAccount()
-.then((a) => setBank({ bank_account_number: a.bank_account || '', bank_ifsc: a.bank_ifsc || '', upi_id: a.bank_upi_id || '' }))
-        .catch(() => setBank({ bank_account_number: '', bank_ifsc: '', upi_id: '' }));
-    }
-  }, [sheet]);
+    if (sheet !== 'bank') return;
+    let active = true;
+    void api.provider.payoutAccount().then((account) => {
+      if (!active) return;
+      setBank({
+        bank_account_number: account.bank_account || '',
+        bank_ifsc: account.bank_ifsc || '',
+        upi_id: account.bank_upi_id || '',
+      });
+      setBankLoad('ready');
+    }).catch(() => {
+      if (active) setBankLoad('failed');
+    });
+    return () => { active = false; };
+  }, [sheet, bankAttempt]);
 
   const loadServices = useCallback(() => {
     setLoadingServices(true);
@@ -253,6 +263,7 @@ export const ProviderProfileScreen = () => {
   };
 
   const saveBank = async () => {
+    if (bankLoad !== 'ready' || savingBank) return;
     setSavingBank(true);
     setBankMsg('');
     try {
@@ -429,7 +440,11 @@ export const ProviderProfileScreen = () => {
           />
           <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPriceError(''); setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
           <MenuRow icon={<Icons.Star size={18} />} label="Ratings & Reviews" value={`${pro.reviews_count}`} onClick={() => setSheet('reviews')} />
-          <MenuRow icon={<Icons.Banknote size={18} />} label="Bank Details" value="Withdraw" onClick={() => setSheet('bank')} />
+          <MenuRow icon={<Icons.Banknote size={18} />} label="Bank Details" value="Withdraw" onClick={() => {
+                setBankLoad('loading');
+                setBankMsg('');
+                setSheet('bank');
+              }} />
           <MenuRow icon={<Icons.Settings size={18} />} label="Settings" value="" onClick={() => setSheet('settings')} />
           <MenuRow icon={<Icons.Bell size={18} />} label="Notifications" value={unread > 0 ? `${unread > 9 ? '9+' : unread} new` : ''} onClick={() => navigate({ name: 'notifications' })} />
           <MenuRow icon={<Icons.HeadphonesIcon size={18} />} label="Help & Support" value="" onClick={() => navigate({ name: 'help' })} />
@@ -646,7 +661,19 @@ export const ProviderProfileScreen = () => {
                 <Button onClick={savePricing} disabled={savingPrice} className="w-full">{savingPrice ? 'Saving...' : 'Save Pricing'}</Button>
               </>
             )}
-            {sheet === 'bank' && (
+            {sheet === 'bank' && bankLoad === 'loading' && (
+              <div role="status"><Spinner className="py-6" /><p className="text-sm">Loading bank details…</p></div>
+            )}
+            {sheet === 'bank' && bankLoad === 'failed' && (
+              <div className="space-y-3">
+                <p role="alert" className="text-sm">Could not load bank details.</p>
+                <Button className="min-h-11" onClick={() => {
+                  setBankLoad('loading');
+                  setBankAttempt((attempt) => attempt + 1);
+                }}>Retry</Button>
+              </div>
+            )}
+            {sheet === 'bank' && bankLoad === 'ready' && (
               <>
                 <Card className="p-4 space-y-3">
                   <div>
