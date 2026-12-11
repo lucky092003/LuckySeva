@@ -1,4 +1,5 @@
 import * as Icons from 'lucide-react';
+import { AdminNotificationPreferences, type NotificationPreference } from './AdminNotificationPreferences';
 import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
@@ -965,6 +966,7 @@ export const AdminProfile = () => {
   const [passwordError, setPasswordError] = useState('');
   const [pw, setPw] = useState('');
   const [commissionError, setCommissionError] = useState('');
+  const [notificationError, setNotificationError] = useState('');
   const [commission, setCommission] = useState('10');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -1053,14 +1055,26 @@ export const AdminProfile = () => {
     load();
   };
 
-  const toggleNotify = async (key: string) => {
+  const toggleNotify = async (key: NotificationPreference) => {
+    if (saving) return;
     const next = settings[key] === 'on' ? 'off' : 'on';
-    await saveSetting(key, next, 'notify_toggle', `${key} turned ${next}`);
+    setSaving(true);
+    setNotificationError('');
+    try {
+      // The server records the audit entry for the confirmed settings write.
+      const saved = await api.admin.setSetting(key, next);
+      setSettings((previous) => ({ ...previous, [key]: saved.value }));
+      api.admin.auditLogs().then(setAudit).catch(() => {});
+    } catch {
+      setNotificationError('Could not save notification settings. Try the switch again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const menuItems = [
     { icon: Icons.KeyRound, label: 'Change Password', value: '••••••', desc: 'Update your admin credentials', onClick: () => setModal({ type: 'password' }) },
-    { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => setModal({ type: 'notifications' }) },
+    { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => { setNotificationError(''); setModal({ type: 'notifications' }); } },
     { icon: Icons.ScrollText, label: 'Audit Log', value: `${audit.length} events`, desc: 'Track admin actions on the platform', onClick: () => setModal({ type: 'audit' }) },
     { icon: Icons.Percent, label: 'Commission & Pricing', value: `${settings.admin_commission_pct || '10'}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
     { icon: Icons.Users, label: 'Team & Roles', value: settings.admin_name || 'Not set', desc: 'Manage admin team members', onClick: () => setModal({ type: 'team' }) },
@@ -1186,11 +1200,14 @@ export const AdminProfile = () => {
         </Modal>
       )}
       {modal?.type === 'notifications' && (
-        <Modal title="Notifications" onClose={() => setModal(null)}>
-          <div className="space-y-3">
-            <ToggleRow label="Email notifications" value={settings.notify_email === 'off'} onChange={() => toggleNotify('notify_email')} />
-            <ToggleRow label="Push notifications" value={settings.notify_push === 'off'} onChange={() => toggleNotify('notify_push')} />
-          </div>
+        <Modal title="Notifications" onClose={() => { if (!saving) setModal(null); }}>
+          <AdminNotificationPreferences
+            emailEnabled={settings.notify_email === 'on'}
+            pushEnabled={settings.notify_push === 'on'}
+            saving={saving}
+            error={notificationError}
+            onToggle={toggleNotify}
+          />
         </Modal>
       )}
       {modal?.type === 'team' && (
@@ -1234,18 +1251,6 @@ export const AdminProfile = () => {
     </div>
   );
 };
-
-const ToggleRow = ({ label, value, onChange }: { label: string; value: boolean; onChange: () => void }) => (
-  <div className="flex items-center justify-between rounded-xl border border-gray-100 p-4">
-    <p className="text-sm font-semibold text-gray-900">{label}</p>
-    <button
-      onClick={onChange}
-      className={`relative h-6 w-12 rounded-full transition-colors ${value ? 'bg-gray-300' : 'bg-emerald-500'}`}
-    >
-    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${value ? 'left-0.5' : 'left-[26px]'}`} />
-    </button>
-  </div>
-);
 
 export const AdminCoupons = () => {
   const [coupons, setCoupons] = useState<{ id: string; code: string; discount_pct: number; min_amount: number; expires_at: string | null; active: boolean }[]>([]);
