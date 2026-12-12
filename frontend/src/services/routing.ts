@@ -13,6 +13,16 @@ const TTL_MS = 5 * 60 * 1000;
 
 const bucket = (v: number) => Math.round(v * 500) / 500; // ~50 m
 
+export function routeEndpointKey(from: LatLng, to: LatLng): string {
+  return `${bucket(from.latitude)},${bucket(from.longitude)}|${bucket(to.latitude)},${bucket(to.longitude)}`;
+}
+
+export type TrackingRoute = { key: string; result: RouteResult | null };
+
+export function currentTrackingRoute(route: TrackingRoute | null, key: string | null): RouteResult | null {
+  return route?.key === key ? route.result : null;
+}
+
 /**
  * Road route between two points via the public OSRM demo server (free, no
  * API key, no billing). Returns null when it fails — callers then fall back
@@ -21,7 +31,7 @@ const bucket = (v: number) => Math.round(v * 500) / 500; // ~50 m
  * two-wheeler the car roads are the realistic path anyway.
  */
 export async function fetchRoute(from: LatLng, to: LatLng): Promise<RouteResult | null> {
-  const key = `${bucket(from.latitude)},${bucket(from.longitude)}|${bucket(to.latitude)},${bucket(to.longitude)}`;
+  const key = routeEndpointKey(from, to);
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.result;
 
