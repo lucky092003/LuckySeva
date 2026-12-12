@@ -355,20 +355,8 @@ Backend commands run from `backend/`.
 See [README.md](../README.md) for setup, [PUBLISHING.md](../PUBLISHING.md) for releases,
 and `backend/` for the backend.
 
-## 11. AI Assistant (Customer + Provider)
+## 11. Ask AI
 
-- The same assistant screen is available to signed-in customer and provider roles.
-- Text chat uses the authenticated `POST /assistant/chat` endpoint. The server
-  selects a role-specific prompt, limits conversation size, and calls an
-  asynchronous Google Gemini Interactions API request.
-- Voice input records a short note with MediaRecorder and transcribes it through
-  the configured backend AI provider; assistant replies can be read aloud with
-  device speech synthesis. Typing remains available if microphone permission or
-  recording support is unavailable.
-- Configure `AI_API_KEY` on the backend (local `backend/.env` or Render
-  environment). `AI_MODEL` is optional and defaults to `gemini-3.8-flash`. The
-  key is never sent to a client. Without a key, chat and voice transcription
-  show a clear “not configured” message.
-- The assistant is guidance-only: it cannot read live account data, create or
-  change bookings, accept provider jobs, or handle payments. Never share OTPs,
-  passwords, or payment PINs in chat.
+- Customer and provider chat uses the dedicated LuckySeva Assistant and inherits the verified app session and data scopes.
+- Admin Ask AI shows read-only platform totals and navigation guidance from the LuckySeva backend.
+- The panel supports typed questions and browser read-aloud playback.
