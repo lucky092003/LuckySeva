@@ -43,6 +43,69 @@ const createMessage = (
   failed,
 });
 
+const statusColors = new Map<string, string>(Object.entries({
+  confirmed: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  completed: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  pending: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
+  cancelled: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
+}));
+
+const bookingDate = (value: string) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}:\d{2}(?: [AP]M)?)$/.exec(value);
+  if (!match) return value;
+  const [, year, month, day, time] = match;
+  const date = new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))));
+  return `${date} · ${time}`;
+};
+
+const AssistantCards = ({ cards }: { cards: AssistantReply["cards"] }) => {
+  if (!cards.length) return null;
+
+  const isBookingList = cards.every((card) => card.status && card.when);
+  const visibleCount = isBookingList ? 3 : cards.length;
+  const renderCard = (card: AssistantReply["cards"][number], index: number) => (
+    <div key={index} className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-gray-700 dark:bg-gray-900">
+      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+        {card.title && <p className="min-w-0 break-words font-semibold">{card.title}</p>}
+        {card.status && (
+          <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusColors.get(card.status.toLowerCase()) ?? "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100"}`}>
+            {card.status.replace(/_/g, " ")}
+          </span>
+        )}
+      </div>
+      {card.when && (
+        <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
+          <Icons.CalendarDays size={14} className="shrink-0" aria-hidden="true" />
+          {bookingDate(card.when)}
+        </p>
+      )}
+      {card.subtitle && <p>{card.subtitle}</p>}
+      {card.price && <p className="font-medium">{card.price}</p>}
+      {card.note && <p>{card.note}</p>}
+      {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
+    </div>
+  );
+
+  return (
+    <div className="mt-3 space-y-2">
+      {cards.slice(0, visibleCount).map(renderCard)}
+      {cards.length > visibleCount && (
+        <details>
+          <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-medium text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-300">
+            Show remaining bookings ({cards.length - visibleCount})
+          </summary>
+          <div className="mt-2 space-y-2">{cards.slice(visibleCount).map(renderCard)}</div>
+        </details>
+      )}
+    </div>
+  );
+};
+
 export const AssistantScreen = () => {
   const { role, back, navigate } = useApp();
   const conversationId = useRef<string>();
@@ -61,10 +124,11 @@ export const AssistantScreen = () => {
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
-  const messagesEnd = useRef<HTMLDivElement>(null);
+  const messageList = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    messagesEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    const list = messageList.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages, sending]);
 
   useEffect(
@@ -167,59 +231,39 @@ export const AssistantScreen = () => {
   };
 
   return (
-    <div className="flex h-full flex-col bg-[#f5f6fa] dark:bg-gray-950">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f5f6fa] dark:bg-gray-950">
 
       {/* ── Gradient Header ── */}
       <div
-        className="relative shrink-0 px-4 pb-7 pt-4"
+        className="shrink-0 border-b border-emerald-800 px-4 py-3"
         style={{ background: "linear-gradient(135deg,#059669 0%,#047857 100%)" }}
       >
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={back}
-            aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30 active:scale-95"
-          >
-            <Icons.X size={16} />
-          </button>
-
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/20">
             <Icons.Sparkles size={18} className="text-white" />
           </div>
 
           <div className="min-w-0 flex-1">
             <h1 className="text-[15px] font-bold leading-tight tracking-tight">
-              <span className="text-black dark:text-gray-100">Lucky</span><span className="text-orange-500">Seva</span>{' '}
-              <span className="text-emerald-200">AI</span>
+              <span className="text-white">LuckySeva AI</span>
             </h1>
-            <div className="mt-0.5 flex items-center gap-1.5">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-emerald-300"
-                style={{ animation: sending ? "none" : "ls-pulse 2s ease-in-out infinite" }}
-              />
-              <p className="text-[11px] font-medium text-emerald-100">
-                {sending ? "Typing…" : "Online · Here to help"}
-              </p>
-            </div>
+            <p role="status" className="mt-0.5 text-xs text-emerald-100">
+              {sending ? "Typing…" : isAdmin ? "Platform assistant" : isProvider ? "Partner assistant" : "Home services assistant"}
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={back}
+            aria-label="Close assistant"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition hover:bg-white/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white active:scale-95"
+          >
+            <Icons.X size={16} />
+          </button>
         </div>
-
-        {/* Wave cutout */}
-        <svg
-          viewBox="0 0 400 20"
-          preserveAspectRatio="none"
-          className="absolute bottom-0 left-0 right-0 w-full"
-          style={{ height: 20, display: "block" }}
-        >
-          <path className="fill-[#f5f6fa] dark:fill-gray-950" d="M0,0 C100,20 300,20 400,0 L400,20 L0,20 Z" />
-        </svg>
-
-        <style>{`@keyframes ls-pulse{0%,100%{opacity:1}50%{opacity:.4}}`}</style>
       </div>
 
       {/* ── Messages ── */}
-      <section className="no-scrollbar flex-1 overflow-y-auto px-4 pb-3 pt-5">
+      <section ref={messageList} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
 
         {/* Welcome bubble */}
         <div className="mb-4 flex items-end gap-2">
@@ -281,9 +325,9 @@ export const AssistantScreen = () => {
                   </div>
                 )}
 
-                <div className={`flex max-w-[76%] flex-col gap-1 ${message.role === "user" ? "items-end" : "items-start"}`}>
+                <div className={`flex min-w-0 max-w-[calc(100%_-_2.25rem)] flex-col gap-1 ${message.role === "user" ? "items-end" : "items-start"}`}>
                   <div
-                    className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`min-w-0 max-w-full break-words rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       message.role === "user"
                         ? "rounded-br-sm text-white"
                         : message.failed
@@ -303,25 +347,15 @@ export const AssistantScreen = () => {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
-                    {message.workflow?.cards.map((card, index) => (
-                      <div key={index} className="mt-2 border-t border-gray-200 pt-2 dark:border-gray-700">
-                        {card.title && <p className="font-semibold">{card.title}</p>}
-                        {card.subtitle && <p>{card.subtitle}</p>}
-                        {card.price && <p>{card.price}</p>}
-                        {card.note && <p>{card.note}</p>}
-                        {card.status && <p>{card.status}</p>}
-                        {card.when && <p>{card.when}</p>}
-                        {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
-                      </div>
-                    ))}
+                    {message.workflow && <AssistantCards cards={message.workflow.cards} />}
                     {message === messages[messages.length - 1] && message.workflow && (
                       <div className="flex flex-wrap gap-2">
                         {message.workflow.quick_replies.map((item, index) => (
-                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
                             onClick={() => void sendMessage(item.message || item.label, item.action)}>{item.label}</button>
                         ))}
                         {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
-                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
                             onClick={() => followAction(action)}>{action.label}</button>
                         ))}
                       </div>
@@ -379,19 +413,17 @@ export const AssistantScreen = () => {
             )}
           </div>
         )}
-
-        <div ref={messagesEnd} className="h-3" />
       </section>
 
       {/* ── Input Footer ── */}
-      <div className="shrink-0 bg-white px-4 pb-5 pt-3 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] dark:bg-gray-900 dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)]">
+      <div className="shrink-0 border-t border-gray-200 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-gray-800 dark:bg-gray-900">
         <form onSubmit={submit} className="flex items-end gap-2">
-          <div className="relative flex-1">
+          <div className="min-w-0 flex-1">
             <textarea
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   void sendMessage(draft);
                 }
@@ -400,7 +432,7 @@ export const AssistantScreen = () => {
               rows={1}
               placeholder="Type a message..."
               aria-label="Message LuckySeva AI"
-              className="max-h-28 min-h-10 w-full resize-none rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-gray-50 focus:ring-2 focus:ring-emerald-400/40 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
+              className="block max-h-28 min-h-11 w-full resize-none rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-gray-50 focus:ring-2 focus:ring-emerald-400/40 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
             />
           </div>
 
@@ -408,7 +440,7 @@ export const AssistantScreen = () => {
             type="submit"
             disabled={!draft.trim() || sending}
             aria-label="Send"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
             style={{ background: "linear-gradient(135deg,#059669 0%,#047857 100%)", boxShadow: "0 4px 12px rgba(5,150,105,.4)" }}
           >
             {sending ? (
