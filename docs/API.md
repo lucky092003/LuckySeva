@@ -124,38 +124,27 @@ Get current user profile.
 
 ---
 
-### AI Assistant (Customer or Provider JWT)
+### AI Assistant
+
+#### `POST /assistant/workflow`
+Customer or provider bearer session required. Accepts a message, optional
+conversation_id and optional workflow action. The backend forwards the verified
+session to the dedicated LuckySeva Assistant. Returns its conversation ID,
+reply text, cards, quick replies and navigation actions.
 
 #### `POST /assistant/chat`
-Send the recent conversation to the role-aware assistant. The server applies its
-customer/provider instructions and calls the configured Gemini Interactions API.
+Admin sessions get read-only platform totals and directions to Admin Console
+sections. Older customer and provider clients can send a transcript here and
+receive a text reply based on the latest user turn from the LuckySeva Assistant.
 
-**Request:**
-```json
-{
-  "messages": [
-    {"role": "user", "content": "How do I track a booking?"}
-  ]
-}
-```
+#### `POST /assistant/feedback`
 
-The request accepts at most 16 messages, with a maximum of 2,000 characters per
-message. The server uses the Gemini Interactions API with `store=false`, and the
-server-side `AI_API_KEY` is never returned to the app. Without that key, the
-endpoint responds with `503` and code `ai_not_configured`.
-
-**Response:** `{"reply": "..."}`
-
-#### `POST /assistant/transcribe`
-Transcribe a raw audio request body (`Content-Type: audio/webm`, `audio/mp4`, etc.)
-into text for the chat composer. Maximum size: 8 MB. Audio is sent inline to
-Gemini Interactions and is not stored as an interaction.
-
-**Response:** `{"text": "..."}`
-
-Both routes require a customer or provider JWT; admin tokens are rejected.
-
----
+Customer, provider, or admin bearer session required. Submit a `kind` of `helpful`,
+`unhelpful`, `incorrect_answer`, `incorrect_intent`, `unanswered`, or `escalation`.
+An optional `message` of up to 500 characters is redacted before storage. Reuse an
+optional UUID `feedback_id` on retry to avoid duplicate rows. Returns `{"ok": true}`
+after storage and 503 if storage is unavailable. The backend derives the role
+from the session and stores feedback without attaching a phone or account ID.
 
 ### Catalog Endpoints (Public)
 

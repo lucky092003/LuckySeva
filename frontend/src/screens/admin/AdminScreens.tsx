@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
 import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
+import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useState } from 'react';
@@ -865,17 +866,46 @@ export const AdminServices = () => {
 export const AdminBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [filter, setFilter] = useState<string>('all');
   const { navigate } = useApp();
 
   useEffect(() => {
-    api.admin.bookings().then((data) => {
-      setBookings(data || []);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+    let current = true;
+    api.admin.bookings()
+      .then((data) => {
+        if (current) {
+          setBookings(data || []);
+          setLoadFailed(false);
+        }
+      })
+      .catch(() => {
+        if (current) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => { current = false; };
+  }, [loadAttempt]);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  if (loadFailed) {
+    return (
+      <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
+        <AdminHeader title="All Bookings" />
+        <div className="flex-1 overflow-y-auto p-6">
+          <Card>
+            <AdminBookingsLoadError onRetry={() => {
+              setLoading(true);
+              setLoadAttempt((attempt) => attempt + 1);
+            }} />
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const filters = ['all', 'confirmed', 'assigned', 'on_the_way', 'started', 'completed', 'cancelled'];
   const filtered = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);

@@ -17,6 +17,15 @@ router = APIRouter(dependencies=[Depends(require_admin)])
 @router.get("/stats")
 def stats():
     client = db()
+    recent = (
+        client.table("bookings").select("*").order("created_at", desc=True).limit(10).execute()
+    )
+    return {**dashboard_totals(client), "recent_bookings": recent.data or []}
+
+
+def dashboard_totals(client=None) -> dict:
+    if client is None:
+        client = db()
     bookings = (
         client.table("bookings").select("*", count="exact", head=True).execute()
     )
@@ -34,16 +43,12 @@ def stats():
         .execute()
     )
     revenue = sum(float(r.get("total_amount") or 0) for r in (today_rows.data or []))
-    recent = (
-        client.table("bookings").select("*").order("created_at", desc=True).limit(10).execute()
-    )
     return {
         "bookings": bookings.count or 0,
         "customers": customers.count or 0,
         "providers": providers.count or 0,
         "reviews": reviews.count or 0,
         "today_revenue": revenue,
-        "recent_bookings": recent.data or [],
         **revenue_summary(client),
     }
 
