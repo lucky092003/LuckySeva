@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-13
+
+### Changed
+- Update the deployment workflow's Supabase CLI setup action while retaining CLI 2.79.0.
 
 ## 2026-12-12
 
