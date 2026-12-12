@@ -13,6 +13,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-12
 
+### Changed
+- Route Ask AI through the dedicated LuckySeva Assistant and remove external chat and voice transcription integration.
+
 ### Added
 - Let customers and providers rate assistant replies and store feedback in Supabase.
 - Let the existing Ask AI panel use the LuckySeva Assistant workflow service when configured.

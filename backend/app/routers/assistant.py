@@ -1,20 +1,19 @@
-"""Role-aware Gemini Interactions API for customer/provider chat and voice."""
+"""LuckySeva Assistant proxy and role-scoped administrative overview."""
 
-import base64
 import logging
 import re
 from typing import Literal
 from uuid import UUID, uuid4
+from urllib.parse import urlsplit
 
 import httpx
-from fastapi import APIRouter, Depends, Request
-from google import genai
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from .. import config
 from ..db import db
-from ..dependencies import get_claims
+from ..dependencies import bearer, get_claims
 from ..exceptions import ApiError
 from . import admin
 
@@ -22,46 +21,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 MAX_MESSAGES = 16
-MAX_AUDIO_BYTES = 8 * 1024 * 1024
-AI_TIMEOUT_SECONDS = 40
-SUPPORTED_AUDIO_MIME_TYPES = {
-    "audio/aac",
-    "audio/aiff",
-    "audio/alaw",
-    "audio/flac",
-    "audio/l16",
-    "audio/m4a",
-    "audio/mp3",
-    "audio/mpeg",
-    "audio/mulaw",
-    "audio/ogg",
-    "audio/opus",
-    "audio/wav",
-    "audio/webm",
-}
-AUDIO_MIME_ALIASES = {"audio/mp4": "audio/m4a", "audio/x-wav": "audio/wav"}
-
-COMMON_INSTRUCTIONS = """You are LuckySeva's helpful home-services assistant.
-Reply in the language used by the user, including Hindi or Hinglish. Keep answers
-clear, friendly, and concise. Never ask for passwords, OTPs, UPI PINs, card
-details, or other secrets. You cannot view or change a user's live bookings,
-payments, refunds, or account; do not claim that you performed an action. Guide
-the user to the relevant screen instead. Only report live figures supplied by
-the server for this request. Do not invent service prices, provider availability,
-or account-specific facts. If unsure, say so."""
-
-ROLE_INSTRUCTIONS = {
-    "customer": """The user is a customer. Stay within the customer experience. Help them understand services, booking,
-addresses, tracking, payments, cancellations, and support. For actions, explain
-where they can do it in the LuckySeva app rather than pretending to do it.""",
-    "provider": """The user is a service provider. Stay within the Partner app. Help with incoming requests,
-booking workflow, location sharing, service availability, profile, and earnings.
-Do not accept/decline jobs or change provider/account data; direct them to the
-relevant Partner app screen.""",
-    "admin": """The user is a LuckySeva administrator. Help with platform operations
-across customer and provider workflows. Direct users to the Admin Console for
-individual records and actions. Never claim to approve or change anything.""",
-}
+SUPPORTED_ROLES = {'customer', 'provider', 'admin'}
 
 ADMIN_OVERVIEW_REQUEST = re.compile(
     r"\b(summarize platform|platform (overview|activity|totals)|how many|"
@@ -126,103 +86,106 @@ def _redact_feedback(text: str) -> str:
 
 def _require_supported_role(claims: dict) -> str:
     role = claims.get("role")
-    if role not in ROLE_INSTRUCTIONS:
+    if role not in SUPPORTED_ROLES:
         raise ApiError(403, "The assistant requires a customer, provider, or admin session.")
     return role
 
 
-def _require_api_key() -> str:
-    if not config.AI_API_KEY:
-        raise ApiError(
-            503,
-            "The AI assistant is not configured yet. Add AI_API_KEY to the backend environment.",
-            "ai_not_configured",
-        )
-    return config.AI_API_KEY
+class WorkflowAction(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["confirm", "decline", "pick", "quick_intent"]
+    token: str | None = Field(default=None, max_length=64)
+    value: str | None = Field(default=None, max_length=64)
 
 
-def _normalize_audio_mime_type(content_type: str) -> str | None:
-    """Return a Gemini-supported audio MIME type, dropping browser codec parameters."""
-    mime_type = content_type.split(";", 1)[0].strip().lower()
-    mime_type = AUDIO_MIME_ALIASES.get(mime_type, mime_type)
-    return mime_type if mime_type in SUPPORTED_AUDIO_MIME_TYPES else None
+class WorkflowRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    message: str = Field(default="", max_length=2000)
+    conversation_id: str | None = Field(default=None, max_length=64)
+    action: WorkflowAction | None = None
 
 
-async def _create_interaction(**kwargs):
-    """Call Gemini without persisting chat content in Google's interaction store."""
-    client = genai.Client(api_key=_require_api_key())
+async def _assistant_reply(body: WorkflowRequest, token: str) -> dict:
+    base = urlsplit(config.LUCKYSEVA_ASSISTANT_URL)
+    if (base.scheme != "https" or not base.hostname or base.username or base.password
+            or base.query or base.fragment):
+        raise ApiError(503, "The LuckySeva Assistant is unavailable.", "ai_not_configured")
     try:
-        return await client.aio.interactions.create(
-            model=config.AI_MODEL,
-            store=False,
-            timeout=AI_TIMEOUT_SECONDS,
-            **kwargs,
-        )
-    finally:
-        await client.aio.aclose()
+        async with httpx.AsyncClient(timeout=40, follow_redirects=False) as client:
+            response = await client.post(
+                f"{config.LUCKYSEVA_ASSISTANT_URL.rstrip('/')}/ai/chat",
+                headers={"Authorization": f"Bearer {token}"},
+                json=body.model_dump(exclude_none=True),
+            )
+    except httpx.TimeoutException:
+        raise ApiError(504, "Lucky took too long to respond. Please try again.", "ai_timeout") from None
+    except httpx.RequestError:
+        raise ApiError(503, "Lucky is temporarily unavailable. Please try again.", "ai_unavailable") from None
+    if response.status_code in (401, 403, 429):
+        raise ApiError(response.status_code, "Lucky couldn't complete this request. Please try again.")
+    if not response.is_success:
+        logger.warning("LuckySeva Assistant responded with HTTP %s", response.status_code)
+        raise ApiError(503, "Lucky is temporarily unavailable. Please try again.", "ai_unavailable")
+    try:
+        result = response.json()
+    except ValueError:
+        result = None
+    if not isinstance(result, dict) or not isinstance(result.get("conversation_id"), str):
+        raise ApiError(502, "Lucky returned an invalid reply. Please try again.", "ai_invalid_response")
+    reply = result.get("reply")
+    if (not isinstance(reply, dict) or not isinstance(reply.get("text"), str)
+            or not all(isinstance(reply.get(key), list) for key in ("cards", "quick_replies", "actions"))):
+        raise ApiError(502, "Lucky returned an invalid reply. Please try again.", "ai_invalid_response")
+    return result
 
 
-def _upstream_error(exc: Exception, operation: str) -> ApiError:
-    upstream_status = getattr(exc, "status", None)
-    upstream_code = getattr(exc, "code", None)
-    logger.warning(
-        "Gemini %s request failed (type=%s, status=%s, code=%s)",
-        operation,
-        type(exc).__name__,
-        upstream_status,
-        upstream_code,
-    )
-    if upstream_status == 429 or upstream_code == 429 or upstream_code == "RESOURCE_EXHAUSTED":
-        return ApiError(503, "Lucky is busy right now. Please try again shortly.", "ai_rate_limited")
-    if isinstance(exc, (TimeoutError, httpx.TimeoutException)):
-        return ApiError(504, "Lucky took too long to respond. Please try again.", "ai_timeout")
-    return ApiError(502, "Lucky is temporarily unavailable. Please try again.", "ai_unavailable")
+@router.post("/workflow")
+async def workflow(body: WorkflowRequest, claims: dict = Depends(get_claims), token: str | None = Depends(bearer)):
+    if _require_supported_role(claims) == "admin":
+        raise ApiError(403, "Use Admin Ask AI for platform questions.")
+    if not token:
+        raise ApiError(401, "Sign in to use Ask AI.")
+    return await _assistant_reply(body, token)
+
+
+ADMIN_SECTIONS = (
+    (r"\b(refund|refunds)\b", "Refunds"),
+    (r"\b(payout|payouts|withdrawals?)\b", "Payouts"),
+    (r"\b(dispute|disputes)\b", "Disputes"),
+    (r"\b(provider|providers|kyc|partner)\b", "Providers"),
+    (r"\b(customer|customers)\b", "Customers"),
+    (r"\b(booking|bookings)\b", "Bookings"),
+    (r"\b(service|services|catalog)\b", "Services"),
+    (r"\b(coupon|coupons)\b", "Coupons"),
+)
 
 
 @router.post("/chat")
-async def chat(body: ChatRequest, claims: dict = Depends(get_claims)):
+async def chat(body: ChatRequest, claims: dict = Depends(get_claims), token: str | None = Depends(bearer)):
     role = _require_supported_role(claims)
-
-    # Use a stateless transcript as one user input. This avoids retaining user
-    # chats at the provider and avoids dropping Gemini's internal interaction steps.
-    speaker = role.capitalize()
-    transcript = "\n".join(
-        f"{speaker if message.role == 'user' else 'Lucky'}: {message.content.strip()}"
-        for message in body.messages
-    )
-    if any(not message.content.strip() for message in body.messages):
-        raise ApiError(422, "Messages cannot be empty.")
-
     latest_question = next(
-        (message.content for message in reversed(body.messages) if message.role == "user"), ""
+        (message.content.strip() for message in reversed(body.messages) if message.role == "user"), ""
     )
-    if role == "admin" and ADMIN_OVERVIEW_REQUEST.search(latest_question):
-        try:
-            return {"reply": await run_in_threadpool(_admin_overview)}
-        except Exception as exc:
-            logger.warning("Assistant admin overview failed (type=%s)", type(exc).__name__)
-            raise ApiError(503, "Platform overview is temporarily unavailable.", "overview_unavailable") from None
-
-    _require_api_key()
-    instructions = f"{COMMON_INSTRUCTIONS}\n\n{ROLE_INSTRUCTIONS[role]}"
+    if not latest_question:
+        raise ApiError(422, "Please type your question.")
     if role == "admin":
-        # An earlier admin reply can contain totals. Send only the current question.
-        transcript = f"Admin: {latest_question.strip()}"
-    try:
-        interaction = await _create_interaction(
-            input=transcript,
-            system_instruction=instructions,
-            # Gemini 3.8 Flash rejects deprecated sampling controls such as
-            # temperature; keep only the supported output limit.
-            generation_config={"max_output_tokens": 500},
-        )
-    except Exception as exc:
-        raise _upstream_error(exc, "chat") from exc
-
-    reply = interaction.output_text
-    if not isinstance(reply, str) or not reply.strip():
-        raise ApiError(502, "Lucky returned an empty response. Please try again.", "ai_empty_response")
-    return {"reply": reply.strip()}
+        if ADMIN_OVERVIEW_REQUEST.search(latest_question):
+            try:
+                return {"reply": await run_in_threadpool(_admin_overview)}
+            except Exception as exc:
+                logger.warning("Assistant admin overview failed (type=%s)", type(exc).__name__)
+                raise ApiError(503, "Platform overview is temporarily unavailable.", "overview_unavailable") from None
+        for pattern, section in ADMIN_SECTIONS:
+            if re.search(pattern, latest_question, re.IGNORECASE):
+                return {"reply": f"Open {section} in the LuckySeva Admin Console to review records and available actions."}
+        return {"reply": "Ask for a platform overview, or ask where to find bookings, providers, payouts, refunds, or disputes."}
+    # Older app builds send a transcript. Forward the latest user turn only.
+    if not token:
+        raise ApiError(401, "Sign in to use Ask AI.")
+    result = await _assistant_reply(WorkflowRequest(message=latest_question), token)
+    return {"reply": result["reply"]["text"]}
 
 
 @router.post("/feedback")
@@ -241,40 +204,3 @@ def feedback(body: FeedbackRequest, claims: dict = Depends(get_claims)):
         logger.warning("Assistant feedback write failed (type=%s)", type(exc).__name__)
         raise ApiError(503, "Feedback could not be saved. Please try again.", "feedback_unavailable") from None
     return {"ok": True}
-
-
-@router.post("/transcribe")
-async def transcribe(request: Request, claims: dict = Depends(get_claims)):
-    """Transcribe a short raw audio recording through Gemini Interactions."""
-    _require_supported_role(claims)
-    _require_api_key()
-
-    mime_type = _normalize_audio_mime_type(request.headers.get("content-type", ""))
-    if mime_type is None:
-        raise ApiError(415, "Please record an audio message and try again.", "audio_type_invalid")
-
-    audio = bytearray()
-    async for chunk in request.stream():
-        audio.extend(chunk)
-        if len(audio) > MAX_AUDIO_BYTES:
-            raise ApiError(413, "Voice messages must be 8 MB or smaller.", "audio_too_large")
-    if not audio:
-        raise ApiError(400, "The voice recording was empty. Please try again.", "audio_empty")
-
-    audio_input = [
-        {"type": "text", "text": "Generate a transcript of the speech. Return only the words spoken."},
-        {
-            "type": "audio",
-            "data": base64.b64encode(audio).decode("ascii"),
-            "mime_type": mime_type,
-        },
-    ]
-    try:
-        interaction = await _create_interaction(input=audio_input)
-    except Exception as exc:
-        raise _upstream_error(exc, "voice transcription") from exc
-
-    text = interaction.output_text
-    if not isinstance(text, str) or not text.strip():
-        raise ApiError(502, "No speech was detected. Please try again.", "ai_no_speech")
-    return {"text": text.strip()}
