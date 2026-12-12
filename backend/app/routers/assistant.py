@@ -2,14 +2,17 @@
 
 import base64
 import logging
+import re
 from typing import Literal
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import APIRouter, Depends, Request
 from google import genai
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from .. import config
+from ..db import db
 from ..dependencies import get_claims
 from ..exceptions import ApiError
 
@@ -62,6 +65,36 @@ class ChatMessage(BaseModel):
 
 class ChatRequest(BaseModel):
     messages: list[ChatMessage] = Field(min_length=1, max_length=MAX_MESSAGES)
+
+
+class FeedbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal[
+        "helpful", "unhelpful", "incorrect_answer", "incorrect_intent", "unanswered", "escalation"
+    ]
+    message: str | None = Field(default=None, max_length=500)
+    feedback_id: UUID = Field(default_factory=uuid4)
+
+
+FEEDBACK_REDACTIONS = [
+    (re.compile(r"\b\d{4}[ -]?\d{4}[ -]?\d{4}\b"), "[AADHAAR]"),
+    (re.compile(r"\b[A-Z]{5}\d{4}[A-Z]\b"), "[PAN]"),
+    (re.compile(r"\b(?:\d[ -]?){13,19}\b"), "[CARD]"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[EMAIL]"),
+    (re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{9}(?!\d)"), "[PHONE]"),
+    (re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b"), "[IFSC]"),
+    (re.compile(r"\b\d{9,18}\b"), "[ACCOUNT]"),
+    (re.compile(r"(?i)\b(otp|pin|cvv|password|passwd|pwd)\b\s*(is|:|=)?\s*\S+"), r"\1 [REDACTED]"),
+    (re.compile(r"\beyJ[\w-]+\.[\w-]+\.[\w-]+\b"), "[JWT]"),
+]
+
+
+def _redact_feedback(text: str) -> str:
+    """Remove secrets / PII before anything is logged or stored for review."""
+    for rx, rep in FEEDBACK_REDACTIONS:
+        text = rx.sub(rep, text)
+    return text
 
 
 def _require_supported_role(claims: dict) -> str:
@@ -149,6 +182,24 @@ async def chat(body: ChatRequest, claims: dict = Depends(get_claims)):
     if not isinstance(reply, str) or not reply.strip():
         raise ApiError(502, "Lucky returned an empty response. Please try again.", "ai_empty_response")
     return {"reply": reply.strip()}
+
+
+@router.post("/feedback")
+def feedback(body: FeedbackRequest, claims: dict = Depends(get_claims)):
+    """Store a rating and optional redacted note from a verified app session."""
+    role = _require_supported_role(claims)
+    payload = {
+        "id": str(body.feedback_id),
+        "role": role,
+        "kind": body.kind,
+        "redacted_text": _redact_feedback(body.message or "")[:500] or None,
+    }
+    try:
+        db().table("ai_feedback").upsert(payload, on_conflict="id", ignore_duplicates=True).execute()
+    except Exception as exc:
+        logger.warning("Assistant feedback write failed (type=%s)", type(exc).__name__)
+        raise ApiError(503, "Feedback could not be saved. Please try again.", "feedback_unavailable") from None
+    return {"ok": True}
 
 
 @router.post("/transcribe")
