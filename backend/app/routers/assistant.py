@@ -10,11 +10,13 @@ import httpx
 from fastapi import APIRouter, Depends, Request
 from google import genai
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
 
 from .. import config
 from ..db import db
 from ..dependencies import get_claims
 from ..exceptions import ApiError
+from . import admin
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -44,18 +46,43 @@ Reply in the language used by the user, including Hindi or Hinglish. Keep answer
 clear, friendly, and concise. Never ask for passwords, OTPs, UPI PINs, card
 details, or other secrets. You cannot view or change a user's live bookings,
 payments, refunds, or account; do not claim that you performed an action. Guide
-the user to the relevant screen instead. Do not invent service prices, provider
-availability, or account-specific facts. If unsure, say so."""
+the user to the relevant screen instead. Only report live figures supplied by
+the server for this request. Do not invent service prices, provider availability,
+or account-specific facts. If unsure, say so."""
 
 ROLE_INSTRUCTIONS = {
-    "customer": """The user is a customer. Help them understand services, booking,
+    "customer": """The user is a customer. Stay within the customer experience. Help them understand services, booking,
 addresses, tracking, payments, cancellations, and support. For actions, explain
 where they can do it in the LuckySeva app rather than pretending to do it.""",
-    "provider": """The user is a service provider. Help with incoming requests,
+    "provider": """The user is a service provider. Stay within the Partner app. Help with incoming requests,
 booking workflow, location sharing, service availability, profile, and earnings.
 Do not accept/decline jobs or change provider/account data; direct them to the
 relevant Partner app screen.""",
+    "admin": """The user is a LuckySeva administrator. Help with platform operations
+across customer and provider workflows. Direct users to the Admin Console for
+individual records and actions. Never claim to approve or change anything.""",
 }
+
+ADMIN_OVERVIEW_REQUEST = re.compile(
+    r"\b(summarize platform|platform (overview|activity|totals)|how many|"
+    r"(show|what are|current|total) (our |the )?(platform fees|refunds|revenue|bookings|customers|providers))\b",
+    re.IGNORECASE,
+)
+
+
+def _admin_overview() -> str:
+    stats = admin.dashboard_totals()
+    return (
+        f"Platform overview\n"
+        f"Bookings: {stats['bookings']:,}\n"
+        f"Customers: {stats['customers']:,}\n"
+        f"Providers: {stats['providers']:,}\n"
+        f"Reviews: {stats['reviews']:,}\n"
+        f"Booking value (GMV): ?{stats['gmv']:,.2f}\n"
+        f"Platform fees: ?{stats['platform_fee_total']:,.2f}\n"
+        f"Online collections: ?{stats['collected']:,.2f}\n"
+        f"Refunds: ?{stats['refunded']:,.2f}"
+    )
 
 
 class ChatMessage(BaseModel):
@@ -100,7 +127,7 @@ def _redact_feedback(text: str) -> str:
 def _require_supported_role(claims: dict) -> str:
     role = claims.get("role")
     if role not in ROLE_INSTRUCTIONS:
-        raise ApiError(403, "The assistant is available to customers and providers only.")
+        raise ApiError(403, "The assistant requires a customer, provider, or admin session.")
     return role
 
 
@@ -155,11 +182,10 @@ def _upstream_error(exc: Exception, operation: str) -> ApiError:
 @router.post("/chat")
 async def chat(body: ChatRequest, claims: dict = Depends(get_claims)):
     role = _require_supported_role(claims)
-    _require_api_key()
 
     # Use a stateless transcript as one user input. This avoids retaining user
     # chats at the provider and avoids dropping Gemini's internal interaction steps.
-    speaker = "Customer" if role == "customer" else "Provider"
+    speaker = role.capitalize()
     transcript = "\n".join(
         f"{speaker if message.role == 'user' else 'Lucky'}: {message.content.strip()}"
         for message in body.messages
@@ -167,10 +193,25 @@ async def chat(body: ChatRequest, claims: dict = Depends(get_claims)):
     if any(not message.content.strip() for message in body.messages):
         raise ApiError(422, "Messages cannot be empty.")
 
+    latest_question = next(
+        (message.content for message in reversed(body.messages) if message.role == "user"), ""
+    )
+    if role == "admin" and ADMIN_OVERVIEW_REQUEST.search(latest_question):
+        try:
+            return {"reply": await run_in_threadpool(_admin_overview)}
+        except Exception as exc:
+            logger.warning("Assistant admin overview failed (type=%s)", type(exc).__name__)
+            raise ApiError(503, "Platform overview is temporarily unavailable.", "overview_unavailable") from None
+
+    _require_api_key()
+    instructions = f"{COMMON_INSTRUCTIONS}\n\n{ROLE_INSTRUCTIONS[role]}"
+    if role == "admin":
+        # An earlier admin reply can contain totals. Send only the current question.
+        transcript = f"Admin: {latest_question.strip()}"
     try:
         interaction = await _create_interaction(
             input=transcript,
-            system_instruction=f"{COMMON_INSTRUCTIONS}\n\n{ROLE_INSTRUCTIONS[role]}",
+            system_instruction=instructions,
             # Gemini 3.8 Flash rejects deprecated sampling controls such as
             # temperature; keep only the supported output limit.
             generation_config={"max_output_tokens": 500},

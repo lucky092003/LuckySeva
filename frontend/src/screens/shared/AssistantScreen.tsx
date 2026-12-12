@@ -23,6 +23,12 @@ const PROVIDER_PROMPTS = [
   "Check my payout status",
 ];
 
+const ADMIN_PROMPTS = [
+  "Summarize platform activity",
+  "How many bookings, customers, and providers do we have?",
+  "What are our platform fees and refunds?",
+];
+
 const createMessage = (
   role: ChatMessage["role"],
   content: string,
@@ -42,14 +48,15 @@ export const AssistantScreen = () => {
   const conversationId = useRef<string>();
   const sendingRef = useRef(false);
   const isProvider = role === "provider";
-  const prompts = isProvider ? PROVIDER_PROMPTS : CUSTOMER_PROMPTS;
+  const isAdmin = role === "admin";
+  const prompts = isAdmin ? ADMIN_PROMPTS : isProvider ? PROVIDER_PROMPTS : CUSTOMER_PROMPTS;
+  const greeting = isAdmin
+    ? "Hi! I'm LuckySeva AI. Ask me about platform bookings, customers, providers, or financial totals."
+    : isProvider
+      ? "Hi! I'm LuckySeva AI, your Partner assistant. Ask me about requests, job steps, location sharing, or using the app."
+      : "Hi! I'm LuckySeva AI, your home-services assistant. Ask me about choosing a service, bookings, tracking, or using the app.";
   const [messages, setMessages] = useState<ChatMessage[]>([
-    createMessage(
-      "assistant",
-      isProvider
-        ? "Hi! I'm LuckySeva AI, your Partner assistant. Ask me about requests, job steps, location sharing, or using the app."
-        : "Hi! I'm LuckySeva AI, your home-services assistant. Ask me about choosing a service, bookings, tracking, or using the app.",
-    ),
+    createMessage("assistant", greeting),
   ]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -94,7 +101,7 @@ export const AssistantScreen = () => {
     setVoiceError("");
     setSending(true);
     try {
-      if (workflowAssistantEnabled) {
+      if (workflowAssistantEnabled && !isAdmin) {
         const response = await api.assistant.workflow(action ? "" : content, conversationId.current, action);
         if (getApiToken() !== requestToken) return;
         conversationId.current = response.conversation_id;
@@ -109,11 +116,13 @@ export const AssistantScreen = () => {
             content: messageContent,
           })),
       );
+      if (getApiToken() !== requestToken) return;
       setMessages((current) => [
         ...current,
         createMessage("assistant", response.reply),
       ]);
     } catch (error) {
+      if (getApiToken() !== requestToken) return;
       const message =
         error instanceof ApiError && error.status === 404
           ? "The AI assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."

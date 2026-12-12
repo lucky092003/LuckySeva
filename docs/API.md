@@ -128,7 +128,7 @@ Get current user profile.
 
 #### `POST /assistant/chat`
 Send the recent conversation to the role-aware assistant. The server applies its
-customer/provider instructions and calls the configured Gemini Interactions API.
+customer, provider, or admin instructions and calls the configured Gemini Interactions API for general guidance.
 
 **Request:**
 ```json
@@ -142,13 +142,17 @@ customer/provider instructions and calls the configured Gemini Interactions API.
 The request accepts at most 16 messages, with a maximum of 2,000 characters per
 message. The server uses the Gemini Interactions API with `store=false`, and the
 server-side `AI_API_KEY` is never returned to the app. Without that key, the
-endpoint responds with `503` and code `ai_not_configured`.
+endpoint responds with `503` and code `ai_not_configured` for general guidance. Admin overview requests use the platform database directly.
 
 **Response:** `{"reply": "..."}`
 
+The server scopes chat by the verified session role. Admin replies can reference
+platform aggregate counts and financial totals calculated in the LuckySeva backend. Individual records and
+administrative actions are handled by the admin screens.
+
 #### `POST /assistant/feedback`
 
-Customer or provider bearer session required. Submit a `kind` of `helpful`,
+Customer, provider, or admin bearer session required. Submit a `kind` of `helpful`,
 `unhelpful`, `incorrect_answer`, `incorrect_intent`, `unanswered`, or `escalation`.
 An optional `message` of up to 500 characters is redacted before storage. Reuse an
 optional UUID `feedback_id` on retry to avoid duplicate rows. Returns `{"ok": true}`
