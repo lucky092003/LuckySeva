@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
 import type { Coords } from './useCustomer';
 import type { Category, Service, Professional, Review } from '@/types';
 
@@ -104,6 +104,8 @@ export const useServiceDetail = (id: string | null, coords: Coords | null) => {
   const [nearby, setNearby] = useState<Professional[]>([]);
   const [radiusKm, setRadiusKm] = useState(NEARBY_RADIUS_KM);
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   const lat = coords?.latitude ?? null;
   const lng = coords?.longitude ?? null;
@@ -118,6 +120,7 @@ export const useServiceDetail = (id: string | null, coords: Coords | null) => {
     }
     let active = true;
     setLoading(true);
+    setUnavailable(false);
     api.catalog
       .service(id, { latitude: lat, longitude: lng, radius_km: NEARBY_RADIUS_KM, limit: NEARBY_LIMIT })
       .then((d) => {
@@ -127,8 +130,9 @@ export const useServiceDetail = (id: string | null, coords: Coords | null) => {
         setNearby(d.nearby ?? []);
         setRadiusKm(d.nearby_radius_km ?? NEARBY_RADIUS_KM);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
+        setUnavailable(error instanceof ApiError && error.status === 404);
         setService(null);
         setProviders([]);
         setNearby([]);
@@ -139,9 +143,14 @@ export const useServiceDetail = (id: string | null, coords: Coords | null) => {
     return () => {
       active = false;
     };
-  }, [id, lat, lng]);
+  }, [id, lat, lng, attempt]);
 
-  return { service, providers, nearby, radiusKm, loading, located: lat != null && lng != null };
+  const retry = () => {
+    setLoading(true);
+    setAttempt((value) => value + 1);
+  };
+
+  return { service, providers, nearby, radiusKm, loading, unavailable, retry, located: lat != null && lng != null };
 };
 
 export const useProfessional = (id: string | null) => {

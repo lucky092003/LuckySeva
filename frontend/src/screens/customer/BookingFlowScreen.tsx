@@ -15,6 +15,7 @@ import {
   type AddressParts,
 } from '@/services/address';
 import { TopBar } from '@/components/PhoneShell';
+import { ServiceLoadError } from './ServiceLoadError';
 import { AddressForm } from '@/components/AddressForm';
 import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/components/ui';
 import { inr, toISODate } from '@/utils/format';
@@ -83,7 +84,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   const { navigate, customer } = useApp();
   const savedCoords = useCustomerCoords();
   const coords = selection ?? savedCoords;
-  const { service, providers, nearby, loading, located } = useServiceDetail(serviceId, coords);
+  const { service, providers, nearby, loading, unavailable, retry, located } = useServiceDetail(serviceId, coords);
 
   const [step, setStep] = useState(1);
   /** Which professional the customer picked in step 1, if any. */
@@ -95,6 +96,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   const checkoutRequests = useRef(new Map<string, string>());
   const [addr, setAddr] = useState<AddressParts>({ ...EMPTY_ADDRESS, pincode: selection?.pincode ?? '' });
   const [locCoords, setLocCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [savedAddressStatus, setSavedAddressStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [savedAddressAttempt, setSavedAddressAttempt] = useState(0);
   const [savedAddrs, setSavedAddrs] = useState<AddressRow[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [showAddrErrors, setShowAddrErrors] = useState(false);
@@ -168,18 +171,24 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   useEffect(() => {
     if (step !== ADDR_STEP) return;
     let active = true;
+    setSavedAddressStatus('loading');
     api.customer
       .addresses()
       .then((data) => {
         if (!active) return;
         const addresses = sortSavedAddresses(data || []);
         setSavedAddrs(addresses);
+        setSavedAddressStatus('ready');
         const savedDefault = bookingDefaultAddress(addresses, addressChosen.current, selection?.pincode);
         if (savedDefault) applySavedAddress(savedDefault);
       })
-      .catch(() => { if (active) setSavedAddrs([]); });
+      .catch(() => {
+        if (!active) return;
+        setSavedAddrs([]);
+        setSavedAddressStatus('failed');
+      });
     return () => { active = false; };
-  }, [step, selection?.pincode]);
+  }, [step, selection?.pincode, savedAddressAttempt]);
 
   // Pinned once per mount. Rebuilding it every render meant that leaving the app
   // open across midnight re-labelled every chip and silently moved the selected
@@ -322,7 +331,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   };
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Book Service" /><Spinner className="py-20" /></div>;
-  if (!service) return <div className="flex flex-1 flex-col"><TopBar title="Book Service" /></div>;
+  if (!service) return (
+    <div className="flex flex-1 flex-col overflow-y-auto bg-gray-50">
+      <TopBar title="Book Service" />
+      <ServiceLoadError unavailable={unavailable} onRetry={retry} />
+    </div>
+  );
 
   const base = picked
     ? priceFor(picked.id, Number(picked.starting_price) || service.starting_price)
@@ -739,6 +753,17 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                 </span>
               </div>
 
+              {savedAddressStatus === 'loading' && <p role="status" className="mb-2 text-sm">Loading saved addresses…</p>}
+              {savedAddressStatus === 'failed' && (
+                <div className="mb-3">
+                  <p role="alert" className="text-sm">Could not load saved addresses. You can still enter an address below.</p>
+                  <button type="button" className="min-h-11 rounded px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                    onClick={() => {
+                      setSavedAddressStatus('loading');
+                      setSavedAddressAttempt((attempt) => attempt + 1);
+                    }}>Retry saved addresses</button>
+                </div>
+              )}
               {savedAddrs.length > 0 && (
                 <div className="space-y-2">
                   {savedAddrs.map((a) => {

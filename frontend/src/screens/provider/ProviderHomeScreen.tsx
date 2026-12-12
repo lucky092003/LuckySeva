@@ -1,3 +1,4 @@
+import { ProviderRequestsLoadError } from './ProviderRequestsLoadError';
 import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -36,7 +37,8 @@ export const ProviderHomeScreen = () => {
   const [requests, setRequests] = useState<Booking[]>([]);
   const [myBookings, setMyBookings] = useState<Booking[]>([]);
   const [declined, setDeclined] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
+  const [feedStatus, setFeedStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const loading = feedStatus === 'loading';
   const [sort, setSort] = useState<(typeof SORTS)[number]['key']>('nearest');
   const [declining, setDeclining] = useState<Booking | null>(null);
   const [declineError, setDeclineError] = useState('');
@@ -47,7 +49,7 @@ export const ProviderHomeScreen = () => {
   useEffect(() => {
     if (!professional?.id) {
       setRequests([]);
-      setLoading(false);
+      setFeedStatus('loading');
       return;
     }
     let cancelled = false;
@@ -56,12 +58,12 @@ export const ProviderHomeScreen = () => {
       .then((data) => {
         if (cancelled) return;
         setRequests(data || []);
-        setLoading(false);
+        setFeedStatus('ready');
       })
       .catch(() => {
         if (!cancelled) {
           setRequests([]);
-          setLoading(false);
+          setFeedStatus('failed');
         }
       });
     return () => {
@@ -107,6 +109,11 @@ export const ProviderHomeScreen = () => {
       clearInterval(t);
     };
   }, [professional?.id]);
+
+  const retryRequests = () => {
+    setFeedStatus('loading');
+    setTick((value) => value + 1);
+  };
 
   const myId = professional?.id;
   const myRadius = professional?.service_radius_km || 60;
@@ -334,7 +341,7 @@ export const ProviderHomeScreen = () => {
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-7">
         {/* Incoming work is the primary desktop task; active jobs live in a stable side rail. */}
         <section className="order-2 min-w-0 lg:order-1 lg:col-start-1 lg:row-start-1">
-          <SectionHeading title="New requests" count={newRequests.length} tone="emerald" hint={feedScope} />
+          <SectionHeading title="New requests" count={feedStatus === 'ready' ? newRequests.length : undefined} tone="emerald" hint={feedScope} />
           <div className="mb-3 flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800 lg:w-fit">
             {SORTS.map((s) => (
               <button
@@ -351,6 +358,8 @@ export const ProviderHomeScreen = () => {
             <div className="space-y-3 pb-2 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
               <SkeletonCard /><SkeletonCard /><SkeletonCard />
             </div>
+          ) : feedStatus === 'failed' ? (
+            <ProviderRequestsLoadError onRetry={retryRequests} />
           ) : orderedRequests.length === 0 ? (
             <Card className="px-5 py-6 text-center shadow-sm">
               <div className="flex flex-col items-center text-center">
@@ -436,20 +445,22 @@ const SectionHeading = ({
   tone,
 }: {
   title: string;
-  count: number;
+  count?: number;
   hint?: string;
   tone: 'sky' | 'emerald';
 }) => (
   <div className="mb-2.5 flex items-center justify-between gap-3">
     <div className="flex shrink-0 items-center gap-2">
       <h3 className="text-sm font-extrabold tracking-tight text-gray-900 dark:text-gray-100">{title}</h3>
-      <span
-        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-          tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400'
-        }`}
-      >
-        {count}
-      </span>
+      {count !== undefined && (
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+            tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400'
+          }`}
+        >
+          {count}
+        </span>
+      )}
     </div>
     {hint && <span className="truncate text-[11px] font-medium text-slate-400 dark:text-slate-500">{hint}</span>}
   </div>

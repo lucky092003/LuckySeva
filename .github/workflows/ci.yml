@@ -94,10 +94,22 @@ jobs:
         run: npx cap sync android
 
       - name: Build debug APK
+        shell: bash
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug --no-daemon
+          log_file=$(mktemp)
+          trap 'rm -f "$log_file"' EXIT
+          for delay in 30 60 0; do
+            if ./gradlew assembleDebug --no-daemon --console=plain 2>&1 | tee "$log_file"; then
+              exit 0
+            fi
+            if [[ "$delay" == 0 ]] || ! grep -Eq 'repo[.]maven[.]apache[.]org.*(status code 429|HTTP 429)' "$log_file"; then
+              exit 1
+            fi
+            echo "Maven Central rate limited dependency downloads. Retrying in ${delay}s."
+            sleep "$delay"
+          done
 
   ios:
     name: iOS App Build

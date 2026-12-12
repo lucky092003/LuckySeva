@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,6 +10,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-13
+
+### Security
+- Restrict assistant feedback writes to the backend so notes pass through redaction.
+
+### Fixed
+- Retry Android CI dependency downloads when Maven Central returns HTTP 429.
+- Let admins retry loading the Customers list without showing false zero totals.
+- Let customers retry loading saved addresses during booking without losing a manual address.
+- Let partners retry loading Bank Details in their profile before editing or saving a payout destination.
+- Restore the retry and error state for failed partner request feeds.
+- Show recovery steps when service details or booking cannot load.
+- Show failed admin notification saves and rely on the server to audit confirmed changes.
+- Show Retry when customer category services fail to load.
+- Label unpaid and refunded booking documents as invoices and reserve payment receipts for paid bookings.
+
+### Changed
+- Update the deployment workflow's Supabase CLI setup action while retaining CLI 2.79.0.
+- Update Lucide, Vite, the Vite React plugin and TypeScript ESLint.
 
 ## 2026-12-12
 
