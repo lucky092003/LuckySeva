@@ -169,14 +169,33 @@ export const AdminCustomers = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+
   useEffect(() => {
-    api.admin.bookings().then((data) => {
-      setBookings(data || []);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+    let active = true;
+    api.admin.bookings()
+      .then((data) => { if (active) setBookings(data || []); })
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [loadAttempt]);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  if (loadFailed) return (
+    <div style={{ backgroundColor: 'var(--admin-bg)', color: 'var(--admin-text)' }} className="flex flex-1 flex-col">
+      <AdminHeader title="Customers" subtitle="Customer booking history" />
+      <div className="space-y-3 p-6">
+        <p role="alert">Could not load customers.</p>
+        <Button className="min-h-11" onClick={() => {
+          setLoadFailed(false);
+          setLoading(true);
+          setLoadAttempt((attempt) => attempt + 1);
+        }}>Retry</Button>
+      </div>
+    </div>
+  );
 
   const customers = Object.values(
     bookings.reduce<Record<string, { name: string; phone: string; count: number; spent: number; lastDate: string }>>((acc, b) => {
