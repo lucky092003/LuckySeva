@@ -13,8 +13,11 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-12
 
-### Fixed
+### Security
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
+
+### Changed
+- Route Ask AI through the dedicated LuckySeva Assistant and remove external chat and voice transcription integration.
 
 ### Added
 - Let customers and providers rate assistant replies and store feedback in Supabase.
@@ -31,6 +34,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show a retry message when a customer cannot remove a favourite professional.
 - Show Retry when customer or partner notifications fail to load.
 - Let customers retry loading a professional profile after a temporary error.
+- Let admins retry loading All Bookings after an error without showing false zero totals.
 ## 2026-12-06
 
 ### Fixed
