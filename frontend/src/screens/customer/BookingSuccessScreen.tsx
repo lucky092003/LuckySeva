@@ -6,25 +6,46 @@ import { Button, Spinner } from '@/components/ui';
 import { inr, formatRelativeDay } from '@/utils/format';
 import { confirmPublicBooking } from '@/services/publicBookingEvents';
 import type { Booking } from '@/types';
+import { getBookingConfirmationState } from './bookingConfirmation';
+
+const confirmationMessages = {
+  unavailable: {
+    title: 'Could not check your booking',
+    description: 'Try again or check My Bookings before placing another request.',
+  },
+  cancelled: {
+    title: 'Booking cancelled',
+    description: 'Check My Bookings for details about this request.',
+  },
+  unconfirmed: {
+    title: 'Booking confirmation unavailable',
+    description: 'Check your booking status before trying another payment.',
+  },
+};
 
 export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
     api.customer
       .booking(bookingId)
       .then((data) => {
-        if (data.status !== 'cancelled' && (data.payment_status === 'cash' || data.payment_status === 'paid')) confirmPublicBooking(data.id);
+        if (!active) return;
+        if (getBookingConfirmationState(data) === 'confirmed') confirmPublicBooking(data.id);
         setBooking(data);
-        setLoading(false);
       })
       .catch(() => {
-        setBooking(null);
-        setLoading(false);
+        if (active) setBooking(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
-  }, [bookingId]);
+    return () => { active = false; };
+  }, [bookingId, attempt]);
 
   if (loading) {
     return (
@@ -41,6 +62,37 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-12">
           <Spinner />
           <p className="text-sm font-medium text-slate-500">Confirming your booking…</p>
+        </div>
+      </div>
+    );
+  }
+
+  const confirmation = getBookingConfirmationState(booking);
+  if (confirmation !== 'confirmed') {
+    const { title, description } = confirmationMessages[confirmation];
+    return (
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-50 px-5 dark:bg-slate-950">
+        <div className="mx-auto my-auto w-full max-w-md py-8 text-center">
+          <div role="status">
+            <Icons.CalendarClock aria-hidden="true" size={36} className="mx-auto mb-4 text-slate-500 dark:text-slate-400" />
+            <h1 className="text-xl font-bold text-slate-950 dark:text-slate-50">{title}</h1>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{description}</p>
+          </div>
+          {confirmation !== 'cancelled' && (
+            <Button
+              className="mt-6 min-h-11 w-full"
+              onClick={() => { setLoading(true); setAttempt((value) => value + 1); }}
+            >
+              Check again
+            </Button>
+          )}
+          <Button
+            variant={confirmation === 'cancelled' ? 'primary' : 'outline'}
+            className={`min-h-11 w-full ${confirmation === 'cancelled' ? 'mt-6' : 'mt-2'}`}
+            onClick={() => navigate({ name: 'bookings' })}
+          >
+            View My Bookings
+          </Button>
         </div>
       </div>
     );

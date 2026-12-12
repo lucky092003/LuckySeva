@@ -5,6 +5,7 @@ import { useApp } from '@/context/app-context';
 import { Card, Spinner, Badge, Avatar } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
 import { AdminNotificationBell } from './AdminScreens';
+import { AdminDashboardLoadError } from './AdminDashboardLoadError';
 import type { Booking, BookingStatus, Professional } from '@/types';
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -48,19 +49,29 @@ export const AdminDashboard = () => {
   const { navigate } = useApp();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [pros, setPros] = useState<Professional[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loadState, setLoadState] = useState<'loading' | 'failed' | 'ready'>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    let active = true;
     Promise.all([api.admin.bookings(), api.admin.professionals()])
-      .then(([b, p]) => {
-        setBookings(b || []);
-        setPros(p || []);
-        setLoading(false);
+      .then(([bookings, providers]) => {
+        if (!active) return;
+        setBookings(bookings || []);
+        setPros(providers || []);
+        setLoadState('ready');
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => { if (active) setLoadState('failed'); });
+    return () => { active = false; };
+  }, [attempt]);
 
-  if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+  if (loadState === 'loading') return <div className="flex flex-1 items-center justify-center" role="status" aria-label="Loading dashboard"><Spinner /></div>;
+  if (loadState === 'failed') {
+    return <AdminDashboardLoadError onRetry={() => {
+      setLoadState('loading');
+      setAttempt((value) => value + 1);
+    }} />;
+  }
 
   const exportCsv = async () => {
     const rows = bookings.map((b) => ({
@@ -132,18 +143,18 @@ export const AdminDashboard = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <header style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)' }} className="flex shrink-0 items-center justify-between border-b px-6 py-4">
+      <header style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)' }} className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b px-4 py-4 sm:px-6">
         <div>
           <h1 className="text-xl font-extrabold" style={{ color: 'var(--admin-text)' }}>Dashboard</h1>
           <p className="text-xs" style={{ color: 'var(--admin-text-muted)' }}>{today}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={exportCsv} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors hover:opacity-90" style={{ backgroundColor: 'var(--admin-surface)', color: 'var(--admin-text)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <button onClick={exportCsv} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors hover:opacity-90" style={{ backgroundColor: 'var(--admin-surface)', color: 'var(--admin-text)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
             <Icons.Download size={14} /> Export
           </button>
           <button
             onClick={() => navigate({ name: 'admin-bookings' })}
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-500/30 transition-colors hover:bg-emerald-600"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-500/30 transition-colors hover:bg-emerald-600"
           >
             <Icons.Plus size={14} /> View Bookings
           </button>

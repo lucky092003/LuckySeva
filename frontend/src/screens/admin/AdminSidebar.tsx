@@ -7,6 +7,7 @@ type NavItem = { label: string; icon: typeof Icons.Home; screen: Screen };
 
 const MAIN: NavItem[] = [
   { label: 'Dashboard', icon: Icons.LayoutDashboard, screen: { name: 'admin-dashboard' } },
+  { label: 'Ask AI', icon: Icons.Sparkles, screen: { name: 'assistant' } },
   { label: 'Bookings', icon: Icons.CalendarCheck, screen: { name: 'admin-bookings' } },
   { label: 'Customers', icon: Icons.Users, screen: { name: 'admin-customers' } },
   { label: 'Providers', icon: Icons.Wrench, screen: { name: 'admin-providers' } },

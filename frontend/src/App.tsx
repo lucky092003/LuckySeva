@@ -110,9 +110,10 @@ function Router() {
       <AdminThemeProvider>
         <div className="flex h-dvh flex-col overflow-hidden md:flex-row">
           <AdminSidebar />
-          <div key={screen.name} className="screen-enter flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            {renderAdmin(screen)}
+          <div key={displayScreen.name} className="screen-enter flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            {renderAdmin(displayScreen)}
           </div>
+          {assistantOpen && <AssistantPanel />}
         </div>
       </AdminThemeProvider>
     );

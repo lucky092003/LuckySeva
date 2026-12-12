@@ -33,6 +33,7 @@ export type Professional = {
   avatar_url: string;
   distance_km: number;
   status: 'available' | 'busy';
+  accepting_jobs?: boolean;
   bio: string;
   service_area: string;
   phone: string | null;
