@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
 import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
+import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useState } from 'react';
@@ -80,7 +81,9 @@ export const AdminNotificationBell = () => {
     <div className="relative">
       <button
         onClick={() => { setOpen(!open); if (!open) load(); }}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+        aria-label="Notifications"
+        aria-expanded={open}
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
         style={{ color: 'var(--admin-text-muted)' }}
       >
         <Icons.Bell size={20} />
@@ -94,7 +97,7 @@ export const AdminNotificationBell = () => {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-80 rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
+          <div className="absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-3rem)] rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: 'var(--admin-border)' }}>
               <p className="text-sm font-bold" style={{ color: 'var(--admin-text)' }}>Notifications</p>
               <div className="flex items-center gap-3">
@@ -844,17 +847,46 @@ export const AdminServices = () => {
 export const AdminBookings = () => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [filter, setFilter] = useState<string>('all');
   const { navigate } = useApp();
 
   useEffect(() => {
-    api.admin.bookings().then((data) => {
-      setBookings(data || []);
-      setLoading(false);
-    }).catch(() => setLoading(false));
-  }, []);
+    let current = true;
+    api.admin.bookings()
+      .then((data) => {
+        if (current) {
+          setBookings(data || []);
+          setLoadFailed(false);
+        }
+      })
+      .catch(() => {
+        if (current) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (current) setLoading(false);
+      });
+    return () => { current = false; };
+  }, [loadAttempt]);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  if (loadFailed) {
+    return (
+      <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
+        <AdminHeader title="All Bookings" />
+        <div className="flex-1 overflow-y-auto p-6">
+          <Card>
+            <AdminBookingsLoadError onRetry={() => {
+              setLoading(true);
+              setLoadAttempt((attempt) => attempt + 1);
+            }} />
+          </Card>
+        </div>
+      </div>
+    );
+  }
 
   const filters = ['all', 'confirmed', 'assigned', 'on_the_way', 'started', 'completed', 'cancelled'];
   const filtered = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);

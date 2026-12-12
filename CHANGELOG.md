@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-12
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -11,23 +11,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-12-12
+
+### Changed
+- Route Ask AI through the dedicated LuckySeva Assistant and remove external chat and voice transcription integration.
+
+### Added
+- Let customers and providers rate assistant replies and store feedback in Supabase.
+- Let the existing Ask AI panel use the LuckySeva Assistant workflow service when configured.
+- Add the Ask AI panel to Admin Console with a read-only overview of platform totals.
+
 ## 2026-12-05
 
 ### Fixed
 - Keep address drafts when saving fails and allow customers to save another address without leaving the screen.
 - Keep the last confirmed partner service radius visible and allow retries when a radius update fails.
+- Let partners retry loading booking details after a temporary error.
 - Show a retry action when customer refund history fails to load.
 - Show a retry message when a customer cannot remove a favourite professional.
 - Show Retry when customer or partner notifications fail to load.
 - Let customers retry loading a professional profile after a temporary error.
+- Let admins retry loading All Bookings after an error without showing false zero totals.
 ## 2026-12-06
 
 ### Fixed
+- Let partners pause new booking requests and keep availability unchanged when updating their service location.
 - Show cancellation errors in the partner withdrawal statement and refresh withdrawals that can no longer be cancelled.
+- Keep keyboard focus inside confirmation dialogs and restore it after dismissal.
 - Let admins retry loading the disputes queue after an error.
+- Remove the guaranteed refund amount from the customer booking cancellation dialog.
+- Keep admin dashboard actions and notifications visible on narrow screens.
 - Show Retry when customer search cannot load the service catalog.
+- Let partners retry failed earnings history requests and distinguish unavailable history from zero earnings.
 - Preserve a customer's booking address while saved addresses load or when returning from review.
+- Keep the customer tracking map and arrival estimate aligned with the latest provider position when road directions are unavailable.
+- Show a retry action when the admin dashboard cannot load its figures.
 - Update the backend OpenTelemetry API to 1.45.3 while keeping a single FastAPI-compatible pin.
+- Keep the customer tracking screen visible when the live map opens.
+- Show the verified booking status after checkout and let customers retry a failed confirmation lookup.
 
 ## 2026-12-04
 
