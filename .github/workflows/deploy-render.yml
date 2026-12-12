@@ -42,7 +42,7 @@ jobs:
 
       - name: Setup Supabase CLI
         if: steps.master.outputs.current == 'true'
-        uses: supabase/setup-cli@v1
+        uses: supabase/setup-cli@v3
         with:
           version: 2.79.0
 
