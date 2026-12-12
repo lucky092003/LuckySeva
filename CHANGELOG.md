@@ -13,6 +13,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-12
 
+### Fixed
+- Restrict assistant feedback writes to the backend so notes pass through redaction.
+
 ### Added
 - Let customers and providers rate assistant replies and store feedback in Supabase.
 - Let the existing Ask AI panel use the LuckySeva Assistant workflow service when configured.
