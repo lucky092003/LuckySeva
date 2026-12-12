@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { LatLng } from '@/components/mapTypes';
+import { fitLiveMapViewport } from './liveMapViewport';
 
 /**
  * Live tracking map — 100% free stack (no API keys, no billing):
@@ -52,6 +53,10 @@ export const LiveMap = ({
     const m = map.current;
     if (!m) return;
 
+    const points = professional ? [customer, professional] : [customer];
+    const bounds = L.latLngBounds(points.map((point) => [point.latitude, point.longitude] as [number, number]));
+    fitLiveMapViewport(m, bounds, !customerMarker.current);
+
     if (!customerMarker.current) {
       customerMarker.current = L.marker([customer.latitude, customer.longitude], {
         icon: L.divIcon({
@@ -80,7 +85,7 @@ export const LiveMap = ({
       } else {
         routeLine.current.setLatLngs(linePts.map((p) => [p.latitude, p.longitude] as [number, number]));
         if (solid) {
-          routeLine.current.setStyle({ color: '#10b981', weight: 5, opacity: 0.95 });
+          routeLine.current.setStyle({ color: '#10b981', weight: 5, opacity: 0.95, dashArray: '' });
         } else {
           routeLine.current.setStyle({ color: '#10b981', weight: 2, opacity: 0.9, dashArray: '1 8', lineCap: 'round' });
         }
@@ -112,12 +117,6 @@ export const LiveMap = ({
       routeLine.current = null;
     }
 
-    const pts: LatLng[] = professional ? [customer, professional] : [customer];
-    // Fit both markers with just enough padding; skip if the view hasn't moved much.
-    const bounds = L.latLngBounds(pts.map((p) => [p.latitude, p.longitude] as [number, number]));
-    if (!m.getBounds().pad(-0.2).contains(bounds)) {
-      m.fitBounds(bounds.pad(0.35), { animate: true });
-    }
     // Primitive deps keep this stable across renders even though the caller
     // recreates the position objects inline; route identity changes only on
     // a fresh fetch.
