@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { ApiError, api, getApiToken, workflowAssistantEnabled } from "@/services/api";
+import { ApiError, api, getApiToken } from "@/services/api";
 import type { AssistantAction, AssistantReply } from "@/services/api";
 
 type ChatMessage = {
@@ -60,15 +60,8 @@ export const AssistantScreen = () => {
   ]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
-  const [voiceError, setVoiceError] = useState("");
   const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messagesEnd = useRef<HTMLDivElement>(null);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const mediaStream = useRef<MediaStream | null>(null);
-  const audioChunks = useRef<BlobPart[]>([]);
-  const recordingTimer = useRef<number | null>(null);
 
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -76,13 +69,6 @@ export const AssistantScreen = () => {
 
   useEffect(
     () => () => {
-      if (recordingTimer.current != null)
-        window.clearTimeout(recordingTimer.current);
-      if (recorder.current?.state === "recording") {
-        recorder.current.onstop = null;
-        recorder.current.stop();
-      }
-      mediaStream.current?.getTracks().forEach((track) => track.stop());
       window.speechSynthesis?.cancel();
     },
     [],
@@ -98,10 +84,9 @@ export const AssistantScreen = () => {
     const history = [...messages, outgoing];
     setMessages(history);
     setDraft("");
-    setVoiceError("");
     setSending(true);
     try {
-      if (workflowAssistantEnabled && !isAdmin) {
+      if (!isAdmin) {
         const response = await api.assistant.workflow(action ? "" : content, conversationId.current, action);
         if (getApiToken() !== requestToken) return;
         conversationId.current = response.conversation_id;
@@ -173,110 +158,8 @@ export const AssistantScreen = () => {
     void sendMessage(draft);
   };
 
-  const transcribeAudio = async (audio: Blob) => {
-    if (!audio.size) {
-      setVoiceError("The voice recording was empty. Please try again.");
-      return;
-    }
-    setTranscribing(true);
-    setVoiceError("");
-    try {
-      const result = await api.assistant.transcribe(audio);
-      setDraft((current) =>
-        current ? `${current} ${result.text}` : result.text,
-      );
-    } catch (error) {
-      setVoiceError(
-        error instanceof ApiError && error.status === 404
-          ? "Voice assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."
-          : error instanceof Error
-            ? error.message
-            : "Could not transcribe your voice. Please try again.",
-      );
-    } finally {
-      setTranscribing(false);
-    }
-  };
-
-  const startAudioRecording = async () => {
-    if (
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined"
-    ) {
-      setVoiceError(
-        "Voice input is not supported here. You can still type your message.",
-      );
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-      ].find((type) => MediaRecorder.isTypeSupported(type));
-      const nextRecorder = new MediaRecorder(
-        stream,
-        mimeType ? { mimeType } : undefined,
-      );
-      audioChunks.current = [];
-      mediaStream.current = stream;
-      recorder.current = nextRecorder;
-      nextRecorder.ondataavailable = (event) => {
-        if (event.data.size) audioChunks.current.push(event.data);
-      };
-      nextRecorder.onerror = () => {
-        setVoiceError(
-          "Voice recording failed. Please try again or type your message.",
-        );
-        setListening(false);
-        stream.getTracks().forEach((track) => track.stop());
-        mediaStream.current = null;
-      };
-      nextRecorder.onstop = () => {
-        setListening(false);
-        if (recordingTimer.current != null)
-          window.clearTimeout(recordingTimer.current);
-        recordingTimer.current = null;
-        stream.getTracks().forEach((track) => track.stop());
-        mediaStream.current = null;
-        const audio = new Blob(audioChunks.current, {
-          type: nextRecorder.mimeType || "audio/webm",
-        });
-        audioChunks.current = [];
-        void transcribeAudio(audio);
-      };
-      setListening(true);
-      nextRecorder.start();
-      recordingTimer.current = window.setTimeout(() => {
-        setVoiceError(
-          "Voice recording reached the 60-second limit and is being transcribed.",
-        );
-        if (nextRecorder.state === "recording") nextRecorder.stop();
-      }, 60_000);
-    } catch (error) {
-      setListening(false);
-      setVoiceError(
-        error instanceof Error && error.name === "NotAllowedError"
-          ? "Microphone permission was denied. Allow microphone access and try again."
-          : "Could not start voice recording. Please try again.",
-      );
-    }
-  };
-
-  const toggleVoiceInput = () => {
-    if (listening) {
-      if (recorder.current?.state === "recording") recorder.current.stop();
-      return;
-    }
-    void startAudioRecording();
-  };
-
   const speak = (text: string) => {
-    if (!window.speechSynthesis) {
-      setVoiceError("Voice playback is not supported in this browser.");
-      return;
-    }
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = navigator.language || "en-IN";
@@ -502,34 +385,7 @@ export const AssistantScreen = () => {
 
       {/* ── Input Footer ── */}
       <div className="shrink-0 bg-white px-4 pb-5 pt-3 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] dark:bg-gray-900 dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)]">
-        {voiceError && (
-          <div className="mb-2.5 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
-            <Icons.AlertCircle size={13} className="mt-0.5 shrink-0 text-amber-500" />
-            <p className="text-[11px] text-amber-700 dark:text-amber-400">{voiceError}</p>
-          </div>
-        )}
-
         <form onSubmit={submit} className="flex items-end gap-2">
-          <button
-            type="button"
-            onClick={toggleVoiceInput}
-            disabled={transcribing}
-            aria-label={transcribing ? "Transcribing" : listening ? "Stop recording" : "Voice input"}
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition disabled:opacity-50 ${
-              listening
-                ? "bg-red-100 text-red-500 dark:bg-red-950/40"
-                : "bg-gray-100 text-gray-500 hover:bg-emerald-100 hover:text-emerald-700 dark:bg-gray-800 dark:text-gray-400"
-            }`}
-          >
-            {transcribing ? (
-              <Icons.LoaderCircle size={16} className="animate-spin" />
-            ) : listening ? (
-              <Icons.MicOff size={16} />
-            ) : (
-              <Icons.Mic size={16} />
-            )}
-          </button>
-
           <div className="relative flex-1">
             <textarea
               value={draft}
@@ -542,18 +398,10 @@ export const AssistantScreen = () => {
               }}
               maxLength={2000}
               rows={1}
-              placeholder={
-                transcribing ? "Transcribing…" : listening ? "Listening… tap to stop" : "Type a message…"
-              }
+              placeholder="Type a message..."
               aria-label="Message LuckySeva AI"
               className="max-h-28 min-h-10 w-full resize-none rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-gray-50 focus:ring-2 focus:ring-emerald-400/40 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
             />
-            {listening && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-bold text-red-500">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-                REC
-              </span>
-            )}
           </div>
 
           <button

@@ -17,8 +17,6 @@ const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const MISSING_BASE =
   'VITE_API_URL is not set. Set it in the Vercel project environment variables to your Render backend URL.';
 
-const workflowBase = (import.meta.env.VITE_LUCKYSEVA_ASSISTANT_URL || '').replace(/\/+$/, '');
-export const workflowAssistantEnabled = Boolean(workflowBase);
 
 export type AssistantAction = { type: 'confirm' | 'decline' | 'pick' | 'quick_intent'; token?: string; value?: string };
 export type AssistantReply = {
@@ -89,13 +87,12 @@ async function request<T>(
   path: string,
   method = 'GET',
   body?: unknown,
-  base = BASE,
 ): Promise<T> {
-  if (!base) {
+  if (!BASE) {
     console.error(MISSING_BASE);
     throw new ApiError(MISSING_BASE, 0);
   }
-  const url = `${base}/${fn}${path}`;
+  const url = `${BASE}/${fn}${path}`;
   const token = getApiToken();
   const blobBody = typeof Blob !== 'undefined' && body instanceof Blob ? body : null;
   const controller = new AbortController();
@@ -205,10 +202,9 @@ export const api = {
 
   assistant: {
     workflow: (message: string, conversation_id?: string, action?: AssistantAction) =>
-      request<{ conversation_id: string; reply: AssistantReply }>('ai', '/chat', 'POST', { message, conversation_id, action }, workflowBase),
+      request<{ conversation_id: string; reply: AssistantReply }>('assistant', '/workflow', 'POST', { message, conversation_id, action }),
     chat: (messages: { role: 'user' | 'assistant'; content: string }[]) =>
       request<{ reply: string }>('assistant', '/chat', 'POST', { messages }),
-    transcribe: (audio: Blob) => request<{ text: string }>('assistant', '/transcribe', 'POST', audio),
     feedback: (kind: 'helpful' | 'unhelpful', feedbackId?: string) =>
       request<{ ok: true }>('assistant', '/feedback', 'POST', { kind, feedback_id: feedbackId }),
   },
