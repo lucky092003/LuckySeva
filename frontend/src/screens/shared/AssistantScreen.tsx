@@ -1,24 +1,32 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { ApiError, api } from "@/services/api";
+import { ApiError, api, getApiToken } from "@/services/api";
+import type { AssistantAction, AssistantReply } from "@/services/api";
 
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
   content: string;
   failed?: boolean;
+  workflow?: AssistantReply;
 };
 
 const CUSTOMER_PROMPTS = [
   "Which service should I book for a leaking tap?",
-  "How does live booking tracking work?",
+  "Show my bookings",
   "How do I reschedule a booking?",
 ];
 const PROVIDER_PROMPTS = [
-  "How do I start a customer journey?",
-  "When should I share my live location?",
-  "How do I manage incoming requests?",
+  "Show my assigned jobs",
+  "Show my earnings this month",
+  "Check my payout status",
+];
+
+const ADMIN_PROMPTS = [
+  "Summarize platform activity",
+  "How many bookings, customers, and providers do we have?",
+  "What are our platform fees and refunds?",
 ];
 
 const createMessage = (
@@ -36,27 +44,24 @@ const createMessage = (
 });
 
 export const AssistantScreen = () => {
-  const { role, back } = useApp();
+  const { role, back, navigate } = useApp();
+  const conversationId = useRef<string>();
+  const sendingRef = useRef(false);
   const isProvider = role === "provider";
-  const prompts = isProvider ? PROVIDER_PROMPTS : CUSTOMER_PROMPTS;
+  const isAdmin = role === "admin";
+  const prompts = isAdmin ? ADMIN_PROMPTS : isProvider ? PROVIDER_PROMPTS : CUSTOMER_PROMPTS;
+  const greeting = isAdmin
+    ? "Hi! I'm LuckySeva AI. Ask me about platform bookings, customers, providers, or financial totals."
+    : isProvider
+      ? "Hi! I'm LuckySeva AI, your Partner assistant. Ask me about requests, job steps, location sharing, or using the app."
+      : "Hi! I'm LuckySeva AI, your home-services assistant. Ask me about choosing a service, bookings, tracking, or using the app.";
   const [messages, setMessages] = useState<ChatMessage[]>([
-    createMessage(
-      "assistant",
-      isProvider
-        ? "Hi! I'm LuckySeva AI, your Partner assistant. Ask me about requests, job steps, location sharing, or using the app."
-        : "Hi! I'm LuckySeva AI, your home-services assistant. Ask me about choosing a service, bookings, tracking, or using the app.",
-    ),
+    createMessage("assistant", greeting),
   ]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
-  const [listening, setListening] = useState(false);
-  const [transcribing, setTranscribing] = useState(false);
-  const [voiceError, setVoiceError] = useState("");
+  const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messagesEnd = useRef<HTMLDivElement>(null);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const mediaStream = useRef<MediaStream | null>(null);
-  const audioChunks = useRef<BlobPart[]>([]);
-  const recordingTimer = useRef<number | null>(null);
 
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -64,29 +69,30 @@ export const AssistantScreen = () => {
 
   useEffect(
     () => () => {
-      if (recordingTimer.current != null)
-        window.clearTimeout(recordingTimer.current);
-      if (recorder.current?.state === "recording") {
-        recorder.current.onstop = null;
-        recorder.current.stop();
-      }
-      mediaStream.current?.getTracks().forEach((track) => track.stop());
       window.speechSynthesis?.cancel();
     },
     [],
   );
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, action?: AssistantAction) => {
     const content = text.trim();
-    if (!content || sending) return;
+    if (!content || sendingRef.current) return;
+    sendingRef.current = true;
+    const requestToken = getApiToken();
 
     const outgoing = createMessage("user", content);
     const history = [...messages, outgoing];
     setMessages(history);
     setDraft("");
-    setVoiceError("");
     setSending(true);
     try {
+      if (!isAdmin) {
+        const response = await api.assistant.workflow(action ? "" : content, conversationId.current, action);
+        if (getApiToken() !== requestToken) return;
+        conversationId.current = response.conversation_id;
+        setMessages((current) => [...current, { ...createMessage("assistant", response.reply.text), workflow: response.reply }]);
+        return;
+      }
       const response = await api.assistant.chat(
         history
           .slice(-16)
@@ -95,11 +101,13 @@ export const AssistantScreen = () => {
             content: messageContent,
           })),
       );
+      if (getApiToken() !== requestToken) return;
       setMessages((current) => [
         ...current,
         createMessage("assistant", response.reply),
       ]);
     } catch (error) {
+      if (getApiToken() !== requestToken) return;
       const message =
         error instanceof ApiError && error.status === 404
           ? "The AI assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."
@@ -111,7 +119,37 @@ export const AssistantScreen = () => {
         createMessage("assistant", message, true),
       ]);
     } finally {
+      sendingRef.current = false;
       setSending(false);
+    }
+  };
+
+  const followAction = (action: AssistantReply["actions"][number]) => {
+    if (action.type === "login") {
+      navigate({ name: isProvider ? "provider-auth" : "auth" });
+    } else if (action.type === "navigate") {
+      switch (action.screen) {
+        case "booking": if (action.id) navigate({ name: "booking", serviceId: action.id }); break;
+        case "service": if (action.id) navigate({ name: "service", id: action.id }); break;
+        case "invoice": if (action.id) navigate({ name: "invoice", bookingId: action.id }); break;
+        case "bookings": navigate({ name: "bookings" }); break;
+        case "help": navigate({ name: "help" }); break;
+        case "provider-profile": navigate({ name: "provider-profile" }); break;
+      }
+    } else if (action.type !== "link") {
+      const { type, token, value } = action as AssistantAction;
+      void sendMessage(action.label, { type, token, value });
+    }
+  };
+
+  const rateReply = async (messageId: string, kind: "helpful" | "unhelpful") => {
+    setFeedback((current) => ({ ...current, [messageId]: "sending" }));
+    try {
+      const feedbackId = messageId.length === 36 ? messageId : undefined;
+      await api.assistant.feedback(kind, feedbackId);
+      setFeedback((current) => ({ ...current, [messageId]: "saved" }));
+    } catch {
+      setFeedback((current) => ({ ...current, [messageId]: "error" }));
     }
   };
 
@@ -120,110 +158,8 @@ export const AssistantScreen = () => {
     void sendMessage(draft);
   };
 
-  const transcribeAudio = async (audio: Blob) => {
-    if (!audio.size) {
-      setVoiceError("The voice recording was empty. Please try again.");
-      return;
-    }
-    setTranscribing(true);
-    setVoiceError("");
-    try {
-      const result = await api.assistant.transcribe(audio);
-      setDraft((current) =>
-        current ? `${current} ${result.text}` : result.text,
-      );
-    } catch (error) {
-      setVoiceError(
-        error instanceof ApiError && error.status === 404
-          ? "Voice assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."
-          : error instanceof Error
-            ? error.message
-            : "Could not transcribe your voice. Please try again.",
-      );
-    } finally {
-      setTranscribing(false);
-    }
-  };
-
-  const startAudioRecording = async () => {
-    if (
-      !navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined"
-    ) {
-      setVoiceError(
-        "Voice input is not supported here. You can still type your message.",
-      );
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = [
-        "audio/webm;codecs=opus",
-        "audio/webm",
-        "audio/mp4",
-      ].find((type) => MediaRecorder.isTypeSupported(type));
-      const nextRecorder = new MediaRecorder(
-        stream,
-        mimeType ? { mimeType } : undefined,
-      );
-      audioChunks.current = [];
-      mediaStream.current = stream;
-      recorder.current = nextRecorder;
-      nextRecorder.ondataavailable = (event) => {
-        if (event.data.size) audioChunks.current.push(event.data);
-      };
-      nextRecorder.onerror = () => {
-        setVoiceError(
-          "Voice recording failed. Please try again or type your message.",
-        );
-        setListening(false);
-        stream.getTracks().forEach((track) => track.stop());
-        mediaStream.current = null;
-      };
-      nextRecorder.onstop = () => {
-        setListening(false);
-        if (recordingTimer.current != null)
-          window.clearTimeout(recordingTimer.current);
-        recordingTimer.current = null;
-        stream.getTracks().forEach((track) => track.stop());
-        mediaStream.current = null;
-        const audio = new Blob(audioChunks.current, {
-          type: nextRecorder.mimeType || "audio/webm",
-        });
-        audioChunks.current = [];
-        void transcribeAudio(audio);
-      };
-      setListening(true);
-      nextRecorder.start();
-      recordingTimer.current = window.setTimeout(() => {
-        setVoiceError(
-          "Voice recording reached the 60-second limit and is being transcribed.",
-        );
-        if (nextRecorder.state === "recording") nextRecorder.stop();
-      }, 60_000);
-    } catch (error) {
-      setListening(false);
-      setVoiceError(
-        error instanceof Error && error.name === "NotAllowedError"
-          ? "Microphone permission was denied. Allow microphone access and try again."
-          : "Could not start voice recording. Please try again.",
-      );
-    }
-  };
-
-  const toggleVoiceInput = () => {
-    if (listening) {
-      if (recorder.current?.state === "recording") recorder.current.stop();
-      return;
-    }
-    void startAudioRecording();
-  };
-
   const speak = (text: string) => {
-    if (!window.speechSynthesis) {
-      setVoiceError("Voice playback is not supported in this browser.");
-      return;
-    }
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = navigator.language || "en-IN";
@@ -367,14 +303,48 @@ export const AssistantScreen = () => {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
+                    {message.workflow?.cards.map((card, index) => (
+                      <div key={index} className="mt-2 border-t border-gray-200 pt-2 dark:border-gray-700">
+                        {card.title && <p className="font-semibold">{card.title}</p>}
+                        {card.subtitle && <p>{card.subtitle}</p>}
+                        {card.price && <p>{card.price}</p>}
+                        {card.note && <p>{card.note}</p>}
+                        {card.status && <p>{card.status}</p>}
+                        {card.when && <p>{card.when}</p>}
+                        {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
+                      </div>
+                    ))}
+                    {message === messages[messages.length - 1] && message.workflow && (
+                      <div className="flex flex-wrap gap-2">
+                        {message.workflow.quick_replies.map((item, index) => (
+                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                            onClick={() => void sendMessage(item.message || item.label, item.action)}>{item.label}</button>
+                        ))}
+                        {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
+                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border px-3 py-1"
+                            onClick={() => followAction(action)}>{action.label}</button>
+                        ))}
+                      </div>
+                    )}
                     {message.role === "assistant" && !message.failed && (
-                      <button
-                        onClick={() => speak(message.content)}
-                        aria-label="Read aloud"
-                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-gray-400 transition hover:text-emerald-600 dark:hover:text-emerald-400"
-                      >
-                        <Icons.Volume2 size={11} /> Listen
-                      </button>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <button type="button" onClick={() => speak(message.content)} aria-label="Read aloud" className="inline-flex items-center gap-1">
+                          <Icons.Volume2 size={14} /> Listen
+                        </button>
+                        {feedback[message.id] === "saved" ? (
+                          <span role="status">Feedback saved</span>
+                        ) : (
+                          <>
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "helpful")} aria-label="Helpful reply">
+                              <Icons.ThumbsUp size={14} />
+                            </button>
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "unhelpful")} aria-label="Unhelpful reply">
+                              <Icons.ThumbsDown size={14} />
+                            </button>
+                          </>
+                        )}
+                        {feedback[message.id] === "error" && <span role="status">Could not save. Try again.</span>}
+                      </div>
                     )}
                   </div>
                   <p className="px-1 text-[10px] text-gray-400 dark:text-gray-500">
@@ -415,34 +385,7 @@ export const AssistantScreen = () => {
 
       {/* ── Input Footer ── */}
       <div className="shrink-0 bg-white px-4 pb-5 pt-3 shadow-[0_-4px_24px_rgba(0,0,0,0.07)] dark:bg-gray-900 dark:shadow-[0_-4px_24px_rgba(0,0,0,0.3)]">
-        {voiceError && (
-          <div className="mb-2.5 flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 dark:bg-amber-950/30">
-            <Icons.AlertCircle size={13} className="mt-0.5 shrink-0 text-amber-500" />
-            <p className="text-[11px] text-amber-700 dark:text-amber-400">{voiceError}</p>
-          </div>
-        )}
-
         <form onSubmit={submit} className="flex items-end gap-2">
-          <button
-            type="button"
-            onClick={toggleVoiceInput}
-            disabled={transcribing}
-            aria-label={transcribing ? "Transcribing" : listening ? "Stop recording" : "Voice input"}
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition disabled:opacity-50 ${
-              listening
-                ? "bg-red-100 text-red-500 dark:bg-red-950/40"
-                : "bg-gray-100 text-gray-500 hover:bg-emerald-100 hover:text-emerald-700 dark:bg-gray-800 dark:text-gray-400"
-            }`}
-          >
-            {transcribing ? (
-              <Icons.LoaderCircle size={16} className="animate-spin" />
-            ) : listening ? (
-              <Icons.MicOff size={16} />
-            ) : (
-              <Icons.Mic size={16} />
-            )}
-          </button>
-
           <div className="relative flex-1">
             <textarea
               value={draft}
@@ -455,18 +398,10 @@ export const AssistantScreen = () => {
               }}
               maxLength={2000}
               rows={1}
-              placeholder={
-                transcribing ? "Transcribing…" : listening ? "Listening… tap to stop" : "Type a message…"
-              }
+              placeholder="Type a message..."
               aria-label="Message LuckySeva AI"
               className="max-h-28 min-h-10 w-full resize-none rounded-2xl bg-gray-100 px-4 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-gray-50 focus:ring-2 focus:ring-emerald-400/40 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500"
             />
-            {listening && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-bold text-red-500">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-                REC
-              </span>
-            )}
           </div>
 
           <button

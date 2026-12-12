@@ -9,6 +9,7 @@ import { Card, Spinner, EmptyState, Badge, Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { inr, formatRelativeDay } from '@/utils/format';
 import { isVisitOverdue, serviceToday, timeInputValue } from '@/utils/visitSchedule';
+import { bookingCancellationMessage } from '@/utils/bookingCancellation';
 import type { Booking, BookingStatus } from '@/types';
 
 const TABS: {
@@ -245,15 +246,7 @@ export const MyBookingsScreen = () => {
         open={!!pendingCancel}
         busy={!!pendingCancel && cancellingId === pendingCancel.id}
         title="Cancel this booking?"
-        message={
-          pendingCancel
-            ? `Your ${pendingCancel.service_name} booking will be cancelled and the professional will be informed.${
-                ['paid', 'cash', 'refund_pending'].includes(pendingCancel.payment_status)
-                  ? ` A refund of ${inr(pendingCancel.total_amount)} will be returned.`
-                  : ''
-              }`
-            : ''
-        }
+        message={pendingCancel ? bookingCancellationMessage(pendingCancel) : ''}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         onConfirm={cancel}
