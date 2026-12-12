@@ -8,8 +8,10 @@ import { Card, Spinner, Button, Avatar } from '@/components/ui';
 import { LiveMap } from '@/components/LiveMap';
 import { inr, formatRelativeDay } from '@/utils/format';
 import { haversineKm } from '@/services/location';
-import { fetchRoute, type RouteResult } from '@/services/routing';
+import { currentTrackingRoute, fetchRoute, routeEndpointKey, type TrackingRoute } from '@/services/routing';
 import type { Booking, BookingStatus, Professional, ProviderTracking } from '@/types';
+
+import { bookingStage } from '@/utils/bookingStage';
 
 const STEPS: { key: BookingStatus; label: string; icon: string }[] = [
   { key: 'confirmed', label: 'Booking Confirmed', icon: 'CheckCircle' },
@@ -46,7 +48,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [professional, setProfessional] = useState<Professional | null>(null);
-  const [route, setRoute] = useState<RouteResult | null>(null);
+  const [routeResponse, setRouteResponse] = useState<TrackingRoute | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [tracking, setTracking] = useState<ProviderTracking | null>(null);
@@ -64,11 +66,18 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
         tr.active &&
           tr.latitude != null &&
           tr.longitude != null &&
-          !Number.isNaN(age) &&
+          age >= 0 &&
           age < STALE_TRACKING_MS,
       ),
     );
   };
+
+  useEffect(() => {
+    if (!tracking?.updated_at) return;
+    const remaining = Date.parse(tracking.updated_at) + STALE_TRACKING_MS - Date.now();
+    const timer = window.setTimeout(() => setIsLive(false), Math.max(0, remaining));
+    return () => window.clearTimeout(timer);
+  }, [tracking]);
 
   // Fetch the provider profile once per assignment, not on every poll.
   const loadProfessional = (id: string | null | undefined) => {
@@ -144,25 +153,21 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
     isLive && tracking?.latitude != null && tracking.longitude != null
       ? { latitude: tracking.latitude, longitude: tracking.longitude }
       : null;
-  const proLatKey = livePro ? Math.round(livePro.latitude * 500) : 0;
-  const proLngKey = livePro ? Math.round(livePro.longitude * 500) : 0;
+  const destination = booking?.latitude != null && booking.longitude != null
+    ? { latitude: booking.latitude, longitude: booking.longitude }
+    : null;
+  const routeKey = booking?.id === bookingId && TRACKING_STATUSES.includes(booking.status) && livePro && destination
+    ? `${bookingId}|${routeEndpointKey(livePro, destination)}`
+    : null;
+  const route = currentTrackingRoute(routeResponse, routeKey);
 
-  // Road route for the Blinkit-style line. Refetched only when the provider
-  // moves ~200 m or the fix changes — the routing service caches close calls.
+  // Use the routing cache's coordinate buckets to avoid refetching for GPS jitter.
   useEffect(() => {
-    if (!booking || !isLive || !livePro) return;
-    if (!TRACKING_STATUSES.includes(booking.status)) return;
-    const { latitude: custLat, longitude: custLng } = booking;
-    if (custLat == null || custLng == null) return;
-    const proLat = livePro.latitude;
-    const proLng = livePro.longitude;
+    if (!routeKey || !livePro || !destination) return;
     let alive = true;
     const load = () =>
-      fetchRoute(
-        { latitude: proLat, longitude: proLng },
-        { latitude: custLat, longitude: custLng },
-      ).then((r) => {
-        if (alive && r) setRoute(r);
+      fetchRoute(livePro, destination).then((result) => {
+        if (alive) setRouteResponse({ key: routeKey, result });
       });
     load();
     const t = setInterval(load, 60000);
@@ -171,7 +176,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
       clearInterval(t);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booking?.status, booking?.latitude, booking?.longitude, proLatKey, proLngKey, isLive]);
+  }, [routeKey]);
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Track Booking" /><Spinner className="py-20" /></div>;
   if (!booking) {
@@ -255,19 +260,16 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           <p className="mt-0.5 text-base font-bold tracking-tight">{title}</p>
           {subtitle && <p className="mt-0.5 truncate text-xs text-white/70">{subtitle}</p>}
         </div>
-        {tone === 'live' && <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> Live</span>}
+        {booking.status === 'on_the_way' && proCoords && <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> Live</span>}
       </div>
     </div>
   );
 
-  const bannerNode =
-    isCancelled
-      ? banner('bad', 'Booking Cancelled')
-      : isCompleted
-        ? banner('done', 'Service Completed!', booking.service_name)
-        : booking.status === 'on_the_way'
-          ? banner('live', 'Provider is on the way', etaMin ? `Estimated arrival in about ${etaMin} min` : booking.service_name)
-          : banner('live', 'Service in Progress', booking.service_name);
+  const bannerNode = banner(
+    isCancelled ? 'bad' : isCompleted ? 'done' : 'live',
+    bookingStage[booking.status],
+    booking.status === 'on_the_way' && etaMin ? `Estimated arrival in about ${etaMin} min` : booking.service_name,
+  );
 
   const noticeCard = locationNotice && (
     <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800">
@@ -300,7 +302,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           ) : (
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600/40"><Icons.Phone size={18} /></span>
           )}
-          <button onClick={() => navigate({ name: 'help' })} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600">
+          <button onClick={() => navigate({ name: 'help', bookingId })} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600">
             <Icons.MessageCircle size={18} />
           </button>
         </div>

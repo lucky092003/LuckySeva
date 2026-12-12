@@ -209,6 +209,8 @@ export const api = {
     chat: (messages: { role: 'user' | 'assistant'; content: string }[]) =>
       request<{ reply: string }>('assistant', '/chat', 'POST', { messages }),
     transcribe: (audio: Blob) => request<{ text: string }>('assistant', '/transcribe', 'POST', audio),
+    feedback: (kind: 'helpful' | 'unhelpful', feedbackId?: string) =>
+      request<{ ok: true }>('assistant', '/feedback', 'POST', { kind, feedback_id: feedbackId }),
   },
 
   catalog: {
@@ -266,7 +268,7 @@ export const api = {
     payBooking: (id: string, patch: { payment_method: string; payment_status: 'cash' | 'paid' | 'pending' }) =>
       request<{ booking: Booking; payment: null }>('customer', `/bookings/${id}/payment`, 'PUT', patch),
     tickets: () => request<SupportTicket[]>('customer', '/tickets'),
-    addTicket: (message: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message }),
+    addTicket: (message: string, requestId: string) => request<SupportTicket>('customer', '/tickets', 'POST', { message, request_id: requestId }),
     favourites: () => request<Professional[]>('customer', '/favourites'),
     addFavourite: (professional_id: string) => request<Favourite>('customer', '/favourites', 'POST', { professional_id }),
     removeFavourite: (professionalId: string) => request<{ ok: boolean }>('customer', `/favourites/${professionalId}`, 'DELETE'),
@@ -339,8 +341,8 @@ export const api = {
     updateMe: (patch: { status?: string; starting_price?: number | string; service_radius_km?: number | string; bio?: string; service_area?: string; latitude?: number; longitude?: number; name?: string }) =>
       request<Professional>('provider', '/me', 'PUT', patch),
     bookings: () => request<Booking[]>('provider', '/bookings'),
-    updateAvailability: (payload: { status?: string; latitude?: number; longitude?: number }) =>
-      request<{ ok: boolean }>('provider', '/availability', 'PUT', payload),
+    setAcceptingJobs: (acceptingJobs: boolean) =>
+      request<{ accepting_jobs: boolean }>('provider', '/availability', 'PUT', { accepting_jobs: acceptingJobs }),
     heartbeat: (coords?: { latitude: number; longitude: number }) =>
       request<{ ok: boolean; online: boolean }>('provider', '/heartbeat', 'POST', coords ?? {}),
     deviceToken: (token: string, platform = 'web') =>
@@ -458,6 +460,7 @@ export type ServiceNearbyOpts = {
 };
 
 export type ServiceDetailResponse = {
+  covers_location?: boolean | null;
   service: Service;
   providers: Professional[];
   nearby: Professional[];

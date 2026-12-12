@@ -1,4 +1,5 @@
 import * as Icons from 'lucide-react';
+import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useState } from 'react';
@@ -79,7 +80,9 @@ export const AdminNotificationBell = () => {
     <div className="relative">
       <button
         onClick={() => { setOpen(!open); if (!open) load(); }}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl transition-colors"
+        aria-label="Notifications"
+        aria-expanded={open}
+        className="relative flex h-11 w-11 items-center justify-center rounded-xl transition-colors"
         style={{ color: 'var(--admin-text-muted)' }}
       >
         <Icons.Bell size={20} />
@@ -93,7 +96,7 @@ export const AdminNotificationBell = () => {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 z-50 w-80 rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
+          <div className="absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-3rem)] rounded-2xl shadow-2xl" style={{ backgroundColor: 'var(--admin-surface)', borderColor: 'var(--admin-border)', borderWidth: 1 }}>
             <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: 'var(--admin-border)' }}>
               <p className="text-sm font-bold" style={{ color: 'var(--admin-text)' }}>Notifications</p>
               <div className="flex items-center gap-3">
@@ -1334,6 +1337,7 @@ export const AdminCoupons = () => {
 export const AdminPayouts = () => {
   const [payouts, setPayouts] = useState<Payout[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [note, setNote] = useState<Record<string, string>>({});
   const [ref, setRef] = useState<Record<string, string>>({});
@@ -1343,7 +1347,14 @@ export const AdminPayouts = () => {
   // terminal and the manual override below only applies to what is still open.
   const TERMINAL = new Set(['completed', 'rejected', 'cancelled', 'failed']);
 
-  const load = () => { setLoading(true); api.admin.payouts().then((p) => { setPayouts(p || []); setLoading(false); }).catch(() => setLoading(false)); };
+  const load = () => {
+    setLoading(true);
+    setLoadFailed(false);
+    void api.admin.payouts()
+      .then((rows) => setPayouts(rows || []))
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
+  };
   useEffect(load, []);
 
   const settle = async (p: Payout, status: 'completed' | 'rejected') => {
@@ -1370,8 +1381,11 @@ export const AdminPayouts = () => {
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <AdminHeader title="Payouts" subtitle={`${payouts.length} payouts`} />
+      <AdminHeader title="Payouts" subtitle={loadFailed ? 'Review withdrawal requests' : `${payouts.length} payouts`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
+        {loadFailed || payouts.length === 0 ? (
+          <AdminPayoutQueueNotice failed={loadFailed} onRetry={load} />
+        ) : (
         <Card className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">Provider</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Destination</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note / Ref</th><th className="px-5 py-3">Actions</th></tr></thead>
@@ -1428,6 +1442,7 @@ export const AdminPayouts = () => {
             })}</tbody>
           </table>
         </Card>
+        )}
       </div>
     </div>
   );
@@ -1520,25 +1535,62 @@ export const AdminRefunds = () => {
   );
 };
 
+export const AdminDisputesNotice = ({ failed, onRetry }: { failed: boolean; onRetry: () => void }) => (
+  <div className="space-y-3 px-4 py-10 text-center" style={{ color: 'var(--admin-text)' }}>
+    {failed ? (
+      <>
+        <p role="alert" className="font-semibold">Could not load disputes.</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        >
+          Retry
+        </button>
+      </>
+    ) : (
+      <p>No disputes yet.</p>
+    )}
+  </div>
+);
+
 export const AdminDisputes = () => {
   const [disputes, setDisputes] = useState<unknown[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-  const load = () => { setLoading(true); api.admin.disputes().then((d) => { setDisputes(d || []); setLoading(false); }).catch(() => setLoading(false)); };
-  useEffect(load, []);
+  useEffect(() => {
+    let active = true;
+    api.admin.disputes()
+      .then((rows) => { if (active) setDisputes(rows || []); })
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
-  if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+  const retry = () => {
+    setLoadFailed(false);
+    setLoading(true);
+    setAttempt((value) => value + 1);
+  };
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
-      <AdminHeader title="Disputes" subtitle={`${disputes.length} disputes`} />
+      <AdminHeader title="Disputes" subtitle={loading || loadFailed ? undefined : `${disputes.length} disputes`} />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">ID</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note</th></tr></thead>
-            <tbody>{disputes.map((d: unknown) => { const dd = d as { id?: string; status?: string; note?: string }; return (<tr key={dd.id||''} className="border-b border-gray-50 hover:bg-gray-50/60"><td className="px-5 py-3 font-mono text-xs">{dd.id?.slice(0,8)}</td><td className="px-5 py-3">{dd.status||'—'}</td><td className="px-5 py-3 text-xs">{dd.note||'—'}</td></tr>); })}</tbody>
-          </table>
-        </Card>
+        {loading ? (
+          <Spinner className="py-10" />
+        ) : loadFailed || disputes.length === 0 ? (
+          <Card><AdminDisputesNotice failed={loadFailed} onRetry={retry} /></Card>
+        ) : (
+          <Card className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead><tr className="border-b border-gray-100 bg-gray-50/60 text-[10px] uppercase tracking-wider text-gray-400"><th className="px-5 py-3">ID</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Note</th></tr></thead>
+              <tbody>{disputes.map((d: unknown) => { const dd = d as { id?: string; status?: string; note?: string }; return (<tr key={dd.id||''} className="border-b border-gray-50 hover:bg-gray-50/60"><td className="px-5 py-3 font-mono text-xs">{dd.id?.slice(0,8)}</td><td className="px-5 py-3">{dd.status||'—'}</td><td className="px-5 py-3 text-xs">{dd.note||'—'}</td></tr>); })}</tbody>
+            </table>
+          </Card>
+        )}
       </div>
     </div>
   );

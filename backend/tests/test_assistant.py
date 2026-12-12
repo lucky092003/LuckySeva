@@ -150,3 +150,46 @@ def test_voice_transcription_normalizes_browser_audio_types(
 @pytest.mark.parametrize("content_type", ["application/octet-stream", "audio/unknown"])
 def test_voice_transcription_rejects_unsupported_audio_types(content_type: str) -> None:
     assert assistant._normalize_audio_mime_type(content_type) is None
+
+
+def test_feedback_sanitizes_note_and_preserves_retry_id(monkeypatch: pytest.MonkeyPatch) -> None:
+    from unittest.mock import Mock
+
+    client = Mock()
+    monkeypatch.setattr(assistant, "db", lambda: client)
+    feedback_id = "12345678-1234-4000-8000-123456789abc"
+    body = assistant.FeedbackRequest(
+        kind="unhelpful", message="OTP 123456. Email test@example.com", feedback_id=feedback_id
+    )
+
+    assert assistant.feedback(body, {"role": "customer", "phone": "9876543210"}) == {"ok": True}
+    client.table.assert_called_once_with("ai_feedback")
+    client.table.return_value.upsert.assert_called_once_with(
+        {
+            "id": feedback_id,
+            "role": "customer",
+            "kind": "unhelpful",
+            "redacted_text": "OTP [REDACTED] Email [EMAIL]",
+        },
+        on_conflict="id",
+        ignore_duplicates=True,
+    )
+    client.table.return_value.upsert.return_value.execute.assert_called_once_with()
+
+
+def test_feedback_rejects_admin_and_reports_storage_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    from unittest.mock import Mock
+
+    client = Mock()
+    monkeypatch.setattr(assistant, "db", lambda: client)
+    body = assistant.FeedbackRequest(kind="helpful")
+
+    with pytest.raises(ApiError) as forbidden:
+        assistant.feedback(body, {"role": "admin"})
+    assert forbidden.value.status == 403
+    client.table.assert_not_called()
+
+    client.table.return_value.upsert.return_value.execute.side_effect = RuntimeError("db offline")
+    with pytest.raises(ApiError) as unavailable:
+        assistant.feedback(body, {"role": "provider"})
+    assert unavailable.value.status == 503

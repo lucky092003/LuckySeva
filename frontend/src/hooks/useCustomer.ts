@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useApp } from '@/context/app-context';
 import { api, getApiToken } from '@/services/api';
 import type { Notification, Professional, Refund, SupportTicket } from '@/types';
@@ -62,29 +62,44 @@ export const useNotifications = (_customerPhone: string | null) => {
   const { role } = useApp();
   const [data, setData] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [marking, setMarking] = useState(false);
+  const requestState = useRef({ latest: 0, foreground: false });
 
   // `silent` swaps the list in place without touching `loading`, so a
   // background refresh never turns an open bell or list into a spinner.
   const load = useCallback(
     (silent = false) => {
-      if (!silent) setLoading(true);
+      const state = requestState.current;
+      if (silent && state.foreground) return;
+      const requestId = ++state.latest;
+      if (!silent) {
+        state.foreground = true;
+        setLoading(true);
+      }
       const request = role === 'provider' ? api.provider.notifications() : api.customer.notifications();
       request
-        .then((d) => setData(d))
+        .then((d) => {
+          if (requestId !== state.latest) return;
+          setData(d);
+          setLoadFailed(false);
+        })
         .catch(() => {
-          // A flaky background poll must not wipe what is already on screen;
-          // only the first load is allowed to fall back to the empty state.
-          if (!silent) setData([]);
+          // Preserve the current view on a background polling failure.
+          if (!silent && requestId === state.latest) setLoadFailed(true);
         })
         .finally(() => {
-          if (!silent) setLoading(false);
+          if (!silent && requestId === state.latest) {
+            state.foreground = false;
+            setLoading(false);
+          }
         });
     },
     [role],
   );
 
   useEffect(() => {
+    const state = requestState.current;
     load();
     // A booking can land any second, and both apps used to learn about it only
     // on remount - the desktop bell in WebTopNav never remounted, so its badge
@@ -100,6 +115,8 @@ export const useNotifications = (_customerPhone: string | null) => {
       if (document.visibilityState === 'visible') refresh();
     }, 60000);
     return () => {
+      state.latest++;
+      state.foreground = false;
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('focus', refresh);
       clearInterval(timer);
@@ -120,7 +137,7 @@ export const useNotifications = (_customerPhone: string | null) => {
       setMarking(false);
     }
   }, [unread, load, role]);
-  return { notifications: data, unread, loading, marking, markAllRead, reload: load };
+  return { notifications: data, unread, loading, loadFailed, marking, markAllRead, reload: load };
 };
 
 export const useUnreadNotifications = (customerPhone: string | null) => {
@@ -189,14 +206,16 @@ export const useSupportTickets = (_customerPhone: string | null) => {
 export const useRefunds = () => {
   const [data, setData] = useState<Refund[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const load = useCallback(() => {
     setLoading(true);
+    setLoadFailed(false);
     api.customer
       .refunds()
       .then((d) => setData(d))
-      .catch(() => setData([]))
+      .catch(() => setLoadFailed(true))
       .finally(() => setLoading(false));
   }, []);
   useEffect(load, [load]);
-  return { refunds: data, loading, reload: load };
+  return { refunds: data, loading, loadFailed, reload: load };
 };

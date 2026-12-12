@@ -4,9 +4,12 @@ import { useApp } from '@/context/app-context';
 import { useBookings, BookingFilter } from '@/hooks';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
+import { BookingListError } from '@/components/BookingListError';
 import { Card, Spinner, EmptyState, Badge, Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { inr, formatRelativeDay } from '@/utils/format';
+import { isVisitOverdue, serviceToday, timeInputValue } from '@/utils/visitSchedule';
+import { bookingCancellationMessage } from '@/utils/bookingCancellation';
 import type { Booking, BookingStatus } from '@/types';
 
 const TABS: {
@@ -90,12 +93,12 @@ export const MyBookingsScreen = () => {
   const [rescheduleTime, setRescheduleTime] = useState('');
   const [rescheduleError, setRescheduleError] = useState('');
   const [rescheduling, setRescheduling] = useState(false);
-  const { bookings, loading, reload } = useBookings(tab, customer?.phone || undefined);
+  const { bookings, loading, loadFailed, reload } = useBookings(tab, customer?.phone || undefined);
 
   const openReschedule = (b: Booking) => {
     setRescheduleBooking(b);
-    setRescheduleDate(b.scheduled_date);
-    setRescheduleTime(b.scheduled_time);
+    setRescheduleDate(b.scheduled_date < serviceToday() ? serviceToday() : b.scheduled_date);
+    setRescheduleTime(timeInputValue(b.scheduled_time));
     setRescheduleError('');
   };
 
@@ -202,6 +205,8 @@ export const MyBookingsScreen = () => {
         <div className="mx-auto w-full">
           {loading ? (
             <Spinner className="py-16" />
+          ) : loadFailed ? (
+            <BookingListError onRetry={reload} />
           ) : bookings.length === 0 ? (
             <EmptyState
               icon={<Icons.CalendarCheck size={32} className="text-slate-400" />}
@@ -229,7 +234,7 @@ export const MyBookingsScreen = () => {
                   cancelling={cancellingId === b.id}
                   onRefund={() => { setRefundBooking(b); setRefundReason(''); setRefundError(''); }}
                   onReschedule={() => openReschedule(b)}
-                  onSupport={() => navigate({ name: 'help' })}
+                  onSupport={() => navigate({ name: 'help', bookingId: b.id })}
                 />
               ))}
             </div>
@@ -241,15 +246,7 @@ export const MyBookingsScreen = () => {
         open={!!pendingCancel}
         busy={!!pendingCancel && cancellingId === pendingCancel.id}
         title="Cancel this booking?"
-        message={
-          pendingCancel
-            ? `Your ${pendingCancel.service_name} booking will be cancelled and the professional will be informed.${
-                ['paid', 'cash', 'refund_pending'].includes(pendingCancel.payment_status)
-                  ? ` A refund of ${inr(pendingCancel.total_amount)} will be returned.`
-                  : ''
-              }`
-            : ''
-        }
+        message={pendingCancel ? bookingCancellationMessage(pendingCancel) : ''}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         onConfirm={cancel}
@@ -302,7 +299,7 @@ export const MyBookingsScreen = () => {
             <input
               type="date"
               value={rescheduleDate}
-              min={new Date().toISOString().slice(0, 10)}
+              min={serviceToday()}
               onChange={(e) => setRescheduleDate(e.target.value)}
               className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
             />
@@ -342,6 +339,7 @@ const BookingCard = ({
   onReschedule: () => void;
   onSupport: () => void;
 }) => {
+  const overdue = isVisitOverdue(booking);
   const refundInfo =
     (booking.status === 'cancelled' || booking.status === 'completed') &&
     booking.payment_status in REFUND_LABEL
@@ -359,6 +357,7 @@ const BookingCard = ({
           <Badge tone={STATUS_TONE[booking.status]} className="text-[11px]">
             {STATUS_LABEL[booking.status]}
           </Badge>
+          {overdue && <Badge tone="warning">Visit overdue</Badge>}
           {refundInfo && (
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -457,10 +456,10 @@ const BookingCard = ({
           <Icons.Navigation size={14} className="shrink-0" />
           <span className="min-w-0 truncate">Track Booking</span>
         </Button>
-        {ONGOING.includes(booking.status) ? (
+        {(overdue || ONGOING.includes(booking.status)) ? (
           <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onSupport}>
             <Icons.Headphones size={14} className="shrink-0" />
-            <span className="min-w-0 truncate">Chat Support</span>
+            <span className="min-w-0 truncate">{overdue ? 'Get help' : 'Chat Support'}</span>
           </Button>
         ) : null}
       </div>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '@/context/app-context';
 import { useProfessionalWithFallback, useReviews, useUnreadNotifications } from '@/hooks';
 import { ApiError, api } from '@/services/api';
+import { saveServiceRadius } from '@/services/serviceRadius';
 import { fetchCurrentLocation, areaFrom } from '@/services/location';
 import { TopBar } from '@/components/PhoneShell';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -31,11 +32,12 @@ const servicesErrorMessage = (e: unknown) => {
 export const ProviderProfileScreen = () => {
   const { logout, navigate, providerId } = useApp();
   const { theme, setTheme } = useTheme();
-  const { professional: pro, loading, reload } = useProfessionalWithFallback(providerId);
+  const { professional: pro, confirmAvailability, loading, reload } = useProfessionalWithFallback(providerId);
   const { reviews, loading: revLoading } = useReviews(pro?.id || null);
   const { reload: reloadPayouts } = usePayouts(pro?.id || null);
   const { unread } = useUnreadNotifications(providerId);
   const [updatingAvail, setUpdatingAvail] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState('');
   const [sheet, setSheet] = useState<'services' | 'pricing' | 'reviews' | 'bank' | 'settings' | null>(null);
   const [bank, setBank] = useState({ bank_account_number: '', bank_ifsc: '', upi_id: '' });
   const [savingBank, setSavingBank] = useState(false);
@@ -54,7 +56,9 @@ export const ProviderProfileScreen = () => {
   const [priceError, setPriceError] = useState('');
   const [savingPrice, setSavingPrice] = useState(false);
   const [price, setPrice] = useState('');
+  const [savedRadius, setSavedRadius] = useState(60);
   const [radius, setRadius] = useState('60');
+  const [radiusError, setRadiusError] = useState('');
   const [updatingLoc, setUpdatingLoc] = useState(false);
   const [savingRadius, setSavingRadius] = useState(false);
   useEffect(() => {
@@ -89,8 +93,13 @@ export const ProviderProfileScreen = () => {
 
   useEffect(() => {
     setPrice(String(pro?.starting_price));
-    setRadius(String(pro?.service_radius_km || 60));
-  }, [pro?.starting_price, pro?.service_radius_km]);
+  }, [pro?.starting_price]);
+
+  useEffect(() => {
+    const currentRadius = pro?.service_radius_km || 60;
+    setSavedRadius(currentRadius);
+    setRadius(String(currentRadius));
+  }, [pro?.id, pro?.service_radius_km]);
 
   const loadTrades = useCallback(async () => {
     setLoadingTrades(true);
@@ -149,11 +158,17 @@ export const ProviderProfileScreen = () => {
   const dirty = picked.length !== savedIds.length || picked.some((id) => !savedIds.includes(id));
 
   const toggleAvailability = async () => {
-    if (!pro) return;
+    if (updatingAvail) return;
     setUpdatingAvail(true);
-    await api.provider.updateAvailability({ status: pro.status === 'available' ? 'busy' : 'available' }).catch(() => {});
-    setUpdatingAvail(false);
-    reload();
+    setAvailabilityError('');
+    try {
+      const updated = await api.provider.setAcceptingJobs(pro.accepting_jobs !== true);
+      confirmAvailability(pro.id, updated.accepting_jobs);
+    } catch {
+      setAvailabilityError('Could not confirm availability. Try again.');
+    } finally {
+      setUpdatingAvail(false);
+    }
   };
 
   const savePricing = async () => {
@@ -205,12 +220,6 @@ export const ProviderProfileScreen = () => {
     try {
       const loc = await fetchCurrentLocation();
       await api.provider
-        .updateAvailability({
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-        })
-        .catch(() => {});
-      await api.provider
         .updateMe({
           latitude: loc.latitude,
           longitude: loc.longitude,
@@ -225,20 +234,24 @@ export const ProviderProfileScreen = () => {
     }
   };
 
-  const saveRadius = async () => {
+  const saveRadius = async (value: string) => {
+    if (savingRadius) return;
+    setRadius(value);
+    setRadiusError('');
     setSavingRadius(true);
-    await api.provider.updateMe({ service_radius_km: Number(radius) || 60 }).catch(() => {});
-    setSavingRadius(false);
-    reload();
+    try {
+      const confirmed = await saveServiceRadius(value);
+      setSavedRadius(confirmed);
+      setRadius(String(confirmed));
+    } catch (error) {
+      setRadiusError(error instanceof RangeError
+        ? 'Enter a service radius from 1 to 999 km.'
+        : 'Could not update your service radius. Please try again.');
+    } finally {
+      setSavingRadius(false);
+    }
   };
 
-  const applyRadius = async (km: number) => {
-    setRadius(String(km));
-    setSavingRadius(true);
-    await api.provider.updateMe({ service_radius_km: km }).catch(() => {});
-    setSavingRadius(false);
-    reload();
-  };
   const saveBank = async () => {
     setSavingBank(true);
     setBankMsg('');
@@ -295,20 +308,27 @@ export const ProviderProfileScreen = () => {
         </div>
 
         {/* Availability toggle */}
-        <Card className="mt-3 flex items-center justify-between p-4">
-          <div>
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Availability</p>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Accept new booking requests</p>
+        <Card className="mt-3 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Availability</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">Accept new booking requests</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              onClick={toggleAvailability}
+              disabled={updatingAvail}
+              aria-label="Accept new booking requests"
+              aria-checked={pro.accepting_jobs === true}
+              className="flex h-11 w-12 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-60"
+            >
+              <span aria-hidden="true" className={`relative h-7 w-12 rounded-full transition-colors ${pro.accepting_jobs ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'}`}>
+                <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pro.accepting_jobs ? 'left-[22px]' : 'left-0.5'}`} />
+              </span>
+            </button>
           </div>
-          <button
-            onClick={toggleAvailability}
-            disabled={updatingAvail}
-            aria-label={`Set availability ${pro.status === 'available' ? 'busy' : 'available'}`}
-            aria-pressed={pro.status === 'available'}
-            className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 disabled:opacity-60 ${pro.status === 'available' ? 'bg-emerald-500' : 'bg-gray-300 dark:bg-gray-700'}`}
-          >
-            <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${pro.status === 'available' ? 'left-[22px]' : 'left-0.5'}`} />
-          </button>
+          {availabilityError && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{availabilityError}</p>}
         </Card>
 
         {/* KYC / Verification */}
@@ -338,7 +358,7 @@ export const ProviderProfileScreen = () => {
           <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
             <div className="mb-1 flex items-center justify-between">
               <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Service Radius</p>
-              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{radius} km</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{savedRadius} km</span>
             </div>
             <p className="mb-3 text-[11px] text-gray-500 dark:text-gray-400">
               Receive booking requests from customers within this radius of your location.
@@ -347,9 +367,12 @@ export const ProviderProfileScreen = () => {
               {[10, 25, 50, 75, 100].map((n) => (
                 <button
                   key={n}
-                  onClick={() => applyRadius(n)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                    String(n) === radius
+                  type="button"
+                  onClick={() => saveRadius(String(n))}
+                  disabled={savingRadius}
+                  aria-pressed={n === savedRadius}
+                  className={`min-h-11 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-60 ${
+                    n === savedRadius
                       ? 'border-emerald-500 bg-emerald-500 text-white'
                       : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-200 hover:border-emerald-300'
                   }`}
@@ -357,10 +380,11 @@ export const ProviderProfileScreen = () => {
                   {n} km
                 </button>
               ))}
-              <div className="flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 py-1 pl-3 pr-1.5">
+              <form onSubmit={(event) => { event.preventDefault(); void saveRadius(radius); }} className="flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 py-1 pl-3 pr-1.5">
                 <input
                   value={radius}
-                  onChange={(e) => setRadius(e.target.value.replace(/[^\d]/g, '').slice(0, 3))}
+                  disabled={savingRadius}
+                  onChange={(e) => setRadius(e.target.value)}
                   inputMode="numeric"
                   placeholder="?"
                   aria-label="Custom service radius in km"
@@ -368,14 +392,19 @@ export const ProviderProfileScreen = () => {
                 />
                 <span className="text-[10px] text-gray-400 dark:text-gray-500">km</span>
                 <button
-                  onClick={saveRadius}
-                  disabled={savingRadius || String(pro.service_radius_km || 60) === radius}
+                  type="submit"
+                  disabled={savingRadius || String(savedRadius) === radius}
                   className="rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:opacity-40 dark:focus-visible:ring-offset-gray-900"
                 >
-                  {savingRadius ? '...' : 'Set'}
+                  {savingRadius ? 'Saving…' : 'Set'}
                 </button>
-              </div>
+              </form>
             </div>
+            {radiusError && (
+              <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+                {radiusError}
+              </p>
+            )}
           </div>
         </Card>
 

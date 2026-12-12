@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Lock, User, Eye, EyeOff, ShieldCheck, LogOut, CheckCircle2 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
 import { Button } from '@/components/ui';
@@ -48,11 +48,14 @@ const AdminLoginForm = () => {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const loginInProgress = useRef(false);
 
   const canSubmit = username.trim() && password;
 
-  const handleLogin = async () => {
-    if (!canSubmit) return;
+  const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!canSubmit || loginInProgress.current) return;
+    loginInProgress.current = true;
     setSubmitting(true);
     setError('');
     try {
@@ -67,6 +70,7 @@ const AdminLoginForm = () => {
     } catch (error) {
       setError(adminLoginErrorMessage(error));
     } finally {
+      loginInProgress.current = false;
       setSubmitting(false);
     }
   };
@@ -111,37 +115,40 @@ const AdminLoginForm = () => {
           <h2 className="text-2xl font-extrabold" style={{ color: 'var(--admin-text)' }}>Admin Login</h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--admin-text-muted)' }}>Restricted access · LuckySeva platform</p>
 
-          <div className="mt-8 space-y-4">
+          <form className="mt-8 space-y-4" onSubmit={handleLogin}>
             <Field
               icon={<User size={18} />}
-              placeholder="Username"
+              id="admin-username"
+              label="Username"
+              autoComplete="username"
               value={username}
               onChange={(v) => setUsername(v)}
             />
             <Field
               icon={<Lock size={18} />}
-              placeholder="Password"
+              id="admin-password"
+              label="Password"
+              autoComplete="current-password"
               type={showPw ? 'text' : 'password'}
               value={password}
               onChange={(v) => setPassword(v)}
-              onEnter={canSubmit ? handleLogin : undefined}
               right={
-                <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(!showPw)} className="text-gray-400 hover:text-gray-600">
+                <button type="button" aria-label={showPw ? 'Hide password' : 'Show password'} onClick={() => setShowPw(!showPw)} className="grid size-11 shrink-0 place-items-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-emerald-600 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200">
                   {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               }
             />
 
             {error && (
-              <p className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-600">
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
                 {error}
               </p>
             )}
 
-            <Button onClick={handleLogin} disabled={!canSubmit || submitting} className="w-full">
+            <Button type="submit" disabled={!canSubmit || submitting} className="min-h-11 w-full">
               <ShieldCheck size={18} /> {submitting ? 'Signing in...' : 'Sign in'}
             </Button>
-          </div>
+          </form>
         </div>
       </div>
     </div>
@@ -149,33 +156,41 @@ const AdminLoginForm = () => {
 };
 
 const Field = ({
+  id,
   icon,
-  placeholder,
+  label,
+  autoComplete,
   value,
   onChange,
   type = 'text',
   right,
-  onEnter,
 }: {
+  id: string;
   icon: React.ReactNode;
-  placeholder: string;
+  label: string;
+  autoComplete: 'username' | 'current-password';
   value: string;
   onChange: (v: string) => void;
   type?: string;
   right?: React.ReactNode;
-  onEnter?: () => void;
 }) => (
-  <div className="flex items-center gap-3 rounded-xl border px-4 py-3.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100" style={{ borderColor: 'var(--admin-border)', backgroundColor: 'var(--admin-surface)' }}>
-    <span style={{ color: 'var(--admin-text-muted)' }}>{icon}</span>
-    <input
-      type={type}
-      placeholder={placeholder}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => e.key === 'Enter' && onEnter?.()}
-      className="flex-1 bg-transparent text-sm placeholder:text-gray-400 focus:outline-none"
-      style={{ color: 'var(--admin-text)' }}
-    />
-    {right}
+  <div>
+    <label htmlFor={id} className="mb-1.5 block text-sm font-medium" style={{ color: 'var(--admin-text)' }}>
+      {label}
+    </label>
+    <div className="flex items-center gap-3 rounded-xl border px-3 py-1 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100" style={{ borderColor: 'var(--admin-border)', backgroundColor: 'var(--admin-surface)' }}>
+      <span aria-hidden="true" className="shrink-0" style={{ color: 'var(--admin-text-muted)' }}>{icon}</span>
+      <input
+        id={id}
+        name={autoComplete === 'username' ? 'username' : 'password'}
+        type={type}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="min-w-0 flex-1 bg-transparent py-2.5 text-sm focus:outline-none"
+        style={{ color: 'var(--admin-text)' }}
+      />
+      {right}
+    </div>
   </div>
 );
