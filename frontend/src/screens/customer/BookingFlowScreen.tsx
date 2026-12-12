@@ -15,6 +15,7 @@ import {
   type AddressParts,
 } from '@/services/address';
 import { TopBar } from '@/components/PhoneShell';
+import { ServiceLoadError } from './ServiceLoadError';
 import { AddressForm } from '@/components/AddressForm';
 import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/components/ui';
 import { inr, toISODate } from '@/utils/format';
@@ -83,7 +84,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   const { navigate, customer } = useApp();
   const savedCoords = useCustomerCoords();
   const coords = selection ?? savedCoords;
-  const { service, providers, nearby, loading, located } = useServiceDetail(serviceId, coords);
+  const { service, providers, nearby, loading, unavailable, retry, located } = useServiceDetail(serviceId, coords);
 
   const [step, setStep] = useState(1);
   /** Which professional the customer picked in step 1, if any. */
@@ -330,7 +331,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   };
 
   if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Book Service" /><Spinner className="py-20" /></div>;
-  if (!service) return <div className="flex flex-1 flex-col"><TopBar title="Book Service" /></div>;
+  if (!service) return (
+    <div className="flex flex-1 flex-col overflow-y-auto bg-gray-50">
+      <TopBar title="Book Service" />
+      <ServiceLoadError unavailable={unavailable} onRetry={retry} />
+    </div>
+  );
 
   const base = picked
     ? priceFor(picked.id, Number(picked.starting_price) || service.starting_price)
