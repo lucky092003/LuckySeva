@@ -17,6 +17,15 @@ const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const MISSING_BASE =
   'VITE_API_URL is not set. Set it in the Vercel project environment variables to your Render backend URL.';
 
+
+export type AssistantAction = { type: 'confirm' | 'decline' | 'pick' | 'quick_intent'; token?: string; value?: string };
+export type AssistantReply = {
+  text: string;
+  cards: { title?: string; subtitle?: string; price?: string; note?: string; status?: string; when?: string; rows?: {label: string; value: string}[] }[];
+  quick_replies: {label: string; message?: string; action?: AssistantAction}[];
+  actions: ({type: 'navigate'; screen: string; label: string; id?: string} | (AssistantAction & {label: string}) | {type: 'login' | 'link'; label: string})[];
+};
+
 const TOKEN_KEY = 'luckyseva_api_token';
 export const SESSION_EXPIRED_EVENT = 'luckyseva:session-expired';
 
@@ -77,7 +86,7 @@ async function request<T>(
   fn: string,
   path: string,
   method = 'GET',
-  body?: unknown
+  body?: unknown,
 ): Promise<T> {
   if (!BASE) {
     console.error(MISSING_BASE);
@@ -99,6 +108,7 @@ async function request<T>(
         },
         body: body === undefined ? undefined : blobBody || JSON.stringify(body),
         signal: controller.signal,
+        redirect: fn === 'ai' ? 'error' : 'follow',
       });
     } catch (err) {
       throw networkError(url, method, err);
@@ -191,9 +201,12 @@ export const api = {
   },
 
   assistant: {
+    workflow: (message: string, conversation_id?: string, action?: AssistantAction) =>
+      request<{ conversation_id: string; reply: AssistantReply }>('assistant', '/workflow', 'POST', { message, conversation_id, action }),
     chat: (messages: { role: 'user' | 'assistant'; content: string }[]) =>
       request<{ reply: string }>('assistant', '/chat', 'POST', { messages }),
-    transcribe: (audio: Blob) => request<{ text: string }>('assistant', '/transcribe', 'POST', audio),
+    feedback: (kind: 'helpful' | 'unhelpful', feedbackId?: string) =>
+      request<{ ok: true }>('assistant', '/feedback', 'POST', { kind, feedback_id: feedbackId }),
   },
 
   catalog: {

@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-12
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -16,6 +16,14 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Let customers retry loading saved addresses during booking without losing a manual address.
 
+### Changed
+- Route Ask AI through the dedicated LuckySeva Assistant and remove external chat and voice transcription integration.
+
+### Added
+- Let customers and providers rate assistant replies and store feedback in Supabase.
+- Let the existing Ask AI panel use the LuckySeva Assistant workflow service when configured.
+- Add the Ask AI panel to Admin Console with a read-only overview of platform totals.
+
 ## 2026-12-05
 
 ### Fixed
@@ -26,6 +34,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Show a retry message when a customer cannot remove a favourite professional.
 - Show Retry when customer or partner notifications fail to load.
 - Let customers retry loading a professional profile after a temporary error.
+- Let admins retry loading All Bookings after an error without showing false zero totals.
 ## 2026-12-06
 
 ### Fixed
