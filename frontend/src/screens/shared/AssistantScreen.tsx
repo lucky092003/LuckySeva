@@ -127,6 +127,9 @@ export const AssistantScreen = () => {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messageList = useRef<HTMLElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+  const latestMessage = messages[messages.length - 1];
+  const announcement = messages.length > 1 && latestMessage.role === "assistant" ? latestMessage : null;
 
   useEffect(() => {
     const list = messageList.current;
@@ -140,10 +143,11 @@ export const AssistantScreen = () => {
     [],
   );
 
-  const sendMessage = async (text: string, action?: AssistantAction) => {
+  const sendMessage = async (text: string, action?: AssistantAction, restoreComposerFocus = false) => {
     const content = text.trim();
     if (!content || sendingRef.current) return;
     sendingRef.current = true;
+    if (restoreComposerFocus) composer.current?.focus({ preventScroll: true });
     const requestToken = getApiToken();
 
     const outgoing = createMessage("user", content);
@@ -190,7 +194,7 @@ export const AssistantScreen = () => {
     }
   };
 
-  const followAction = (action: AssistantReply["actions"][number]) => {
+  const followAction = (action: AssistantReply["actions"][number], restoreComposerFocus: boolean) => {
     if (action.type === "login") {
       navigate({ name: isProvider ? "provider-auth" : "auth" });
     } else if (action.type === "navigate") {
@@ -204,7 +208,7 @@ export const AssistantScreen = () => {
       }
     } else if (action.type !== "link") {
       const { type, token, value } = action as AssistantAction;
-      void sendMessage(action.label, { type, token, value });
+      void sendMessage(action.label, { type, token, value }, restoreComposerFocus);
     }
   };
 
@@ -264,6 +268,14 @@ export const AssistantScreen = () => {
         </div>
       </div>
 
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {announcement && (
+          <span key={announcement.id}>
+            {announcement.failed ? "Could not deliver: " : "LuckySeva AI: "}{announcement.content}
+          </span>
+        )}
+      </div>
+
       {/* ── Messages ── */}
       <section ref={messageList} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
 
@@ -289,7 +301,7 @@ export const AssistantScreen = () => {
                 <button
                   key={prompt}
                   type="button"
-                  onClick={() => void sendMessage(prompt)}
+                  onClick={(event) => void sendMessage(prompt, undefined, event.detail === 0)}
                   disabled={sending}
                   className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-2 text-left text-sm font-medium text-gray-800 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:hover:border-emerald-700 dark:hover:bg-emerald-950"
                 >
@@ -332,7 +344,7 @@ export const AssistantScreen = () => {
                     }`}
                     style={
                       message.role === "user"
-                        ? { background: "linear-gradient(135deg,#059669 0%,#047857 100%)", boxShadow: "0 2px 8px rgba(5, 80, 57, .15)" }
+                        ? { background: "linear-gradient(135deg,#047857 0%,#065f46 100%)", boxShadow: "0 2px 8px rgba(5, 80, 57, .15)" }
                         : undefined
                     }
                   >
@@ -348,11 +360,11 @@ export const AssistantScreen = () => {
                       <div className="flex flex-wrap gap-2">
                         {message.workflow.quick_replies.map((item, index) => (
                           <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
-                            onClick={() => void sendMessage(item.message || item.label, item.action)}>{item.label}</button>
+                            onClick={(event) => void sendMessage(item.message || item.label, item.action, event.detail === 0)}>{item.label}</button>
                         ))}
                         {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
                           <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
-                            onClick={() => followAction(action)}>{action.label}</button>
+                            onClick={(event) => followAction(action, event.detail === 0)}>{action.label}</button>
                         ))}
                       </div>
                     )}
@@ -416,6 +428,7 @@ export const AssistantScreen = () => {
         <form onSubmit={submit} className="mx-auto flex max-w-xl items-end gap-2 rounded-2xl border border-gray-200 bg-[#f6f8f7] p-1.5 transition focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/15 dark:border-gray-700 dark:bg-gray-950">
           <div className="min-w-0 flex-1">
             <textarea
+              ref={composer}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => {
