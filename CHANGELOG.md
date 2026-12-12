@@ -15,6 +15,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Added
 - Let customers and providers rate assistant replies and store feedback in Supabase.
+- Let the existing Ask AI panel use the LuckySeva Assistant workflow service when configured.
+- Add the Ask AI panel to Admin Console with a read-only overview of platform totals.
 
 ## 2026-12-05
 

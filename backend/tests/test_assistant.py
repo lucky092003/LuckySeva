@@ -55,12 +55,12 @@ def test_assistant_requires_a_backend_api_key(monkeypatch: pytest.MonkeyPatch) -
     assert error.value.code == "ai_not_configured"
 
 
-def test_assistant_rejects_admin_role(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_assistant_rejects_unknown_role(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(config, "AI_API_KEY", "test-key")
     request = assistant.ChatRequest(messages=[assistant.ChatMessage(role="user", content="Hi")])
 
     with pytest.raises(ApiError) as error:
-        asyncio.run(assistant.chat(request, {"role": "admin"}))
+        asyncio.run(assistant.chat(request, {"role": "guest"}))
 
     assert error.value.status == 403
 
@@ -177,7 +177,7 @@ def test_feedback_sanitizes_note_and_preserves_retry_id(monkeypatch: pytest.Monk
     client.table.return_value.upsert.return_value.execute.assert_called_once_with()
 
 
-def test_feedback_rejects_admin_and_reports_storage_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_feedback_rejects_unknown_role_and_reports_storage_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     from unittest.mock import Mock
 
     client = Mock()
@@ -185,7 +185,7 @@ def test_feedback_rejects_admin_and_reports_storage_failure(monkeypatch: pytest.
     body = assistant.FeedbackRequest(kind="helpful")
 
     with pytest.raises(ApiError) as forbidden:
-        assistant.feedback(body, {"role": "admin"})
+        assistant.feedback(body, {"role": "guest"})
     assert forbidden.value.status == 403
     client.table.assert_not_called()
 
@@ -193,3 +193,46 @@ def test_feedback_rejects_admin_and_reports_storage_failure(monkeypatch: pytest.
     with pytest.raises(ApiError) as unavailable:
         assistant.feedback(body, {"role": "provider"})
     assert unavailable.value.status == 503
+
+@pytest.mark.parametrize("role", ["customer", "provider"])
+def test_non_admin_chat_does_not_read_platform_totals(monkeypatch, role):
+    def unavailable():
+        pytest.fail("non-admin requested platform totals")
+
+    async def canned_reply(**_):
+        return SimpleNamespace(output_text="Please use your portal.")
+
+    monkeypatch.setattr(config, "AI_API_KEY", "test-key")
+    monkeypatch.setattr(assistant.admin, "dashboard_totals", unavailable)
+    monkeypatch.setattr(assistant, "_create_interaction", canned_reply)
+    body = assistant.ChatRequest(messages=[assistant.ChatMessage(role="user", content="Summarize platform activity")])
+    assert asyncio.run(assistant.chat(body, {"role": role})) == {"reply": "Please use your portal."}
+
+
+def test_admin_platform_overview_stays_on_luckyseva_backend(monkeypatch):
+    monkeypatch.setattr(config, "AI_API_KEY", "")
+    monkeypatch.setattr(assistant.admin, "dashboard_totals", lambda: {
+        "bookings": 10, "customers": 8, "providers": 4, "reviews": 3,
+        "gmv": 5000, "platform_fee_total": 500, "collected": 4200, "refunded": 50,
+        "recent_bookings": [{"customer_phone": "9876543210"}],
+    })
+    body = assistant.ChatRequest(messages=[assistant.ChatMessage(role="user", content="Summarize platform activity")])
+    reply = asyncio.run(assistant.chat(body, {"role": "admin"}))["reply"]
+    assert "Bookings: 10" in reply
+    assert "Platform fees: ?500.00" in reply
+    assert "9876543210" not in reply
+
+
+def test_admin_chat_does_not_forward_prior_overview(monkeypatch):
+    monkeypatch.setattr(config, "AI_API_KEY", "test-key")
+
+    async def canned_reply(**kwargs):
+        assert kwargs["input"] == "Admin: Where are payout settings?"
+        return SimpleNamespace(output_text="Open Payouts.")
+
+    monkeypatch.setattr(assistant, "_create_interaction", canned_reply)
+    body = assistant.ChatRequest(messages=[
+        assistant.ChatMessage(role="assistant", content="Platform fees: ?500.00"),
+        assistant.ChatMessage(role="user", content="Where are payout settings?"),
+    ])
+    assert asyncio.run(assistant.chat(body, {"role": "admin"})) == {"reply": "Open Payouts."}
