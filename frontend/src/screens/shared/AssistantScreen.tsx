@@ -52,6 +52,7 @@ export const AssistantScreen = () => {
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState("");
+  const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messagesEnd = useRef<HTMLDivElement>(null);
   const recorder = useRef<MediaRecorder | null>(null);
   const mediaStream = useRef<MediaStream | null>(null);
@@ -112,6 +113,17 @@ export const AssistantScreen = () => {
       ]);
     } finally {
       setSending(false);
+    }
+  };
+
+  const rateReply = async (messageId: string, kind: "helpful" | "unhelpful") => {
+    setFeedback((current) => ({ ...current, [messageId]: "sending" }));
+    try {
+      const feedbackId = messageId.length === 36 ? messageId : undefined;
+      await api.assistant.feedback(kind, feedbackId);
+      setFeedback((current) => ({ ...current, [messageId]: "saved" }));
+    } catch {
+      setFeedback((current) => ({ ...current, [messageId]: "error" }));
     }
   };
 
@@ -368,13 +380,24 @@ export const AssistantScreen = () => {
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
                     {message.role === "assistant" && !message.failed && (
-                      <button
-                        onClick={() => speak(message.content)}
-                        aria-label="Read aloud"
-                        className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-gray-400 transition hover:text-emerald-600 dark:hover:text-emerald-400"
-                      >
-                        <Icons.Volume2 size={11} /> Listen
-                      </button>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <button type="button" onClick={() => speak(message.content)} aria-label="Read aloud" className="inline-flex items-center gap-1">
+                          <Icons.Volume2 size={14} /> Listen
+                        </button>
+                        {feedback[message.id] === "saved" ? (
+                          <span role="status">Feedback saved</span>
+                        ) : (
+                          <>
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "helpful")} aria-label="Helpful reply">
+                              <Icons.ThumbsUp size={14} />
+                            </button>
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "unhelpful")} aria-label="Unhelpful reply">
+                              <Icons.ThumbsDown size={14} />
+                            </button>
+                          </>
+                        )}
+                        {feedback[message.id] === "error" && <span role="status">Could not save. Try again.</span>}
+                      </div>
                     )}
                   </div>
                   <p className="px-1 text-[10px] text-gray-400 dark:text-gray-500">

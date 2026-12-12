@@ -146,6 +146,15 @@ endpoint responds with `503` and code `ai_not_configured`.
 
 **Response:** `{"reply": "..."}`
 
+#### `POST /assistant/feedback`
+
+Customer or provider bearer session required. Submit a `kind` of `helpful`,
+`unhelpful`, `incorrect_answer`, `incorrect_intent`, `unanswered`, or `escalation`.
+An optional `message` of up to 500 characters is redacted before storage. Reuse an
+optional UUID `feedback_id` on retry to avoid duplicate rows. Returns `{"ok": true}`
+after storage and 503 if storage is unavailable. The backend derives the role
+from the session and stores feedback without attaching a phone or account ID.
+
 #### `POST /assistant/transcribe`
 Transcribe a raw audio request body (`Content-Type: audio/webm`, `audio/mp4`, etc.)
 into text for the chat composer. Maximum size: 8 MB. Audio is sent inline to
