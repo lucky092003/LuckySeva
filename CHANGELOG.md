@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Announce booking load failures and make the Retry button easier to tap on customer home.
 - Restore customer search navigation and category results, and improve home banner readability across screen sizes.
 - Retry Android CI dependency downloads when Maven Central returns HTTP 429.
 - Let admins retry loading the Customers list without showing false zero totals.
