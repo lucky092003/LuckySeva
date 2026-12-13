@@ -1,23 +1,34 @@
-import { Sparkles } from 'lucide-react';
+﻿import { MessageCircle, Sparkles } from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { isNative } from '@/utils/native';
 
-/** Customer Home places its shortcut in the header. */
 export const AssistantLauncher = () => {
   const { role, screen, navigate } = useApp();
-  const isHome = screen.name === 'provider-home';
-  if (role === 'admin' || !isHome) {
+  const customerHome = screen.name === 'home';
+  if (role === 'admin' || (!customerHome && screen.name !== 'provider-home')) {
     return null;
   }
+
+  const desktopPosition = customerHome && !isNative ? 'lg:bottom-6 lg:right-6' : '';
 
   return (
     <button
       onClick={() => navigate({ name: 'assistant' })}
       aria-label="Open LuckySeva AI assistant"
-      className={`fixed right-4 z-40 flex h-12 items-center gap-2 rounded-full bg-emerald-700 px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:bg-emerald-800 active:translate-y-0 ${isNative ? 'bottom-[calc(var(--safe-area-bottom)+5.5rem)]' : 'bottom-[calc(var(--safe-area-bottom)+5.5rem)]'}`}
+      title="Ask AI"
+      className={`fixed right-[max(1rem,var(--safe-area-right))] bottom-[calc(var(--safe-area-bottom)+5.5rem)] z-40 flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-semibold text-white shadow-lg shadow-emerald-900/25 ring-1 ring-white/30 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${desktopPosition} ${customerHome ? 'min-w-12 lg:px-4' : 'px-4'}`}
     >
-      <Sparkles size={17} />
-      <span className="font-semibold">Ask</span>
+      {customerHome ? (
+        <>
+          <MessageCircle size={23} aria-hidden="true" />
+          <span className="hidden lg:inline">Ask AI</span>
+        </>
+      ) : (
+        <>
+          <Sparkles size={17} />
+          <span>Ask</span>
+        </>
+      )}
     </button>
   );
 };
