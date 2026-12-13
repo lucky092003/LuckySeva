@@ -11,7 +11,7 @@ describe('saved customer address list', () => {
     );
     expect(markup).toContain('role="alert"');
     expect(markup).toContain('Could not load your saved addresses.');
-    expect(markup).toContain('Retry</button>');
+    expect(markup).toMatch(/>\s*Retry\s*<\/button>/);
     expect(markup).not.toContain('No saved addresses yet');
   });
 

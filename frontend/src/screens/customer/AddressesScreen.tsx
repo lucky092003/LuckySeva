@@ -37,7 +37,13 @@ export function SavedAddressList({
         <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
           Could not load your saved addresses.
         </p>
-        <Button className="min-h-11" onClick={onRetry}>Retry</Button>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        >
+          Retry
+        </button>
       </div>
     );
   }
