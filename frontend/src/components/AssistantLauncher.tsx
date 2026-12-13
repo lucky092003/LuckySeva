@@ -2,10 +2,10 @@ import { Sparkles } from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { isNative } from '@/utils/native';
 
-/** Mobile/native shortcut; desktop web exposes the same destination in WebTopNav. */
+/** Customer Home places its shortcut in the header. */
 export const AssistantLauncher = () => {
   const { role, screen, navigate } = useApp();
-  const isHome = screen.name === 'home' || screen.name === 'provider-home';
+  const isHome = screen.name === 'provider-home';
   if (role === 'admin' || !isHome) {
     return null;
   }
