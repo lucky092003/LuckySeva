@@ -15,7 +15,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
 
   return (
     <>
-      <section className={`${isNative ? "" : "lg:hidden"} relative isolate shrink-0 overflow-hidden bg-[linear-gradient(135deg,#d8eee1_0%,#eaf4ed_58%,#cfe7d8_100%)] px-5 pb-6 pt-4 text-slate-950 md:px-8 md:py-9`}>
+      <section data-theme="light" className={`${isNative ? "" : "lg:hidden"} relative isolate shrink-0 overflow-hidden bg-[linear-gradient(135deg,#d8eee1_0%,#eaf4ed_58%,#cfe7d8_100%)] px-5 pb-6 pt-4 text-slate-950 md:px-8 md:py-9`}>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -29,6 +29,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
           <div className="flex items-center justify-between gap-3">
             <button
               onClick={onLocationClick}
+              disabled={locating}
               className="flex min-w-0 items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3 py-2 text-left text-slate-700 shadow-sm shadow-emerald-900/5 backdrop-blur-md transition hover:border-emerald-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
@@ -50,7 +51,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
             </button>
           </div>
 
-          <div className="mt-5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(320px,460px)] md:items-center md:gap-10">
+          <div className="mt-5 md:grid md:grid-cols-2 md:items-center md:gap-10">
             <div>
               <h1 className="max-w-xl text-[34px] font-extrabold leading-[1.08] tracking-[-0.04em] text-slate-950 sm:text-4xl md:text-5xl">
                 Home care,
@@ -73,7 +74,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
               >
                 <Search size={19} className="shrink-0 text-emerald-700" />
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-700">
-                  What service do you need?
+                  Search home services
                 </span>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white shadow-md shadow-emerald-900/20 transition group-hover:translate-x-0.5 group-hover:shadow-lg">
                   <Icons.ArrowRight size={18} />
@@ -83,7 +84,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
           </div>
         </div>
       </section>
-      <section className={`${isNative ? "hidden" : "hidden lg:block"} relative isolate shrink-0 overflow-hidden border-b border-emerald-100 bg-[linear-gradient(135deg,#e7f7f0_0%,#f7fbf9_52%,#dff2e9_100%)] text-slate-950`}>
+      <section data-theme="light" className={`${isNative ? "hidden" : "hidden lg:block"} relative isolate shrink-0 overflow-hidden border-b border-emerald-100 bg-[linear-gradient(135deg,#e7f7f0_0%,#f7fbf9_52%,#dff2e9_100%)] text-slate-950`}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-32 -top-48 h-[34rem] w-[34rem] rounded-full bg-emerald-300/25 blur-3xl" />
           <div className="absolute right-[22%] top-[-15rem] h-[32rem] w-[32rem] rounded-full bg-teal-200/30 blur-3xl" />
@@ -94,6 +95,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
           <div className="min-w-0">
             <button
               onClick={onLocationClick}
+              disabled={locating}
               className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/80 bg-white/75 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm shadow-emerald-900/5 backdrop-blur-md transition hover:border-emerald-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <Icons.MapPin size={14} className="shrink-0 text-emerald-700" />
@@ -101,7 +103,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
               <Icons.ChevronDown size={13} className="shrink-0 text-slate-400" />
             </button>
 
-            <span className="mt-6 inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/65 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800 shadow-sm shadow-emerald-900/5">
+            <span className="mt-4 flex w-fit items-center gap-2 rounded-full border border-emerald-100 bg-white/65 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-800 shadow-sm shadow-emerald-900/5">
               <Icons.Sparkles size={13} className="text-emerald-600" /> Trusted home services
             </span>
 
@@ -110,14 +112,14 @@ export function HomeHero({ locating, onLocationClick }: Props) {
               <span className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 bg-clip-text text-transparent">made effortless.</span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-[15px] leading-7 text-slate-600">
+            <p className="mt-4 max-w-lg wrap-anywhere text-[15px] leading-7 text-slate-600">
               Welcome back, {name}. Book verified local professionals with transparent pricing and dependable support at every step.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button
                 onClick={() => navigate({ name: "services" })}
-                className="group flex h-12 items-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 px-6 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:from-emerald-700 hover:to-teal-800 hover:shadow-xl hover:shadow-emerald-900/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+                className="group flex h-12 items-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 px-6 text-sm font-bold text-white shadow-lg shadow-emerald-900/20 transition hover:-translate-y-0.5 hover:from-emerald-800 hover:to-teal-800 hover:shadow-xl hover:shadow-emerald-900/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
               >
                 Book a service
                 <Icons.ArrowRight size={17} className="transition group-hover:translate-x-0.5" />
@@ -138,10 +140,10 @@ export function HomeHero({ locating, onLocationClick }: Props) {
             </div>
           </div>
 
-          <div className="relative h-[300px] overflow-hidden rounded-[28px] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-6 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
+          <div className="relative min-h-[300px] overflow-hidden rounded-[28px] bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-500 p-6 shadow-[0_28px_70px_-28px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
             <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border-[42px] border-white/[0.1]" />
             <div className="absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-teal-300/25 blur-2xl" />
-            <div className="relative flex h-full flex-col justify-between">
+            <div className="relative flex h-full flex-col justify-between gap-4">
               <div className="flex items-start justify-between">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-50">

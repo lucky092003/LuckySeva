@@ -34,9 +34,6 @@ const providerItems: { label: string; icon: typeof Home; screen: Screen }[] = [
 
 export const WebTopNav = ({ role }: { role: Role }) => {
   const { screen, navigate, customer, providerId } = useApp();
-  const [searchValue, setSearchValue] = useState(
-    screen.name === "search" ? screen.q || "" : "",
-  );
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -127,28 +124,16 @@ export const WebTopNav = ({ role }: { role: Role }) => {
           )}
         </div>
 
-        {role === "customer" && (
-          <div className="relative ml-8 hidden xl:block">
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              value={searchValue}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSearchValue(value);
-                navigate({ name: "search", q: value });
-              }}
-              onFocus={() => {
-                if (screen.name !== "search")
-                  navigate({ name: "search", q: searchValue });
-              }}
-              placeholder="Search services, categories, professionals..."
-              aria-label="Search services, categories and professionals"
-              className="h-10 w-[300px] rounded-full border border-gray-200 bg-white pl-11 pr-4 text-[13px] text-gray-700 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-300 focus:ring-2 focus:ring-emerald-500/10 xl:w-[340px] dark:border-gray-800 dark:bg-gray-900 dark:text-gray-200"
-            />
-          </div>
+        {role === "customer" && screen.name !== "search" && (
+          <button
+            type="button"
+            aria-label="Search home services"
+            onClick={() => navigate({ name: "search" })}
+            className="ml-4 flex size-11 shrink-0 items-center justify-center gap-3 rounded-full border border-gray-200 text-sm text-gray-600 shadow-sm hover:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 xl:ml-8 xl:w-[340px] xl:justify-start xl:px-4 dark:border-gray-800 dark:text-gray-300"
+          >
+            <Search size={18} />
+            <span className="hidden xl:inline">Search services, categories, professionals</span>
+          </button>
         )}
 
         <div className="ml-auto flex h-full items-center gap-1">
