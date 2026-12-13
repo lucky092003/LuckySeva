@@ -24,6 +24,8 @@ export const ProfileScreen = () => {
   const { favourites } = useFavourites(customer?.phone || null);
   const { unread } = useUnreadNotifications(customer?.phone || null);
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [showPayments, setShowPayments] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [copied, setCopied] = useState('');
@@ -81,9 +83,18 @@ export const ProfileScreen = () => {
   };
 
   const saveProfile = async () => {
-    await api.customer.updateProfile({ name: form.name, email: form.email, location: form.location }).catch(() => {});
-    setCustomer({ ...customer, name: form.name, email: form.email, location: form.location });
-    setEditing(false);
+    if (saving || detecting) return;
+    setSaving(true);
+    setSaveError('');
+    try {
+      const saved = await api.customer.updateProfile(form);
+      setCustomer({ ...customer, name: saved.name, email: saved.email ?? '', location: saved.location ?? '' });
+      setEditing(false);
+    } catch {
+      setSaveError('Could not save your profile. Try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const copyReferral = async () => {
@@ -163,15 +174,19 @@ export const ProfileScreen = () => {
           </div>
           {editing ? (
             <div className="min-w-0 flex-1 space-y-2">
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
-              <input value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
-              <input value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Location" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
-              <button onClick={detectLocation} disabled={detecting} className="w-full rounded-lg border border-emerald-200 bg-emerald-50 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50">
+              <input disabled={saving} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Name" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
+              <input disabled={saving} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Email" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
+              <input disabled={saving} value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} placeholder="Location" className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100" />
+              <button onClick={detectLocation} disabled={detecting || saving} className="w-full rounded-lg border border-emerald-200 bg-emerald-50 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-60 dark:border-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-900/50">
                 {detecting ? 'Detecting...' : 'Use my current location'}
               </button>
+              {saveError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{saveError}</p>}
               <div className="flex gap-2">
-                <Button onClick={saveProfile} className="flex-1 py-2 text-xs">Save</Button>
-                <Button variant="outline" onClick={() => setEditing(false)} className="flex-1 py-2 text-xs">Cancel</Button>
+                <Button onClick={saveProfile} disabled={saving || detecting} className="min-h-11 flex-1 py-2 text-xs">{saving ? 'Saving…' : 'Save'}</Button>
+                <Button variant="outline" disabled={saving} onClick={() => {
+                  setSaveError('');
+                  setEditing(false);
+                }} className="min-h-11 flex-1 py-2 text-xs">Cancel</Button>
               </div>
             </div>
           ) : (
@@ -195,7 +210,7 @@ export const ProfileScreen = () => {
             <p className="text-[11px] text-gray-400 dark:text-gray-500">Current Location</p>
             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{customer.location || 'Not set'}</p>
           </div>
-          <button onClick={saveCurrentLocation} disabled={detecting} className="text-emerald-500" title="Detect current location">
+          <button onClick={saveCurrentLocation} disabled={detecting || saving} className="text-emerald-500" title="Detect current location">
             <Icons.LocateFixed size={18} />
           </button>
           <button onClick={() => navigate({ name: 'addresses' })} className="text-gray-300 dark:text-gray-600">
