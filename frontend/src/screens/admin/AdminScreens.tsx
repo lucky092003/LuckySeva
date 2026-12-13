@@ -1010,6 +1010,7 @@ export const AdminProfile = () => {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [audit, setAudit] = useState<{ id: string; action: string; detail: string; created_at: string }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [hasLoaded, setHasLoaded] = useState(false);
   const [modal, setModal] = useState<
     { type: 'password' } | { type: 'notifications' } | { type: 'audit' } | { type: 'commission' } | { type: 'team' } | null
   >(null);
@@ -1024,6 +1025,7 @@ export const AdminProfile = () => {
   const [saving, setSaving] = useState(false);
 
   const load = () => {
+    if (!hasLoaded) setLoading(true);
     Promise.all([api.admin.bookings(), api.admin.professionals(), api.admin.settings(), api.admin.auditLogs()])
       .then(([b, p, s, a]) => {
         setBookings(b || []);
@@ -1032,14 +1034,22 @@ export const AdminProfile = () => {
         setName((s && s.admin_name) || '');
         setEmail((s && s.admin_email) || '');
         setAudit((a as typeof audit) || []);
-        setLoading(false);
+        setHasLoaded(true);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { /* Keep the last successfully loaded settings on refresh failure. */ })
+      .finally(() => setLoading(false));
   };
 
   useEffect(load, []);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  if (!hasLoaded) return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
+      <p role="alert">Could not load account settings.</p>
+      <Button onClick={load} className="min-h-11">Retry</Button>
+    </div>
+  );
 
   const revenue = bookings.filter((b) => b.status !== 'cancelled' && b.payment_status !== 'pending').reduce((s, b) => s + Number(b.total_amount), 0);
 
