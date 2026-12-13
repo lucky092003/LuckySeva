@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, ChevronRight, Headphones, Sparkles } from "lucide-react";
+import { CalendarDays, ChevronRight, Headphones } from "lucide-react";
 import { useApp } from "@/context/app-context";
 import { api } from "@/services/api";
 import { fetchCurrentLocation } from "@/services/location";
@@ -77,16 +77,10 @@ export const HomeScreen = () => {
     <div className="flex-1 overflow-y-auto bg-white text-gray-950 dark:bg-gray-950 dark:text-gray-100 [&_button]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-emerald-500">
       <HomeHero locating={locating} onLocationClick={handleLocationTap} />
       <div className="mx-auto max-w-7xl space-y-5 px-4 pt-4 pb-24 sm:px-8 md:space-y-7 md:pt-6">
-        <div className="flex items-center justify-between gap-3">
-          <button className="flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
-            onClick={() => navigate({ name: "bookings" })}>
-            <CalendarDays size={18} /> My bookings <ChevronRight size={16} />
-          </button>
-          <button aria-label="Open LuckySeva AI assistant" onClick={() => navigate({ name: "assistant" })}
-            className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800">
-            <Sparkles size={16} /> Ask AI
-          </button>
-        </div>
+        <button className="flex min-h-11 items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+          onClick={() => navigate({ name: "bookings" })}>
+          <CalendarDays size={18} /> My bookings <ChevronRight size={16} />
+        </button>
         {failed && (
           <button className="text-sm font-semibold underline" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
             Couldn’t load bookings. Try again
