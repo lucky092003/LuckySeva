@@ -26,6 +26,7 @@ Run the checks that match the change on an isolated staging environment or with 
 - **Booking or pricing:** Compare the quote and checkout total for the same service and options. Exercise a cancellation or reschedule only from a status the UI allows.
 - **Payments or payouts:** Use the [integration checks](INTEGRATIONS.md). Verify a successful and failed checkout, reconcile the matching booking and payment records, and check the refund or withdrawal state if the change touches it.
 - **UI and mobile:** Follow the [theme checks](UI_THEME.md#verify-before-opening-the-pr). Test with the phone keyboard open and verify the bottom navigation, main actions and back behaviour on the affected device or preview.
+- **Customer profile:** Change the test customer's name and simulate a failed profile save. Verify the draft stays open, the saved profile stays unchanged and the screen announces the error. Restore the API, retry with the keyboard and verify the confirmed name appears.
 - **Public sign-in:** Follow any Terms and Privacy Policy references from the affected customer or partner screen. Record missing links or unavailable pages before release.
 
 Record the environment, build role, commit, pass/fail results and any blocked checks in the PR. See [local checks](../CONTRIBUTING.md#local-checks) for lint, build and automated tests.
