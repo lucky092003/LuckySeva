@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
@@ -27,21 +27,19 @@ export const SearchLoadError = ({ onRetry }: { onRetry: () => void }) => (
 
 export const SearchScreen = () => {
   const { navigate, back, screen } = useApp();
-  const initialQ = screen.name === 'search' ? screen.q || '' : '';
-  const [query, setQuery] = useState(initialQ);
+  const query = screen.name === 'search' ? screen.q || '' : '';
+  const setQuery = (q: string) => navigate({ name: 'search', q });
+  const input = useRef<HTMLInputElement>(null);
+  const clearSearch = () => {
+    setQuery('');
+    input.current?.focus();
+  };
   const [services, setServices] = useState<Service[]>([]);
   const [pros, setPros] = useState<Professional[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-
-  // The global nav search pushes a fresh query here on every keystroke; keep
-  // the screen input in sync without stealing focus from the user.
-  useEffect(() => {
-    if (screen.name === 'search' && (screen.q || '') !== query) setQuery(screen.q || '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen]);
 
   useEffect(() => {
     let active = true;
@@ -80,28 +78,30 @@ export const SearchScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       {/* Search header */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 py-3">
-        <button onClick={back} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100">
+      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-3 pt-3 sm:px-6">
+        <button aria-label="Back" onClick={back} className="flex size-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100">
           <Icons.ChevronLeft size={22} />
         </button>
-        <div className="flex flex-1 items-center gap-2 rounded-xl bg-gray-100 px-3.5 py-2.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-gray-100 pl-3 pr-1 focus-within:ring-2 focus-within:ring-emerald-600">
           <Icons.Search size={18} className="text-gray-400" />
           <input
+            ref={input}
+            aria-label="Search services, categories and professionals"
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="What service do you need?"
-            className="flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
+            className="h-11 min-w-0 flex-1 bg-transparent text-base sm:text-sm text-gray-900 placeholder:text-gray-600 dark:placeholder:text-gray-300 focus:outline-none"
           />
           {query && (
-            <button onClick={() => setQuery('')} className="text-gray-400">
+            <button aria-label="Clear search" onClick={clearSearch} className="grid size-11 shrink-0 place-items-center rounded-xl text-gray-600 hover:bg-gray-200">
               <Icons.X size={16} />
             </button>
           )}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto wrap-anywhere px-4 py-4 sm:px-6">
         {loading && <Spinner className="py-12" />}
         {loadFailed && <SearchLoadError onRetry={retry} />}
 
@@ -123,25 +123,29 @@ export const SearchScreen = () => {
                 ))}
               </div>
             </div>
-            {/* Browse categories */}
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Browse Categories</h3>
-              <div className="space-y-2">
-                {matchedCats.map((cat) => {
-                  const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[cat.icon] || Icons.Circle;
-                  return (
-                    <Card key={cat.id} onClick={() => navigate({ name: 'category', slug: cat.slug })} className="flex items-center gap-3 p-3.5">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: cat.color + '18' }}>
-                        <Icon size={20} />
-                      </div>
-                      <span className="flex-1 text-sm font-semibold text-gray-900">{cat.name}</span>
-                      <Icons.ChevronRight size={16} className="text-gray-300" />
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
           </>
+        )}
+
+        {!loading && !loadFailed && matchedCats.length > 0 && (
+          <div className="mb-5">
+            <h3 className="mb-2 text-sm font-bold text-gray-900">
+              {q ? `Categories (${matchedCats.length})` : 'Browse Categories'}
+            </h3>
+            <div className="space-y-2">
+              {matchedCats.map((cat) => {
+                const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[cat.icon] || Icons.Circle;
+                return (
+                  <Card key={cat.id} onClick={() => navigate({ name: 'category', slug: cat.slug })} className="flex items-center gap-3 p-3.5">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cat.color + '18' }}>
+                      <Icon size={20} />
+                    </div>
+                    <span className="flex-1 text-sm font-semibold text-gray-900">{cat.name}</span>
+                    <Icons.ChevronRight size={16} className="text-gray-300" />
+                  </Card>
+                );
+              })}
+            </div>
+          </div>
         )}
 
         {q && !loading && !loadFailed && (
@@ -156,14 +160,14 @@ export const SearchScreen = () => {
                     const Icon = cat ? (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[cat.icon] || Icons.Circle : Icons.Circle;
                     return (
                       <Card key={svc.id} onClick={() => navigate({ name: 'service', id: svc.id })} className="flex items-center gap-3 p-3.5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: (cat?.color || '#10b981') + '18' }}>
+                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: (cat?.color || '#10b981') + '18' }}>
                           <Icon size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-bold text-gray-900">{svc.name}</p>
-                          <p className="truncate text-[11px] text-gray-500">{cat?.name}</p>
+                          <p className="truncate text-xs text-gray-600">{cat?.name}</p>
                         </div>
-                        <span className="text-sm font-bold text-emerald-600">{inr(svc.starting_price)}</span>
+                        <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">{inr(svc.starting_price)}</span>
                       </Card>
                     );
                   })}
@@ -183,7 +187,7 @@ export const SearchScreen = () => {
                         <p className="truncate text-sm font-bold text-gray-900">{pro.name}</p>
                         <div className="flex items-center gap-1">
                           <Stars rating={pro.rating} size={11} />
-                          <span className="text-[11px] text-gray-500">{pro.rating} · {pro.completed_jobs} jobs</span>
+                          <span className="text-xs text-gray-600">{pro.rating} · {pro.completed_jobs} jobs</span>
                         </div>
                       </div>
                       <Badge tone={pro.status === 'available' ? 'success' : 'warning'}>
@@ -196,11 +200,13 @@ export const SearchScreen = () => {
             )}
 
             {/* No results */}
-            {matchedServices.length === 0 && matchedPros.length === 0 && (
+            {matchedCats.length === 0 && matchedServices.length === 0 && matchedPros.length === 0 && (
               <EmptyState
                 icon={<Icons.SearchX size={28} />}
                 title={`No results for "${query}"`}
                 subtitle="Try a different search term or browse categories."
+                action="Browse categories"
+                onAction={clearSearch}
               />
             )}
           </>
