@@ -1,4 +1,4 @@
-﻿import { MessageCircle, Sparkles } from 'lucide-react';
+﻿import { Sparkles } from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { isNative } from '@/utils/native';
 
@@ -20,7 +20,7 @@ export const AssistantLauncher = () => {
     >
       {customerHome ? (
         <>
-          <MessageCircle size={23} aria-hidden="true" />
+          <Sparkles size={23} aria-hidden="true" />
           <span className="hidden lg:inline">Ask AI</span>
         </>
       ) : (
