@@ -40,6 +40,19 @@ def test_workflow_proxies_token_and_conversation(monkeypatch, role):
     assert result == response_body
 
 
+def test_workflow_upstream_unauthorized_does_not_expire_app_session(monkeypatch):
+    factory = httpx.AsyncClient
+    transport = httpx.MockTransport(lambda request: httpx.Response(401))
+    monkeypatch.setattr(config, "LUCKYSEVA_ASSISTANT_URL", "https://assistant.test")
+    monkeypatch.setattr(
+        assistant.httpx, "AsyncClient",
+        lambda **kwargs: factory(transport=transport, **kwargs)
+    )
+    with pytest.raises(ApiError) as error:
+        asyncio.run(assistant.workflow(assistant.WorkflowRequest(message="Show bookings"), {"role": "customer"}, "token"))
+    assert error.value.status == 503
+
+
 def test_admin_cannot_call_customer_provider_workflow(monkeypatch):
     proxy = AsyncMock()
     monkeypatch.setattr(assistant, "_assistant_reply", proxy)
