@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Show a retry action when admin account settings fail to load.
 - Retry Android CI dependency downloads when Maven Central returns HTTP 429.
 - Let admins retry loading the Customers list without showing false zero totals.
 - Let customers retry loading saved addresses during booking without losing a manual address.
