@@ -237,7 +237,7 @@ export const AssistantScreen = () => {
 
       {/* ── Gradient Header ── */}
       <div
-        className="shrink-0 border-b border-emerald-900/80 px-4 py-4 sm:px-6"
+        className="shrink-0 border-b border-emerald-900/80 px-4 pb-4 pt-[max(1rem,var(--safe-area-top))] sm:px-6"
         style={{ background: "radial-gradient(ellipse at top right, #126850 0%, transparent 65%), linear-gradient(135deg, #102e26, #104837)" }}
       >
         <div className="flex items-center gap-3">
@@ -347,11 +347,11 @@ export const AssistantScreen = () => {
                     {message === messages[messages.length - 1] && message.workflow && (
                       <div className="flex flex-wrap gap-2">
                         {message.workflow.quick_replies.map((item, index) => (
-                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
+                          <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
                             onClick={() => void sendMessage(item.message || item.label, item.action)}>{item.label}</button>
                         ))}
                         {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
-                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
+                          <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
                             onClick={() => followAction(action)}>{action.label}</button>
                         ))}
                       </div>
@@ -412,7 +412,7 @@ export const AssistantScreen = () => {
       </section>
 
       {/* ── Input Footer ── */}
-      <div className="shrink-0 border-t border-gray-200 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-gray-800 dark:bg-gray-900">
+      <div className="shrink-0 border-t border-gray-200 bg-white px-4 pb-[max(0.75rem,var(--safe-area-bottom))] pt-3 dark:border-gray-800 dark:bg-gray-900">
         <form onSubmit={submit} className="mx-auto flex max-w-xl items-end gap-2 rounded-2xl border border-gray-200 bg-[#f6f8f7] p-1.5 transition focus-within:border-emerald-600 focus-within:ring-2 focus-within:ring-emerald-600/15 dark:border-gray-700 dark:bg-gray-950">
           <div className="min-w-0 flex-1">
             <textarea
@@ -428,7 +428,7 @@ export const AssistantScreen = () => {
               rows={1}
               placeholder="Type a message..."
               aria-label="Message LuckySeva AI"
-              className="block max-h-28 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-sm leading-6 text-gray-900 outline-none placeholder:text-gray-600 dark:text-gray-100 dark:placeholder:text-gray-400"
+              className="block max-h-28 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-gray-900 outline-none placeholder:text-gray-600 dark:text-gray-100 dark:placeholder:text-gray-400"
             />
           </div>
 
