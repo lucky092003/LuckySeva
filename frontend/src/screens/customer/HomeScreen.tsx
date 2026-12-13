@@ -82,9 +82,13 @@ export const HomeScreen = () => {
           <CalendarDays size={18} /> My bookings <ChevronRight size={16} />
         </button>
         {failed && (
-          <button className="text-sm font-semibold underline" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
-            Couldn’t load bookings. Try again
-          </button>
+          <div className="flex flex-wrap items-center gap-x-2">
+            <p role="alert" className="text-sm">Couldn’t load bookings.</p>
+            <button className="min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-700 underline dark:text-emerald-300"
+              onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
+              Retry loading bookings
+            </button>
+          </div>
         )}
         {active && <BookingRow booking={active} />}
         <HomeCatalog />
