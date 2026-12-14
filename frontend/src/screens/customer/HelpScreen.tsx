@@ -5,6 +5,7 @@ import { useSupportTickets } from '@/hooks';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button, EmptyState } from '@/components/ui';
+import { SupportHistoryStatus } from './SupportHistoryStatus';
 
 const FAQS = [
   { q: 'How do I book a service?', a: 'Select a category from the home screen, choose your service, pick a date and time slot, add your address, and confirm. A professional will be assigned automatically.' },
@@ -17,7 +18,7 @@ const FAQS = [
 
 export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const { customer } = useApp();
-  const { tickets, reload } = useSupportTickets(customer?.phone || null);
+  const { tickets, loading, loadFailed, reload } = useSupportTickets(customer?.phone || null);
   const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -126,7 +127,9 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
           </div>
 
           <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
-            {tickets.length === 0 ? (
+            {!customer || loading || loadFailed ? (
+              <SupportHistoryStatus signedIn={Boolean(customer)} loading={loading} onRetry={reload} />
+            ) : tickets.length === 0 ? (
               <EmptyState icon={<Icons.MessageCircle size={26} />} title="Start a conversation" subtitle="Tell us how we can help." />
             ) : (
               tickets.map((t) => (
