@@ -5,7 +5,7 @@ import { AdminServiceCatalogLoadError } from './AdminServiceCatalogLoadError';
 import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
 import { Logo } from '@/components/Logo';
@@ -660,6 +660,7 @@ export const AdminServices = () => {
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const loadRevision = useRef(0);
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -670,18 +671,25 @@ export const AdminServices = () => {
   const [form, setForm] = useState({ name: '', category: '', price: '0', duration: '1 hr', popular: 'true' });
 
   const load = () => {
+    const revision = ++loadRevision.current;
     Promise.all([api.admin.categories(), api.admin.services()])
       .then(([c, s]) => {
+        if (revision !== loadRevision.current) return;
         setCats(c || []);
         setServices(s || []);
         setLoadFailed(false);
       })
-      .catch(() => setLoadFailed(true))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (revision === loadRevision.current) setLoadFailed(true);
+      })
+      .finally(() => {
+        if (revision === loadRevision.current) setLoading(false);
+      });
   };
 
   useEffect(() => {
     load();
+    return () => { loadRevision.current += 1; };
   }, []);
 
   useEffect(() => {
