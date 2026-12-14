@@ -1,9 +1,10 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useId } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Button, Spinner } from '@/components/ui';
+import { ReviewRating } from './ReviewRating';
 import type { Booking } from '@/types';
 
 export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
@@ -20,7 +21,7 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [hover, setHover] = useState(0);
+  const commentId = useId();
 
   useEffect(() => {
     let active = true;
@@ -71,8 +72,6 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
     </div>
   );
 
-  const labels = ['Terrible', 'Poor', 'Okay', 'Good', 'Excellent'];
-
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar title="Rate Your Experience" />
@@ -85,34 +84,14 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
           <p className="text-xs text-gray-500">by {booking.professional_name}</p>
         </div>
 
-        <Card className="mt-6 p-5">
-          <p className="text-center text-sm font-semibold text-gray-900">How was the service?</p>
-          <div className="mt-4 flex justify-center gap-2">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <button
-                key={i}
-                aria-label={`Rate ${i} out of 5`}
-                aria-pressed={rating === i}
-                onMouseEnter={() => setHover(i)}
-                onMouseLeave={() => setHover(0)}
-                onClick={() => setRating(i)}
-                className="transition-transform hover:scale-110"
-              >
-                <Icons.Star
-                  size={36}
-                  className={(hover || rating) >= i ? 'fill-amber-400 text-amber-400' : 'fill-gray-200 text-gray-200'}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="mt-3 text-center text-sm font-semibold text-amber-500">
-            {labels[(hover || rating) - 1]}
-          </p>
+        <Card className="mt-6 px-3 py-5 sm:p-5">
+          <ReviewRating rating={rating} onChange={setRating} />
         </Card>
 
         <div className="mt-4">
-          <p className="mb-2 text-sm font-bold text-gray-900">Write a review</p>
+          <label htmlFor={commentId} className="mb-2 block text-sm font-bold text-gray-900">Write a review</label>
           <textarea
+            id={commentId}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={5}
@@ -138,7 +117,7 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
         <Button onClick={submit} disabled={submitting} className="w-full">
           {submitting ? 'Submitting...' : 'Submit Review'}
         </Button>
-        {error && <p className="mt-2 text-center text-xs text-red-500">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-center text-sm text-red-700 dark:text-red-300">{error}</p>}
       </div>
     </div>
   );

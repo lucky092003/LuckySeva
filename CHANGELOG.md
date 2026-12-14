@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Improve keyboard and touch access to the customer booking review form.
 - Keep users signed in when the assistant service rejects an otherwise valid app session.
 - Preserve unsent assistant messages after request failures and prompt users to verify bookings before retrying a confirmation.
 - Show a retry action when admin account settings fail to load.
