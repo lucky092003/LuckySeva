@@ -20,6 +20,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const { customer } = useApp();
   const { tickets, loading, loadFailed, reload } = useSupportTickets(customer?.phone || null);
   const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
+  const history = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -126,9 +127,18 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
+          <div
+            ref={history}
+            role="region"
+            aria-label="Support ticket history"
+            tabIndex={-1}
+            className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600"
+          >
             {!customer || loading || loadFailed ? (
-              <SupportHistoryStatus signedIn={Boolean(customer)} loading={loading} onRetry={reload} />
+              <SupportHistoryStatus signedIn={Boolean(customer)} loading={loading} onRetry={() => {
+                history.current?.focus();
+                reload();
+              }} />
             ) : tickets.length === 0 ? (
               <EmptyState icon={<Icons.MessageCircle size={26} />} title="Start a conversation" subtitle="Tell us how we can help." />
             ) : (
