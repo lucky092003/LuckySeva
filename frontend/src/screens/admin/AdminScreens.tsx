@@ -1,6 +1,7 @@
 import * as Icons from 'lucide-react';
 import { AdminNotificationPreferences, type NotificationPreference } from './AdminNotificationPreferences';
 import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
+import { AdminServiceCatalogLoadError } from './AdminServiceCatalogLoadError';
 import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
@@ -658,6 +659,7 @@ export const AdminServices = () => {
   const [cats, setCats] = useState<Category[]>([]);
   const [services, setServices] = useState<Service[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activeCat, setActiveCat] = useState<string | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -672,9 +674,10 @@ export const AdminServices = () => {
       .then(([c, s]) => {
         setCats(c || []);
         setServices(s || []);
-        setLoading(false);
+        setLoadFailed(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -685,7 +688,20 @@ export const AdminServices = () => {
     if (cats.length && !form.category) setForm((f) => ({ ...f, category: cats[0].id }));
   }, [cats, form.category]);
 
-  if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+  if (loading) {
+    return <div className="flex flex-1 items-center justify-center" role="status" aria-label="Loading service catalog"><Spinner /></div>;
+  }
+  if (loadFailed && !showAdd) {
+    return (
+      <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
+        <AdminHeader title="Services & Categories" />
+        <AdminServiceCatalogLoadError onRetry={() => {
+          setLoading(true);
+          load();
+        }} />
+      </div>
+    );
+  }
 
   const addService = async () => {
     if (!form.name.trim() || !form.category) return;
@@ -778,6 +794,13 @@ export const AdminServices = () => {
               </tr>
             </thead>
             <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-sm" style={{ color: 'var(--admin-text-muted)' }}>
+                    {activeCat ? 'No services in this category.' : 'No services yet.'}
+                  </td>
+                </tr>
+              )}
               {filtered.map((s) => {
                 const cat = cats.find((c) => c.id === s.category_id);
                 return (
