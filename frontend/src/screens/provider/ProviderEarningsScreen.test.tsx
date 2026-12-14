@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { ProviderEarningsScreen } from './ProviderEarningsScreen';
+import { ProviderEarningsScreen, WithdrawalAmount } from './ProviderEarningsScreen';
 
 const { usePayouts } = vi.hoisted(() => ({ usePayouts: vi.fn() }));
 vi.mock('@/hooks', () => ({
@@ -35,5 +35,25 @@ describe('partner earnings balance', () => {
     const markup = renderToStaticMarkup(<ProviderEarningsScreen />);
     expect(markup).toContain('₹0');
     expect(markup).not.toContain('Retry balance');
+  });
+});
+
+describe('partner withdrawal amount', () => {
+  it('keeps the draft and disables Full when the balance is unavailable', () => {
+    const markup = renderToStaticMarkup(
+      <WithdrawalAmount amount="250" available={null} onAmountChange={vi.fn()} />,
+    );
+    expect(markup).toContain('value="250"');
+    expect(markup).toContain('>—</span>');
+    expect(markup).not.toContain('₹0');
+    expect(markup).toMatch(/<button[^>]*\sdisabled=""[^>]*>\s*Full\s*<\/button>/);
+  });
+
+  it('shows a confirmed balance and makes Full available', () => {
+    const markup = renderToStaticMarkup(
+      <WithdrawalAmount amount="250" available={500} onAmountChange={vi.fn()} />,
+    );
+    expect(markup).toContain('₹500');
+    expect(markup).not.toMatch(/<button[^>]*\sdisabled=""[^>]*>\s*Full\s*<\/button>/);
   });
 });

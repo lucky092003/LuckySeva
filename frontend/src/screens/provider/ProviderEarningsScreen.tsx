@@ -18,6 +18,48 @@ const MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 type Period = 'week' | 'month' | 'year';
 type PayoutAccount = { bank_account: string | null; bank_upi_id: string | null; bank_ifsc?: string | null };
 
+export function WithdrawalAmount({ amount, available, onAmountChange }: {
+  amount: string;
+  available: number | null;
+  onAmountChange: (amount: string) => void;
+}) {
+  return (
+    <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
+      <div className="flex items-center justify-between">
+        <label htmlFor="withdraw-amount" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+          Amount
+        </label>
+        <span className="text-xs text-gray-400 dark:text-gray-500">
+          Available <span className="font-bold text-gray-900 dark:text-gray-100">{available === null ? '—' : inr(available)}</span>
+        </span>
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
+        <input
+          id="withdraw-amount"
+          type="number"
+          inputMode="decimal"
+          min={1}
+          step={1}
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value.replace(/[^\d]/g, ''))}
+          className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
+        />
+        <button
+          type="button"
+          disabled={available === null}
+          onClick={() => {
+            if (available !== null) onAmountChange(String(Math.floor(available)));
+          }}
+          className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600 disabled:opacity-50"
+        >
+          Full
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const ProviderEarningsScreen = () => {
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
@@ -333,7 +375,7 @@ export const ProviderEarningsScreen = () => {
           </div>
         </div>
 
-        {!showStatement && payoutStatus && <Card className="m-3 p-4 lg:mx-0 lg:mt-0">{payoutStatus}</Card>}
+        {!showStatement && !showWithdraw && payoutStatus && <Card className="m-3 p-4 lg:mx-0 lg:mt-0">{payoutStatus}</Card>}
 
         {/* Chart + Transaction History */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-8 lg:gap-5">
@@ -607,6 +649,13 @@ export const ProviderEarningsScreen = () => {
                   </div>
                 )}
 
+                {payoutStatus && <Card className="mb-3 p-4">{payoutStatus}</Card>}
+                {balanceReady && hasPendingWithdraw && (
+                  <p role="status" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+                    A withdrawal is already pending. Check your statement for its status.
+                  </p>
+                )}
+
                 {/* Payout destination on record */}
                 <div className="relative overflow-hidden rounded-2xl border border-emerald-100 dark:border-emerald-900/40 bg-white dark:bg-gray-900 p-4 shadow-sm">
                   {accountLoading ? (
@@ -654,37 +703,11 @@ export const ProviderEarningsScreen = () => {
                   )}
                 </div>
 
-                {/* Amount */}
-                <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="withdraw-amount" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                      Amount
-                    </label>
-                    <span className="text-xs text-gray-400 dark:text-gray-500">
-                      Available <span className="font-bold text-gray-900 dark:text-gray-100">{inr(available)}</span>
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-3">
-                    <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
-                    <input
-                      id="withdraw-amount"
-                      type="number"
-                      inputMode="decimal"
-                      min={1}
-                      step={1}
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
-                      className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setAmount(String(Math.floor(available)))}
-                      className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600"
-                    >
-                      Full
-                    </button>
-                  </div>
-                </div>
+                <WithdrawalAmount
+                  amount={amount}
+                  available={balanceReady ? available : null}
+                  onAmountChange={setAmount}
+                />
 
                 {/* How it works now */}
                 <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/60 dark:bg-emerald-900/20 p-3.5">
