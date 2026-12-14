@@ -14,7 +14,7 @@ export function BookingProgress({ step }: { step: number }) {
             <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${completed ? 'bg-emerald-500 text-white' : current ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'}`}>
               {completed ? <Check size={12} /> : number}
             </span>
-            <span className={`text-[11px] font-semibold sm:text-xs ${step >= number ? 'text-gray-900' : 'text-gray-600'}`}>{label}</span>
+            <span className={`min-w-0 max-w-full [overflow-wrap:anywhere] text-[11px] font-semibold sm:text-xs ${step >= number ? 'text-gray-900' : 'text-gray-600'}`}>{label}</span>
             {completed && <span className="sr-only"> completed</span>}
           </li>
         );
