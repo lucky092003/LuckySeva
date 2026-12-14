@@ -21,25 +21,8 @@ import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/component
 import { inr, toISODate } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
 import { bookingDefaultAddress } from '@/utils/bookingDefaultAddress';
+import { checkoutIntent, pendingCheckoutMatches } from '@/utils/checkoutIntent';
 import type { Booking, AddressRow, Service } from '@/types';
-
-// These three display amounts are recomputed by the server and are not part
-// of its request fingerprint. A refreshed quote must not mint a second ID.
-function checkoutIntent(checkout: unknown) {
-  return JSON.stringify(checkout, (key, value) =>
-    key === 'base_price' || key === 'priority_fee' || key === 'total_amount' ? undefined : value
-  );
-}
-
-function pendingCheckoutMatches(savedIntent: unknown, intent: string) {
-  // Normalize entries persisted by the previous release too.
-  if (typeof savedIntent !== 'string') return false;
-  try {
-    return checkoutIntent(JSON.parse(savedIntent)) === intent;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Slot labels double as the stored `bookings.scheduled_time` value, which every
