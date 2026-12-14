@@ -359,102 +359,110 @@ export const ProviderEarningsScreen = () => {
               ))}
             </div>
 
-            {/* Vertical Bar Chart (Column Chart) */}
-            <div key={period} className="flex min-w-0">
-              <div className="min-w-0 flex-1">
-                {/* Bars */}
-                <div className="relative h-40">
-                  <div aria-hidden="true" className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
-                    {chartBars.map(({ label, amount }, idx) => {
-                      const isToday =
-                        period === 'week'
-                          ? idx === (now.getDay() + 6) % 7
-                          : period === 'month'
-                          ? Number(label) === todayDate
-                          : idx === todayMonth;
-                      const isBest = amount === maxBarAmount && amount > 0 && !isToday;
-                      const heightPct = amount > 0 ? Math.max(4, Math.round((amount / periodMax) * 100)) : 0;
+            {maxBarAmount > 0 ? (
+              <>
+                {/* Vertical Bar Chart (Column Chart) */}
+                <div key={period} className="flex min-w-0">
+                  <div className="min-w-0 flex-1">
+                    {/* Bars */}
+                    <div className="relative h-40">
+                      <div aria-hidden="true" className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
+                        {chartBars.map(({ label, amount }, idx) => {
+                          const isToday =
+                            period === 'week'
+                              ? idx === (now.getDay() + 6) % 7
+                              : period === 'month'
+                              ? Number(label) === todayDate
+                              : idx === todayMonth;
+                          const isBest = amount === maxBarAmount && amount > 0 && !isToday;
+                          const heightPct = amount > 0 ? Math.max(4, Math.round((amount / periodMax) * 100)) : 0;
 
-                      return (
-                        <div key={label} onClick={() => setSelectedBar(label)} className={`relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-t-md ${selectedBar === label ? 'bg-emerald-100 dark:bg-emerald-950' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
-                          {/* Column bar (only for days/dates/months with earnings) */}
-                          {amount > 0 && (
-                            <div
-                              className={`bar-rise w-full max-w-7 rounded-t-md ${
-                                isToday
-                                  ? 'bg-gradient-to-t from-emerald-600 via-emerald-500 to-emerald-400 shadow-md shadow-emerald-300'
-                                  : isBest
-                                  ? 'bg-gradient-to-t from-emerald-500 to-teal-400 shadow-md shadow-emerald-200'
-                                  : 'bg-gradient-to-t from-emerald-400/80 to-emerald-300/80'
-                              }`}
-                              style={{
-                                height: `${heightPct}%`,
-                                animationDelay: `${Math.min(idx * 30, 500)}ms`,
-                              }}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                          return (
+                            <div key={label} onClick={() => setSelectedBar(label)} className={`relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-t-md ${selectedBar === label ? 'bg-emerald-100 dark:bg-emerald-950' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
+                              {/* Column bar (only for days/dates/months with earnings) */}
+                              {amount > 0 && (
+                                <div
+                                  className={`bar-rise w-full max-w-7 rounded-t-md ${
+                                    isToday
+                                      ? 'bg-gradient-to-t from-emerald-600 via-emerald-500 to-emerald-400 shadow-md shadow-emerald-300'
+                                      : isBest
+                                      ? 'bg-gradient-to-t from-emerald-500 to-teal-400 shadow-md shadow-emerald-200'
+                                      : 'bg-gradient-to-t from-emerald-400/80 to-emerald-300/80'
+                                  }`}
+                                  style={{
+                                    height: `${heightPct}%`,
+                                    animationDelay: `${Math.min(idx * 30, 500)}ms`,
+                                  }}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* X-axis labels */}
+                    <div className={`mt-1.5 flex ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
+                      {chartBars.map(({ label }, idx) => {
+                        const isToday =
+                          period === 'week'
+                            ? idx === (now.getDay() + 6) % 7
+                            : period === 'month'
+                            ? Number(label) === todayDate
+                            : idx === todayMonth;
+                        const showLabel =
+                          period !== 'month' || idx === 0 || idx === chartBars.length - 1 || Number(label) % 5 === 0 || isToday;
+                        return (
+                          <span
+                            key={label}
+                            className={`min-w-0 flex-1 truncate text-center text-[10px] leading-none ${
+                              isToday ? 'font-bold text-emerald-600' : 'text-gray-400 dark:text-gray-500'
+                            }`}
+                          >
+                            {showLabel ? label : ''}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                {/* X-axis labels */}
-                <div className={`mt-1.5 flex ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
-                  {chartBars.map(({ label }, idx) => {
-                    const isToday =
-                      period === 'week'
-                        ? idx === (now.getDay() + 6) % 7
-                        : period === 'month'
-                        ? Number(label) === todayDate
-                        : idx === todayMonth;
-                    const showLabel =
-                      period !== 'month' || idx === 0 || idx === chartBars.length - 1 || Number(label) % 5 === 0 || isToday;
-                    return (
-                      <span
-                        key={label}
-                        className={`min-w-0 flex-1 truncate text-center text-[10px] leading-none ${
-                          isToday ? 'font-bold text-emerald-600' : 'text-gray-400 dark:text-gray-500'
-                        }`}
-                      >
-                        {showLabel ? label : ''}
-                      </span>
-                    );
-                  })}
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                  <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
+                  <select
+                    id="earnings-chart-period"
+                    value={selectedBar ?? ''}
+                    onChange={(event) => setSelectedBar(event.target.value || null)}
+                    className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                  >
+                    <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
+                    {chartBars.map(({ label }) => (
+                      <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
+                    ))}
+                  </select>
+                  <output htmlFor="earnings-chart-period" className="font-bold text-emerald-800 dark:text-emerald-300">
+                    {selectedBar && inr(chartBars.find(({ label }) => label === selectedBar)?.amount ?? 0)}
+                  </output>
                 </div>
-              </div>
-            </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
-              <select
-                id="earnings-chart-period"
-                value={selectedBar ?? ''}
-                onChange={(event) => setSelectedBar(event.target.value || null)}
-                className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-              >
-                <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
-                {chartBars.map(({ label }) => (
-                  <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
-                ))}
-              </select>
-              <output htmlFor="earnings-chart-period" className="font-bold text-emerald-800 dark:text-emerald-300">
-                {selectedBar && inr(chartBars.find(({ label }) => label === selectedBar)?.amount ?? 0)}
-              </output>
-            </div>
-
-            {/* Chart footer: best day & daily average */}
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5 text-[10px]">
-              <span className="text-gray-400 dark:text-gray-500">
-                <span className="font-bold text-emerald-600">
-                  {period === 'month' ? `Day ${bestBar.label}` : bestBar.label}
-                </span>{' '}
-                earned the most
-              </span>
-              <span className="text-gray-400 dark:text-gray-500">
-                Avg <span className="font-bold text-gray-900 dark:text-gray-100">{inr(avgPerBar)}</span>/{period === 'year' ? 'mo' : 'day'}
-              </span>
-            </div>
+                {/* Chart footer: best day & daily average */}
+                <div className="mt-4 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5 text-[10px]">
+                  <span className="text-gray-400 dark:text-gray-500">
+                    <span className="font-bold text-emerald-600">
+                      {period === 'month' ? `Day ${bestBar.label}` : bestBar.label}
+                    </span>{' '}
+                    earned the most
+                  </span>
+                  <span className="text-gray-400 dark:text-gray-500">
+                    Avg <span className="font-bold text-gray-900 dark:text-gray-100">{inr(avgPerBar)}</span>/{period === 'year' ? 'mo' : 'day'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="py-8 text-center text-sm text-gray-700 dark:text-gray-200">
+                No earnings for this period.
+              </p>
+            )}
           </Card>
           )}
 
