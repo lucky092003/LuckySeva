@@ -257,7 +257,7 @@ export const api = {
     bookings: () => request<Booking[]>('customer', '/bookings'),
     booking: (id: string) => request<Booking>('customer', `/bookings/${id}`),
     bookingTracking: (id: string) => request<ProviderTracking>('customer', `/bookings/${id}/tracking`),
-    createBooking: (b: Partial<Booking> & { request_id: string }) => request<Booking>('customer', '/bookings', 'POST', b),
+    createBooking: (b: Partial<Booking> & { request_id: string; expected_total?: number }) => request<Booking>('customer', '/bookings', 'POST', b),
     cancelBooking: (id: string) => request<Booking>('customer', `/bookings/${id}/cancel`, 'PUT', {}),
     rescheduleBooking: (id: string, payload: { scheduled_date: string; scheduled_time: string }) =>
       request<Booking>('customer', `/bookings/${id}/reschedule`, 'PUT', payload),
@@ -280,13 +280,13 @@ export const api = {
       request<
         { code: string; description: string; discount_type: 'percent' | 'flat'; discount_value: number; category_slug: string | null; min_amount: number | null; note: string | null }[]
       >('customer', '/coupons'),
-    // Authoritative price preview. The response mirrors the backend exactly:
-    // `total` is the amount `create_booking` will store, and `error` is set
-    // when an attempted coupon cannot be used.
-    quote: (payload: { service_id: string; professional_id?: string | null; visit_fee?: number; priority_fee?: number; coupon_code?: string | null }) =>
+    // Preview server pricing for the selected service address. An attempted
+    // coupon may be rejected with a reason before the booking is submitted.
+    quote: (payload: { service_id: string; professional_id?: string | null; visit_fee?: number; priority_fee?: number; latitude?: number; longitude?: number; coupon_code?: string | null }) =>
       request<{
         base_price: number;
         charges: number;
+        priority_fee?: number;
         pre_discount: number;
         discount: number;
         total: number;

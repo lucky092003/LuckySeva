@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-14
 
 ### Fixed
+- Quote priority fees from the service address and ask for confirmation again if booking prices change.
 - Refresh the checkout total after a provider or coupon change before enabling confirmation.
 
 ## 2026-12-13
