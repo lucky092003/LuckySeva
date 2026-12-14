@@ -23,6 +23,24 @@ import { isVerified } from '@/utils/kyc';
 import { bookingDefaultAddress } from '@/utils/bookingDefaultAddress';
 import type { Booking, AddressRow, Service } from '@/types';
 
+// These three display amounts are recomputed by the server and are not part
+// of its request fingerprint. A refreshed quote must not mint a second ID.
+function checkoutIntent(checkout: unknown) {
+  return JSON.stringify(checkout, (key, value) =>
+    key === 'base_price' || key === 'priority_fee' || key === 'total_amount' ? undefined : value
+  );
+}
+
+function pendingCheckoutMatches(savedIntent: unknown, intent: string) {
+  // Normalize entries persisted by the previous release too.
+  if (typeof savedIntent !== 'string') return false;
+  try {
+    return checkoutIntent(JSON.parse(savedIntent)) === intent;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Slot labels double as the stored `bookings.scheduled_time` value, which every
  * screen renders verbatim — so they stay `HH:MM AM/PM` and `minutes` is only
@@ -456,12 +474,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         coupon_code: appliedCoupon?.code || null,
         payment_method: method,
       };
-      const intent = JSON.stringify(checkout);
+      const intent = checkoutIntent(checkout);
       const storageKey = 'luckyseva.pendingCheckout';
       let requestId = checkoutRequests.current.get(intent);
       try {
         const pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-        if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
+        if (pendingCheckoutMatches(pending?.intent, intent) && typeof pending.id === 'string') requestId = pending.id;
       } catch { /* In-memory retries still work when browser storage is unavailable. */ }
       if (!requestId) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
