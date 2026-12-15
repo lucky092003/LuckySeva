@@ -8,7 +8,7 @@ import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, EmptyState } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
-import { canRequestWithdrawal } from '@/utils/withdrawalEligibility';
+import { canRequestWithdrawal, parseWithdrawalAmount } from '@/utils/withdrawalEligibility';
 import { payoutCancellationFailure } from '@/utils/payoutCancellation';
 import type { Booking, Payout } from '@/types';
 
@@ -175,7 +175,7 @@ export const ProviderEarningsScreen = () => {
     setPhase('form');
     setResult(null);
     setErrorMessage('');
-    setAmount(String(Math.floor(available)));
+    setAmount(available.toFixed(2));
     void loadPayoutAccount();
   };
 
@@ -199,7 +199,8 @@ export const ProviderEarningsScreen = () => {
   const hasBank = Boolean(account?.bank_account) && Boolean(account?.bank_ifsc);
   const hasDestination = hasUpi || hasBank;
 
-  const value = Number(amount);
+  const value = parseWithdrawalAmount(amount);
+  const invalidAmount = amount.trim() !== '' && !Number.isFinite(value);
   const canSubmitWithdrawal = canRequestWithdrawal(value, {
     balanceReady: !payoutsLoading && balance !== null,
     hasDestination,
@@ -646,22 +647,27 @@ export const ProviderEarningsScreen = () => {
                     <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
                     <input
                       id="withdraw-amount"
-                      type="number"
+                      type="text"
                       inputMode="decimal"
-                      min={1}
-                      step={1}
                       value={amount}
-                      onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
+                      aria-invalid={invalidAmount || undefined}
+                      aria-describedby={invalidAmount ? 'withdraw-amount-error' : undefined}
+                      onChange={(e) => setAmount(e.target.value)}
                       className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
                     />
                     <button
                       type="button"
-                      onClick={() => setAmount(String(Math.floor(available)))}
+                      onClick={() => setAmount(available.toFixed(2))}
                       className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600"
                     >
                       Full
                     </button>
                   </div>
+                  {invalidAmount && (
+                    <p id="withdraw-amount-error" className="mt-2 text-xs text-red-700 dark:text-red-300">
+                      Enter a valid amount with up to two decimal places.
+                    </p>
+                  )}
                 </div>
 
                 {/* How it works now */}
@@ -687,7 +693,7 @@ export const ProviderEarningsScreen = () => {
                   <Spinner className="!py-0" />
                 ) : (
                   <>
-                    <Icons.Zap size={15} /> Transfer {inr(Number(amount) || 0)} now
+                    <Icons.Zap size={15} /> {value > 0 ? `Transfer ${inr(value)} now` : 'Transfer now'}
                   </>
                 )}
               </Button>
