@@ -19,6 +19,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-14
 
 ### Fixed
+- Let admins retry a failed Services & Categories load without showing a false empty catalog.
 - Show a retry when the partner balance and withdrawals cannot load.
 
 ## 2026-12-13
