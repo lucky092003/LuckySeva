@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { PayoutAccountNotice } from './PayoutAccountNotice';
 import { EarningsHistoryError } from './EarningsHistoryError';
 import { useApp } from '@/context/app-context';
@@ -79,6 +80,9 @@ export const ProviderEarningsScreen = () => {
 
   /* Withdraw sheet: details → amount → instant transfer → receipt. */
   const [showWithdraw, setShowWithdraw] = useState(false);
+  const withdrawDialog = useRef<HTMLDialogElement>(null);
+  const withdrawOpener = useRef<HTMLElement | null>(null);
+  const withdrawTitleId = useId();
   const [accountLoading, setAccountLoading] = useState(false);
   const [accountLoadFailed, setAccountLoadFailed] = useState(false);
   const accountRequest = useRef(0);
@@ -223,12 +227,51 @@ export const ProviderEarningsScreen = () => {
 
   const openWithdraw = () => {
     if (!canOpenWithdrawal) return;
+    const dialog = withdrawDialog.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      withdrawOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialog.setAttribute('open', '');
+      dialog.querySelector('button')?.focus();
+    }
     setShowWithdraw(true);
     setPhase('form');
     setResult(null);
     setErrorMessage('');
     setAmount(available.toFixed(2));
     void loadPayoutAccount();
+  };
+
+  const closeWithdraw = () => {
+    const dialog = withdrawDialog.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+      setShowWithdraw(false);
+      withdrawOpener.current?.focus();
+      withdrawOpener.current = null;
+    }
+  };
+
+  const handleWithdrawKeys = (event: KeyboardEvent<HTMLDialogElement>) => {
+    const dialog = event.currentTarget;
+    if (typeof dialog.showModal === 'function') return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeWithdraw();
+    }
+    if (event.key !== 'Tab') return;
+    const stops = Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'))
+      .filter((element) => element.getClientRects().length > 0);
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+    }
   };
 
   const loadPayoutAccount = async () => {
@@ -609,15 +652,22 @@ export const ProviderEarningsScreen = () => {
         </div>
       </div>
 
-      {showWithdraw && (
-        <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
-          <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
-            <button onClick={() => setShowWithdraw(false)} className="text-gray-400 dark:text-gray-500" aria-label="Close withdraw sheet">
+      <dialog
+        ref={withdrawDialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={withdrawTitleId}
+        onClose={() => setShowWithdraw(false)}
+        onKeyDown={handleWithdrawKeys}
+        className="fixed inset-0 z-40 m-0 hidden h-full max-h-none w-full max-w-none flex-col overflow-hidden bg-gray-50 [&[open]]:flex supports-[height:100dvh]:h-dvh dark:bg-gray-950"
+      >
+          <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 pt-[max(0.75rem,var(--safe-area-top))]">
+            <button type="button" onClick={closeWithdraw} className="grid size-11 place-items-center rounded-lg text-gray-500 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-gray-400 dark:focus-visible:outline-emerald-300" aria-label="Close withdraw sheet">
               <Icons.X size={22} />
             </button>
-            <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
+            <h2 id={withdrawTitleId} className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
               {phase === 'done' ? (result?.status === 'approved' ? 'Transfer processing' : 'Transfer complete') : 'Withdraw money'}
-            </p>
+            </h2>
             {phase === 'form' && (
               <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
                 Instant · No approval
@@ -645,7 +695,7 @@ export const ProviderEarningsScreen = () => {
                 {result.note && (
                   <p className="mt-3 max-w-xs text-center text-[11px] leading-4 text-gray-400 dark:text-gray-500">{result.note}</p>
                 )}
-                <Button onClick={() => setShowWithdraw(false)} className="mt-8 w-full max-w-xs py-2.5 text-sm">
+                <Button onClick={closeWithdraw} className="mt-8 w-full max-w-xs py-2.5 text-sm">
                   Done
                 </Button>
               </div>
@@ -737,7 +787,7 @@ export const ProviderEarningsScreen = () => {
           </div>
 
           {phase !== 'done' && account && (
-            <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
+            <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 pb-[max(1rem,var(--safe-area-bottom))]">
               <Button
                 onClick={withdraw}
                 disabled={!canSubmitWithdrawal}
@@ -756,8 +806,7 @@ export const ProviderEarningsScreen = () => {
               </p>
             </div>
           )}
-        </div>
-      )}
+      </dialog>
 
       {showStatement && (
         <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
