@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { ApiError, api, getApiToken } from "@/services/api";
+import { api, getApiToken } from "@/services/api";
 import type { AssistantAction, AssistantReply } from "@/services/api";
 
 type ChatMessage = {
@@ -149,6 +149,7 @@ export const AssistantScreen = () => {
     createMessage("assistant", greeting),
   ]);
   const [draft, setDraft] = useState("");
+  const draftEditVersion = useRef(0);
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messageList = useRef<HTMLElement>(null);
@@ -165,7 +166,7 @@ export const AssistantScreen = () => {
     [],
   );
 
-  const sendMessage = async (text: string, action?: AssistantAction) => {
+  const sendMessage = async (text: string, action?: AssistantAction, fromComposer = false) => {
     const content = text.trim();
     if (!content || sendingRef.current) return;
     sendingRef.current = true;
@@ -174,7 +175,8 @@ export const AssistantScreen = () => {
     const outgoing = createMessage("user", content);
     const history = [...messages, outgoing];
     setMessages(history);
-    setDraft("");
+    const submittedDraftVersion = draftEditVersion.current;
+    if (fromComposer) setDraft("");
     setSending(true);
     try {
       if (!isAdmin) {
@@ -186,6 +188,7 @@ export const AssistantScreen = () => {
       }
       const response = await api.assistant.chat(
         history
+          .filter((message) => !message.failed)
           .slice(-16)
           .map(({ role: messageRole, content: messageContent }) => ({
             role: messageRole,
@@ -197,16 +200,19 @@ export const AssistantScreen = () => {
         ...current,
         createMessage("assistant", response.reply),
       ]);
-    } catch (error) {
+    } catch {
       if (getApiToken() !== requestToken) return;
-      const message =
-        error instanceof ApiError && error.status === 404
-          ? "The AI assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."
-          : error instanceof Error
-            ? error.message
-            : "LuckySeva AI could not reply right now. Please try again.";
+      if (fromComposer && draftEditVersion.current === submittedDraftVersion) {
+        setDraft(text);
+      }
+      // A failed response does not prove that a confirmation was never processed.
+      const message = action?.type === "confirm"
+        ? "LuckySeva AI couldn't verify the result. Check your bookings or jobs before trying again."
+        : action
+          ? "LuckySeva AI couldn't complete this step. Start a new request to see your current options."
+          : "LuckySeva AI couldn't reply right now. Please try again.";
       setMessages((current) => [
-        ...current,
+        ...current.map((item) => item.id === outgoing.id ? { ...item, failed: true } : item),
         createMessage("assistant", message, true),
       ]);
     } finally {
@@ -246,7 +252,7 @@ export const AssistantScreen = () => {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void sendMessage(draft);
+    void sendMessage(draft, undefined, true);
   };
 
   const speak = (text: string) => {
@@ -373,7 +379,7 @@ export const AssistantScreen = () => {
                         : undefined
                     }
                   >
-                    {message.failed && (
+                    {message.role === "assistant" && message.failed && (
                       <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                         <Icons.AlertCircle size={12} />
                         <span>Could not deliver</span>
@@ -456,11 +462,14 @@ export const AssistantScreen = () => {
           <div className="min-w-0 flex-1">
             <textarea
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                draftEditVersion.current += 1;
+                setDraft(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  void sendMessage(draft);
+                  void sendMessage(draft, undefined, true);
                 }
               }}
               maxLength={2000}
