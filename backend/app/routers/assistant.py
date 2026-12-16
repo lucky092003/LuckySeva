@@ -123,7 +123,10 @@ async def _assistant_reply(body: WorkflowRequest, token: str) -> dict:
         raise ApiError(504, "Lucky took too long to respond. Please try again.", "ai_timeout") from None
     except httpx.RequestError:
         raise ApiError(503, "Lucky is temporarily unavailable. Please try again.", "ai_unavailable") from None
-    if response.status_code in (401, 403, 429):
+    # The app already authenticated this session. An upstream failure must not log it out.
+    if response.status_code == 401:
+        raise ApiError(503, "Lucky is temporarily unavailable. Please try again.", "ai_unavailable")
+    if response.status_code in (403, 429):
         raise ApiError(response.status_code, "Lucky couldn't complete this request. Please try again.")
     if not response.is_success:
         logger.warning("LuckySeva Assistant responded with HTTP %s", response.status_code)

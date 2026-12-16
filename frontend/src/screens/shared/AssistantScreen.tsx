@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
-import { ApiError, api, getApiToken } from "@/services/api";
+import { api, getApiToken } from "@/services/api";
 import type { AssistantAction, AssistantReply } from "@/services/api";
 
 type ChatMessage = {
@@ -124,6 +124,7 @@ export const AssistantScreen = () => {
     createMessage("assistant", greeting),
   ]);
   const [draft, setDraft] = useState("");
+  const draftEditVersion = useRef(0);
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, "sending" | "saved" | "error">>({});
   const messageList = useRef<HTMLElement>(null);
@@ -143,7 +144,11 @@ export const AssistantScreen = () => {
     [],
   );
 
-  const sendMessage = async (text: string, action?: AssistantAction, restoreComposerFocus = false) => {
+  const sendMessage = async (
+    text: string,
+    action?: AssistantAction,
+    { fromComposer = false, restoreComposerFocus = false } = {},
+  ) => {
     const content = text.trim();
     if (!content || sendingRef.current) return;
     sendingRef.current = true;
@@ -153,7 +158,8 @@ export const AssistantScreen = () => {
     const outgoing = createMessage("user", content);
     const history = [...messages, outgoing];
     setMessages(history);
-    setDraft("");
+    const submittedDraftVersion = draftEditVersion.current;
+    if (fromComposer) setDraft("");
     setSending(true);
     try {
       if (!isAdmin) {
@@ -165,6 +171,7 @@ export const AssistantScreen = () => {
       }
       const response = await api.assistant.chat(
         history
+          .filter((message) => !message.failed)
           .slice(-16)
           .map(({ role: messageRole, content: messageContent }) => ({
             role: messageRole,
@@ -176,16 +183,19 @@ export const AssistantScreen = () => {
         ...current,
         createMessage("assistant", response.reply),
       ]);
-    } catch (error) {
+    } catch {
       if (getApiToken() !== requestToken) return;
-      const message =
-        error instanceof ApiError && error.status === 404
-          ? "The AI assistant is not deployed on this backend yet. Deploy the chatbot backend update, then try again."
-          : error instanceof Error
-            ? error.message
-            : "LuckySeva AI could not reply right now. Please try again.";
+      if (fromComposer && draftEditVersion.current === submittedDraftVersion) {
+        setDraft(text);
+      }
+      // A failed response does not prove that a confirmation was never processed.
+      const message = action?.type === "confirm"
+        ? "LuckySeva AI couldn't verify the result. Check your bookings or jobs before trying again."
+        : action
+          ? "LuckySeva AI couldn't complete this step. Start a new request to see your current options."
+          : "LuckySeva AI couldn't reply right now. Please try again.";
       setMessages((current) => [
-        ...current,
+        ...current.map((item) => item.id === outgoing.id ? { ...item, failed: true } : item),
         createMessage("assistant", message, true),
       ]);
     } finally {
@@ -208,7 +218,7 @@ export const AssistantScreen = () => {
       }
     } else if (action.type !== "link") {
       const { type, token, value } = action as AssistantAction;
-      void sendMessage(action.label, { type, token, value }, restoreComposerFocus);
+      void sendMessage(action.label, { type, token, value }, { restoreComposerFocus });
     }
   };
 
@@ -225,7 +235,7 @@ export const AssistantScreen = () => {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void sendMessage(draft);
+    void sendMessage(draft, undefined, { fromComposer: true });
   };
 
   const speak = (text: string) => {
@@ -301,7 +311,7 @@ export const AssistantScreen = () => {
                 <button
                   key={prompt}
                   type="button"
-                  onClick={(event) => void sendMessage(prompt, undefined, event.detail === 0)}
+                  onClick={(event) => void sendMessage(prompt, undefined, { restoreComposerFocus: event.detail === 0 })}
                   disabled={sending}
                   className="group flex min-h-14 w-full items-center gap-3 rounded-2xl border border-gray-200 bg-white px-3 py-2 text-left text-sm font-medium text-gray-800 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-600 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-100 dark:hover:border-emerald-700 dark:hover:bg-emerald-950"
                 >
@@ -348,7 +358,7 @@ export const AssistantScreen = () => {
                         : undefined
                     }
                   >
-                    {message.failed && (
+                    {message.role === "assistant" && message.failed && (
                       <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                         <Icons.AlertCircle size={12} />
                         <span>Could not deliver</span>
@@ -360,7 +370,7 @@ export const AssistantScreen = () => {
                       <div className="flex flex-wrap gap-2">
                         {message.workflow.quick_replies.map((item, index) => (
                           <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
-                            onClick={(event) => void sendMessage(item.message || item.label, item.action, event.detail === 0)}>{item.label}</button>
+                            onClick={(event) => void sendMessage(item.message || item.label, item.action, { restoreComposerFocus: event.detail === 0 })}>{item.label}</button>
                         ))}
                         {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
                           <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
@@ -430,11 +440,14 @@ export const AssistantScreen = () => {
             <textarea
               ref={composer}
               value={draft}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                draftEditVersion.current += 1;
+                setDraft(e.target.value);
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
-                  void sendMessage(draft);
+                  void sendMessage(draft, undefined, { fromComposer: true });
                 }
               }}
               maxLength={2000}
