@@ -1,5 +1,5 @@
 import * as Icons from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { api } from '@/services/api';
 import { fetchCurrentLocation } from '@/services/location';
 import { saveCustomerAddress } from '@/services/savedAddress';
@@ -20,9 +20,46 @@ import type { AddressRow } from '@/types';
 
 const LABEL_SUGGESTIONS = ['Home', 'Work', 'Other'];
 
+type AddressListStatus = 'loading' | 'failed' | 'loaded';
+
+export function SavedAddressList({
+  status, hasAddresses, onRetry, children,
+}: {
+  status: AddressListStatus;
+  hasAddresses: boolean;
+  onRetry: () => void;
+  children: ReactNode;
+}) {
+  if (status === 'loading') return <Spinner className="py-16" />;
+  if (status === 'failed') {
+    return (
+      <div className="space-y-3 px-4 py-10 text-center">
+        <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+          Could not load your saved addresses.
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+  if (hasAddresses) return <>{children}</>;
+  return (
+    <div className="mt-6 text-center">
+      <Icons.MapPin className="mx-auto text-gray-300" size={36} aria-hidden="true" />
+      <p className="mt-2 text-sm font-semibold text-gray-700">No saved addresses yet</p>
+      <p className="mt-0.5 text-xs text-gray-500">Add one to book services faster.</p>
+    </div>
+  );
+}
+
 export const AddressesScreen = ({ detected }: { detected?: string }) => {
   const [addresses, setAddresses] = useState<AddressRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [listStatus, setListStatus] = useState<AddressListStatus>('loading');
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState('');
   const [addr, setAddr] = useState<AddressParts>(EMPTY_ADDRESS);
@@ -89,12 +126,13 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   };
 
   const load = () => {
+    setListStatus('loading');
     api.customer
       .addresses()
       .then((data) => {
         const list = data || [];
         setAddresses(list);
-        setLoading(false);
+        setListStatus('loaded');
         const hit =
           list.find((a) => a.is_default && a.latitude != null && a.longitude != null) ??
           list.find((a) => a.latitude != null && a.longitude != null);
@@ -102,7 +140,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
       })
       .catch(() => {
         setAddresses([]);
-        setLoading(false);
+        setListStatus('failed');
       });
   };
 
@@ -244,15 +282,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
           </Card>
         )}
 
-        {loading ? (
-          <Spinner className="py-16" />
-        ) : addresses.length === 0 ? (
-          <div className="mt-6 text-center">
-            <Icons.MapPin className="mx-auto text-gray-300" size={36} />
-            <p className="mt-2 text-sm font-semibold text-gray-700">No saved addresses yet</p>
-            <p className="mt-0.5 text-xs text-gray-500">Add one to book services faster.</p>
-          </div>
-        ) : (
+        <SavedAddressList status={listStatus} hasAddresses={addresses.length > 0} onRetry={load}>
           <div className="mt-4 space-y-3">
             {addresses.map((addrRow) => (
               <Card
@@ -306,7 +336,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
               </Card>
             ))}
           </div>
-        )}
+        </SavedAddressList>
       </div>
     </div>
   );
