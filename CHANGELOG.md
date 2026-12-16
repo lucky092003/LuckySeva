@@ -18,6 +18,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
 
 ### Security
+- Restrict support messages, notifications, and push delivery tables to backend access.
 - Restrict direct database access to customer profiles and saved addresses to the backend service role.
 - Restrict direct database access to payment, refund, and payout records to the backend service role.
 
