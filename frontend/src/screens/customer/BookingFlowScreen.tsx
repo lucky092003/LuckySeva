@@ -16,6 +16,7 @@ import {
 } from '@/services/address';
 import { TopBar } from '@/components/PhoneShell';
 import { ServiceLoadError } from './ServiceLoadError';
+import { BookingProgress } from './BookingProgress';
 import { AddressForm } from '@/components/AddressForm';
 import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/components/ui';
 import { inr, toISODate } from '@/utils/format';
@@ -56,7 +57,6 @@ const PRO_STEP = 1;
 const WHEN_STEP = 2;
 const ADDR_STEP = 3;
 const REVIEW_STEP = 4;
-const STEPS = ['Professional', 'Date & Time', 'Address', 'Review'];
 
 const PAYMENT_METHODS = [
   { key: 'cash', label: 'Pay with Cash', icon: 'Banknote', desc: 'Pay the professional after service' },
@@ -533,21 +533,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar title="Book Service" />
-      {/* Stepper */}
-      <div className="flex shrink-0 items-center justify-center gap-2 border-b border-gray-100 bg-white px-5 py-3">
-        {STEPS.map((label, i) => {
-          const n = i + 1;
-          return (
-            <div key={label} className="flex items-center gap-2">
-              <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step > n ? 'bg-emerald-500 text-white' : step === n ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'}`}>
-                {step > n ? <Icons.Check size={12} /> : n}
-              </div>
-              <span className={`text-xs font-semibold ${step >= n ? 'text-gray-900' : 'text-gray-600'}`}>{label}</span>
-              {i < STEPS.length - 1 && <div className="h-px w-4 bg-gray-200" />}
-            </div>
-          );
-        })}
-      </div>
+      <BookingProgress step={step} />
 
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Service summary */}
