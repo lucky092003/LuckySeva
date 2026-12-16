@@ -608,7 +608,7 @@ Source of truth for changelog generation.
 
 ## 7. Row Level Security
 
-All tables have RLS enabled with `TO anon, authenticated` policies.
+RLS policies vary by table. Booking records, provider declines, and live tracking are accessed through FastAPI. Client roles have no direct grants or policies on `bookings`, `booking_declines`, or `provider_tracking`.
 
 **Everything except `provider_tracking` uses `USING (true)`** — the default, permissive
 posture described in `docs/brain.md`. That is deliberately *not* good enough for live
