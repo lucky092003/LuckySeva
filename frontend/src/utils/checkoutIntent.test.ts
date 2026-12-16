@@ -7,6 +7,7 @@ const checkout = {
   professional_id: 'provider-one',
   professional_name: 'Old Provider Name',
   service_id: 'service-one',
+  service_name: 'Old Service Name',
   scheduled_date: '2030-01-01',
   scheduled_time: '10:00 AM',
   payment_method: 'cash',
@@ -22,6 +23,7 @@ describe('checkout retry identity', () => {
       ...checkout,
       customer_name: 'New Customer Name',
       professional_name: 'New Provider Name',
+      service_name: 'New Service Name',
       base_price: 550,
       priority_fee: 149,
       total_amount: 748,
@@ -34,6 +36,7 @@ describe('checkout retry identity', () => {
   it.each([
     { customer_phone: 'customer-two' },
     { professional_id: 'provider-two' },
+    { service_id: 'service-two' },
     { scheduled_time: '11:00 AM' },
     { visit_fee: 59 },
     { payment_method: 'upi' },
