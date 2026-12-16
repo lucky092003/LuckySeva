@@ -645,9 +645,7 @@ Migrations live in `backend/supabase/migrations/` and are applied in **filename 
 1. All migrations must be **idempotent** (CI applies twice)
 2. Use `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`
 3. CI **fails** on `DROP TABLE`, `TRUNCATE`, `DELETE FROM <table>;`
-4. After adding a table, add the four `anon_*` policies — `USING (true)` for ordinary
-   data and ownership-scoped where direct private-table access is explicitly required — or anon queries
-   will return nothing
+4. Enable RLS on new tables. Grant client access only when a documented application flow needs direct access, and add policies limited to the required operations and rows.
 
 ---
 
