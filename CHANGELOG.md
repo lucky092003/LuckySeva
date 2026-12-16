@@ -17,6 +17,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Announce partner verification errors and associate them with the OTP fields.
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
 
+### Security
+- Restrict direct database access to payment, refund, and payout records to the backend service role.
+
 ## 2026-12-14
 
 ### Fixed
