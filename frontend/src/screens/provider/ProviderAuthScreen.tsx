@@ -518,6 +518,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 aria-label={`OTP digit ${i + 1}`}
+                aria-describedby={error ? "partner-otp-error" : undefined}
                 className={`h-14 w-full min-w-0 rounded-[16px] border-2 text-center text-xl font-extrabold text-gray-900 dark:text-gray-100 transition-all duration-150 focus:outline-none focus:ring-4 ${
                   error
                     ? 'border-red-400 bg-red-50/50 dark:border-red-500/60 dark:bg-red-900/20 focus:ring-red-100'
@@ -531,7 +532,13 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               />
             ))}
           </div>
-          {error && <p className="mt-3 text-center text-sm font-medium text-red-500">{error}</p>}
+          <div id="partner-otp-error" role="alert" aria-atomic="true">
+            {error && (
+              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-center text-sm font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">
+                {error}
+              </p>
+            )}
+          </div>
 
           <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             {timer > 0 ? (
