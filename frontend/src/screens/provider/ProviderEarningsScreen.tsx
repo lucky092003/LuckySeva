@@ -259,10 +259,10 @@ export const ProviderEarningsScreen = () => {
 
   const handleWithdrawKeys = (event: KeyboardEvent<HTMLDialogElement>) => {
     const dialog = event.currentTarget;
-    if (typeof dialog.showModal === 'function') return;
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' && typeof dialog.showModal !== 'function') {
       event.preventDefault();
       closeWithdraw();
+      return;
     }
     if (event.key !== 'Tab') return;
     const stops = Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'))
