@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-12-14
+
+### Fixed
+- Show a retry when the partner balance and withdrawals cannot load.
+
 ## 2026-12-13
 
 ### Security
@@ -18,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 - Keep customer profile edits open and retryable when saving fails.
+- Show a retryable error when a partner location update fails.
 - Keep users signed in when the assistant service rejects an otherwise valid app session.
 - Preserve unsent assistant messages after request failures and prompt users to verify bookings before retrying a confirmation.
 - Show a retry action when admin account settings fail to load.
