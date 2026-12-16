@@ -25,6 +25,7 @@ Run the checks that match the change on an isolated staging environment or with 
 
 - **Booking or pricing:** Compare the quote and checkout total for the same service and options. Exercise a cancellation or reschedule only from a status the UI allows.
 - **Payments or payouts:** Use the [integration checks](INTEGRATIONS.md). Verify a successful and failed checkout, reconcile the matching booking and payment records, and check the refund or withdrawal state if the change touches it.
+- **Partner withdrawal dialog:** In a test environment, open Earnings with an available balance and a saved test payout method. Open Withdraw with the keyboard and confirm Close receives visible focus. Tab and Shift+Tab must keep focus away from the underlying Earnings screen. Escape and Close must dismiss the dialog and return focus to the Withdraw button. Repeat on narrow and desktop layouts. A transfer is unnecessary for this check.
 - **UI and mobile:** Follow the [theme checks](UI_THEME.md#verify-before-opening-the-pr). Test with the phone keyboard open and verify the bottom navigation, main actions and back behaviour on the affected device or preview.
 - **Public sign-in:** Follow any Terms and Privacy Policy references from the affected customer or partner screen. Record missing links or unavailable pages before release.
 
