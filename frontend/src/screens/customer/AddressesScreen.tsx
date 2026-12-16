@@ -1,6 +1,6 @@
 import * as Icons from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
 import { fetchCurrentLocation } from '@/services/location';
 import { saveCustomerAddress } from '@/services/savedAddress';
 import {
@@ -17,6 +17,7 @@ import { AddressForm } from '@/components/AddressForm';
 import { Card, Button, Spinner } from '@/components/ui';
 import { cacheCoords } from '@/hooks';
 import type { AddressRow } from '@/types';
+import { SavedAddressActions, type AddressAction } from './SavedAddressActions';
 
 const LABEL_SUGGESTIONS = ['Home', 'Work', 'Other'];
 
@@ -32,6 +33,8 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [showErrors, setShowErrors] = useState(false);
+  const [addressActionPending, setAddressActionPending] = useState(false);
+  const [addressActionFailure, setAddressActionFailure] = useState<{ id: string; action: AddressAction }>();
 
   const addrErrors = validateAddress(addr);
   const addrValid = isAddressValid(addr);
@@ -89,7 +92,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   };
 
   const load = () => {
-    api.customer
+    return api.customer
       .addresses()
       .then((data) => {
         const list = data || [];
@@ -106,7 +109,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
       });
   };
 
-  useEffect(load, []);
+  useEffect(() => { void load(); }, []);
 
   const add = async () => {
     if (saving || locating) return;
@@ -129,14 +132,25 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
     }
   };
 
-  const remove = async (id: string) => {
-    await api.customer.deleteAddress(id).catch(() => {});
-    load();
-  };
-
-  const setDefault = async (id: string) => {
-    await api.customer.updateAddress(id, { is_default: true }).catch(() => {});
-    load();
+  const changeAddress = async (id: string, action: AddressAction) => {
+    if (addressActionPending) return;
+    setAddressActionFailure(undefined);
+    setAddressActionPending(true);
+    try {
+      if (action === 'remove') {
+        await api.customer.deleteAddress(id).catch((error: unknown) => {
+          // A previous attempt may have removed the address before its response was lost.
+          if (!(error instanceof ApiError && error.status === 404)) throw error;
+        });
+      } else {
+        await api.customer.updateAddress(id, { is_default: true });
+      }
+      await load();
+    } catch {
+      setAddressActionFailure({ id, action });
+    } finally {
+      setAddressActionPending(false);
+    }
   };
 
   return (
@@ -283,24 +297,12 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                       )}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-gray-600">{addrRow.full_address}</p>
-                    <div className="mt-2 flex items-center gap-3">
-                      {!addrRow.is_default && (
-                        <button
-                          type="button"
-                          onClick={() => setDefault(addrRow.id)}
-                          className="text-[11px] font-semibold text-emerald-600 hover:text-emerald-700"
-                        >
-                          Set as default
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => remove(addrRow.id)}
-                        className="text-[11px] font-semibold text-red-400 hover:text-red-500"
-                      >
-                        Remove
-                      </button>
-                    </div>
+                    <SavedAddressActions
+                      address={addrRow}
+                      pending={addressActionPending}
+                      failure={addressActionFailure?.id === addrRow.id ? addressActionFailure.action : undefined}
+                      onAction={(action) => { void changeAddress(addrRow.id, action); }}
+                    />
                   </div>
                 </div>
               </Card>
