@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-16
 
 ### Fixed
+- Show Retry when Favourite Professionals cannot load without showing a false empty list.
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
 
 ## 2026-12-14
