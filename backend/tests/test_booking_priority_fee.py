@@ -174,3 +174,34 @@ def test_missing_category_is_not_priority(fake_rank) -> None:
         {"services": {"id": SERVICE_ID, "category_id": "cat-1"}, "categories": None}
     )
     assert customer._is_priority_pick(client, SERVICE_ID, PRO_ID, 5, HOME_LAT, HOME_LNG) is False
+
+
+def test_quote_uses_configured_priority_for_service_address(monkeypatch):
+    monkeypatch.setattr(customer, "db", lambda: priority_client([]))
+    settings = {"priority_top_n": 2, "priority_fee": 149.0}
+    monkeypatch.setattr(customer, "_setting_float", lambda _client, key, _default: settings[key])
+
+    def is_priority(_client, _service, _pro, top_n, lat, lng):
+        return (top_n, lat, lng) == (2, HOME_LAT, HOME_LNG)
+
+    monkeypatch.setattr(customer, "_is_priority_pick", is_priority)
+    body = {"service_id": SERVICE_ID, "professional_id": PRO_ID, "visit_fee": 49, "priority_fee": 99}
+    claims = {"phone": "fixture"}
+
+    nearby = customer.quote({**body, "latitude": HOME_LAT, "longitude": HOME_LNG}, claims)
+    moved = customer.quote({**body, "latitude": HOME_LAT + 1, "longitude": HOME_LNG}, claims)
+    legacy = customer.quote(body, claims)
+
+    assert nearby["priority_fee"] == 149.0
+    assert moved["priority_fee"] == 0.0
+    assert nearby["total"] - moved["total"] == 149.0
+    assert legacy["priority_fee"] == 99.0
+
+
+def test_changed_total_requires_new_customer_confirmation():
+    customer._check_expected_total(None, 198)
+    customer._check_expected_total(198, 198)
+    with pytest.raises(customer.ApiError) as error:
+        customer._check_expected_total(148, 198)
+    assert error.value.status == 409
+    assert error.value.code == "booking_price_changed"

@@ -294,6 +294,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   const [quoteAttempt, setQuoteAttempt] = useState(0);
   const quoteRequest = useMemo(() => ({
     attempt: quoteAttempt,
+    address: addr,
+    location: locCoords,
     input: {
       service_id: serviceForQuote,
       professional_id: providerForQuote,
@@ -301,37 +303,53 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       priority_fee: priorityFee,
       coupon_code: couponForQuote,
     },
-  }), [quoteAttempt, serviceForQuote, providerForQuote, priorityFee, couponForQuote]);
+  }), [quoteAttempt, addr, locCoords, serviceForQuote, providerForQuote, priorityFee, couponForQuote]);
   const [quoteResult, setQuoteResult] = useState<{
     request: typeof quoteRequest;
-    quote: { total: number; discount: number } | null;
+    quote: { total: number; discount: number; basePrice: number; priorityFee: number; location: NonNullable<typeof locCoords> } | null;
   } | null>(null);
   const currentQuote = quoteResult?.request === quoteRequest ? quoteResult : null;
   const serverQuote = currentQuote?.quote ?? null;
 
   useEffect(() => {
     const { service_id, ...input } = quoteRequest.input;
-    if (!service_id) return;
+    if (!service_id || step !== REVIEW_STEP) return;
     let active = true;
-    api.customer
-      .quote({ ...input, service_id })
-      .then((q) => {
-        if (!active) return;
-        if (q.error && input.coupon_code) {
-          setAppliedCoupon(null);
-          setCouponError(q.error);
-          return;
-        }
-        setQuoteResult({
-          request: quoteRequest,
-          quote: q.error ? null : { total: q.total, discount: q.discount },
-        });
-      })
-      .catch(() => {
-        if (active) setQuoteResult({ request: quoteRequest, quote: null });
+    const load = async () => {
+      const location = quoteRequest.location ?? await geocodeAddress(quoteRequest.address);
+      if (!active) return;
+      if (!location) {
+        setQuoteResult({ request: quoteRequest, quote: null });
+        return;
+      }
+      const q = await api.customer.quote({
+        ...input,
+        service_id,
+        latitude: location.latitude,
+        longitude: location.longitude,
       });
+      if (!active) return;
+      if (q.error && input.coupon_code) {
+        setAppliedCoupon(null);
+        setCouponError(q.error);
+        return;
+      }
+      setQuoteResult({
+        request: quoteRequest,
+        quote: q.error ? null : {
+          total: q.total,
+          discount: q.discount,
+          basePrice: q.base_price,
+          priorityFee: q.priority_fee ?? input.priority_fee,
+          location,
+        },
+      });
+    };
+    void load().catch(() => {
+      if (active) setQuoteResult({ request: quoteRequest, quote: null });
+    });
     return () => { active = false; };
-  }, [quoteRequest]);
+  }, [quoteRequest, step]);
 
   /** What this professional actually charges for the selected service. */
   const priceFor = (proId: string, floor: number) => {
@@ -372,11 +390,6 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       });
       return;
     }
-    const pre = base + visitFee + priorityFee;
-    if (row.min_amount && pre < row.min_amount) {
-      setCouponError(`Minimum order of ₹${Math.round(row.min_amount)} for this coupon`);
-      return;
-    }
     setAppliedCoupon(row);
   };
 
@@ -408,15 +421,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     }
     setSubmitError('');
     setSubmitting(true);
-    let latitude: number | null = locCoords?.latitude ?? null;
-    let longitude: number | null = locCoords?.longitude ?? null;
-    if (latitude === null || longitude === null) {
-      const geo = await geocodeAddress(addr);
-      if (geo) {
-        latitude = geo.latitude;
-        longitude = geo.longitude;
-      }
-    }
+    const { latitude, longitude } = serverQuote.location;
     let booking: Booking;
     try {
       const checkout = {
@@ -463,12 +468,15 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       try {
         sessionStorage.setItem(storageKey, JSON.stringify({ intent, id: requestId }));
       } catch { /* Browser storage may be unavailable. */ }
-      booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
+      booking = await api.customer.createBooking({ ...checkout, request_id: requestId, expected_total: serverQuote.total });
       if (selection) rememberPublicBooking(booking.id);
       checkoutRequests.current.delete(intent);
       try { sessionStorage.removeItem(storageKey); } catch { /* Storage unavailable. */ }
     } catch (e) {
       setSubmitting(false);
+      if (e instanceof ApiError && e.code === 'booking_price_changed') {
+        setQuoteAttempt((value) => value + 1);
+      }
       // Swallowing this made a rejected POST look like the button had frozen.
       setSubmitError(
         e instanceof ApiError ? e.message : 'Could not place the booking. Please try again.'
@@ -506,6 +514,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       return;
     }
     setShowAddrErrors(false);
+    if (step === ADDR_STEP) setQuoteAttempt((value) => value + 1);
     setStep(step + 1);
   };
 
@@ -536,7 +545,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             <p className="truncate text-sm font-bold text-gray-900">{service.name}</p>
             {picked ? (
               <p className="text-xs text-gray-500">
-                {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} charges
+                {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} estimated charges
               </p>
             ) : (
               <p className="text-xs text-gray-500">
@@ -610,7 +619,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
                       <div className="shrink-0 text-right">
                         <span className="block text-xs leading-none text-gray-600">
-                          {inr(VISIT_FEE + PRIORITY_FEE)} charges
+                          {inr(VISIT_FEE + PRIORITY_FEE)} estimated charges
                         </span>
                         <span className="mt-1 block text-sm font-bold leading-none text-emerald-600">
                           {inr(proPrice)}
@@ -636,7 +645,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             <p className="mt-2 text-xs leading-relaxed text-gray-600">
               Every booking adds a {inr(VISIT_FEE)} visitation fee for travel and
               tools. Choosing one of these top {candidates.length} recommended
-              professionals adds a {inr(PRIORITY_FEE)} priority charge on top. You
+              professionals may add a priority charge. You
               can change your choice on the review step.
             </p>
           </div>
@@ -924,25 +933,15 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               <h3 className="mb-2 text-sm font-bold text-gray-900">Price Breakdown</h3>
               <Card className="space-y-2.5 p-4">
                 <Row
-                  label={`${service.name}${picked ? '' : ' (from'}`}
-                  value={`${inr(base)}${picked ? '' : ')'}`}
+                  label={service.name}
+                  value={serverQuote ? inr(serverQuote.basePrice) : '—'}
                 />
                 <Row
                   label="Visitation fee"
                   value={`${inr(visitFee)}${picked ? '' : ' (added at checkout)'}`}
                 />
-                {priorityFee > 0 && (
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="text-xs text-gray-500">
-                      Priority charge
-                      <span className="block text-xs text-gray-600">
-                        Top {candidates.length} recommended
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-xs font-semibold text-gray-900">
-                      {inr(priorityFee)}
-                    </span>
-                  </div>
+                {serverQuote && serverQuote.priorityFee > 0 && (
+                  <Row label="Priority charge" value={inr(serverQuote.priorityFee)} />
                 )}
                 {shownDiscount > 0 && (
                   <div className="flex items-center justify-between">
