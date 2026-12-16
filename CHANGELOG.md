@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 - Quote priority fees from the service address and ask for confirmation again if booking prices change.
 - Refresh the checkout total after a provider or coupon change before enabling confirmation.
+- Show a retry when the partner balance and withdrawals cannot load.
 
 ## 2026-12-13
 
@@ -23,6 +24,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Show a retryable error when a partner location update fails.
 - Keep users signed in when the assistant service rejects an otherwise valid app session.
 - Preserve unsent assistant messages after request failures and prompt users to verify bookings before retrying a confirmation.
 - Show a retry action when admin account settings fail to load.
