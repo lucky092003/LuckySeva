@@ -1316,17 +1316,32 @@ export const AdminProfile = () => {
 export const AdminCoupons = () => {
   const [coupons, setCoupons] = useState<{ id: string; code: string; discount_pct: number; min_amount: number; expires_at: string | null; active: boolean }[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [form, setForm] = useState({ code: '', discount_pct: '10', min_amount: '0', expires_at: '', active: true });
   const [busyCoupon, setBusyCoupon] = useState<string | null>(null);
   const [actionError, setActionError] = useState('');
 
   const load = () => {
     setLoading(true);
-    api.admin.coupons().then((c) => { setCoupons(c || []); setLoading(false); }).catch(() => setLoading(false));
+    setLoadFailed(false);
+    void api.admin.coupons()
+      .then((rows) => setCoupons(rows || []))
+      .catch(() => setLoadFailed(true))
+      .finally(() => setLoading(false));
   };
   useEffect(load, []);
 
   if (loading) return <div className="flex flex-1 items-center justify-center"><Spinner /></div>;
+
+  if (loadFailed) return (
+    <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col">
+      <AdminHeader title="Coupons" />
+      <div className="space-y-3 px-4 py-10 text-center">
+        <p role="alert" className="text-sm font-semibold" style={{ color: 'var(--admin-text)' }}>Could not load coupons.</p>
+        <Button className="min-h-11" onClick={load}>Retry</Button>
+      </div>
+    </div>
+  );
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
