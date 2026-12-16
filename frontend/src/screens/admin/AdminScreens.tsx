@@ -4,7 +4,7 @@ import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { canRejectRefund } from './refundQueueActions';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
 import { Logo } from '@/components/Logo';
@@ -1662,28 +1662,35 @@ export const AdminDisputes = () => {
 
 export const AdminNotifications = () => {
   const { navigate } = useApp();
-  const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [result, setResult] = useState<{ request: number; items: Notification[] | null } | null>(null);
+  const [request, setRequest] = useState(0);
   const [marking, setMarking] = useState(false);
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
+  const list = useRef<HTMLDivElement>(null);
 
-  const load = (silent = false) => {
-    if (!silent) setLoading(true);
+  useEffect(() => {
+    let active = true;
     api.admin.notifications(filter === 'all' ? undefined : filter)
-      .then((d) => setNotifications(d || []))
-      .catch(() => setNotifications([]))
-      .finally(() => { if (!silent) setLoading(false); });
-  };
+      .then((items) => { if (active) setResult({ request, items: items ?? [] }); })
+      .catch(() => { if (active) setResult({ request, items: null }); });
+    return () => { active = false; };
+  }, [filter, request]);
 
-  useEffect(() => { load(); }, [filter]);
-
+  const current = result?.request === request ? result : null;
+  const notifications = current?.items ?? [];
   const unread = notifications.filter((n) => !n.read).length;
+  const retry = () => {
+    list.current?.focus();
+    setRequest((previous) => previous + 1);
+  };
 
   const openNotification = async (n: Notification) => {
     if (!n.read) {
       try {
         await api.admin.markNotificationRead(n.id);
-        setNotifications((prev) => prev.map((m) => (m.id === n.id ? { ...m, read: true } : m)));
+        setResult((previous) => previous?.request === request && previous.items
+          ? { ...previous, items: previous.items.map((item) => (item.id === n.id ? { ...item, read: true } : item)) }
+          : previous);
       } catch (error) {
         window.alert(error instanceof Error ? error.message : "Could not mark notification as read.");
         return;
@@ -1705,7 +1712,7 @@ export const AdminNotifications = () => {
     setMarking(true);
     try {
       await api.admin.markAllNotificationsRead();
-      load(true);
+      setRequest((previous) => previous + 1);
     } catch (error) {
       window.alert(error instanceof Error ? error.message : "Could not mark notifications as read.");
     } finally {
@@ -1717,7 +1724,7 @@ export const AdminNotifications = () => {
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
       <AdminHeader
         title="Notifications"
-        subtitle={`${unread} unread · ${notifications.length} total`}
+        subtitle={current?.items ? `${unread} unread · ${notifications.length} total` : undefined}
         right={
           unread > 0 ? (
             <button
@@ -1735,7 +1742,11 @@ export const AdminNotifications = () => {
         {(['all', 'unread', 'read'] as const).map((f) => (
           <button
             key={f}
-            onClick={() => setFilter(f)}
+            onClick={() => {
+              if (f === filter) return;
+              setFilter(f);
+              setRequest((previous) => previous + 1);
+            }}
             className={`relative py-3 pr-4 text-xs font-semibold capitalize transition-colors ${filter === f ? 'text-emerald-600' : 'text-gray-400'}`}
           >
             {f}
@@ -1746,9 +1757,14 @@ export const AdminNotifications = () => {
           </button>
         ))}
       </div>
-      <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        {loading ? (
+      <div ref={list} tabIndex={-1} role="region" aria-label="Admin notifications" className="flex-1 overflow-y-auto no-scrollbar p-6">
+        {!current ? (
           <div className="flex flex-1 items-center justify-center"><Spinner /></div>
+        ) : current.items === null ? (
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <p role="alert" className="text-sm font-medium" style={{ color: 'var(--admin-text)' }}>Could not load notifications.</p>
+            <Button onClick={retry} className="min-h-11">Retry notifications</Button>
+          </div>
         ) : notifications.length === 0 ? (
           <EmptyState icon={<Icons.Bell size={28} />} title="No notifications" subtitle={filter === 'unread' ? 'All notifications have been read' : 'No notifications yet'} />
         ) : (

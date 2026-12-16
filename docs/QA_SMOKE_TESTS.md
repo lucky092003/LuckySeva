@@ -25,6 +25,7 @@ Run the checks that match the change on an isolated staging environment or with 
 
 - **Booking or pricing:** Compare the quote and checkout total for the same service and options. Exercise a cancellation or reschedule only from a status the UI allows.
 - **Payments or payouts:** Use the [integration checks](INTEGRATIONS.md). Verify a successful and failed checkout, reconcile the matching booking and payment records, and check the refund or withdrawal state if the change touches it.
+- **Admin notifications:** In the test fixture, return HTTP 503 for the Unread list. Check that an error with a keyboard-operable Retry replaces the list and that no empty message or totals appear. Retry with a successful response. Then delay the Unread response, switch to All, and verify that the late Unread response leaves the All results in place. Confirm an empty successful response still shows the empty state.
 - **UI and mobile:** Follow the [theme checks](UI_THEME.md#verify-before-opening-the-pr). Test with the phone keyboard open and verify the bottom navigation, main actions and back behaviour on the affected device or preview.
 - **Public sign-in:** Follow any Terms and Privacy Policy references from the affected customer or partner screen. Record missing links or unavailable pages before release.
 
