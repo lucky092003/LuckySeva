@@ -21,7 +21,7 @@ const MISSING_BASE =
 export type AssistantAction = { type: 'confirm' | 'decline' | 'pick' | 'quick_intent'; token?: string; value?: string };
 export type AssistantReply = {
   text: string;
-  cards: { title?: string; subtitle?: string; price?: string; note?: string; status?: string; when?: string; rows?: {label: string; value: string}[] }[];
+  cards: { type?: string; ref?: string; title?: string; subtitle?: string; price?: string; note?: string; status?: string; when?: string; rows?: {label: string; value: string}[] }[];
   quick_replies: {label: string; message?: string; action?: AssistantAction}[];
   actions: ({type: 'navigate'; screen: string; label: string; id?: string} | (AssistantAction & {label: string}) | {type: 'login' | 'link'; label: string})[];
 };

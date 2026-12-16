@@ -63,33 +63,58 @@ const bookingDate = (value: string) => {
   return `${date} · ${time}`;
 };
 
-const AssistantCards = ({ cards }: { cards: AssistantReply["cards"] }) => {
+type QuickReply = AssistantReply["quick_replies"][number];
+
+const selectionRef = (item: QuickReply) =>
+  item.action?.type === "pick" ? item.action.value : undefined;
+
+const isBookingCard = (card: AssistantReply["cards"][number]) => card.type === "booking";
+
+const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
+  cards: AssistantReply["cards"];
+  bookingPicks?: ReadonlyMap<string, QuickReply>;
+  onPick: (item: QuickReply, restoreComposerFocus: boolean) => void;
+  sending: boolean;
+}) => {
   if (!cards.length) return null;
 
-  const isBookingList = cards.every((card) => card.status && card.when);
-  const visibleCount = isBookingList ? 3 : cards.length;
-  const renderCard = (card: AssistantReply["cards"][number], index: number) => (
-    <div key={index} className="rounded-2xl border border-gray-200/90 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
-      <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-        {card.title && <p className="min-w-0 break-words font-semibold leading-snug">{card.title}</p>}
-        {card.status && (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusColors.get(card.status.toLowerCase()) ?? "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100"}`}>
-            {card.status.replace(/_/g, " ")}
-          </span>
+  const visibleCount = cards.every(isBookingCard) ? 3 : cards.length;
+  const renderCard = (card: AssistantReply["cards"][number], index: number) => {
+    const pick = isBookingCard(card) && card.ref ? bookingPicks?.get(card.ref) : undefined;
+    return (
+      <div key={card.ref || index} className="rounded-2xl border border-gray-200/90 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-900">
+        <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+          {card.title && <p className="min-w-0 break-words font-semibold leading-snug">{card.title}</p>}
+          {card.status && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusColors.get(card.status.toLowerCase()) ?? "bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-100"}`}>
+              {card.status.replace(/_/g, " ")}
+            </span>
+          )}
+        </div>
+        {card.when && (
+          <p className="mt-2 flex items-center gap-1.5 text-xs tabular-nums text-gray-600 dark:text-gray-300">
+            <Icons.CalendarDays size={14} className="shrink-0" aria-hidden="true" />
+            {bookingDate(card.when)}
+          </p>
+        )}
+        {card.subtitle && <p>{card.subtitle}</p>}
+        {card.price && <p className="font-medium">{card.price}</p>}
+        {card.note && <p>{card.note}</p>}
+        {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
+        {pick && (
+          <button
+            type="button"
+            disabled={sending}
+            aria-label={`Select booking: ${card.title || pick.label}${card.when ? `, ${bookingDate(card.when)}` : ""}`}
+            onClick={(event) => onPick(pick, event.detail === 0)}
+            className="mt-2 min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
+          >
+            Select booking
+          </button>
         )}
       </div>
-      {card.when && (
-        <p className="mt-2 flex items-center gap-1.5 text-xs tabular-nums text-gray-600 dark:text-gray-300">
-          <Icons.CalendarDays size={14} className="shrink-0" aria-hidden="true" />
-          {bookingDate(card.when)}
-        </p>
-      )}
-      {card.subtitle && <p>{card.subtitle}</p>}
-      {card.price && <p className="font-medium">{card.price}</p>}
-      {card.note && <p>{card.note}</p>}
-      {card.rows?.map((row, rowIndex) => <p key={rowIndex}>{row.label} {row.value}</p>)}
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="mt-3 space-y-2">
@@ -97,7 +122,7 @@ const AssistantCards = ({ cards }: { cards: AssistantReply["cards"] }) => {
       {cards.length > visibleCount && (
         <details className="group">
           <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-medium text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-300">
-            <span className="group-open:hidden">Show remaining bookings ({cards.length - visibleCount})</span>
+            <span className="group-open:hidden">Show {cards.length - visibleCount} more bookings</span>
             <span className="hidden group-open:inline">Show fewer bookings</span>
           </summary>
           <div className="mt-2 space-y-2">{cards.slice(visibleCount).map(renderCard)}</div>
@@ -246,6 +271,18 @@ export const AssistantScreen = () => {
     window.speechSynthesis.speak(utterance);
   };
 
+  const latestWorkflow = latestMessage?.workflow;
+  const bookingRefs = new Set(latestWorkflow?.cards.filter(isBookingCard).map((card) => card.ref));
+  const bookingPicks = new Map<string, QuickReply>();
+  const otherReplies = (latestWorkflow?.quick_replies ?? []).filter((item) => {
+    const ref = selectionRef(item);
+    if (!ref || !bookingRefs.has(ref)) return true;
+    bookingPicks.set(ref, item);
+    return false;
+  });
+  const onPick = (item: QuickReply, restoreComposerFocus: boolean) =>
+    void sendMessage(item.message || item.label, item.action, { restoreComposerFocus });
+
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f7f5] dark:bg-gray-950">
 
@@ -365,12 +402,14 @@ export const AssistantScreen = () => {
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
-                    {message.workflow && <AssistantCards cards={message.workflow.cards} />}
-                    {message === messages[messages.length - 1] && message.workflow && (
+                    {message.workflow && (
+                      <AssistantCards cards={message.workflow.cards} bookingPicks={message === latestMessage ? bookingPicks : undefined} onPick={onPick} sending={sending} />
+                    )}
+                    {message === latestMessage && message.workflow && (
                       <div className="flex flex-wrap gap-2">
-                        {message.workflow.quick_replies.map((item, index) => (
+                        {otherReplies.map((item, index) => (
                           <button type="button" key={`reply-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
-                            onClick={(event) => void sendMessage(item.message || item.label, item.action, { restoreComposerFocus: event.detail === 0 })}>{item.label}</button>
+                            onClick={(event) => onPick(item, event.detail === 0)}>{item.label}</button>
                         ))}
                         {message.workflow.actions.filter((action) => action.type !== "link").map((action, index) => (
                           <button type="button" key={`action-${index}`} disabled={sending} className="mt-2 min-h-11 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"

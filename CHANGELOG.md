@@ -41,6 +41,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Keep assistant booking selection on its dated card and hide those actions when cards are collapsed.
 - Announce new LuckySeva AI replies and errors to screen readers, preserve keyboard focus after quick actions, and improve chat bubble contrast.
 - Keep customer profile edits open and retryable when saving fails.
 - Improve keyboard and touch access to the customer booking review form.
