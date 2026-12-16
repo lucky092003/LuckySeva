@@ -62,6 +62,7 @@ export const ProviderProfileScreen = () => {
   const [radius, setRadius] = useState('60');
   const [radiusError, setRadiusError] = useState('');
   const [updatingLoc, setUpdatingLoc] = useState(false);
+  const [locationError, setLocationError] = useState('');
   const [savingRadius, setSavingRadius] = useState(false);
   useEffect(() => {
     if (sheet !== 'bank') return;
@@ -226,21 +227,21 @@ export const ProviderProfileScreen = () => {
   };
 
   const updateLocation = async () => {
+    if (updatingLoc) return;
     setUpdatingLoc(true);
+    setLocationError('');
     try {
       const loc = await fetchCurrentLocation();
-      await api.provider
-        .updateMe({
-          latitude: loc.latitude,
-          longitude: loc.longitude,
-          service_area: areaFrom(loc.details) || pro.service_area,
-        })
-        .catch(() => {});
+      await api.provider.updateMe({
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        service_area: areaFrom(loc.details) || pro.service_area,
+      });
+      reload();
     } catch {
-      /* location remains unchanged on failure */
+      setLocationError('Could not update your location. Try again.');
     } finally {
       setUpdatingLoc(false);
-      reload();
     }
   };
 
@@ -360,11 +361,13 @@ export const ProviderProfileScreen = () => {
                 {pro.service_area || (pro.latitude != null && pro.longitude != null ? `${pro.latitude.toFixed(4)}, ${pro.longitude.toFixed(4)}` : 'No location set')}
               </p>
             </div>
-            <Button variant="outline" onClick={updateLocation} disabled={updatingLoc} className="shrink-0 py-1.5 text-[11px]">
+            <Button variant="outline" onClick={updateLocation} disabled={updatingLoc} className="min-h-11 shrink-0 py-1.5 text-[11px]">
               <Icons.LocateFixed size={12} />
               {updatingLoc ? 'Detecting...' : 'Update'}
             </Button>
           </div>
+
+          {locationError && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{locationError}</p>}
 
           <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
             <div className="mb-1 flex items-center justify-between">

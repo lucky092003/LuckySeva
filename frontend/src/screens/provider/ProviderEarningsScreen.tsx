@@ -18,6 +18,48 @@ const MONTH_KEYS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 type Period = 'week' | 'month' | 'year';
 type PayoutAccount = { bank_account: string | null; bank_upi_id: string | null; bank_ifsc?: string | null };
 
+export function WithdrawalAmount({ amount, available, onAmountChange }: {
+  amount: string;
+  available: number | null;
+  onAmountChange: (amount: string) => void;
+}) {
+  return (
+    <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
+      <div className="flex items-center justify-between">
+        <label htmlFor="withdraw-amount" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+          Amount
+        </label>
+        <span className="text-xs text-gray-400 dark:text-gray-500">
+          Available <span className="font-bold text-gray-900 dark:text-gray-100">{available === null ? '—' : inr(available)}</span>
+        </span>
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
+        <input
+          id="withdraw-amount"
+          type="number"
+          inputMode="decimal"
+          min={1}
+          step={1}
+          value={amount}
+          onChange={(event) => onAmountChange(event.target.value.replace(/[^\d]/g, ''))}
+          className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
+        />
+        <button
+          type="button"
+          disabled={available === null}
+          onClick={() => {
+            if (available !== null) onAmountChange(String(Math.floor(available)));
+          }}
+          className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600 disabled:opacity-50"
+        >
+          Full
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const ProviderEarningsScreen = () => {
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
@@ -48,6 +90,9 @@ export const ProviderEarningsScreen = () => {
   const available = balance?.available ?? 0;
   const onHold = balance?.onHold ?? 0;
   const hasPendingWithdraw = payouts.some((p) => p.status === 'requested' || p.status === 'approved');
+  const balanceReady = !payoutsLoading && balance !== null;
+  const canOpenWithdrawal = balanceReady && available > 0 && !sending && !hasPendingWithdraw;
+  const availableDisplay = balanceReady ? inr(available) : '—';
 
   const startOfWeek = (d: Date) => {
     const day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -170,7 +215,7 @@ export const ProviderEarningsScreen = () => {
   const todayMonth = now.getMonth();
 
   const openWithdraw = () => {
-    if (available <= 0 || hasPendingWithdraw || phase === 'sending') return;
+    if (!canOpenWithdrawal) return;
     setShowWithdraw(true);
     setPhase('form');
     setResult(null);
@@ -201,7 +246,7 @@ export const ProviderEarningsScreen = () => {
 
   const value = Number(amount);
   const canSubmitWithdrawal = canRequestWithdrawal(value, {
-    balanceReady: !payoutsLoading && balance !== null,
+    balanceReady,
     hasDestination,
     hasPendingWithdraw,
     sending,
@@ -247,11 +292,28 @@ export const ProviderEarningsScreen = () => {
   });
 
   const stats = [
-    { label: 'Available Balance', value: inr(available), icon: Icons.Wallet, grad: 'from-emerald-500 to-teal-600', highlight: true },
+    { label: 'Available Balance', value: availableDisplay, icon: Icons.Wallet, grad: 'from-emerald-500 to-teal-600', highlight: true },
     { label: 'This Week', value: historyReady ? inr(thisWeek) : '—', icon: Icons.TrendingUp, grad: 'from-sky-500 to-blue-600', highlight: false },
     { label: 'Total Earned', value: historyReady ? inr(totalEarnings) : '—', icon: Icons.IndianRupee, grad: 'from-violet-500 to-purple-600', highlight: false },
     { label: 'Jobs Done', value: historyReady ? completed.length : '—', icon: Icons.CheckCircle2, grad: 'from-amber-500 to-orange-600', highlight: false },
   ];
+
+  const payoutStatus = payoutsLoading ? (
+    <p role="status" className="text-sm text-gray-700 dark:text-gray-200">Loading balance and withdrawals…</p>
+  ) : balance === null ? (
+    <div className="space-y-2">
+      <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+        Could not load your balance and withdrawals.
+      </p>
+      <button
+        type="button"
+        onClick={reloadPayouts}
+        className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
+      >
+        Retry balance
+      </button>
+    </div>
+  ) : null;
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
@@ -264,7 +326,7 @@ export const ProviderEarningsScreen = () => {
             <Button variant="outline" onClick={() => setShowStatement(true)} ariaLabel="View earnings statement" className="gap-1.5 px-2.5 py-1.5 text-xs">
               <Icons.FileText size={13} />
             </Button>
-            <Button onClick={openWithdraw} disabled={sending || available <= 0 || hasPendingWithdraw} className="gap-1.5 px-2.5 py-1.5 text-xs">
+            <Button onClick={openWithdraw} disabled={!canOpenWithdrawal} className="gap-1.5 px-2.5 py-1.5 text-xs">
               <Icons.ArrowDownToLine size={13} /> {sending ? '...' : hasPendingWithdraw ? 'Pending' : 'Withdraw'}
             </Button>
           </div>
@@ -279,10 +341,10 @@ export const ProviderEarningsScreen = () => {
             <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
             <div className="relative">
               <p className="text-sm text-white/80">Available Balance</p>
-              <p className="mt-1 text-3xl font-extrabold tracking-tight">{inr(available)}</p>
-              {hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
+              <p className="mt-1 text-3xl font-extrabold tracking-tight">{availableDisplay}</p>
+              {balanceReady && hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
               <div className="mt-4 flex gap-2">
-                <Button variant="secondary" onClick={openWithdraw} disabled={sending || available <= 0 || hasPendingWithdraw} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
+                <Button variant="secondary" onClick={openWithdraw} disabled={!canOpenWithdrawal} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
                   {sending ? 'Requesting...' : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? 'Withdrawal Pending' : 'Withdraw'}</>}
                 </Button>
                 <Button variant="secondary" onClick={() => setShowStatement(true)} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
@@ -312,6 +374,8 @@ export const ProviderEarningsScreen = () => {
             })}
           </div>
         </div>
+
+        {!showStatement && !showWithdraw && payoutStatus && <Card className="m-3 p-4 lg:mx-0 lg:mt-0">{payoutStatus}</Card>}
 
         {/* Chart + Transaction History */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-8 lg:gap-5">
@@ -474,8 +538,8 @@ export const ProviderEarningsScreen = () => {
               {[
                 { icon: Icons.CheckCircle2, label: 'Jobs Completed', value: historyReady ? completed.length : '—', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600' },
                 { icon: Icons.Star, label: 'Avg. Rating', value: avgRating ? avgRating.toFixed(1) : '—', bg: 'bg-amber-50 dark:bg-amber-900/30', text: 'text-amber-600' },
-                { icon: Icons.ArrowDownToLine, label: 'Withdrawn', value: inr(withdrawn), bg: 'bg-violet-50 dark:bg-violet-900/30', text: 'text-violet-600' },
-                { icon: Icons.Wallet, label: 'Available', value: inr(available), bg: 'bg-sky-50 dark:bg-sky-900/30', text: 'text-sky-600' },
+                { icon: Icons.ArrowDownToLine, label: 'Withdrawn', value: balanceReady ? inr(withdrawn) : '—', bg: 'bg-violet-50 dark:bg-violet-900/30', text: 'text-violet-600' },
+                { icon: Icons.Wallet, label: 'Available', value: availableDisplay, bg: 'bg-sky-50 dark:bg-sky-900/30', text: 'text-sky-600' },
               ].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -593,6 +657,13 @@ export const ProviderEarningsScreen = () => {
                   </div>
                 )}
 
+                {payoutStatus && <Card className="mb-3 p-4">{payoutStatus}</Card>}
+                {balanceReady && hasPendingWithdraw && (
+                  <p role="status" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+                    A withdrawal is already pending. Check your statement for its status.
+                  </p>
+                )}
+
                 {/* Payout destination on record */}
                 <div className="relative overflow-hidden rounded-2xl border border-emerald-100 dark:border-emerald-900/40 bg-white dark:bg-gray-900 p-4 shadow-sm">
                   {accountLoading ? (
@@ -640,37 +711,11 @@ export const ProviderEarningsScreen = () => {
                   )}
                 </div>
 
-                {/* Amount */}
-                <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="withdraw-amount" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-                      Amount
-                    </label>
-                    <span className="text-xs text-gray-400 dark:text-gray-500">
-                      Available <span className="font-bold text-gray-900 dark:text-gray-100">{inr(available)}</span>
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-center gap-3">
-                    <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
-                    <input
-                      id="withdraw-amount"
-                      type="number"
-                      inputMode="decimal"
-                      min={1}
-                      step={1}
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, ''))}
-                      className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setAmount(String(Math.floor(available)))}
-                      className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600"
-                    >
-                      Full
-                    </button>
-                  </div>
-                </div>
+                <WithdrawalAmount
+                  amount={amount}
+                  available={balanceReady ? available : null}
+                  onAmountChange={setAmount}
+                />
 
                 {/* How it works now */}
                 <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/60 dark:bg-emerald-900/20 p-3.5">
@@ -719,7 +764,8 @@ export const ProviderEarningsScreen = () => {
                 {cancellationError}
               </p>
             )}
-            {payouts.length > 0 && (
+            {payoutStatus && <Card className="p-4">{payoutStatus}</Card>}
+            {balanceReady && payouts.length > 0 && (
               <>
                 <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Withdrawals</h3>
                 {payouts.map((p) => (
