@@ -608,11 +608,11 @@ Source of truth for changelog generation.
 
 ## 7. Row Level Security
 
-All tables have RLS enabled with `TO anon, authenticated` policies.
+The application tables use row level security. Some legacy tables still have permissive client policies.
 
-**Everything except `provider_tracking` uses `USING (true)`** — the default, permissive
-posture described in `docs/brain.md`. That is deliberately *not* good enough for live
-GPS, so `provider_tracking` ships ownership-scoped policies under the same `anon_*`
+`profiles` and `addresses` are accessible only through the backend service role. Customer and partner apps use the FastAPI endpoints for profile and address operations.
+
+For live GPS, `provider_tracking` uses ownership-scoped policies under the same `anon_*`
 names: only the customer whose booking owns a row may SELECT it, and only the assigned
 provider may INSERT/UPDATE/DELETE it. The bodies read the request claims through
 `luckyseva_jwt_claim()`, a wrapper over PostgREST's `request.jwt.claims` GUC so the
