@@ -608,19 +608,9 @@ Source of truth for changelog generation.
 
 ## 7. Row Level Security
 
-The application tables use row level security. Some legacy tables still have permissive client policies.
+RLS policies vary by table. The `profiles`, `addresses`, `bookings`, `booking_declines` and `provider_tracking` tables are accessible through FastAPI using the backend service role. The migrations remove the corresponding direct client grants and policies, including the earlier live tracking policies.
 
-`profiles` and `addresses` are accessible only through the backend service role. Customer and partner apps use the FastAPI endpoints for profile and address operations.
-
-For live GPS, `provider_tracking` uses ownership-scoped policies under the same `anon_*`
-names: only the customer whose booking owns a row may SELECT it, and only the assigned
-provider may INSERT/UPDATE/DELETE it. The bodies read the request claims through
-`luckyseva_jwt_claim()`, a wrapper over PostgREST's `request.jwt.claims` GUC so the
-migration still applies to the plain `postgres:15` CI runs (no `auth` schema there).
-
-**Important:** The backend uses the **service role** which bypasses RLS entirely. Therefore, **all access control is enforced in the backend layer**, not in RLS policies.
-
-**This is a known design trade-off** documented in `docs/brain.md`. Each `.eq("customer_phone", ...)` filter in route handlers is the actual access boundary; the RLS policies are defense-in-depth for any client that ever talks to Supabase directly.
+The backend service role bypasses RLS. FastAPI handlers enforce the caller’s role, resource ownership and provider eligibility before reading or writing these tables.
 
 ---
 
@@ -649,14 +639,13 @@ Migrations live in `backend/supabase/migrations/` and are applied in **filename 
 | `20261017010000_add_referrals.sql` | Referral program: `referrals` table + `profiles.referral_code` |
 | `20261019000000_provider_tracking.sql` | `provider_tracking` table + ownership-scoped RLS + `luckyseva_jwt_claim()` |
 | `20261212093022_ai_feedback.sql` | Optional AI feedback table whose initial direct insert grant is removed by the follow-up migration |
+| `20261216103400_restrict_booking_access.sql` | Restrict booking, decline, and live tracking tables to backend access |
 
 **Migration Rules:**
 1. All migrations must be **idempotent** (CI applies twice)
 2. Use `CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`
 3. CI **fails** on `DROP TABLE`, `TRUNCATE`, `DELETE FROM <table>;`
-4. After adding a table, add the four `anon_*` policies — `USING (true)` for ordinary
-   data, ownership-scoped for private data like `provider_tracking` — or anon queries
-   will return nothing
+4. Enable RLS on new tables. Grant client access only when a documented application flow needs direct access, and add policies limited to the required operations and rows.
 
 ---
 
