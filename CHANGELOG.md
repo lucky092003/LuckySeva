@@ -28,6 +28,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-14
 
 ### Fixed
+- Refresh the checkout total after a provider or coupon change before enabling confirmation.
 - Show an empty-state message for partner earnings periods without earnings.
 - Let customers retry when Saved Addresses cannot load without showing a false empty state.
 - Let admins retry a failed Services & Categories load without showing a false empty catalog.

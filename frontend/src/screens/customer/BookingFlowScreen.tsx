@@ -15,6 +15,7 @@ import {
   type AddressParts,
 } from '@/services/address';
 import { TopBar } from '@/components/PhoneShell';
+import { CheckoutQuoteStatus } from './CheckoutQuoteStatus';
 import { ServiceLoadError } from './ServiceLoadError';
 import { BookingProgress } from './BookingProgress';
 import { AddressForm } from '@/components/AddressForm';
@@ -286,44 +287,51 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     };
   }, [candidates, proServices]);
 
-  /**
-   * The server owns the price. `/quote` runs the exact helper `create_booking`
-   * does (professional's offered price, fees, coupon rules, redemption caps),
-   * so the total shown here is the total that will be charged — including why
-   * an applied coupon does not work. A failed call just falls back to the
-   * local calculation below rather than blocking checkout.
-   */
-  const [serverQuote, setServerQuote] = useState<{ total: number; discount: number; error: string | null } | null>(null);
-  const [quoteFailed, setQuoteFailed] = useState(false);
+  const priorityFee = picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0;
+  const serviceForQuote = service?.id;
+  const providerForQuote = picked?.id ?? null;
+  const couponForQuote = appliedCoupon?.code ?? null;
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const quoteRequest = useMemo(() => ({
+    attempt: quoteAttempt,
+    input: {
+      service_id: serviceForQuote,
+      professional_id: providerForQuote,
+      visit_fee: VISIT_FEE,
+      priority_fee: priorityFee,
+      coupon_code: couponForQuote,
+    },
+  }), [quoteAttempt, serviceForQuote, providerForQuote, priorityFee, couponForQuote]);
+  const [quoteResult, setQuoteResult] = useState<{
+    request: typeof quoteRequest;
+    quote: { total: number; discount: number } | null;
+  } | null>(null);
+  const currentQuote = quoteResult?.request === quoteRequest ? quoteResult : null;
+  const serverQuote = currentQuote?.quote ?? null;
+
   useEffect(() => {
-    if (!service?.id) return;
+    const { service_id, ...input } = quoteRequest.input;
+    if (!service_id) return;
     let active = true;
     api.customer
-      .quote({
-        service_id: service.id,
-        professional_id: picked?.id || null,
-        visit_fee: VISIT_FEE,
-        priority_fee: picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0,
-        coupon_code: appliedCoupon?.code || null,
-      })
+      .quote({ ...input, service_id })
       .then((q) => {
         if (!active) return;
-        setQuoteFailed(false);
-        setServerQuote({ total: q.total, discount: q.discount, error: q.error });
-        // An unusable code must not sit applied: bounce it back to the input
-        // with the server's reason instead of paying full price silently.
-        if (q.error && appliedCoupon) {
+        if (q.error && input.coupon_code) {
           setAppliedCoupon(null);
           setCouponError(q.error);
+          return;
         }
+        setQuoteResult({
+          request: quoteRequest,
+          quote: q.error ? null : { total: q.total, discount: q.discount },
+        });
       })
       .catch(() => {
-        if (active) setQuoteFailed(true);
+        if (active) setQuoteResult({ request: quoteRequest, quote: null });
       });
-    return () => {
-      active = false;
-    };
-  }, [service?.id, picked?.id, appliedCoupon, candidates]);
+    return () => { active = false; };
+  }, [quoteRequest]);
 
   /** What this professional actually charges for the selected service. */
   const priceFor = (proId: string, floor: number) => {
@@ -343,29 +351,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     ? priceFor(picked.id, Number(picked.starting_price) || service.starting_price)
     : service.starting_price;
   const visitFee = VISIT_FEE;
-  // Mirrors the backend: only a pick from the top-N list carries the surcharge.
-  // Display only — the server recomputes and owns the real number.
-  const priorityFee =
-    picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0;
-  let discountAmount = 0;
-  if (appliedCoupon) {
-    const preDiscount = base + visitFee + priorityFee;
-    if (appliedCoupon.discount_type === 'percent') {
-      const pct =
-        appliedCoupon.discount_value > 1
-          ? Math.min(appliedCoupon.discount_value / 100, 1)
-          : appliedCoupon.discount_value;
-      discountAmount = Math.min(Math.round(preDiscount * pct), preDiscount);
-    } else {
-      discountAmount = Math.min(appliedCoupon.discount_value, preDiscount);
-    }
-  }
-  const localTotal = base + visitFee + priorityFee - discountAmount;
-  // The quote endpoint is the same helper `create_booking` uses, so its total
-  // is the invoice total. Only a failed quote leaves the local preview up.
-  const serverTotal = serverQuote && !quoteFailed ? serverQuote.total : null;
-  const total = serverTotal ?? localTotal;
-  const shownDiscount = serverQuote && !quoteFailed ? serverQuote.discount : discountAmount;
+  const shownDiscount = serverQuote?.discount ?? 0;
 
   const applyCoupon = () => {
     const code = couponCode.toUpperCase().trim();
@@ -401,6 +387,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   };
 
   const confirm = async () => {
+    if (submitting || !serverQuote) return;
     if (!customer?.name || !customer?.phone) {
       navigate({ name: 'auth' });
       return;
@@ -451,7 +438,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         // The server recomputes this from the top-N check; sent only so the
         // displayed total and the stored total agree before the response.
         priority_fee: priorityFee,
-        total_amount: total,
+        total_amount: serverQuote.total,
         // The server re-prices this anyway; sending it makes an unusable code
         // a 400 ("coupon_invalid") instead of a quiet full-price booking.
         coupon_code: appliedCoupon?.code || null,
@@ -894,7 +881,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
-                    <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>
+                    {serverQuote && <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>}
                   </div>
                   <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">Remove</button>
                 </Card>
@@ -966,8 +953,9 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                 <div className="border-t border-gray-100 pt-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-gray-900">Total Amount</span>
-                    <span className="text-lg font-bold text-emerald-600">{inr(total)}</span>
+                    <span className="text-lg font-bold text-emerald-600">{serverQuote ? inr(serverQuote.total) : '—'}</span>
                   </div>
+                  {!serverQuote && <CheckoutQuoteStatus failed={currentQuote !== null} onRetry={() => setQuoteAttempt((value) => value + 1)} />}
                   <p className="mt-1 text-xs text-gray-600">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
                 </div>
               </Card>
@@ -1000,8 +988,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               Continue
             </Button>
           ) : (
-            <Button onClick={confirm} disabled={submitting} className="flex-1">
-              {submitting ? 'Confirming...' : method === 'cash' ? `Confirm · ${inr(total)}` : `Pay ${inr(total)}`}
+            <Button onClick={confirm} disabled={submitting || !serverQuote} className="flex-1">
+              {submitting ? 'Confirming...' : !serverQuote ? 'Waiting for total' : method === 'cash' ? `Confirm · ${inr(serverQuote.total)}` : `Pay ${inr(serverQuote.total)}`}
             </Button>
           )}
         </div>
