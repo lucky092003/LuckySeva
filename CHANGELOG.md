@@ -30,6 +30,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Keep customer profile edits open and retryable when saving fails.
 - Improve keyboard and touch access to the customer booking review form.
 - Show loading and retry states when customer support ticket history is unavailable.
 - Keep all checkout steps visible on narrow screens and announce the current step to assistive technology.
