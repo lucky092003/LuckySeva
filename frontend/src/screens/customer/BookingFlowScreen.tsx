@@ -21,6 +21,7 @@ import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/component
 import { inr, toISODate } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
 import { bookingDefaultAddress } from '@/utils/bookingDefaultAddress';
+import { checkoutIntent, pendingCheckoutMatches } from '@/utils/checkoutIntent';
 import type { Booking, AddressRow, Service } from '@/types';
 
 /**
@@ -456,12 +457,12 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         coupon_code: appliedCoupon?.code || null,
         payment_method: method,
       };
-      const intent = JSON.stringify(checkout);
+      const intent = checkoutIntent(checkout);
       const storageKey = 'luckyseva.pendingCheckout';
       let requestId = checkoutRequests.current.get(intent);
       try {
         const pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-        if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
+        if (pendingCheckoutMatches(pending?.intent, intent) && typeof pending.id === 'string') requestId = pending.id;
       } catch { /* In-memory retries still work when browser storage is unavailable. */ }
       if (!requestId) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
