@@ -29,6 +29,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Announce booking load failures and make the Retry button easier to tap on customer home.
 - Restore customer search navigation and category results, and improve home banner readability across screen sizes.
 - Retry Android CI dependency downloads when Maven Central returns HTTP 429.
+- Respect native screen insets in the AI chat and prevent iOS composer focus zoom.
 - Let admins retry loading the Customers list without showing false zero totals.
 - Let customers retry loading saved addresses during booking without losing a manual address.
 - Let partners retry loading Bank Details in their profile before editing or saving a payout destination.
