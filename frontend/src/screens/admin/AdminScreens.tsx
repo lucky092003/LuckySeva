@@ -4,6 +4,7 @@ import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { AdminServiceCatalogLoadError } from './AdminServiceCatalogLoadError';
 import { AdminBookingsLoadError } from './AdminBookingsLoadError';
 import { RefundQueueNotice } from './RefundQueueNotice';
+import { paidBookingValue } from './paidBookingValue';
 import { canRejectRefund } from './refundQueueActions';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
@@ -944,7 +945,7 @@ export const AdminBookings = () => {
   const tone: Record<string, 'success' | 'warning' | 'info' | 'neutral'> = {
     confirmed: 'info', assigned: 'info', on_the_way: 'warning', started: 'warning', completed: 'success', cancelled: 'neutral',
   };
-  const totalRevenue = filtered.filter((b) => b.status !== 'cancelled' && b.payment_status !== 'pending').reduce((s, b) => s + Number(b.total_amount), 0);
+  const paidValue = filtered.reduce((sum, booking) => sum + paidBookingValue(booking), 0);
 
   return (
     <div style={{ backgroundColor: 'var(--admin-bg)' }} className="flex flex-1 flex-col overflow-hidden">
@@ -958,8 +959,8 @@ export const AdminBookings = () => {
               <p className="text-[10px] text-gray-500">Shown</p>
             </div>
             <div className="rounded-xl bg-emerald-50 px-3 py-1.5">
-              <p className="text-sm font-extrabold text-emerald-600">{inr(totalRevenue)}</p>
-              <p className="text-[10px] text-gray-500">Revenue</p>
+              <p className="text-sm font-extrabold text-emerald-600">{inr(paidValue)}</p>
+              <p className="text-[10px] text-gray-500">Paid value shown</p>
             </div>
           </div>
         }

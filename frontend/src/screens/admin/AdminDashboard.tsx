@@ -6,6 +6,7 @@ import { Card, Spinner, Badge, Avatar } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
 import { AdminNotificationBell } from './AdminScreens';
 import { AdminDashboardLoadError } from './AdminDashboardLoadError';
+import { paidBookingValue } from './paidBookingValue';
 import type { Booking, BookingStatus, Professional } from '@/types';
 
 const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -31,16 +32,14 @@ const startOfWeek = (d: Date) => {
   return monday;
 };
 
-const weekRevenue = (bookings: Booking[], start: Date, out: number[]) => {
+const weekPaidBookingValue = (bookings: Booking[], start: Date, out: number[]) => {
   const end = new Date(start);
   end.setDate(end.getDate() + 7);
   bookings.forEach((b) => {
-    if (b.status === 'cancelled') return;
-    if (b.payment_status === 'pending') return;
     const d = startOfDay(new Date(b.scheduled_date + 'T00:00:00'));
     if (d >= start && d < end) {
       const idx = WEEKDAY[d.getDay()];
-      out[idx] += Number(b.total_amount) || 0;
+      out[idx] += paidBookingValue(b);
     }
   });
 };
@@ -100,7 +99,7 @@ export const AdminDashboard = () => {
     await api.admin.addAuditLog('export', `Exported ${rows.length} bookings to CSV`).catch(() => {});
   };
 
-  const revenue = bookings.filter((b) => b.status !== 'cancelled' && b.payment_status !== 'pending').reduce((s, b) => s + Number(b.total_amount), 0);
+  const paidValue = bookings.reduce((sum, booking) => sum + paidBookingValue(booking), 0);
   const completed = bookings.filter((b) => b.status === 'completed').length;
   const active = bookings.filter((b) => !['completed', 'cancelled'].includes(b.status)).length;
   const today = new Date().toLocaleDateString('en-IN', {
@@ -120,8 +119,8 @@ export const AdminDashboard = () => {
   lastWeek.setDate(lastWeek.getDate() - 7);
   const weekly = [0, 0, 0, 0, 0, 0, 0];
   const previousWeekly = [0, 0, 0, 0, 0, 0, 0];
-  weekRevenue(bookings, thisWeek, weekly);
-  weekRevenue(bookings, lastWeek, previousWeekly);
+  weekPaidBookingValue(bookings, thisWeek, weekly);
+  weekPaidBookingValue(bookings, lastWeek, previousWeekly);
 
   const thisWeekTotal = weekly.reduce((s, x) => s + x, 0);
   const lastWeekTotal = previousWeekly.reduce((s, x) => s + x, 0);
@@ -135,7 +134,7 @@ export const AdminDashboard = () => {
   const maxDay = Math.max(1, ...weekly);
 
   const stats = [
-    { label: 'Total Revenue', value: inr(revenue), icon: Icons.IndianRupee, grad: 'from-emerald-500 to-teal-600' },
+    { label: 'Paid value of recent bookings', value: inr(paidValue), icon: Icons.IndianRupee, grad: 'from-emerald-500 to-teal-600' },
     { label: 'Total Bookings', value: `${bookings.length}`, icon: Icons.CalendarCheck, grad: 'from-sky-500 to-blue-600' },
     { label: 'Active Jobs', value: `${active}`, icon: Icons.Activity, grad: 'from-amber-500 to-orange-600' },
     { label: 'Service Providers', value: `${pros.length}`, icon: Icons.Wrench, grad: 'from-violet-500 to-purple-600' },
@@ -184,8 +183,8 @@ export const AdminDashboard = () => {
           <Card className="p-5 xl:col-span-2">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-bold text-gray-900">Revenue This Week</h3>
-                <p className="text-xs text-gray-500">Daily earnings across the platform</p>
+                <h3 className="text-sm font-bold text-gray-900">Paid booking value this week</h3>
+                <p className="text-xs text-gray-500">Recent bookings by scheduled date</p>
               </div>
               <div className="text-right">
                 <p className="text-lg font-extrabold text-gray-900">{inr(thisWeekTotal)}</p>
