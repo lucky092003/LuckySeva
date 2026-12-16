@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-16
 
 ### Fixed
+- Preserve paise in the partner withdrawal form and the amount sent for transfer.
 - Announce partner verification errors and associate them with the OTP fields.
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
 
