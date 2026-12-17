@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-17
 
 ### Fixed
+- Keep customer booking details and status updates available when live location is slow or unavailable.
 - Keep all partner booking filters visible and show only the bookings matching the selected status.
 - Show an error and keep address actions available when removing a saved address or setting it as default fails.
 - Let customers open saved professional profiles with the keyboard.
