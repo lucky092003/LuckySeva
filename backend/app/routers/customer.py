@@ -1,4 +1,5 @@
 from datetime import date, datetime, timedelta, timezone
+import math
 import secrets
 import json
 from hashlib import sha256
@@ -22,7 +23,7 @@ from ..events import (
 from ..exceptions import ApiError
 from ..service_area import COORDINATE_FIELDS, coordinates, covers_location
 from ..pricing import category_slug_for_service, commission_pct_for, compute_split, discount_for, round2
-from .catalog import DEFAULT_NEARBY_RADIUS_KM, PUBLIC_PROFESSIONAL_FIELDS, _as_float, _nearby_professionals
+from .catalog import DEFAULT_NEARBY_RADIUS_KM, PUBLIC_PROFESSIONAL_FIELDS, _nearby_professionals
 
 router = APIRouter(dependencies=[Depends(require_customer)])
 
@@ -110,6 +111,24 @@ def _is_priority_pick(
         max(1, top_n),
     )
     return any(row.get("id") == professional_id for row in ranked)
+
+
+def _booking_priority_fee(client, service_id, professional_id, location) -> float:
+    if service_id and professional_id and location is not None:
+        top_n = int(_setting_float(client, "priority_top_n", DEFAULT_PRIORITY_TOP_N))
+        if _is_priority_pick(client, service_id, professional_id, top_n, *location):
+            return _setting_float(client, "priority_fee", DEFAULT_PRIORITY_FEE)
+    return 0.0
+
+
+def _check_expected_total(expected, total: float) -> None:
+    # Older clients do not send an expected total.
+    if expected is None:
+        return
+    if type(expected) not in (int, float) or expected < 0 or (isinstance(expected, float) and not math.isfinite(expected)):
+        raise ApiError(400, "Expected total must be a finite non-negative number")
+    if expected != total:
+        raise ApiError(409, "Your total changed. Review the updated price before confirming.", "booking_price_changed")
 
 
 def _load_coupon(client, code: str) -> dict | None:
@@ -523,20 +542,7 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     # `visit_fee` stays client-supplied (the platform has no visit-fee setting yet)
     # but is clamped non-negative so it cannot be used to discount the booking.
     visit_fee = max(0.0, float(body.get("visit_fee") or 0))
-    priority_fee = 0.0
-    if professional_id and service_id:
-        top_n = int(_setting_float(client, "priority_top_n", DEFAULT_PRIORITY_TOP_N))
-        # The picker's ordering is location dependent, so rank against the same
-        # coordinates the customer booked with rather than assuming a global list.
-        if _is_priority_pick(
-            client,
-            service_id,
-            professional_id,
-            top_n,
-            _as_float(body.get("latitude")),
-            _as_float(body.get("longitude")),
-        ):
-            priority_fee = _setting_float(client, "priority_fee", DEFAULT_PRIORITY_FEE)
+    priority_fee = _booking_priority_fee(client, service_id, professional_id, location)
     name = profile.get("name") if profile else customer_phone(claims)
 
     # Coupons are priced server-side. A client that computed its own discount and
@@ -554,6 +560,7 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     if coupon_code_present(body) and coupon is None:
         # An unusable code must not silently become a full-price booking.
         raise ApiError(400, coupon_error or "This coupon cannot be applied", "coupon_invalid")
+    _check_expected_total(body.get("expected_total"), total)
 
     # The platform's take and the professional's share, frozen at booking time
     # so a later commission change never rewrites history.
@@ -681,23 +688,25 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
 
 @router.post("/quote")
 def quote(body: dict, claims: dict = Depends(require_customer)):
-    """Price a booking without creating it, so the review screen shows the truth.
-
-    Same helper `create_booking` uses, so the number the customer approves is the
-    number that gets stored and charged.
-    """
+    """Price a booking for review using the selected address when supplied."""
     client = db()
     service_id = body.get("service_id") if isinstance(body.get("service_id"), str) else None
     professional_id = body.get("professional_id") if isinstance(body.get("professional_id"), str) else None
     base = 0.0
-    # Mirror create_booking exactly: the professional's own offered price beats
-    # the service floor, so the quoted total is the amount that will be stored.
+    # The professional's offered price takes precedence over the service floor.
     if service_id:
         svc = one(client.table("services").select("*").eq("id", service_id).maybe_single().execute())
         if svc:
             base = _base_for(client, svc, professional_id)
     visit_fee = max(0.0, float(body.get("visit_fee") or 0))
-    priority_fee = max(0.0, float(body.get("priority_fee") or 0))
+    if "latitude" in body or "longitude" in body:
+        location = coordinates(body)
+        if location is None:
+            raise ApiError(400, "Confirm the map pin for your service address before booking", "booking_location_required")
+        priority_fee = _booking_priority_fee(client, service_id, professional_id, location)
+    else:
+        # Older app versions send an estimated fee and have no address in the quote.
+        priority_fee = max(0.0, float(body.get("priority_fee") or 0))
     pre, discount, total, coupon, error = _price_quote(
         client,
         service_id=service_id,
@@ -710,6 +719,7 @@ def quote(body: dict, claims: dict = Depends(require_customer)):
     return {
         "base_price": round2(base),
         "charges": round2(visit_fee + priority_fee),
+        "priority_fee": round2(priority_fee),
         "pre_discount": pre,
         "discount": discount,
         "total": total,

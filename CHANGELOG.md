@@ -14,17 +14,34 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-17
 
 ### Fixed
+- Keep customer booking details and status updates available when live location is slow or unavailable.
+- Keep all partner booking filters visible and show only the bookings matching the selected status.
+- Show an error and keep address actions available when removing a saved address or setting it as default fails.
+- Let customers open saved professional profiles with the keyboard.
 - Show paid booking value in the admin dashboard and bookings table without counting cash due or refunded amounts.
 
 ## 2026-12-16
 
 ### Fixed
+- Keep keyboard focus inside the partner withdrawal dialog and return it to Withdraw when closing.
+- Preserve paise in the partner withdrawal form and the amount sent for transfer.
+- Announce partner verification errors and associate them with the OTP fields.
 - Show Retry when Favourite Professionals cannot load without showing a false empty list.
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
+
+### Security
+- Restrict booking records, provider declines and live tracking to backend access.
+- Restrict support messages, notifications, and push delivery tables to backend access.
+- Restrict direct database access to customer profiles and saved addresses to the backend service role.
+- Restrict direct database access to payment, refund, and payout records to the backend service role.
 
 ## 2026-12-14
 
 ### Fixed
+- Quote priority fees from the service address and ask for confirmation again if booking prices change.
+- Refresh the checkout total after a provider or coupon change before enabling confirmation.
+- Show an empty-state message for partner earnings periods without earnings.
+- Let customers retry when Saved Addresses cannot load without showing a false empty state.
 - Let admins retry a failed Services & Categories load without showing a false empty catalog.
 - Show a retry when the partner balance and withdrawals cannot load.
 
@@ -34,6 +51,13 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Restrict assistant feedback writes to the backend so notes pass through redaction.
 
 ### Fixed
+- Keep assistant booking selection on its dated card and hide those actions when cards are collapsed.
+- Announce new LuckySeva AI replies and errors to screen readers, preserve keyboard focus after quick actions, and improve chat bubble contrast.
+- Keep customer profile edits open and retryable when saving fails.
+- Improve keyboard and touch access to the customer booking review form.
+- Show loading and retry states when customer support ticket history is unavailable.
+- Keep all checkout steps visible on narrow screens and announce the current step to assistive technology.
+- Reuse a pending booking request after a refreshed quote when the booking details are unchanged.
 - Show retry when the admin coupon list cannot load.
 - Show a retryable error when a partner location update fails.
 - Keep users signed in when the assistant service rejects an otherwise valid app session.
@@ -42,6 +66,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Announce booking load failures and make the Retry button easier to tap on customer home.
 - Restore customer search navigation and category results, and improve home banner readability across screen sizes.
 - Retry Android CI dependency downloads when Maven Central returns HTTP 429.
+- Respect native screen insets in the AI chat and prevent iOS composer focus zoom.
 - Let admins retry loading the Customers list without showing false zero totals.
 - Let customers retry loading saved addresses during booking without losing a manual address.
 - Let partners retry loading Bank Details in their profile before editing or saving a payout destination.

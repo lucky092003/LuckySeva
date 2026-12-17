@@ -7,29 +7,19 @@ import { BookingListError } from '@/components/BookingListError';
 import { Card, Spinner, EmptyState, Badge } from '@/components/ui';
 import { inr, formatRelativeDay, formatDate } from '@/utils/format';
 import type { Booking, BookingStatus } from '@/types';
-
-const TABS: { key: string; label: string }[] = [
-  { key: 'upcoming', label: 'Upcoming' },
-  { key: 'completed', label: 'Completed' },
-  { key: 'cancelled', label: 'Cancelled' },
-  { key: 'all', label: 'All' },
-];
+import { ProviderBookingFilters, type ProviderBookingFilter } from './ProviderBookingFilters';
 
 export const ProviderBookingsScreen = () => {
   const { navigate, providerId } = useApp();
-  const [tab, setTab] = useState('upcoming');
+  const [tab, setTab] = useState<ProviderBookingFilter>('upcoming');
   const { professional } = useProfessionalWithFallback(providerId);
 
-  // `mine` accepts a single server-side status value; Upcoming collects every
-  // not-yet-finished job (confirmed/assigned/on_the_way/started), so it filters
-  // client-side on the full list instead.
-  const status = tab === 'upcoming' || tab === 'all' ? undefined : tab;
-  const { bookings, loading, loadFailed, reload } = useProviderBookings(professional?.id || null, status);
+  const { bookings, loading, loadFailed, reload } = useProviderBookings(professional?.id || null);
 
   const shown =
     tab === 'upcoming'
       ? bookings.filter((b) => b.status !== 'completed' && b.status !== 'cancelled')
-      : bookings;
+      : tab === 'all' ? bookings : bookings.filter((b) => b.status === tab);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
@@ -44,21 +34,7 @@ export const ProviderBookingsScreen = () => {
           {professional && <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">{professional.name}</span>}
         </div>
       </div>
-      <div className="shrink-0 border-b border-gray-100 bg-white px-4 dark:border-gray-800 dark:bg-gray-900 lg:px-[25px]">
-        <div className="flex w-full py-3">
-          <div className="flex w-full gap-1 overflow-x-auto no-scrollbar lg:w-auto lg:rounded-xl lg:bg-gray-100 lg:p-1 dark:lg:bg-gray-800">
-            {TABS.map((t) => (
-              <button
-                key={t.key}
-                onClick={() => setTab(t.key)}
-                className={`relative min-w-[84px] flex-1 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold transition-colors lg:flex-none ${tab === t.key ? 'bg-emerald-50 text-emerald-700 lg:bg-white lg:shadow-sm dark:bg-emerald-950/40 dark:text-emerald-400 dark:lg:bg-gray-900' : 'text-slate-400 hover:text-gray-700 dark:text-slate-500 dark:hover:text-gray-200'}`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <ProviderBookingFilters selected={tab} onChange={setTab} />
       <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-4 py-4 lg:px-[25px] lg:py-7">
         <div className="w-full">
         {loading ? (

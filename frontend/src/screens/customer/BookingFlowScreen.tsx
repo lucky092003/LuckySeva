@@ -15,12 +15,15 @@ import {
   type AddressParts,
 } from '@/services/address';
 import { TopBar } from '@/components/PhoneShell';
+import { CheckoutQuoteStatus } from './CheckoutQuoteStatus';
 import { ServiceLoadError } from './ServiceLoadError';
+import { BookingProgress } from './BookingProgress';
 import { AddressForm } from '@/components/AddressForm';
 import { Card, Spinner, Button, Stars, Avatar, VerifiedBadge } from '@/components/ui';
 import { inr, toISODate } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
 import { bookingDefaultAddress } from '@/utils/bookingDefaultAddress';
+import { checkoutIntent, pendingCheckoutMatches } from '@/utils/checkoutIntent';
 import type { Booking, AddressRow, Service } from '@/types';
 
 /**
@@ -55,7 +58,6 @@ const PRO_STEP = 1;
 const WHEN_STEP = 2;
 const ADDR_STEP = 3;
 const REVIEW_STEP = 4;
-const STEPS = ['Professional', 'Date & Time', 'Address', 'Review'];
 
 const PAYMENT_METHODS = [
   { key: 'cash', label: 'Pay with Cash', icon: 'Banknote', desc: 'Pay the professional after service' },
@@ -285,44 +287,69 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     };
   }, [candidates, proServices]);
 
-  /**
-   * The server owns the price. `/quote` runs the exact helper `create_booking`
-   * does (professional's offered price, fees, coupon rules, redemption caps),
-   * so the total shown here is the total that will be charged — including why
-   * an applied coupon does not work. A failed call just falls back to the
-   * local calculation below rather than blocking checkout.
-   */
-  const [serverQuote, setServerQuote] = useState<{ total: number; discount: number; error: string | null } | null>(null);
-  const [quoteFailed, setQuoteFailed] = useState(false);
+  const priorityFee = picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0;
+  const serviceForQuote = service?.id;
+  const providerForQuote = picked?.id ?? null;
+  const couponForQuote = appliedCoupon?.code ?? null;
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const quoteRequest = useMemo(() => ({
+    attempt: quoteAttempt,
+    address: addr,
+    location: locCoords,
+    input: {
+      service_id: serviceForQuote,
+      professional_id: providerForQuote,
+      visit_fee: VISIT_FEE,
+      priority_fee: priorityFee,
+      coupon_code: couponForQuote,
+    },
+  }), [quoteAttempt, addr, locCoords, serviceForQuote, providerForQuote, priorityFee, couponForQuote]);
+  const [quoteResult, setQuoteResult] = useState<{
+    request: typeof quoteRequest;
+    quote: { total: number; discount: number; basePrice: number; priorityFee: number; location: NonNullable<typeof locCoords> } | null;
+  } | null>(null);
+  const currentQuote = quoteResult?.request === quoteRequest ? quoteResult : null;
+  const serverQuote = currentQuote?.quote ?? null;
+
   useEffect(() => {
-    if (!service?.id) return;
+    const { service_id, ...input } = quoteRequest.input;
+    if (!service_id || step !== REVIEW_STEP) return;
     let active = true;
-    api.customer
-      .quote({
-        service_id: service.id,
-        professional_id: picked?.id || null,
-        visit_fee: VISIT_FEE,
-        priority_fee: picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0,
-        coupon_code: appliedCoupon?.code || null,
-      })
-      .then((q) => {
-        if (!active) return;
-        setQuoteFailed(false);
-        setServerQuote({ total: q.total, discount: q.discount, error: q.error });
-        // An unusable code must not sit applied: bounce it back to the input
-        // with the server's reason instead of paying full price silently.
-        if (q.error && appliedCoupon) {
-          setAppliedCoupon(null);
-          setCouponError(q.error);
-        }
-      })
-      .catch(() => {
-        if (active) setQuoteFailed(true);
+    const load = async () => {
+      const location = quoteRequest.location ?? await geocodeAddress(quoteRequest.address);
+      if (!active) return;
+      if (!location) {
+        setQuoteResult({ request: quoteRequest, quote: null });
+        return;
+      }
+      const q = await api.customer.quote({
+        ...input,
+        service_id,
+        latitude: location.latitude,
+        longitude: location.longitude,
       });
-    return () => {
-      active = false;
+      if (!active) return;
+      if (q.error && input.coupon_code) {
+        setAppliedCoupon(null);
+        setCouponError(q.error);
+        return;
+      }
+      setQuoteResult({
+        request: quoteRequest,
+        quote: q.error ? null : {
+          total: q.total,
+          discount: q.discount,
+          basePrice: q.base_price,
+          priorityFee: q.priority_fee ?? input.priority_fee,
+          location,
+        },
+      });
     };
-  }, [service?.id, picked?.id, appliedCoupon, candidates]);
+    void load().catch(() => {
+      if (active) setQuoteResult({ request: quoteRequest, quote: null });
+    });
+    return () => { active = false; };
+  }, [quoteRequest, step]);
 
   /** What this professional actually charges for the selected service. */
   const priceFor = (proId: string, floor: number) => {
@@ -342,29 +369,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     ? priceFor(picked.id, Number(picked.starting_price) || service.starting_price)
     : service.starting_price;
   const visitFee = VISIT_FEE;
-  // Mirrors the backend: only a pick from the top-N list carries the surcharge.
-  // Display only — the server recomputes and owns the real number.
-  const priorityFee =
-    picked && candidates.some((p) => p.id === picked.id) ? PRIORITY_FEE : 0;
-  let discountAmount = 0;
-  if (appliedCoupon) {
-    const preDiscount = base + visitFee + priorityFee;
-    if (appliedCoupon.discount_type === 'percent') {
-      const pct =
-        appliedCoupon.discount_value > 1
-          ? Math.min(appliedCoupon.discount_value / 100, 1)
-          : appliedCoupon.discount_value;
-      discountAmount = Math.min(Math.round(preDiscount * pct), preDiscount);
-    } else {
-      discountAmount = Math.min(appliedCoupon.discount_value, preDiscount);
-    }
-  }
-  const localTotal = base + visitFee + priorityFee - discountAmount;
-  // The quote endpoint is the same helper `create_booking` uses, so its total
-  // is the invoice total. Only a failed quote leaves the local preview up.
-  const serverTotal = serverQuote && !quoteFailed ? serverQuote.total : null;
-  const total = serverTotal ?? localTotal;
-  const shownDiscount = serverQuote && !quoteFailed ? serverQuote.discount : discountAmount;
+  const shownDiscount = serverQuote?.discount ?? 0;
 
   const applyCoupon = () => {
     const code = couponCode.toUpperCase().trim();
@@ -385,11 +390,6 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       });
       return;
     }
-    const pre = base + visitFee + priorityFee;
-    if (row.min_amount && pre < row.min_amount) {
-      setCouponError(`Minimum order of ₹${Math.round(row.min_amount)} for this coupon`);
-      return;
-    }
     setAppliedCoupon(row);
   };
 
@@ -400,6 +400,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   };
 
   const confirm = async () => {
+    if (submitting || !serverQuote) return;
     if (!customer?.name || !customer?.phone) {
       navigate({ name: 'auth' });
       return;
@@ -420,15 +421,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     }
     setSubmitError('');
     setSubmitting(true);
-    let latitude: number | null = locCoords?.latitude ?? null;
-    let longitude: number | null = locCoords?.longitude ?? null;
-    if (latitude === null || longitude === null) {
-      const geo = await geocodeAddress(addr);
-      if (geo) {
-        latitude = geo.latitude;
-        longitude = geo.longitude;
-      }
-    }
+    const { latitude, longitude } = serverQuote.location;
     let booking: Booking;
     try {
       const checkout = {
@@ -450,18 +443,18 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         // The server recomputes this from the top-N check; sent only so the
         // displayed total and the stored total agree before the response.
         priority_fee: priorityFee,
-        total_amount: total,
+        total_amount: serverQuote.total,
         // The server re-prices this anyway; sending it makes an unusable code
         // a 400 ("coupon_invalid") instead of a quiet full-price booking.
         coupon_code: appliedCoupon?.code || null,
         payment_method: method,
       };
-      const intent = JSON.stringify(checkout);
+      const intent = checkoutIntent(checkout);
       const storageKey = 'luckyseva.pendingCheckout';
       let requestId = checkoutRequests.current.get(intent);
       try {
         const pending = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
-        if (pending?.intent === intent && typeof pending.id === 'string') requestId = pending.id;
+        if (pendingCheckoutMatches(pending?.intent, intent) && typeof pending.id === 'string') requestId = pending.id;
       } catch { /* In-memory retries still work when browser storage is unavailable. */ }
       if (!requestId) {
         const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -475,12 +468,15 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       try {
         sessionStorage.setItem(storageKey, JSON.stringify({ intent, id: requestId }));
       } catch { /* Browser storage may be unavailable. */ }
-      booking = await api.customer.createBooking({ ...checkout, request_id: requestId });
+      booking = await api.customer.createBooking({ ...checkout, request_id: requestId, expected_total: serverQuote.total });
       if (selection) rememberPublicBooking(booking.id);
       checkoutRequests.current.delete(intent);
       try { sessionStorage.removeItem(storageKey); } catch { /* Storage unavailable. */ }
     } catch (e) {
       setSubmitting(false);
+      if (e instanceof ApiError && e.code === 'booking_price_changed') {
+        setQuoteAttempt((value) => value + 1);
+      }
       // Swallowing this made a rejected POST look like the button had frozen.
       setSubmitError(
         e instanceof ApiError ? e.message : 'Could not place the booking. Please try again.'
@@ -518,6 +514,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       return;
     }
     setShowAddrErrors(false);
+    if (step === ADDR_STEP) setQuoteAttempt((value) => value + 1);
     setStep(step + 1);
   };
 
@@ -532,21 +529,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar title="Book Service" />
-      {/* Stepper */}
-      <div className="flex shrink-0 items-center justify-center gap-2 border-b border-gray-100 bg-white px-5 py-3">
-        {STEPS.map((label, i) => {
-          const n = i + 1;
-          return (
-            <div key={label} className="flex items-center gap-2">
-              <div className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${step > n ? 'bg-emerald-500 text-white' : step === n ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'}`}>
-                {step > n ? <Icons.Check size={12} /> : n}
-              </div>
-              <span className={`text-xs font-semibold ${step >= n ? 'text-gray-900' : 'text-gray-600'}`}>{label}</span>
-              {i < STEPS.length - 1 && <div className="h-px w-4 bg-gray-200" />}
-            </div>
-          );
-        })}
-      </div>
+      <BookingProgress step={step} />
 
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Service summary */}
@@ -562,7 +545,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             <p className="truncate text-sm font-bold text-gray-900">{service.name}</p>
             {picked ? (
               <p className="text-xs text-gray-500">
-                {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} charges
+                {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} estimated charges
               </p>
             ) : (
               <p className="text-xs text-gray-500">
@@ -636,7 +619,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
                       <div className="shrink-0 text-right">
                         <span className="block text-xs leading-none text-gray-600">
-                          {inr(VISIT_FEE + PRIORITY_FEE)} charges
+                          {inr(VISIT_FEE + PRIORITY_FEE)} estimated charges
                         </span>
                         <span className="mt-1 block text-sm font-bold leading-none text-emerald-600">
                           {inr(proPrice)}
@@ -662,7 +645,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             <p className="mt-2 text-xs leading-relaxed text-gray-600">
               Every booking adds a {inr(VISIT_FEE)} visitation fee for travel and
               tools. Choosing one of these top {candidates.length} recommended
-              professionals adds a {inr(PRIORITY_FEE)} priority charge on top. You
+              professionals may add a priority charge. You
               can change your choice on the review step.
             </p>
           </div>
@@ -907,7 +890,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
-                    <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>
+                    {serverQuote && <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>}
                   </div>
                   <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">Remove</button>
                 </Card>
@@ -950,25 +933,15 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               <h3 className="mb-2 text-sm font-bold text-gray-900">Price Breakdown</h3>
               <Card className="space-y-2.5 p-4">
                 <Row
-                  label={`${service.name}${picked ? '' : ' (from'}`}
-                  value={`${inr(base)}${picked ? '' : ')'}`}
+                  label={service.name}
+                  value={serverQuote ? inr(serverQuote.basePrice) : '—'}
                 />
                 <Row
                   label="Visitation fee"
                   value={`${inr(visitFee)}${picked ? '' : ' (added at checkout)'}`}
                 />
-                {priorityFee > 0 && (
-                  <div className="flex items-start justify-between gap-3">
-                    <span className="text-xs text-gray-500">
-                      Priority charge
-                      <span className="block text-xs text-gray-600">
-                        Top {candidates.length} recommended
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right text-xs font-semibold text-gray-900">
-                      {inr(priorityFee)}
-                    </span>
-                  </div>
+                {serverQuote && serverQuote.priorityFee > 0 && (
+                  <Row label="Priority charge" value={inr(serverQuote.priorityFee)} />
                 )}
                 {shownDiscount > 0 && (
                   <div className="flex items-center justify-between">
@@ -979,8 +952,9 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                 <div className="border-t border-gray-100 pt-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-gray-900">Total Amount</span>
-                    <span className="text-lg font-bold text-emerald-600">{inr(total)}</span>
+                    <span className="text-lg font-bold text-emerald-600">{serverQuote ? inr(serverQuote.total) : '—'}</span>
                   </div>
+                  {!serverQuote && <CheckoutQuoteStatus failed={currentQuote !== null} onRetry={() => setQuoteAttempt((value) => value + 1)} />}
                   <p className="mt-1 text-xs text-gray-600">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
                 </div>
               </Card>
@@ -1013,8 +987,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               Continue
             </Button>
           ) : (
-            <Button onClick={confirm} disabled={submitting} className="flex-1">
-              {submitting ? 'Confirming...' : method === 'cash' ? `Confirm · ${inr(total)}` : `Pay ${inr(total)}`}
+            <Button onClick={confirm} disabled={submitting || !serverQuote} className="flex-1">
+              {submitting ? 'Confirming...' : !serverQuote ? 'Waiting for total' : method === 'cash' ? `Confirm · ${inr(serverQuote.total)}` : `Pay ${inr(serverQuote.total)}`}
             </Button>
           )}
         </div>

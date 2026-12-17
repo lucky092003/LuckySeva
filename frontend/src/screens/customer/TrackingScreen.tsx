@@ -1,5 +1,5 @@
 import { paymentStatusLabel } from '@/utils/invoice';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
@@ -12,6 +12,7 @@ import { currentTrackingRoute, fetchRoute, routeEndpointKey, type TrackingRoute 
 import type { Booking, BookingStatus, Professional, ProviderTracking } from '@/types';
 
 import { bookingStage } from '@/utils/bookingStage';
+import { trackBookingPoll } from './trackBookingPoll';
 
 const STEPS: { key: BookingStatus; label: string; icon: string }[] = [
   { key: 'confirmed', label: 'Booking Confirmed', icon: 'CheckCircle' },
@@ -47,23 +48,23 @@ const TRACKING_POLL_MS = 8000;
 export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
-  const [professional, setProfessional] = useState<Professional | null>(null);
+  const [providerProfile, setProfessional] = useState<Professional | null>(null);
   const [routeResponse, setRouteResponse] = useState<TrackingRoute | null>(null);
   const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState('');
   const [tracking, setTracking] = useState<ProviderTracking | null>(null);
   const [isLive, setIsLive] = useState(false);
-  const loadedProfessionalId = useRef<string | null>(null);
 
   // Freshness is decided where the data arrives (an async callback), never
   // during render: a fix older than the staleness window means sharing stopped
   // (GPS off, permission revoked, app closed) and must not be drawn as live.
-  const applyTracking = (tr: ProviderTracking) => {
+  const applyTracking = (tr: ProviderTracking | null) => {
     setTracking(tr);
-    const age = tr.updated_at ? Date.now() - Date.parse(tr.updated_at) : Number.NaN;
+    const age = tr?.updated_at ? Date.now() - Date.parse(tr.updated_at) : Number.NaN;
     setIsLive(
       Boolean(
-        tr.active &&
+        tr?.active &&
           tr.latitude != null &&
           tr.longitude != null &&
           age >= 0 &&
@@ -79,78 +80,57 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
     return () => window.clearTimeout(timer);
   }, [tracking]);
 
-  // Fetch the provider profile once per assignment, not on every poll.
-  const loadProfessional = (id: string | null | undefined) => {
-    if (!id || id === loadedProfessionalId.current) return;
-    loadedProfessionalId.current = id;
-    api.catalog
-      .professional(id)
-      .then((res) => setProfessional(res.professional))
-      .catch(() => setProfessional(null));
-  };
-
-  const load = () => {
-    setLoading(true);
-    setLoadError('');
-    Promise.allSettled([api.customer.booking(bookingId), api.customer.bookingTracking(bookingId)])
-      .then(([bookingResult, trackingResult]) => {
-        // Booking details are the essential screen data. The live-location
-        // endpoint is optional and must never make the whole screen go blank.
-        if (bookingResult.status === 'rejected') throw bookingResult.reason;
-        const b = bookingResult.value;
-        setBooking(b);
-        loadProfessional(b.professional_id);
-        if (trackingResult.status === 'fulfilled') {
-          applyTracking(trackingResult.value);
-        } else {
-          setTracking(null);
-          setIsLive(false);
-        }
-      })
-      .catch((error: unknown) => {
-        setBooking(null);
-        setTracking(null);
-        setIsLive(false);
-        loadedProfessionalId.current = null;
-        setProfessional(null);
-        setLoadError(error instanceof Error ? error.message : 'Please check your connection and try again.');
-      })
-      .finally(() => setLoading(false));
-  };
-
-  // Silent refresh (no spinner) so a live in-progress job keeps the map fresh.
+  const professionalId = booking?.professional_id;
+  const professional = providerProfile?.id === professionalId ? providerProfile : null;
   useEffect(() => {
-    if (!booking || !POLL_STATUSES.includes(booking.status)) return;
-    const t = setInterval(() => {
-      Promise.allSettled([api.customer.booking(bookingId), api.customer.bookingTracking(bookingId)])
-        .then(([bookingResult, trackingResult]) => {
-          if (bookingResult.status === 'fulfilled') {
-            const b = bookingResult.value;
-            setBooking(b);
-            loadProfessional(b.professional_id);
-          }
-          if (trackingResult.status === 'fulfilled') {
-            applyTracking(trackingResult.value);
-          } else {
-            // If location sharing can't be reached, don't leave a stale pin on
-            // the map; booking progress and details remain visible regardless.
-            setTracking(null);
-            setIsLive(false);
-          }
-        })
-        .catch(() => {});
-    }, TRACKING_POLL_MS);
-    return () => clearInterval(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [booking?.status, bookingId]);
+    if (!professionalId) return;
+    let active = true;
+    api.catalog.professional(professionalId)
+      .then((result) => { if (active) setProfessional(result.professional); })
+      .catch(() => { if (active) setProfessional(null); });
+    return () => { active = false; };
+  }, [professionalId]);
 
-  useEffect(load, [bookingId]);
+  useEffect(() => {
+    let hasBooking = false;
+    return trackBookingPoll(
+      () => api.customer.booking(bookingId),
+      (result) => {
+        if (!result.value) {
+          if (hasBooking) return true;
+          const error = result.error;
+          setLoadError(error instanceof Error ? error.message : 'Please check your connection and try again.');
+          setLoading(false);
+          return false;
+        }
+        hasBooking = true;
+        setBooking(result.value);
+        setLoading(false);
+        return POLL_STATUSES.includes(result.value.status);
+      },
+      TRACKING_POLL_MS,
+    );
+  }, [bookingId, attempt]);
+
+  // A slow GPS request must not delay booking details or status updates.
+  const onTheWay = booking?.status === 'on_the_way';
+  useEffect(() => {
+    if (!onTheWay) return;
+    return trackBookingPoll(
+      () => api.customer.bookingTracking(bookingId),
+      (result) => {
+        applyTracking(result.value ?? null);
+        return true;
+      },
+      TRACKING_POLL_MS,
+    );
+  }, [bookingId, onTheWay]);
 
   // Live position, taken only from the tracking feed. `professionals.latitude`
   // is the provider's saved base location, not where they are right now, so it
   // is never used to draw the pin.
   const livePro =
-    isLive && tracking?.latitude != null && tracking.longitude != null
+    onTheWay && isLive && tracking?.latitude != null && tracking.longitude != null
       ? { latitude: tracking.latitude, longitude: tracking.longitude }
       : null;
   const destination = booking?.latitude != null && booking.longitude != null
@@ -191,7 +171,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
             {loadError || 'We couldn’t load this booking. Please check your connection and try again.'}
           </p>
-          <Button onClick={load} className="mt-6 w-full max-w-xs">
+          <Button onClick={() => { setLoading(true); setAttempt((n) => n + 1); }} className="mt-6 w-full max-w-xs">
             <Icons.RefreshCw size={16} /> Try again
           </Button>
           <Button variant="ghost" onClick={() => navigate({ name: 'bookings' })} className="mt-2 w-full max-w-xs text-slate-600">

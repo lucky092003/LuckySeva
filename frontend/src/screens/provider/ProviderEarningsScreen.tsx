@@ -1,5 +1,6 @@
 import * as Icons from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { PayoutAccountNotice } from './PayoutAccountNotice';
 import { EarningsHistoryError } from './EarningsHistoryError';
 import { useApp } from '@/context/app-context';
@@ -8,7 +9,7 @@ import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Card, Spinner, Button, EmptyState } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
-import { canRequestWithdrawal } from '@/utils/withdrawalEligibility';
+import { canRequestWithdrawal, parseWithdrawalAmount } from '@/utils/withdrawalEligibility';
 import { payoutCancellationFailure } from '@/utils/payoutCancellation';
 import type { Booking, Payout } from '@/types';
 
@@ -23,6 +24,8 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
   available: number | null;
   onAmountChange: (amount: string) => void;
 }) {
+  const invalidAmount = amount.trim() !== '' && !Number.isFinite(parseWithdrawalAmount(amount));
+
   return (
     <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
       <div className="flex items-center justify-between">
@@ -37,25 +40,30 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
         <span className="text-2xl font-extrabold text-gray-400 dark:text-gray-500">₹</span>
         <input
           id="withdraw-amount"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min={1}
-          step={1}
+          aria-invalid={invalidAmount || undefined}
+          aria-describedby={invalidAmount ? 'withdraw-amount-error' : undefined}
           value={amount}
-          onChange={(event) => onAmountChange(event.target.value.replace(/[^\d]/g, ''))}
+          onChange={(event) => onAmountChange(event.target.value)}
           className="min-w-0 flex-1 bg-transparent text-2xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100 outline-none"
         />
         <button
           type="button"
           disabled={available === null}
           onClick={() => {
-            if (available !== null) onAmountChange(String(Math.floor(available)));
+            if (available !== null) onAmountChange(available.toFixed(2));
           }}
           className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600 disabled:opacity-50"
         >
           Full
         </button>
       </div>
+      {invalidAmount && (
+        <p id="withdraw-amount-error" className="mt-2 text-xs text-red-700 dark:text-red-300">
+          Enter a valid amount with up to two decimal places.
+        </p>
+      )}
     </div>
   );
 }
@@ -72,6 +80,9 @@ export const ProviderEarningsScreen = () => {
 
   /* Withdraw sheet: details → amount → instant transfer → receipt. */
   const [showWithdraw, setShowWithdraw] = useState(false);
+  const withdrawDialog = useRef<HTMLDialogElement>(null);
+  const withdrawOpener = useRef<HTMLElement | null>(null);
+  const withdrawTitleId = useId();
   const [accountLoading, setAccountLoading] = useState(false);
   const [accountLoadFailed, setAccountLoadFailed] = useState(false);
   const accountRequest = useRef(0);
@@ -216,12 +227,51 @@ export const ProviderEarningsScreen = () => {
 
   const openWithdraw = () => {
     if (!canOpenWithdrawal) return;
+    const dialog = withdrawDialog.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      withdrawOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialog.setAttribute('open', '');
+      dialog.querySelector('button')?.focus();
+    }
     setShowWithdraw(true);
     setPhase('form');
     setResult(null);
     setErrorMessage('');
-    setAmount(String(Math.floor(available)));
+    setAmount(available.toFixed(2));
     void loadPayoutAccount();
+  };
+
+  const closeWithdraw = () => {
+    const dialog = withdrawDialog.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+      setShowWithdraw(false);
+      withdrawOpener.current?.focus();
+      withdrawOpener.current = null;
+    }
+  };
+
+  const handleWithdrawKeys = (event: KeyboardEvent<HTMLDialogElement>) => {
+    const dialog = event.currentTarget;
+    if (event.key === 'Escape' && typeof dialog.showModal !== 'function') {
+      event.preventDefault();
+      closeWithdraw();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const stops = Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), a[href]'))
+      .filter((element) => element.getClientRects().length > 0);
+    const edge = event.shiftKey ? stops[0] : stops[stops.length - 1];
+    if (document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? stops[stops.length - 1] : stops[0])?.focus();
+    }
   };
 
   const loadPayoutAccount = async () => {
@@ -244,7 +294,7 @@ export const ProviderEarningsScreen = () => {
   const hasBank = Boolean(account?.bank_account) && Boolean(account?.bank_ifsc);
   const hasDestination = hasUpi || hasBank;
 
-  const value = Number(amount);
+  const value = parseWithdrawalAmount(amount);
   const canSubmitWithdrawal = canRequestWithdrawal(value, {
     balanceReady,
     hasDestination,
@@ -423,102 +473,110 @@ export const ProviderEarningsScreen = () => {
               ))}
             </div>
 
-            {/* Vertical Bar Chart (Column Chart) */}
-            <div key={period} className="flex min-w-0">
-              <div className="min-w-0 flex-1">
-                {/* Bars */}
-                <div className="relative h-40">
-                  <div aria-hidden="true" className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
-                    {chartBars.map(({ label, amount }, idx) => {
-                      const isToday =
-                        period === 'week'
-                          ? idx === (now.getDay() + 6) % 7
-                          : period === 'month'
-                          ? Number(label) === todayDate
-                          : idx === todayMonth;
-                      const isBest = amount === maxBarAmount && amount > 0 && !isToday;
-                      const heightPct = amount > 0 ? Math.max(4, Math.round((amount / periodMax) * 100)) : 0;
+            {maxBarAmount > 0 ? (
+              <>
+                {/* Vertical Bar Chart (Column Chart) */}
+                <div key={period} className="flex min-w-0">
+                  <div className="min-w-0 flex-1">
+                    {/* Bars */}
+                    <div className="relative h-40">
+                      <div aria-hidden="true" className={`absolute inset-0 flex items-end ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
+                        {chartBars.map(({ label, amount }, idx) => {
+                          const isToday =
+                            period === 'week'
+                              ? idx === (now.getDay() + 6) % 7
+                              : period === 'month'
+                              ? Number(label) === todayDate
+                              : idx === todayMonth;
+                          const isBest = amount === maxBarAmount && amount > 0 && !isToday;
+                          const heightPct = amount > 0 ? Math.max(4, Math.round((amount / periodMax) * 100)) : 0;
 
-                      return (
-                        <div key={label} onClick={() => setSelectedBar(label)} className={`relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-t-md ${selectedBar === label ? 'bg-emerald-100 dark:bg-emerald-950' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
-                          {/* Column bar (only for days/dates/months with earnings) */}
-                          {amount > 0 && (
-                            <div
-                              className={`bar-rise w-full max-w-7 rounded-t-md ${
-                                isToday
-                                  ? 'bg-gradient-to-t from-emerald-600 via-emerald-500 to-emerald-400 shadow-md shadow-emerald-300'
-                                  : isBest
-                                  ? 'bg-gradient-to-t from-emerald-500 to-teal-400 shadow-md shadow-emerald-200'
-                                  : 'bg-gradient-to-t from-emerald-400/80 to-emerald-300/80'
-                              }`}
-                              style={{
-                                height: `${heightPct}%`,
-                                animationDelay: `${Math.min(idx * 30, 500)}ms`,
-                              }}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
+                          return (
+                            <div key={label} onClick={() => setSelectedBar(label)} className={`relative flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end rounded-t-md ${selectedBar === label ? 'bg-emerald-100 dark:bg-emerald-950' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
+                              {/* Column bar (only for days/dates/months with earnings) */}
+                              {amount > 0 && (
+                                <div
+                                  className={`bar-rise w-full max-w-7 rounded-t-md ${
+                                    isToday
+                                      ? 'bg-gradient-to-t from-emerald-600 via-emerald-500 to-emerald-400 shadow-md shadow-emerald-300'
+                                      : isBest
+                                      ? 'bg-gradient-to-t from-emerald-500 to-teal-400 shadow-md shadow-emerald-200'
+                                      : 'bg-gradient-to-t from-emerald-400/80 to-emerald-300/80'
+                                  }`}
+                                  style={{
+                                    height: `${heightPct}%`,
+                                    animationDelay: `${Math.min(idx * 30, 500)}ms`,
+                                  }}
+                                />
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* X-axis labels */}
+                    <div className={`mt-1.5 flex ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
+                      {chartBars.map(({ label }, idx) => {
+                        const isToday =
+                          period === 'week'
+                            ? idx === (now.getDay() + 6) % 7
+                            : period === 'month'
+                            ? Number(label) === todayDate
+                            : idx === todayMonth;
+                        const showLabel =
+                          period !== 'month' || idx === 0 || idx === chartBars.length - 1 || Number(label) % 5 === 0 || isToday;
+                        return (
+                          <span
+                            key={label}
+                            className={`min-w-0 flex-1 truncate text-center text-[10px] leading-none ${
+                              isToday ? 'font-bold text-emerald-600' : 'text-gray-400 dark:text-gray-500'
+                            }`}
+                          >
+                            {showLabel ? label : ''}
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                {/* X-axis labels */}
-                <div className={`mt-1.5 flex ${period === 'month' ? 'gap-px' : 'gap-1.5'}`}>
-                  {chartBars.map(({ label }, idx) => {
-                    const isToday =
-                      period === 'week'
-                        ? idx === (now.getDay() + 6) % 7
-                        : period === 'month'
-                        ? Number(label) === todayDate
-                        : idx === todayMonth;
-                    const showLabel =
-                      period !== 'month' || idx === 0 || idx === chartBars.length - 1 || Number(label) % 5 === 0 || isToday;
-                    return (
-                      <span
-                        key={label}
-                        className={`min-w-0 flex-1 truncate text-center text-[10px] leading-none ${
-                          isToday ? 'font-bold text-emerald-600' : 'text-gray-400 dark:text-gray-500'
-                        }`}
-                      >
-                        {showLabel ? label : ''}
-                      </span>
-                    );
-                  })}
+                <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                  <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
+                  <select
+                    id="earnings-chart-period"
+                    value={selectedBar ?? ''}
+                    onChange={(event) => setSelectedBar(event.target.value || null)}
+                    className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+                  >
+                    <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
+                    {chartBars.map(({ label }) => (
+                      <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
+                    ))}
+                  </select>
+                  <output htmlFor="earnings-chart-period" className="font-bold text-emerald-800 dark:text-emerald-300">
+                    {selectedBar && inr(chartBars.find(({ label }) => label === selectedBar)?.amount ?? 0)}
+                  </output>
                 </div>
-              </div>
-            </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-              <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
-              <select
-                id="earnings-chart-period"
-                value={selectedBar ?? ''}
-                onChange={(event) => setSelectedBar(event.target.value || null)}
-                className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-              >
-                <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
-                {chartBars.map(({ label }) => (
-                  <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
-                ))}
-              </select>
-              <output htmlFor="earnings-chart-period" className="font-bold text-emerald-800 dark:text-emerald-300">
-                {selectedBar && inr(chartBars.find(({ label }) => label === selectedBar)?.amount ?? 0)}
-              </output>
-            </div>
-
-            {/* Chart footer: best day & daily average */}
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5 text-[10px]">
-              <span className="text-gray-400 dark:text-gray-500">
-                <span className="font-bold text-emerald-600">
-                  {period === 'month' ? `Day ${bestBar.label}` : bestBar.label}
-                </span>{' '}
-                earned the most
-              </span>
-              <span className="text-gray-400 dark:text-gray-500">
-                Avg <span className="font-bold text-gray-900 dark:text-gray-100">{inr(avgPerBar)}</span>/{period === 'year' ? 'mo' : 'day'}
-              </span>
-            </div>
+                {/* Chart footer: best day & daily average */}
+                <div className="mt-4 flex items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-2.5 text-[10px]">
+                  <span className="text-gray-400 dark:text-gray-500">
+                    <span className="font-bold text-emerald-600">
+                      {period === 'month' ? `Day ${bestBar.label}` : bestBar.label}
+                    </span>{' '}
+                    earned the most
+                  </span>
+                  <span className="text-gray-400 dark:text-gray-500">
+                    Avg <span className="font-bold text-gray-900 dark:text-gray-100">{inr(avgPerBar)}</span>/{period === 'year' ? 'mo' : 'day'}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <p className="py-8 text-center text-sm text-gray-700 dark:text-gray-200">
+                No earnings for this period.
+              </p>
+            )}
           </Card>
           )}
 
@@ -594,15 +652,22 @@ export const ProviderEarningsScreen = () => {
         </div>
       </div>
 
-      {showWithdraw && (
-        <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
-          <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
-            <button onClick={() => setShowWithdraw(false)} className="text-gray-400 dark:text-gray-500" aria-label="Close withdraw sheet">
+      <dialog
+        ref={withdrawDialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={withdrawTitleId}
+        onClose={() => setShowWithdraw(false)}
+        onKeyDown={handleWithdrawKeys}
+        className="fixed inset-0 z-40 m-0 hidden h-full max-h-none w-full max-w-none flex-col overflow-hidden bg-gray-50 [&[open]]:flex supports-[height:100dvh]:h-dvh dark:bg-gray-950"
+      >
+          <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 pt-[max(0.75rem,var(--safe-area-top))]">
+            <button type="button" onClick={closeWithdraw} className="grid size-11 place-items-center rounded-lg text-gray-500 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-gray-400 dark:focus-visible:outline-emerald-300" aria-label="Close withdraw sheet">
               <Icons.X size={22} />
             </button>
-            <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
+            <h2 id={withdrawTitleId} className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
               {phase === 'done' ? (result?.status === 'approved' ? 'Transfer processing' : 'Transfer complete') : 'Withdraw money'}
-            </p>
+            </h2>
             {phase === 'form' && (
               <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
                 Instant · No approval
@@ -630,7 +695,7 @@ export const ProviderEarningsScreen = () => {
                 {result.note && (
                   <p className="mt-3 max-w-xs text-center text-[11px] leading-4 text-gray-400 dark:text-gray-500">{result.note}</p>
                 )}
-                <Button onClick={() => setShowWithdraw(false)} className="mt-8 w-full max-w-xs py-2.5 text-sm">
+                <Button onClick={closeWithdraw} className="mt-8 w-full max-w-xs py-2.5 text-sm">
                   Done
                 </Button>
               </div>
@@ -722,7 +787,7 @@ export const ProviderEarningsScreen = () => {
           </div>
 
           {phase !== 'done' && account && (
-            <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4">
+            <div className="border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-4 pb-[max(1rem,var(--safe-area-bottom))]">
               <Button
                 onClick={withdraw}
                 disabled={!canSubmitWithdrawal}
@@ -732,7 +797,7 @@ export const ProviderEarningsScreen = () => {
                   <Spinner className="!py-0" />
                 ) : (
                   <>
-                    <Icons.Zap size={15} /> Transfer {inr(Number(amount) || 0)} now
+                    <Icons.Zap size={15} /> {value > 0 ? `Transfer ${inr(value)} now` : 'Transfer now'}
                   </>
                 )}
               </Button>
@@ -741,8 +806,7 @@ export const ProviderEarningsScreen = () => {
               </p>
             </div>
           )}
-        </div>
-      )}
+      </dialog>
 
       {showStatement && (
         <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">

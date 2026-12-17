@@ -194,19 +194,34 @@ export async function toggleFavourite(_customerPhone: string | null, professiona
   }
 }
 
-export const useSupportTickets = (_customerPhone: string | null) => {
-  const [data, setData] = useState<SupportTicket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const load = useCallback(() => {
-    setLoading(true);
-    api.customer
-      .tickets()
-      .then((d) => setData(d))
-      .catch(() => setData([]))
-      .finally(() => setLoading(false));
-  }, []);
-  useEffect(load, [load]);
-  return { tickets: data, loading, reload: load };
+export const useSupportTickets = (customerPhone: string | null) => {
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{
+    customerPhone: string;
+    attempt: number;
+    tickets: SupportTicket[] | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!customerPhone) return;
+    let active = true;
+    api.customer.tickets()
+      .then((tickets) => {
+        if (active) setResult({ customerPhone, attempt, tickets });
+      })
+      .catch(() => {
+        if (active) setResult({ customerPhone, attempt, tickets: null });
+      });
+    return () => { active = false; };
+  }, [customerPhone, attempt]);
+
+  const current = result?.customerPhone === customerPhone && result.attempt === attempt ? result : null;
+  return {
+    tickets: current?.tickets ?? [],
+    loading: Boolean(customerPhone) && current === null,
+    loadFailed: current !== null && current.tickets === null,
+    reload: () => setAttempt((value) => value + 1),
+  };
 };
 
 export const useRefunds = () => {
