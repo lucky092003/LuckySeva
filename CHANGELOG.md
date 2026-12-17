@@ -1,7 +1,7 @@
 # Changelog
 
 **Last updated:** 2026-12-05
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -11,12 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
 
+## 2026-12-17
+
+### Fixed
+- Show paid booking value in the admin dashboard and bookings table without counting cash due or refunded amounts.
+
 ## 2026-12-16
 
 ### Fixed
 - Keep keyboard focus inside the partner withdrawal dialog and return it to Withdraw when closing.
 - Preserve paise in the partner withdrawal form and the amount sent for transfer.
 - Announce partner verification errors and associate them with the OTP fields.
+- Show Retry when Favourite Professionals cannot load without showing a false empty list.
 - Let admins retry a failed Notifications load and keep results matched to the selected filter.
 
 ### Security

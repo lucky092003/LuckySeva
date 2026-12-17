@@ -146,18 +146,24 @@ export const useUnreadNotifications = (customerPhone: string | null) => {
 };
 
 export const useFavourites = (_customerPhone: string | null) => {
-  const [data, setData] = useState<Professional[]>([]);
+  const [result, setResult] = useState<Professional[] | null>(null);
   const [loading, setLoading] = useState(true);
-  const load = useCallback(() => {
+  const [attempt, setAttempt] = useState(0);
+  const reload = useCallback(() => {
     setLoading(true);
-    api.customer
-      .favourites()
-      .then((d) => setData(d))
-      .catch(() => setData([]))
-      .finally(() => setLoading(false));
+    setAttempt((value) => value + 1);
   }, []);
-  useEffect(load, [load]);
-  return { favourites: data, loading, reload: load };
+
+  useEffect(() => {
+    let active = true;
+    api.customer.favourites()
+      .then((favourites) => { if (active) setResult(favourites); })
+      .catch(() => { if (active) setResult(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
+
+  return { favourites: result ?? [], loading, loadFailed: !loading && result === null, reload };
 };
 
 export const useIsFavourite = (_customerPhone: string | null, professionalId: string | null) => {
