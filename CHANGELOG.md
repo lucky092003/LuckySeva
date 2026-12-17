@@ -22,6 +22,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Changed
 - Document human commit attribution for Codex and Copilot in this repository.
+- Map historical Codex commits to the repository owner in contributor reports that support mailmap.
 
 ## 2026-12-16
 
