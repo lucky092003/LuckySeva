@@ -10,7 +10,7 @@ import type { Professional } from '@/types';
 
 export const FavouritesScreen = () => {
   const { navigate } = useApp();
-  const { favourites, loading, reload } = useFavourites(null);
+  const { favourites, loading, loadFailed, reload } = useFavourites(null);
 
   const [removing, setRemoving] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -35,6 +35,14 @@ export const FavouritesScreen = () => {
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
         {loading ? (
           <Spinner className="py-16" />
+        ) : loadFailed ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
+            <div role="alert">
+              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Could not load favourites</p>
+              <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">Check your connection and try again.</p>
+            </div>
+            <Button className="mt-4 min-h-11" onClick={reload}>Retry</Button>
+          </div>
         ) : favourites.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-400">
