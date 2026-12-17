@@ -32,3 +32,14 @@ customer, provider or admin. FastAPI owns data access and uses Supabase Postgres
 
 Confirm current behaviour against the implementation, migrations and CI
 configuration when a reference differs from the code.
+
+## Git commit attribution
+
+When authorized to commit on behalf of the repository owner, use the owner's
+existing GitHub commit identity, Lucky Patel
+(`123616270+lucky092003@users.noreply.github.com`). Preserve the identities of
+other human contributors. Check the effective author and committer before
+committing. Omit Codex, Copilot, and other AI tool identities from commit authors,
+committers, and `Co-authored-by` trailers. If the environment forces a bot
+identity or trailer, leave the changes uncommitted for the authorized human to
+commit. Preserve the existing Git history.

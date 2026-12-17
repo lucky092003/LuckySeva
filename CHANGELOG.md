@@ -20,6 +20,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Let customers open saved professional profiles with the keyboard.
 - Show paid booking value in the admin dashboard and bookings table without counting cash due or refunded amounts.
 
+### Changed
+- Document human commit attribution for Codex and Copilot in this repository.
+
 ## 2026-12-16
 
 ### Fixed
