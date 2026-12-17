@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-17
 
 ### Fixed
+- Let customers open saved professional profiles with the keyboard.
 - Show paid booking value in the admin dashboard and bookings table without counting cash due or refunded amounts.
 
 ## 2026-12-16

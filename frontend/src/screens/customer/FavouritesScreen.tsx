@@ -79,14 +79,21 @@ const FavCard = ({ pro, onOpen, onRemove, removeFailed, removeDisabled }: {
   return (
     <Card className="flex items-center gap-3 p-3">
       <Avatar src={current.avatar_url} name={current.name} className="h-12 w-12 rounded-full text-sm" />
-      <div className="min-w-0 flex-1 cursor-pointer" onClick={onOpen}>
-        <p className="truncate text-sm font-bold text-gray-900">{current.name}</p>
-        <p className="text-[11px] text-gray-500">{current.skills.join(', ')}</p>
-        <div className="mt-0.5 flex items-center gap-2 text-[11px] text-gray-400">
-          <span className="flex items-center gap-0.5"><Icons.Star size={11} className="fill-amber-400 text-amber-400" />{current.rating}</span>
-          <span>· {inr(current.starting_price)} onwards</span>
-          {current.service_area && <span className="truncate">· {current.service_area.split(',')[0]}</span>}
-        </div>
+      <div className="min-w-0 flex-1">
+        <button
+          type="button"
+          aria-label={`View ${current.name}'s profile`}
+          onClick={onOpen}
+          className="block min-h-11 w-full rounded-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        >
+          <span className="block truncate text-sm font-bold text-gray-900">{current.name}</span>
+          <span className="block text-[11px] text-gray-500">{current.skills.join(', ')}</span>
+          <span className="mt-0.5 flex items-center gap-2 text-[11px] text-gray-400">
+            <span className="flex items-center gap-0.5"><Icons.Star size={11} className="fill-amber-400 text-amber-400" />{current.rating}</span>
+            <span>· {inr(current.starting_price)} onwards</span>
+            {current.service_area && <span className="truncate">· {current.service_area.split(',')[0]}</span>}
+          </span>
+        </button>
         {removeFailed && <p role="alert" className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">Could not remove this favourite. Try again.</p>}
       </div>
       <button type="button" aria-label={`Remove ${current.name} from favourites`} disabled={removeDisabled} onClick={onRemove} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500 disabled:opacity-50">
