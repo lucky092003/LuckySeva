@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-17
 
 ### Fixed
+- Show an error and keep address actions available when removing a saved address or setting it as default fails.
 - Let customers open saved professional profiles with the keyboard.
 - Show paid booking value in the admin dashboard and bookings table without counting cash due or refunded amounts.
 
