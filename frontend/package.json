@@ -20,7 +20,7 @@
     "apk:partner": "npm run build:partner && cd ../android && gradlew.bat assembleRelease"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^9.2.0",
     "@capacitor/cli": "^8.6.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "^8.6.2",
