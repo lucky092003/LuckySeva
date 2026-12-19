@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-19
 
 ### Changed
+- Update FastAPI, OpenTelemetry, Supabase, and Ruff while keeping HTTPX compatible with Supabase.
 - Document 20-minute JWT sessions, admin password handling and proxy-aware sign-in limits, and phone OTP verification without SMS.
 
 ## 2026-12-17
