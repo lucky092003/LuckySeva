@@ -89,7 +89,8 @@ When you add an endpoint, add the scoping filter in the same commit.
 
 ### 3.4 Identity is a phone number
 
-`JWT.sub` IS the phone. `profiles.phone` is the PRIMARY KEY (not uuid). No user IDs anywhere.
+For customers and providers, `JWT.sub` is the phone and `profiles.phone` is the
+primary key. Admin tokens use the admin identifier.
 
 ### 3.5 Route order is load-bearing
 
@@ -144,9 +145,15 @@ Adding a `VITE_*` var gives you no TypeScript autocomplete and no safety.
 
 ### 5.1 Auth
 
-- `POST /auth/verify-otp` only checks `re.fullmatch(r"\d{6}", code)` — no real SMS verification
-- `POST /auth/verify-otp` for admin verifies a salted hash via a service-role database operation
-- JWT: PyJWT HS256, 30-day TTL, claims include `sub` (phone), `role`, `professional_id` (provider only)
+- `POST /auth/request-otp` generates a six-digit code and stores its salted hash
+  in process memory. There is no outbound SMS integration. Local `OTP_DEBUG`
+  adds the generated code to the response.
+- For customers and providers, `POST /auth/verify-otp` checks the issued code's
+  hash, expiry, prior use and attempt count. The admin branch verifies the
+  password via a rate-limited service-role RPC against a private credential table.
+- JWTs use PyJWT HS256 and expire after 20 minutes. Claims are `sub`, `phone`,
+  `role`, `iat`, `exp`, and `professional_id` for providers. For admins,
+  `sub` and `phone` contain the admin identifier.
 
 ### 5.2 No Pydantic, no ORM
 
@@ -251,10 +258,10 @@ Key tables: `categories`, `services`, `professionals`, `professional_services`, 
 These are known, not endorsed. Fix deliberately and update this file:
 
 **Auth/Security:**
-- OTP never verified (no SMS provider)
+- Phone OTP has no outbound SMS delivery. See [security](docs/SECURITY.md#2-authentication-flows).
 - Rotate historical admin credentials after the credential migration.
 - CORS defaults to a wildcard; set `CORS_ORIGINS=https://a,https://b` in prod (env-driven since 2026-10)
-- JWT no revocation (30 days)
+- The 20-minute JWT has no refresh or server-side revocation flow.
 
 **Behavioral quirks:**
 - Every role's screens statically imported (comment says otherwise)

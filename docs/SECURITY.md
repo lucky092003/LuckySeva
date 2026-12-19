@@ -7,9 +7,9 @@
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        CLIENT                                        │
-│  Phone Number + OTP ───────────────────────────────────────────────►│
+│  Phone + OTP or admin identifier + password                        │
 │                                                                    │
-│  ◄──────────────────────────────────── JWT (30-day TTL)            │
+│  ◄──────────────────────────────────── JWT (20-minute TTL)            │
 │                                                                    │
 └─────────────────────────────────────────────────────────────────────┘
                               │
@@ -17,12 +17,12 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │                      FastAPI BACKEND                                │
 │                                                                      │
-│  POST /auth/verify-otp ──────► OTP Validation (issued code) │
+│  POST /auth/verify-otp ──────► OTP or admin password check │
 │                                 │                                   │
 │                                 ▼                                   │
 │                            JWT Minting                              │
 │                            (PyJWT HS256)                            │
-│                            30-day expiry                            │
+│                            20-minute expiry                            │
 │                                                                      │
 │  Request with JWT ──────────► Token Verification                    │
 │                                 │                                   │
@@ -48,7 +48,11 @@
 
 ### 2.1 Customer & Provider Authentication
 
-**Step 1: Request OTP**
+**Step 1. Request an OTP**
+
+FastAPI generates a six-digit code for the phone and role. In login mode, the
+phone must already be registered for that role. The response's `sent: true`
+indicates code generation. The backend has no outbound SMS integration.
 
 ```http
 POST /auth/request-otp
@@ -71,14 +75,19 @@ Content-Type: application/json
 }
 ```
 
-**Dev Mode (OTP_DEBUG=true):**
+In local development, `OTP_DEBUG=true` adds the following field to the response.
+`OTP_BYPASS=true` skips the issued-code check for well-formed codes. Keep both
+flags disabled in deployed environments.
 ```json
 {
   "debug_code": "123456"
 }
 ```
 
-**Step 2: Verify OTP**
+**Step 2. Verify the OTP**
+
+The backend consumes a matching unused code before looking up or creating the
+account. Signup can create a missing account. Login requires an existing one.
 
 ```http
 POST /auth/verify-otp
@@ -113,6 +122,7 @@ Content-Type: application/json
   "sub": "9876543210",
   "phone": "9876543210",
   "role": "customer",
+  "iat": 1735688400,
   "exp": 1735689600
 }
 ```
@@ -137,11 +147,23 @@ Same flow with `role: "provider"`.
   "phone": "9876543210",
   "role": "provider",
   "professional_id": "uuid",
+  "iat": 1735688400,
   "exp": 1735689600
 }
 ```
 
 ### 2.3 Admin Authentication
+
+The admin login sends the configured `admin_email` as `phone`, or `admin` if
+no email is configured. The `code` field carries the current password. FastAPI
+uses the service-role-only `verify_admin_login` database function. The
+database stores a salted bcrypt hash of the password's SHA-256 digest in
+`luckyseva_private.admin_credential`.
+
+Initialize the password using the [admin credential setup](ADMIN_PASSWORD_CUTOVER.md).
+`POST /admin/password` requires an admin JWT and the current password. New
+passwords must be 12 to 1024 characters. Existing sessions keep their original
+expiry after a password change.
 
 **Request:**
 ```http
@@ -175,10 +197,11 @@ Content-Type: application/json
 ```python
 {
   "sub": phone_or_admin_id,      # Subject (identity)
-  "phone": phone,                # Phone number
+  "phone": phone_or_admin_id,    # Same identity as sub
   "role": "customer|provider|admin",
   "professional_id": "uuid",     # Only for provider role
-  "exp": expiration_timestamp    # 30 days from issue
+  "iat": issued_at_timestamp,
+  "exp": expiration_timestamp    # 20 minutes from issue
 }
 ```
 
@@ -192,7 +215,7 @@ from .security import sign_token, verify_token
 # Signing
 token = sign_token(phone="9876543210", role="customer")
 token = sign_token(phone="9876543210", role="provider", professional_id="uuid")
-token = sign_token(identifier="admin", role="admin")
+token = sign_token(phone="admin", role="admin")
 
 # Verification
 claims = verify_token(token)  # Returns dict or raises
@@ -203,8 +226,13 @@ claims = verify_token(token)  # Returns dict or raises
 | Setting | Value | Location |
 |---------|-------|----------|
 | Algorithm | HS256 | `security.py` |
-| TTL | 30 days | `security.py` |
-| Secret | `SUPABASE_JWT_SECRET` | `.env` |
+| TTL | 20 minutes (1,200 seconds) | `security.py` |
+| Secret | `SUPABASE_JWT_SECRET` | Backend environment |
+
+The frontend stores the raw JWT in `localStorage` and sends it in the
+`Authorization: Bearer <token>` header. On startup it calls `GET /auth/me`.
+An API `401` clears the token and resets the UI. The backend rejects legacy
+tokens without `iat`. There is no refresh or server-side revocation endpoint.
 
 ---
 
@@ -343,9 +371,16 @@ if not phone:
 
 ### 6.3 Rate Limiting
 
-OTP issuance has a per-phone-and-role cooldown. Verification checks the issued
-code’s hash, expiry, single-use status and attempt limit. OTP state is in memory
-and stays with the process that issued the code.
+By default, a code expires after five minutes and allows five incorrect
+attempts. The 30-second resend cooldown applies while the issuing process still
+holds an unconsumed code for the same phone and role. Successful verification
+consumes the code, so a new code can be requested immediately. The issuing
+process stores a salted PBKDF2-HMAC-SHA256 hash. A code can only be verified by
+that process and is lost on restart.
+
+Admin password verification uses a database-backed budget of ten attempts per
+minute per source network shared by API workers. FastAPI derives the network
+from the ASGI client address (individual IPv4 address or IPv6 /64).
 
 ---
 
@@ -356,7 +391,7 @@ and stays with the process that issued the code.
 | Issue | Severity | Description |
 |-------|----------|-------------|
 | OTP delivery | **HIGH** | The backend generates and verifies codes. It has no SMS delivery integration. |
-| JWT no revocation | **MEDIUM** | 30-day tokens cannot be invalidated. Logout is client-side only. |
+| JWT no revocation | **MEDIUM** | Access tokens stay valid until their 20-minute expiry. Logout has no server-side revocation. |
 | Default CORS policy | **MEDIUM** | The default allows all origins. Configure `CORS_ORIGINS` for each deployed frontend and client origin. |
 
 ### 7.2 Data Isolation Issues
@@ -367,9 +402,9 @@ and stays with the process that issued the code.
 
 ### 7.3 Recommendations for Production
 
-1. **Integrate SMS Provider:** Replace dev OTP with Twilio/MSG91/Mappls.
+1. **Integrate SMS Provider:** Connect outbound SMS delivery to the OTP flow.
 2. **Rotate historical admin credentials:** Follow [admin password cutover](ADMIN_PASSWORD_CUTOVER.md).
-3. **Add Rate Limiting:** Use FastAPI middleware or API gateway.
+3. **Add General API Rate Limiting:** Use FastAPI middleware or an API gateway.
 4. **Implement Token Revocation:** Store revoked tokens in Redis/Supabase.
 5. **Narrow CORS:** Set specific origins instead of `*`.
 6. **Add Audit Logging:** Expand `audit_logs` coverage to all admin mutations.
@@ -460,11 +495,12 @@ if not isinstance(token, str) or len(token.strip()) < 20:
 
 Before going live with real users:
 
-- [ ] Replace dev OTP with SMS provider integration
-- [ ] Hash admin password with bcrypt
-- [ ] Implement JWT revocation or short TTL
+- [ ] Integrate SMS delivery for phone OTP
+- [x] Store a salted bcrypt hash of the admin password's SHA-256 digest
+- [x] Issue 20-minute JWTs
+- [ ] Implement server-side JWT revocation
 - [ ] Narrow CORS to specific domains
-- [ ] Add rate limiting to auth endpoints
+- [ ] Add general API rate limiting
 - [ ] Enable database-level encryption (Supabase provides at rest)
 - [ ] Set up database backup schedule
 - [ ] Configure Supabase row-level security properly

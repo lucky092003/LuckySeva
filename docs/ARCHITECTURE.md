@@ -194,7 +194,7 @@ backend/
 
 | Prefix | Auth | Purpose |
 |--------|------|---------|
-| `/auth` | None (OTP) | `POST /verify-otp` mints JWT, `GET /me` |
+| `/auth` | Phone OTP or admin password for sign-in, JWT for `GET /me` | Sign-in, signup and session lookup |
 | `/catalog` | None | Public: categories, services, professionals, reviews |
 | `/customer` | JWT (customer) | Profile, addresses, bookings, favourites, notifications |
 | `/provider` | JWT (provider) | Feed, accept/decline, status, earnings, payouts, notifications |
@@ -286,26 +286,31 @@ screen
 
 ```
 Customer/Provider:
-1. POST /auth/request-otp { phone, role }
-   → OTP generated (dev mode: returned in response)
-2. POST /auth/verify-otp { phone, code, role }
-   → OTP validated, JWT issued (30-day TTL)
+1. POST /auth/request-otp { phone, role, mode }
+   → OTP generated and stored as a salted hash in the API process
+   → No SMS delivery; OTP_DEBUG adds the code to the local development response
+2. POST /auth/verify-otp { phone, code, role, mode }
+   → OTP consumed, account found or created in signup mode, JWT issued
 
 Admin:
-1. POST /auth/verify-otp { phone: "admin", code: <password>, role: "admin" }
-   → Credentials validated against admin_settings table
+1. POST /auth/verify-otp { phone: <admin identifier>, code: <password>, role: "admin" }
+   → Supabase checks the private password hash through a rate-limited RPC
    → JWT issued with role="admin"
 ```
 
 ### 5.2 JWT Structure
 
+All three roles receive a 20-minute HS256 JWT. The `sub` and `phone` claims
+carry the normalized phone number or the admin identifier. Provider tokens
+also carry `professional_id`. A customer token has these claims:
+
 ```json
 {
-  "sub": "9876543210",           // Phone number (identity)
+  "sub": "9876543210",
   "phone": "9876543210",
-  "role": "customer|provider|admin",
-  "professional_id": "uuid",     // Only for provider role
-  "exp": 1735689600             // 30 days from issue
+  "role": "customer",
+  "iat": 1735688400,
+  "exp": 1735689600
 }
 ```
 
@@ -321,9 +326,10 @@ Admin:
 
 ### 5.4 Known Security Considerations
 
-- OTP is verified against the issued code. SMS delivery is not integrated.
-- Admin password stored in cleartext in `admin_settings`
-- JWT has 30-day TTL with no revocation mechanism
+- OTP state is process-local and SMS delivery is not integrated.
+- The admin password hash lives in a private table. The password is initialized
+  and rotated as described in the [admin credential guide](ADMIN_PASSWORD_CUTOVER.md).
+- JWTs have no refresh or server-side revocation flow. See [security](SECURITY.md#3-jwt-implementation).
 - CORS uses `CORS_ORIGINS` when set and allows all origins by default.
 
 ---

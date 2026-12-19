@@ -22,7 +22,7 @@ and an admin dashboard sits over the whole platform.
                                 | HTTPS / JSON + JWT (Bearer token)
 +-------------------------------v------------------------------------+
 |  BACKEND (FastAPI, Python) - backend/app/                          |
-|  /auth/verify-otp mints a JWT (customer / provider / admin)        |
+|  /auth/verify-otp mints a 20-minute JWT for all three roles         |
 |  Routers: auth · catalog · customer · provider · admin             |
 |  Reads/writes Supabase through the service role                    |
 +-------------------------------+------------------------------------+
@@ -232,6 +232,11 @@ docs. The endpoint groups:
 | `/admin` | JWT (admin) | Stats, CRUD, settings, audit logs |
 | `/payments` | Public config, customer JWT, or signed webhook | Online checkout and payment history |
 | `/assistant` | JWT (customer or provider) | AI assistant chat |
+
+Customer and provider OTPs are generated and verified by the backend. Outbound
+SMS delivery is pending. Use [local OTP setup](docs/SETUP.md#how-login-works-dev) for
+development and see [authentication and security](docs/SECURITY.md) for admin
+credentials and session handling.
 
 Frontend calls all go through one typed client:
 
