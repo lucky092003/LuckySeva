@@ -130,12 +130,12 @@ export const WebTopNav = ({ role }: { role: Role }) => {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
-          {!partner && screen.name !== 'search' && (
+          {!partner && screen.name !== 'home' && screen.name !== 'search' && (
             <button
               type="button"
               aria-label={t("Search home services")}
               onClick={() => openScreen({ name: 'search' })}
-              className={`flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dce5df] px-2.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-800 dark:border-gray-800 dark:text-slate-300 dark:hover:border-emerald-700 ${focusRing}`}
+              className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dce5df] px-2.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 xl:px-3.5 dark:border-gray-800 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-950 ${focusRing}`}
             >
               <Search size={17} aria-hidden="true" />
               <span className="hidden xl:inline">{t("Search")}</span>
