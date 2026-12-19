@@ -1,5 +1,5 @@
 import { PrivacyNotice } from '@/components/PrivacyNotice';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -40,6 +40,8 @@ import { useApp } from '@/context/app-context';
 import { PARTNER_SITE_URL } from '@/config/site-links';
 import { api, type LandingData } from '@/services/api';
 import { serviceImage } from '@/utils/service-images';
+import heroPhoto from '@/assets/services/electrician.jpg';
+import { PublicAvailability } from './PublicAvailability';
 
 /* ------------------------------------------------------------------ */
 /* Design tokens                                                       */
@@ -210,10 +212,6 @@ const scrollToId = (id: string) => {
 
 /* Small shared pieces                                                 */
 /* ------------------------------------------------------------------ */
-const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-800">{children}</p>
-);
-
 const Stars = ({ size = 12, value = 5 }: { size?: number; value?: number }) => (
   <span className="flex items-center gap-0.5" role="img" aria-label={`${value} out of 5`}>
     {[0, 1, 2, 3, 4].map((star) => (
@@ -246,7 +244,7 @@ const LoginCard = () => {
   };
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl sm:p-7">
+    <div className="rounded-[26px] border border-[#dce7dd] bg-white p-5 shadow-[0_22px_45px_-30px_rgba(18,55,39,0.36)] sm:p-7 lg:p-8">
       <div className="flex items-center gap-3">
         <Logo size={42} className="rounded-xl ring-1 ring-slate-200" />
         <div>
@@ -308,8 +306,6 @@ const LoginCard = () => {
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
-import { PublicAvailability } from './PublicAvailability';
-
 export const LandingScreen = () => {
   const { navigate } = useApp();
   const { data } = useLandingData();
@@ -329,7 +325,7 @@ export const LandingScreen = () => {
 
   const navItems = [
     { label: 'Services', id: 'services' },
-    { label: 'The standard', id: 'standard' },
+    { label: 'Our standard', id: 'standard' },
     { label: 'How it works', id: 'how-it-works' },
     ...(testimonials.length > 0 ? [{ label: 'Reviews', id: 'reviews' }] : []),
   ];
@@ -339,8 +335,8 @@ export const LandingScreen = () => {
       data-theme="light"
       className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900"
     >
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center gap-3 px-5 sm:gap-6 sm:px-8">
+      <header className="sticky top-0 z-50 border-b border-[#e2eae3] bg-white/95 backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-[1200px] items-center gap-3 px-4 sm:gap-6 sm:px-8">
           <button
             type="button"
             onClick={() => scrollToId('top')}
@@ -352,20 +348,20 @@ export const LandingScreen = () => {
               Lucky<span className="text-orange-700">Seva</span>
             </span>
           </button>
-          <nav aria-label="Customer navigation" className="ml-auto hidden items-center gap-6 xl:flex">
+          <nav aria-label="Customer navigation" className="ml-auto hidden items-center gap-6 lg:flex">
             {navItems.map((item) => (
-              <button key={item.id} type="button" onClick={() => scrollToId(item.id)} className="text-sm font-semibold text-slate-700 hover:text-emerald-800">
+              <button key={item.id} type="button" onClick={() => scrollToId(item.id)} className="min-h-11 rounded-md px-1 text-sm font-semibold text-slate-700 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
                 {item.label}
               </button>
             ))}
           </nav>
-          <button type="button" onClick={goToLogin} className="ml-auto hidden min-h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 sm:inline-flex xl:ml-0">
+          <button type="button" onClick={goToLogin} className="ml-auto hidden min-h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:inline-flex lg:ml-0">
             Book a service <ArrowUpRight size={15} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:ml-0 xl:hidden"
+            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:ml-0 lg:hidden"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="customer-mobile-nav"
@@ -373,8 +369,8 @@ export const LandingScreen = () => {
             {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
-        <nav id="customer-mobile-nav" aria-label="Customer navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 xl:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1">
+        <nav id="customer-mobile-nav" aria-label="Customer navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-1">
             {navItems.map((item) => (
               <button key={item.id} type="button" onClick={() => { setMenuOpen(false); scrollToId(item.id); }} className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50">
                 {item.label}
@@ -388,50 +384,50 @@ export const LandingScreen = () => {
       </header>
 
       <div id="top" className="scroll-mt-[76px]" />
-      <section className="relative isolate overflow-hidden bg-slate-900">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(ellipse at 84% 12%, rgba(5,150,105,0.24), transparent 55%), radial-gradient(ellipse at 8% 12%, rgba(194,65,12,0.16), transparent 50%)',
-          }}
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:gap-14 lg:py-16">
-          <div className="min-w-0">
-            <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-emerald-300">
-              <span aria-hidden="true" className="h-px w-8 shrink-0 bg-emerald-400" />
-              LuckySeva Home Services
-            </p>
-            <h1 className="font-customer-display mt-6 max-w-xl text-[clamp(3rem,9vw,5rem)] leading-[0.98] tracking-tight text-white">
-              Book trusted help <span className="italic text-emerald-300">for your home.</span>
+      <section className="bg-[#f1f6f0]">
+        <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-5 sm:gap-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-stretch lg:py-10">
+          <div className="relative isolate flex min-w-0 flex-col justify-center overflow-hidden rounded-[28px] bg-[#102e24] px-6 py-10 text-white sm:px-9 sm:py-12 lg:min-h-[440px] xl:px-12">
+            <img
+              src={heroPhoto}
+              alt=""
+              fetchPriority="high"
+              className="pointer-events-none absolute inset-y-0 right-0 -z-20 hidden h-full w-[72%] object-cover object-[58%_center] sm:block"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,#102e24_0%,rgba(16,46,36,0.96)_35%,rgba(16,46,36,0.54)_100%)]"
+            />
+            <h1 className="max-w-[11ch] font-customer-display text-[clamp(3.2rem,6vw,5.2rem)] leading-[0.94] tracking-[-0.035em]">
+              Book trusted help <span className="italic text-[#c2eccf]">for your home.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+            <p className="mt-5 max-w-[39ch] text-[15px] leading-7 text-emerald-50 sm:text-base">
               Find local professionals for repairs, cleaning and everyday home services. Compare starting prices and track your booking in one place.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <button type="button" onClick={goToLogin} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+            <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3">
+              <button type="button" onClick={goToLogin} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d9f3df] px-5 text-sm font-bold text-[#103d2a] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-6">
                 Book a service <ArrowRight size={17} aria-hidden="true" />
               </button>
-              <button type="button" onClick={() => scrollToId('services')} className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-slate-500 px-7 text-sm font-bold text-slate-100 transition hover:border-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+              <button type="button" onClick={() => scrollToId('services')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/45 bg-[#102e24]/70 px-5 text-sm font-bold text-white transition hover:border-white hover:bg-[#102e24] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-6">
                 Browse services <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
             {hasRating && (
-              <div className="mt-7 flex flex-wrap items-center gap-2 text-sm text-slate-300">
+              <div className="mt-6 flex flex-wrap items-center gap-2 text-sm text-emerald-50">
                 <Stars value={stats!.rating_avg!} />
                 <span>{stats!.rating_avg!.toFixed(1)} out of 5 from {stats!.reviews.toLocaleString('en-IN')} {stats!.reviews === 1 ? 'review' : 'reviews'}</span>
               </div>
             )}
           </div>
-          <div className="mx-auto w-full max-w-md">
-            <LoginCard />
+          <div className="flex min-w-0 items-center justify-center rounded-[28px] bg-[#e4eee4] p-3.5 sm:p-6 lg:p-6 xl:p-7">
+            <div className="w-full max-w-[25rem]">
+              <LoginCard />
+            </div>
           </div>
         </div>
       </section>
 
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
               <MapPin size={18} aria-hidden="true" />
@@ -457,7 +453,7 @@ export const LandingScreen = () => {
       </div>
       {/* Services                                                         */}
       {/* ---------------------------------------------------------------- */}
-      <section id="services" className="scroll-mt-[76px] relative overflow-hidden bg-[#F8FAFC] py-20 sm:py-24">
+      <section id="services" className="scroll-mt-[76px] relative overflow-hidden bg-[#F8FAFC] py-12 sm:py-16 lg:py-20">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.4]"
@@ -467,11 +463,11 @@ export const LandingScreen = () => {
             backgroundSize: '26px 26px',
           }}
         />
-        <div className="relative mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
+        <div className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[640px]">
-              <SectionLabel>Services</SectionLabel>
-              <h2 className="mt-5 font-customer-display text-[40px] leading-[1.0] tracking-[-0.025em] text-[#0F172A] sm:text-[52px]">
+
+              <h2 className="font-customer-display text-[40px] leading-[1.0] tracking-[-0.025em] text-[#0F172A] sm:text-[52px]">
                 Explore home services
               </h2>
             </div>
@@ -482,7 +478,7 @@ export const LandingScreen = () => {
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
             {cards.map((category) => {
               const photo = serviceImage(category.slug);
               return (
@@ -490,23 +486,23 @@ export const LandingScreen = () => {
                   key={category.slug}
                   type="button"
                   onClick={() => openFinder(category.slug)}
-                  className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left transition hover:border-emerald-500 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                  className="group flex min-w-0 flex-col overflow-hidden rounded-[20px] border border-slate-200 bg-white text-left transition hover:border-emerald-400 hover:shadow-[0_14px_30px_-24px_rgba(16,57,39,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                 >
                   {photo ? (
-                    <img src={photo} alt="" loading="lazy" decoding="async" className="aspect-[16/9] w-full bg-slate-100 object-cover" />
+                    <img src={photo} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full bg-slate-100 object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="grid aspect-[16/9] w-full place-items-center bg-emerald-50 text-emerald-700">
+                    <span aria-hidden="true" className="grid aspect-[16/10] w-full place-items-center bg-emerald-50 text-emerald-700">
                       <category.icon size={26} />
                     </span>
                   )}
-                  <span className="flex min-h-14 w-full flex-1 items-center justify-between gap-2 px-3 py-3 sm:px-4">
+                  <span className="flex min-h-[4.25rem] w-full flex-1 items-center justify-between gap-2 px-3 py-3 sm:px-4">
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-slate-800">{category.name}</span>
+                      <span className="block text-sm font-bold text-slate-900 lg:text-[15px]">{category.name}</span>
                       {category.price ? (
                         <span className="mt-1 block text-xs text-slate-600">From {formatPrice(category.price)}</span>
                       ) : null}
                     </span>
-                    <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-emerald-700" />
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-800 transition group-hover:bg-emerald-100"><ArrowUpRight size={15} aria-hidden="true" /></span>
                   </span>
                 </button>
               );
@@ -563,49 +559,23 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* The standard                                                     */}
       {/* ---------------------------------------------------------------- */}
-      <section id="standard" className="scroll-mt-[76px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
-        <div className="mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+      <section id="standard" className="scroll-mt-[76px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <SectionLabel>The standard</SectionLabel>
-            <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
-              Trust is not a
-              <br className="hidden sm:block" /> tagline. It is
-              <br className="hidden sm:block" /> the product.
-            </h2>
-            <p className="mt-5 max-w-[360px] text-[15px] leading-7 text-[#475569]">
-              Four commitments we make on every booking, in every city we serve. No
-              exceptions for busy days.
-            </p>
 
-            <div className="mt-8 flex items-center gap-5">
-              <div className="relative flex h-[86px] w-[86px] shrink-0 items-center justify-center rounded-full border border-[#CBD5E1]">
-                <div className="flex h-[70px] w-[70px] flex-col items-center justify-center rounded-full border border-[#CBD5E1]/70 text-center">
-                  <ShieldCheck size={15} className="text-[#059669]" />
-                  <span className="font-customer-display text-[22px] leading-none text-[#0F172A]">30</span>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#94A3B8]">
-                    day cover
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className="text-[13.5px] font-extrabold text-[#0F172A]">
-                  The LuckySeva guarantee
-                </p>
-                <p className="mt-1 max-w-[190px] text-[12px] leading-5 text-[#64748B]">
-                  If a job is not right, we return and fix it. Covered for 30 days.
-                </p>
-              </div>
-            </div>
+            <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
+              What to expect from LuckySeva
+            </h2>
           </div>
 
           <div>
-            {STANDARDS.map((standard, index) => (
+            {STANDARDS.map((standard) => (
               <div
                 key={standard.title}
-                className="group grid grid-cols-[36px_minmax(0,1fr)_34px] items-start gap-4 border-t border-[#CBD5E1] py-7 transition first:border-t-0 first:pt-0 sm:gap-6 sm:py-8"
+                className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-4 border-t border-[#CBD5E1] py-5 first:border-t-0 first:pt-0 sm:gap-5 sm:py-6"
               >
-                <span className="pt-1 text-[12px] font-bold tracking-[0.16em] text-[#94A3B8]">
-                  {String(index + 1).padStart(2, '0')}
+                <span className="grid size-9 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
+                  <standard.icon size={17} aria-hidden="true" />
                 </span>
                 <div>
                   <h3 className="font-customer-display text-[25px] leading-tight tracking-[-0.01em] text-[#0F172A] sm:text-[29px]">
@@ -615,9 +585,6 @@ export const LandingScreen = () => {
                     {standard.body}
                   </p>
                 </div>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-[#CBD5E1] bg-[#FFFFFF]/60 text-[#059669] transition group-hover:border-[#059669]/30 group-hover:bg-[#FFFFFF]">
-                  <standard.icon size={15} />
-                </span>
               </div>
             ))}
           </div>
@@ -627,20 +594,15 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* How it works                                                     */}
       {/* ---------------------------------------------------------------- */}
-      <section id="how-it-works" className="scroll-mt-[76px] bg-[#FFFFFF] py-20 sm:py-24">
-        <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
+      <section id="how-it-works" className="scroll-mt-[76px] bg-[#FFFFFF] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[600px]">
-              <SectionLabel>How it works</SectionLabel>
-              <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[48px]">
-                Booked in minutes.
-                <br className="hidden sm:block" /> Done properly.
+
+              <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[48px]">
+                How booking works
               </h2>
             </div>
-            <p className="max-w-[330px] text-[14px] leading-7 text-[#64748B]">
-              No phone calls, no price haggling, no waiting around all day. A clear,
-              tracked experience from start to finish.
-            </p>
           </div>
 
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
@@ -669,12 +631,12 @@ export const LandingScreen = () => {
       {/* Reviews                                                          */}
       {/* ---------------------------------------------------------------- */}
       {testimonials.length > 0 && (
-      <section id="reviews" className="scroll-mt-[76px] border-t border-[#E2E8F0] bg-[#F1F5F9] py-20 sm:py-24">
-        <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 sm:px-8">
+      <section id="reviews" className="scroll-mt-[76px] border-t border-[#E2E8F0] bg-[#F1F5F9] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <SectionLabel>Reviews</SectionLabel>
-              <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
+
+              <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
                 What customers
                 <span className="italic text-[#059669]"> say.</span>
               </h2>
@@ -752,13 +714,12 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* FAQ                                                              */}
       {/* ---------------------------------------------------------------- */}
-      <section className="bg-[#FFFFFF] py-20 sm:py-24">
-        <div className="mx-auto grid w-full max-w-[1240px] 2xl:max-w-[1440px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+      <section className="bg-[#FFFFFF] py-12 sm:py-16 lg:py-20">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <SectionLabel>Questions</SectionLabel>
-            <h2 className="mt-5 font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[44px]">
-              Everything you
-              <br className="hidden sm:block" /> want to know first.
+
+            <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[44px]">
+              Frequently asked questions
             </h2>
             <p className="mt-4 max-w-[330px] text-[14px] leading-7 text-[#64748B]">
               Still unsure? A real person is a call or an email away, seven days a week.
@@ -802,9 +763,6 @@ export const LandingScreen = () => {
                 open={index === 0}
               >
                 <summary className="flex cursor-pointer list-none items-center gap-4 text-left [&::-webkit-details-marker]:hidden">
-                  <span className="text-[11px] font-bold tracking-[0.16em] text-[#94A3B8]">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
                   <span className="flex-1 text-[15px] font-extrabold tracking-tight text-[#0F172A]">
                     {faq.q}
                   </span>
@@ -815,7 +773,7 @@ export const LandingScreen = () => {
                     </span>
                   </span>
                 </summary>
-                <p className="mt-3 max-w-[560px] pl-[30px] text-[13.5px] leading-6 text-[#475569]">
+                <p className="mt-3 max-w-[560px] pr-6 text-[13.5px] leading-6 text-[#475569]">
                   {faq.a}
                 </p>
               </details>
@@ -828,7 +786,7 @@ export const LandingScreen = () => {
       {/* Final CTA                                                        */}
       {/* ---------------------------------------------------------------- */}
       <section className="bg-[#FFFFFF] px-5 pb-20 sm:px-8">
-        <div className="relative mx-auto max-w-[1240px] 2xl:max-w-[1440px] overflow-hidden rounded-[34px] bg-[#0F172A] px-6 py-14 text-center text-[#F1F5F9] sm:px-10 sm:py-20">
+        <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[34px] bg-[#0F172A] px-6 py-14 text-center text-[#F1F5F9] sm:px-10 sm:py-20">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
@@ -847,17 +805,11 @@ export const LandingScreen = () => {
             }}
           />
           <div className="relative">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#F1F5F9]/20 bg-[#F1F5F9]/5 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#D1FAE5]">
-              <span className="landing-pulse-dot h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
-              Book in minutes
-            </span>
-            <h2 className="mx-auto mt-6 max-w-[720px] font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] sm:text-[54px]">
-              Your home deserves
-              <br className="hidden sm:block" /> a better kind of help.
+            <h2 className="mx-auto max-w-[720px] font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] sm:text-[54px]">
+              Book your first home service
             </h2>
             <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-7 text-[#94A3B8]">
               A verified professional, an agreed price and a warranty behind every job.
-              Book your first service in minutes.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button
@@ -892,7 +844,7 @@ export const LandingScreen = () => {
       {/* Footer                                                           */}
       {/* ---------------------------------------------------------------- */}
       <footer className="border-t border-[#F1F5F9]/10 bg-[#0F172A] text-[#94A3B8]">
-        <div className="mx-auto w-full max-w-[1240px] 2xl:max-w-[1440px] px-5 py-14 sm:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-[1.5fr_0.9fr_0.9fr]">
             <div>
               <div className="flex items-center gap-3">

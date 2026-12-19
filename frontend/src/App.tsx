@@ -58,6 +58,15 @@ import {
   AdminNotifications,
 } from '@/screens/admin/AdminScreens';
 
+const fullWidthScreens = new Set<Screen['name']>([
+  'landing', 'provider-landing', 'auth', 'provider-auth', 'splash',
+]);
+
+const focusedScreens = new Set<Screen['name']>([
+  'addresses', 'booking', 'booking-success', 'help', 'invoice', 'notifications',
+  'payment', 'profile', 'provider-detail', 'provider-profile', 'refunds', 'reviews',
+]);
+
 function AssistantPanel() {
   const { back } = useApp();
   const [visible, setVisible] = useState(false);
@@ -124,7 +133,11 @@ function Router() {
       <WebTopNav role={role} />
       <div
         key={displayScreen.name + ('id' in displayScreen ? (displayScreen as { id?: string }).id || '' : '')}
-        className="screen-enter flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+        className={`screen-enter flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden ${
+          fullWidthScreens.has(displayScreen.name) ? '' : 'web-app-frame'
+        } ${
+          focusedScreens.has(displayScreen.name) ? 'web-app-frame-narrow' : ''
+        }`}
       >
         {role === 'customer' ? renderCustomer(displayScreen) : renderProvider(displayScreen)}
       </div>

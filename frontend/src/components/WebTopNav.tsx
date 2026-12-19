@@ -1,241 +1,189 @@
 import {
-  Home,
-  CalendarCheck,
-  LayoutGrid,
+  ArrowUpRight,
   BriefcaseBusiness,
+  CalendarCheck,
   ChevronDown,
+  CircleDollarSign,
+  Home,
+  LayoutGrid,
   Search,
-} from "lucide-react";
-import { useState, useRef, useEffect } from "react";
-import { useApp, Screen, Role } from "@/context/app-context";
-import { Logo } from "@/components/Logo";
-import { NotificationBell } from "@/components/NotificationBell";
-import { isNative } from "@/utils/native";
+} from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useApp } from '@/context/app-context';
+import type { Role, Screen } from '@/context/app-context';
+import { Logo } from '@/components/Logo';
+import { NotificationBell } from '@/components/NotificationBell';
+import { isNative } from '@/utils/native';
 
-const customerItems: { label: string; icon: typeof Home; screen: Screen }[] = [
-  { label: "Home", icon: Home, screen: { name: "home" } },
-  { label: "Services", icon: LayoutGrid, screen: { name: "services" } },
-  { label: "Bookings", icon: CalendarCheck, screen: { name: "bookings" } },
-];
-
-const providerItems: { label: string; icon: typeof Home; screen: Screen }[] = [
-  { label: "Requests", icon: Home, screen: { name: "provider-home" } },
+const customerItems: { label: string; icon: typeof Home; screen: Screen; routes: Screen['name'][] }[] = [
+  { label: 'Home', icon: Home, screen: { name: 'home' }, routes: ['home'] },
   {
-    label: "Bookings",
-    icon: CalendarCheck,
-    screen: { name: "provider-bookings" },
-  },
-  {
-    label: "Earnings",
+    label: 'Services',
     icon: LayoutGrid,
-    screen: { name: "provider-earnings" },
+    screen: { name: 'services' },
+    routes: ['services', 'category', 'service', 'professionals', 'professional', 'booking', 'payment'],
+  },
+  {
+    label: 'Bookings',
+    icon: CalendarCheck,
+    screen: { name: 'bookings' },
+    routes: ['bookings', 'tracking', 'booking-success', 'invoice', 'reviews'],
   },
 ];
+
+const partnerItems: typeof customerItems = [
+  { label: 'Requests', icon: BriefcaseBusiness, screen: { name: 'provider-home' }, routes: ['provider-home', 'provider-detail'] },
+  { label: 'Bookings', icon: CalendarCheck, screen: { name: 'provider-bookings' }, routes: ['provider-bookings', 'invoice'] },
+  { label: 'Earnings', icon: CircleDollarSign, screen: { name: 'provider-earnings' }, routes: ['provider-earnings'] },
+];
+
+const screensWithoutNav: Screen['name'][] = ['landing', 'provider-landing', 'auth', 'provider-auth'];
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600';
 
 export const WebTopNav = ({ role }: { role: Role }) => {
   const { screen, navigate, customer, providerId } = useApp();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const profileId = useId();
+
   useEffect(() => {
     if (!profileOpen) return;
-    const handler = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !profileRef.current?.contains(event.target)) setProfileOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
         setProfileOpen(false);
+        triggerRef.current?.focus();
       }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [profileOpen]);
-  if (isNative) return null;
-  if (screen.name === "landing" || screen.name === "provider-landing" || screen.name === "auth" || screen.name === "provider-auth") return null;
-  const items =
-    role === "provider" ? providerItems : role === "admin" ? [] : customerItems;
-  if (!items.length) return null;
-  const activeRoutes: Record<string, string[]> =
-    role === "provider"
-      ? {
-          Requests: ["provider-home", "provider-detail"],
-          Bookings: ["provider-bookings", "invoice"],
-          Earnings: ["provider-earnings"],
-          Assistant: ["assistant"],
-        }
-      : {
-          Home: ["home"],
-          Bookings: [
-            "bookings",
-            "tracking",
-            "booking-success",
-            "invoice",
-            "reviews",
-          ],
-          Services: [
-            "services",
-            "category",
-            "service",
-            "professionals",
-            "professional",
-            "booking",
-            "payment",
-          ],
-          Assistant: ["assistant"],
-        };
-  const showBell =
-    (role === "customer" && !!customer) ||
-    (role === "provider" && !!providerId);
-  const accountName =
-    role === "provider"
-      ? "Partner workspace"
-      : customer?.name || "Your account";
-  const accountInitial = accountName.trim().charAt(0).toUpperCase() || "L";
-  const accountActive = (
-    role === "provider"
-      ? ["provider-profile", "help"]
-      : [
-          "profile",
-          "addresses",
-          "favourites",
-          "help",
-          "refunds",
-          "notifications",
-        ]
+
+  if (isNative || role === 'admin' || screensWithoutNav.includes(screen.name)) return null;
+
+  const partner = role === 'provider';
+  const items = partner ? partnerItems : customerItems;
+  const showBell = partner ? !!providerId : !!customer;
+  const accountName = partner ? 'Partner workspace' : customer?.name || 'Your account';
+  const accountInitial = accountName.trim().charAt(0).toUpperCase() || 'L';
+  const accountActive = (partner
+    ? ['provider-profile', 'help']
+    : ['profile', 'addresses', 'favourites', 'help', 'refunds', 'notifications']
   ).includes(screen.name);
 
+  const openScreen = (next: Screen) => {
+    setProfileOpen(false);
+    navigate(next);
+  };
+
   return (
-    <div className="sticky top-0 z-50 shrink-0 border-b border-gray-200/70 bg-white/95 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/95">
-      <nav className="hidden h-[76px] w-full items-center px-[25px] lg:flex">
-        <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-          <button
-            onClick={() => navigate(items[0].screen)}
-            className="group flex shrink-0 items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl"
-          >
-            <Logo
-              size={38}
-              className="rounded-xl shadow-sm ring-1 ring-gray-200/80 transition group-hover:shadow-md group-hover:ring-emerald-100 dark:ring-gray-700 dark:group-hover:ring-emerald-900/60"
-            />
-            <span className="text-[18px] font-extrabold tracking-tight">
-              <span className="text-gray-900 dark:text-gray-100">Lucky</span>
-              <span className="text-orange-500">Seva</span>
+    <header className="relative z-40 hidden shrink-0 border-b border-[#dce5df] bg-white/95 lg:block dark:border-gray-800 dark:bg-gray-950">
+      <nav
+        aria-label={partner ? 'Partner navigation' : 'Customer navigation'}
+        className="web-app-frame web-app-navbar grid h-[72px] w-full grid-cols-[1fr_auto_1fr] items-center gap-4"
+      >
+        <button
+          type="button"
+          onClick={() => openScreen(items[0].screen)}
+          aria-label={partner ? 'LuckySeva Partner home' : 'LuckySeva home'}
+          className={`flex w-fit items-center gap-2.5 rounded-lg text-left ${focusRing}`}
+        >
+          <Logo size={36} className="rounded-[10px]" />
+          <span>
+            <span className="block text-lg leading-tight font-extrabold tracking-[-0.05em] text-slate-950 dark:text-gray-100">
+              Lucky<span className="text-orange-600 dark:text-orange-400">Seva</span>
             </span>
-          </button>
-          {role === "provider" && (
-            <span className="hidden border-l border-gray-200 pl-3 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block dark:border-gray-800">
-              Partner
-            </span>
-          )}
-        </div>
+            {partner && <span className="block text-xs leading-tight font-semibold text-slate-500 dark:text-slate-400">Partner</span>}
+          </span>
+        </button>
 
-        {role === "customer" && screen.name !== "search" && (
-          <button
-            type="button"
-            aria-label="Search home services"
-            onClick={() => navigate({ name: "search" })}
-            className="ml-4 flex size-11 shrink-0 items-center justify-center gap-3 rounded-full border border-gray-200 text-sm text-gray-600 shadow-sm hover:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500 xl:ml-8 xl:w-[340px] xl:justify-start xl:px-4 dark:border-gray-800 dark:text-gray-300"
-          >
-            <Search size={18} />
-            <span className="hidden xl:inline">Search services, categories, professionals</span>
-          </button>
-        )}
-
-        <div className="ml-auto flex h-full items-center gap-1">
-          {items.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = (
-              activeRoutes[tab.label] || [tab.screen.name]
-            ).includes(screen.name);
+        <div className="flex items-center gap-1 rounded-xl bg-[#eff3f0] p-1 dark:bg-gray-900">
+          {items.map(({ label, icon: Icon, screen: target, routes }) => {
+            const active = routes.includes(screen.name);
             return (
               <button
-                key={tab.label}
-                onClick={() => navigate(tab.screen)}
-                aria-current={isActive ? "page" : undefined}
-                className={`group relative flex h-11 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${isActive ? "bg-emerald-50 text-emerald-800 shadow-sm ring-1 ring-emerald-100/80 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900/50" : "text-slate-500 hover:bg-emerald-50/70 hover:text-emerald-700 dark:text-slate-400 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-400"}`}
+                key={label}
+                type="button"
+                onClick={() => openScreen(target)}
+                aria-current={active ? 'page' : undefined}
+                className={`flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors ${focusRing} ${active
+                  ? 'bg-white text-emerald-800 shadow-[0_1px_3px_rgba(14,48,26,0.12)] dark:bg-gray-800 dark:text-emerald-300'
+                  : 'text-slate-600 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-gray-800/75 dark:hover:text-white'
+                }`}
               >
-                <Icon
-                  size={17}
-                  className={
-                    isActive
-                      ? "text-emerald-600 dark:text-emerald-400"
-                      : "text-slate-400 group-hover:text-emerald-600 dark:text-slate-500 dark:group-hover:text-emerald-400"
-                  }
-                  strokeWidth={isActive ? 2.4 : 2}
-                />
-                {tab.label}
+                <Icon size={17} strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
+                {label}
               </button>
             );
           })}
         </div>
 
-        <div className="ml-4 flex shrink-0 items-center gap-2.5">
-          {showBell && (
-            <div className="relative">
-              <NotificationBell />
-            </div>
-          )}
-          <div className="relative" ref={profileRef}>
+        <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
+          {!partner && screen.name !== 'search' && (
             <button
-              onClick={() => setProfileOpen((v) => !v)}
-              aria-label={`Open ${role === "provider" ? "partner" : "account"} profile`}
-              className={`flex items-center gap-1 rounded-full border py-1 pl-1 pr-1 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${accountActive ? "border-emerald-200 bg-emerald-50/70 shadow-sm dark:border-emerald-900/60 dark:bg-emerald-950/40" : "border-gray-200 bg-white shadow-sm hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50/40 hover:shadow-md dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900/60 dark:hover:bg-emerald-950/30"}`}
+              type="button"
+              aria-label="Search home services"
+              onClick={() => openScreen({ name: 'search' })}
+              className={`flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dce5df] px-2.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-800 dark:border-gray-800 dark:text-slate-300 dark:hover:border-emerald-700 ${focusRing}`}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-xs font-bold text-white shadow-inner">
-                {role === "provider" ? (
-                  <BriefcaseBusiness size={15} />
-                ) : (
-                  accountInitial
-                )}
+              <Search size={17} aria-hidden="true" />
+              <span className="hidden xl:inline">Search</span>
+            </button>
+          )}
+          {showBell && <NotificationBell />}
+
+          <div className="relative shrink-0" ref={profileRef}>
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setProfileOpen((value) => !value)}
+              aria-label={`Open ${partner ? 'partner' : 'account'} profile`}
+              aria-expanded={profileOpen}
+              aria-controls={profileOpen ? profileId : undefined}
+              className={`flex h-10 items-center gap-1.5 rounded-lg border p-1 pr-2 text-slate-500 transition-colors ${focusRing} ${profileOpen || accountActive
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300'
+                : 'border-[#dce5df] hover:border-emerald-300 hover:text-emerald-800 dark:border-gray-800 dark:text-slate-300 dark:hover:border-emerald-700'
+              }`}
+            >
+              <span className="grid size-7 place-items-center rounded-md bg-[#124d37] text-xs font-bold text-white">
+                {partner ? <BriefcaseBusiness size={14} aria-hidden="true" /> : accountInitial}
               </span>
+              <ChevronDown size={14} aria-hidden="true" />
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-900">
-                {/* Short details */}
-                <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4 dark:border-gray-800">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-600 to-teal-600 text-sm font-bold text-white shadow-inner">
-                    {role === "provider" ? (
-                      <BriefcaseBusiness size={18} />
-                    ) : (
-                      accountInitial
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">
-                      {accountName}
-                    </p>
-                    {role === "customer" && customer && (
-                      <div className="mt-1 space-y-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-                        {customer.phone && <p className="truncate">📞 {customer.phone}</p>}
-                        {customer.email && <p className="truncate">✉️ {customer.email}</p>}
-                        {customer.location && <p className="truncate">📍 {customer.location}</p>}
-                      </div>
-                    )}
-                    {role === "provider" && (
-                      <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                        Partner workspace
-                      </p>
-                    )}
-                  </div>
+              <div id={profileId} className="absolute right-0 top-full mt-3 w-72 overflow-hidden rounded-xl border border-[#dce5df] bg-white text-slate-900 shadow-[0_16px_40px_rgba(18,40,27,0.16)] dark:border-gray-800 dark:bg-gray-900 dark:text-slate-100">
+                <div className="px-4 py-4">
+                  <p className="truncate text-sm font-bold">{accountName}</p>
+                  {!partner && customer && (
+                    <div className="mt-1 space-y-0.5 text-xs text-slate-600 dark:text-slate-400">
+                      {customer.phone && <p className="truncate">{customer.phone}</p>}
+                      {customer.email && <p className="truncate">{customer.email}</p>}
+                      {customer.location && <p className="truncate">{customer.location}</p>}
+                    </div>
+                  )}
                 </div>
-
-                {/* Full view profile */}
                 <button
-                  onClick={() => {
-                    setProfileOpen(false);
-                    navigate(
-                      role === "provider"
-                        ? { name: "provider-profile" }
-                        : { name: "profile" },
-                    );
-                  }}
-                  className="flex w-full items-center gap-2 px-4 py-3 text-left text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40"
+                  type="button"
+                  onClick={() => openScreen(partner ? { name: 'provider-profile' } : { name: 'profile' })}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 border-t border-gray-100 px-4 text-left text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-emerald-600 dark:border-gray-800 dark:text-emerald-300 dark:hover:bg-emerald-950"
                 >
-                  <span className="flex-1">View full profile</span>
-                  <ChevronDown size={14} className="-rotate-90" />
+                  View full profile
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </button>
               </div>
             )}
           </div>
         </div>
       </nav>
-      <div className="hidden h-px bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent md:block" />
-    </div>
+    </header>
   );
 };

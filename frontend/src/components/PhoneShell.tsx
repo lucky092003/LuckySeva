@@ -39,7 +39,7 @@ export const PhoneShell = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-lg flex-col overflow-hidden border-x border-gray-200 bg-white pt-[var(--safe-area-top)] md:max-w-none md:border-x-0 md:bg-[#f7f8f7] dark:md:bg-gray-950">
+    <div className="web-app-shell mx-auto flex h-full w-full max-w-lg flex-col overflow-hidden border-x border-gray-200 bg-white pt-[var(--safe-area-top)] md:max-w-none md:border-x-0 md:bg-[#f3f6f4] dark:md:bg-gray-950">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
     </div>
   );
@@ -60,14 +60,14 @@ export const TopBar = ({
 }) => {
   const { back } = useApp();
   return (
-    <div className="flex h-14 shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 dark:border-gray-800 dark:bg-gray-900">
+    <div className="app-topbar flex h-14 shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 dark:border-gray-800 dark:bg-gray-900">
       {alignRight && <div className="flex-1" />}
       {showBack && (
         <button
           type="button"
           aria-label="Go back"
           onClick={onBack || back}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-gray-200 dark:hover:bg-gray-800"
         >
           <ChevronLeft size={22} aria-hidden="true" />
         </button>

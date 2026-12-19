@@ -14,19 +14,19 @@ function BookingRow({ booking }: { booking: Booking }) {
   return (
     <button
       onClick={() => navigate({ name: "tracking", bookingId: booking.id })}
-      className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left transition hover:brightness-95 md:px-6 ${active
+      className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left transition hover:brightness-95 sm:p-4 lg:p-3 ${active
         ? "bg-emerald-900 text-white"
         : "border border-gray-200 dark:border-gray-700"}`}
     >
-      <CalendarDays className="shrink-0" size={22} />
+      <CalendarDays className="shrink-0" size={19} aria-hidden="true" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-bold md:text-base">{booking.service_name}</span>
-        <span className={`block text-xs md:text-sm ${active ? "text-emerald-100" : "text-gray-500 dark:text-gray-400"}`}>
+        <span className="line-clamp-2 wrap-anywhere text-sm font-bold">{booking.service_name}</span>
+        <span className={`block text-xs ${active ? "text-emerald-100" : "text-gray-500 dark:text-gray-400"}`}>
           {[formatRelativeDay(booking.scheduled_date), booking.scheduled_time, booking.professional_name].filter(Boolean).join(" · ")}
         </span>
       </span>
-      <span className="text-xs font-semibold capitalize">{booking.status.replace(/_/g, " ")}</span>
-      <ChevronRight size={16} className="shrink-0" />
+      <span className="max-w-[5.5rem] shrink-0 text-right text-xs font-semibold capitalize">{booking.status.replace(/_/g, " ")}</span>
+      <ChevronRight size={16} className="shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -74,36 +74,44 @@ export const HomeScreen = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white text-gray-950 dark:bg-gray-950 dark:text-gray-100 [&_button]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-emerald-500">
+    <div className="flex-1 overflow-y-auto bg-white text-gray-950 lg:bg-[#f6f8f5] dark:bg-gray-950 dark:text-gray-100 [&_button]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-emerald-500">
       <HomeHero locating={locating} onLocationClick={handleLocationTap} />
-      <div className="mx-auto max-w-7xl space-y-5 px-4 pt-4 pb-24 sm:px-8 md:space-y-7 md:pt-6">
-        <button className="flex min-h-11 items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
-          onClick={() => navigate({ name: "bookings" })}>
-          <CalendarDays size={18} /> My bookings <ChevronRight size={16} />
-        </button>
-        {failed && (
-          <div className="flex flex-wrap items-center gap-x-2">
-            <p role="alert" className="text-sm">Couldn’t load bookings.</p>
-            <button className="min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-700 underline dark:text-emerald-300"
-              onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
-              Retry loading bookings
-            </button>
-          </div>
-        )}
-        {active && <BookingRow booking={active} />}
-        <HomeCatalog />
-        {recent.length > 0 && (
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold md:text-2xl">Recent bookings</h2>
-              <button className="text-sm font-semibold text-emerald-700 dark:text-emerald-300" onClick={() => navigate({ name: "bookings" })}>See all</button>
+      <div className="mx-auto max-w-[1264px] space-y-5 px-4 pt-4 pb-24 sm:px-8 md:space-y-7 md:pt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(16.5rem,25%)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-5 lg:space-y-0 lg:px-6 xl:gap-6 xl:px-8">
+        <section aria-label="Your bookings" className="space-y-3 lg:col-start-2 lg:row-start-1 lg:rounded-[24px] lg:border lg:border-[#dfe8de] lg:bg-white lg:p-4 dark:lg:border-gray-800 dark:lg:bg-gray-900">
+          <button className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+            onClick={() => navigate({ name: "bookings" })}>
+            <CalendarDays size={18} aria-hidden="true" /> <span className="flex-1">My bookings</span> <ChevronRight size={16} aria-hidden="true" />
+          </button>
+          {failed && (
+            <div className="flex flex-wrap items-center gap-x-2">
+              <p role="alert" className="text-sm">Couldn’t load bookings.</p>
+              <button className="min-h-11 rounded-lg px-3 text-sm font-semibold text-emerald-700 underline dark:text-emerald-300"
+                onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>
+                Retry loading bookings
+              </button>
             </div>
-            {recent.map(booking => <BookingRow key={booking.id} booking={booking} />)}
-          </section>
-        )}
-        <button className="flex items-center gap-2 text-sm font-semibold hover:underline" onClick={() => navigate({ name: "help" })}>
-          <Headphones size={18} /> Help & support <ChevronRight size={16} />
-        </button>
+          )}
+          {active && <BookingRow booking={active} />}
+        </section>
+
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:space-y-7">
+          <HomeCatalog />
+        </div>
+
+        <div className="min-w-0 space-y-5 lg:col-start-2 lg:row-start-2">
+          {recent.length > 0 && (
+            <section className="space-y-3 lg:rounded-[24px] lg:border lg:border-[#dfe8de] lg:bg-white lg:p-4 dark:lg:border-gray-800 dark:lg:bg-gray-900">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold">Recent bookings</h2>
+                <button className="min-h-9 rounded-lg text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300" onClick={() => navigate({ name: "bookings" })}>See all</button>
+              </div>
+              {recent.map(booking => <BookingRow key={booking.id} booking={booking} />)}
+            </section>
+          )}
+          <button className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left text-sm font-semibold hover:underline lg:rounded-2xl lg:border lg:border-[#dfe8de] lg:bg-white lg:px-4 dark:lg:border-gray-800 dark:lg:bg-gray-900" onClick={() => navigate({ name: "help" })}>
+            <Headphones size={18} aria-hidden="true" /> <span className="flex-1">Help &amp; support</span> <ChevronRight size={16} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

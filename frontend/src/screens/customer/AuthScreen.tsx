@@ -252,17 +252,19 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
   const signingUp = step === 'signup';
   const enteringPhone = step === 'phone';
   const nativeLogin = isNative && enteringPhone;
+  const desktopWeb = !isNative;
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950">
-      <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
+    <div className={`scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950 ${desktopWeb ? 'lg:bg-[#f1f6f3] lg:bg-none' : ''}`}>
+      <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
+        <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)]' : ''}`}>
         <section
           aria-labelledby="customer-auth-title"
-          className={nativeLogin ? "flex min-w-0 flex-col bg-[#0c0c0f]" : "flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"}
+          className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}
         >
           {nativeLogin ? <NativeLoginHeader onBack={() => navigate({ name: 'landing' })} /> : (
-            <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
+            <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
               <div className="flex items-center gap-2.5">
                 <Logo size={38} className="rounded-xl" />
                 <Wordmark className="text-slate-950" />
@@ -279,10 +281,10 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
             </header>
           )}
 
-          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
-            <div className={signingUp ? "mb-3" : "mb-6"}>
-              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28]">
-                {enteringPhone ? 'Welcome Back' : signingUp ? 'Create your account' : 'Verify your number'}
+          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center ${signingUp ? 'pt-3 sm:py-4' : 'pt-9 sm:pt-12'} ${desktopWeb ? (signingUp ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
+            <div className={signingUp ? 'mb-3 lg:mb-5' : 'mb-6 lg:mb-7'}>
+              <h1 id="customer-auth-title" className={`text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28] ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>
+                {enteringPhone ? (nativeLogin ? 'Welcome Back' : 'Log in to LuckySeva') : signingUp ? 'Create your account' : 'Verify your number'}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
                 {enteringPhone ? (nativeLogin ? 'Everything you need, right at your fingertips' : 'Log in with your mobile number.') : signingUp ? 'Add your details to start booking home services.' : (
@@ -291,7 +293,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
               </p>
             </div>
 
-            <div className={signingUp ? "grid gap-2.5" : "contents"}>
+            <div className={signingUp ? `grid gap-2.5 ${desktopWeb ? 'lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3' : ''}` : 'contents'}>
               {signingUp && (
                 <>
                   <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
@@ -503,16 +505,14 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
           </div>
         </section>
 
-        <aside className={nativeLogin ? "hidden" : "hidden p-5 pl-0 lg:flex"} aria-hidden="true">
-          <div className={`relative isolate flex flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14 ${signingUp ? "min-h-0" : "min-h-[640px]"}`}>
+        {desktopWeb && (
+          <aside className="relative isolate hidden min-h-[32rem] min-w-0 items-end overflow-hidden bg-[#163a31] p-8 lg:flex xl:p-11" aria-hidden="true">
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#092923] via-[#102c28]/65 to-orange-400/20" />
-            <div className="max-w-md">
-              <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
-              <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
-            </div>
-          </div>
-        </aside>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b2b24] via-[#143b32]/50 to-transparent" />
+            <p className="font-customer-display max-w-[12ch] text-[clamp(3rem,4vw,4rem)] leading-[0.99] tracking-tight text-white">Home services, at your doorstep.</p>
+          </aside>
+        )}
+        </div>
       </div>
     </div>
   );

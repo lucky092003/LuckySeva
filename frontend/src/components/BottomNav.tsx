@@ -26,15 +26,17 @@ export const BottomNav = () => {
   const hideOnDesktop = isNative ? '' : ' lg:hidden';
 
   return (
-    <div className={`relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
+    <nav aria-label={role === 'provider' ? 'Partner navigation' : 'Customer navigation'} className={`relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
       {items.map((tab) => {
         const isActive = activeName === tab.screen.name;
         const Icon = tab.icon;
         return (
           <button
             key={tab.label}
+            type="button"
             onClick={() => navigate(tab.screen)}
             aria-label={tab.label}
+            aria-current={isActive ? 'page' : undefined}
             className="group flex min-h-[3.25rem] flex-1 min-w-0 flex-col items-center justify-center gap-1 py-1 touch-manipulation transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950"
           >
             <div className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${isActive ? 'bg-emerald-50 dark:bg-emerald-950/40' : ''}`}>
@@ -50,6 +52,6 @@ export const BottomNav = () => {
           </button>
         );
       })}
-    </div>
+    </nav>
   );
 };

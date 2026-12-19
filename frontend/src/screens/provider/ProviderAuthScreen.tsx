@@ -27,6 +27,7 @@ import partnerPhoto from '@/assets/services/ac-repair.jpg';
 // (Tailwind emerald-500/600) so signing in does not read as a different product.
 const GREEN = '#10B981'; // emerald-500
 const GREEN_SOFT = 'rgba(16, 185, 129, 0.10)';
+const textButton = 'min-h-11 rounded-sm font-semibold text-emerald-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:opacity-60 dark:text-emerald-300';
 const phoneRegex = /^[6-9]\d{9}$/;
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Shown only if a backend answers with the signup_required code but no message.
@@ -225,16 +226,18 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
   };
 
   const nativeLogin = isNative && step === 'phone';
+  const desktopWeb = !isNative;
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-[#f0fdf4] bg-[radial-gradient(ellipse_at_bottom_left,#a7f3d0,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none">
-      <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
-        <section className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : "flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-7"}>
+    <div className={`min-h-0 flex-1 overflow-y-auto bg-[#f0fdf4] bg-[radial-gradient(ellipse_at_bottom_left,#a7f3d0,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none ${desktopWeb ? 'lg:bg-[#f1f6f3] lg:bg-none dark:lg:bg-slate-950' : ''}`}>
+      <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
+        <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)] dark:lg:border-slate-700 dark:lg:bg-slate-900' : ''}`}>
+        <section aria-labelledby="provider-auth-title" className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>
           {nativeLogin ? (
             <NativeLoginHeader onBack={() => navigate({ name: 'provider-landing' })} />
           ) : (
-            <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 lg:max-w-none">
+            <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
             <div className="flex items-center gap-2.5">
               <Logo size={38} />
               <Wordmark className="text-slate-950 dark:text-white" />
@@ -250,17 +253,18 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             )}
             </header>
           )}
-          <div className={nativeLogin ? `${nativeLoginPanel} dark:bg-slate-950` : 'mx-auto my-auto w-full max-w-[420px] py-4'}>
+          <div className={nativeLogin ? `${nativeLoginPanel} dark:bg-slate-950` : `mx-auto my-auto w-full max-w-[420px] py-4 ${desktopWeb ? (step === 'signup' ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-7">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">{nativeLogin ? 'Welcome Back' : 'Log in as a partner'}</h1>
+            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{nativeLogin ? 'Welcome Back' : 'Log in as a partner'}</h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
               {nativeLogin ? 'Everything you need, right at your fingertips' : 'Sign in to manage your jobs and earnings'}
             </p>
           </div>
 
           <Field
+            id="provider-login-phone"
             icon={<Phone size={18} />}
             label="Mobile Number"
             error={badPhone}
@@ -271,13 +275,17 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               <span className="h-4 w-px bg-gray-300 dark:bg-gray-600" />
             </span>
             <input
+              id="provider-login-phone"
               type="tel"
               inputMode="numeric"
+              autoComplete="tel-national"
               placeholder="Enter mobile number"
               autoFocus
               value={form.phone}
               onBlur={() => setPhoneTouched(true)}
               onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+              aria-invalid={badPhone}
+              aria-describedby={badPhone ? 'provider-login-phone-error' : undefined}
               className="h-full min-w-0 flex-1 bg-transparent text-[16px] font-medium tracking-wide text-gray-900 dark:text-gray-100 placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
             />
           </Field>
@@ -299,8 +307,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 setError('');
                 setPhoneTouched(false);
               }}
-              className="h-11 font-semibold underline-offset-2 active:opacity-70"
-              style={{ color: GREEN }}
+              className={textButton}
             >
               Sign up
             </button>
@@ -311,12 +318,13 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
       ) : step === 'signup' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-5">
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white">Create your partner account</h1>
+            <h1 id="provider-auth-title" className={`text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>Create your partner account</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Register to start earning with LuckySeva.</p>
           </div>
 
-          <div className="relative space-y-2">
+          <div className={`relative grid gap-2 ${desktopWeb ? 'lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3' : ''}`}>
             <Field
+              id="provider-name"
               icon={<User size={19} />}
               label="Full Name"
               hideLabel
@@ -325,11 +333,15 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               errorText={!form.name.trim() && nameTouched ? 'Full name is required' : undefined}
             >
               <input
+                id="provider-name"
                 type="text"
+                autoComplete="name"
                 placeholder="Full Name"
                 value={form.name}
                 onBlur={() => setNameTouched(true)}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+                aria-invalid={!form.name.trim() && nameTouched}
+                aria-describedby={!form.name.trim() && nameTouched ? 'provider-name-error' : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
               />
             </Field>
@@ -347,14 +359,18 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 id="provider-email"
                 type="email"
                 inputMode="email"
+                autoComplete="email"
                 placeholder="Email Address"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
+                aria-invalid={form.email.length > 0 && !validEmail}
+                aria-describedby={form.email.length > 0 && !validEmail ? 'provider-email-error' : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
               />
             </Field>
 
             <Field
+              id="provider-signup-phone"
               icon={<Phone size={19} />}
               label="Mobile Number"
               hideLabel
@@ -363,17 +379,22 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}
             >
               <input
+                id="provider-signup-phone"
                 type="tel"
                 inputMode="numeric"
+                autoComplete="tel-national"
                 placeholder="Mobile Number"
                 value={form.phone}
                 onBlur={() => setPhoneTouched(true)}
                 onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                aria-invalid={badPhone}
+                aria-describedby={badPhone ? 'provider-signup-phone-error' : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] tracking-wide text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
               />
             </Field>
 
             <Field
+              id="provider-profession"
               icon={<Wrench size={19} />}
               label="Profession"
               hideLabel
@@ -382,11 +403,14 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               errorText={professionTouched && !form.profession.trim() ? 'Profession is required' : undefined}
             >
               <input
+                id="provider-profession"
                 type="text"
                 placeholder="Profession (e.g. Plumber)"
                 onBlur={() => setProfessionTouched(true)}
                 value={form.profession}
                 onChange={(e) => setForm({ ...form, profession: e.target.value })}
+                aria-invalid={professionTouched && !form.profession.trim()}
+                aria-describedby={professionTouched && !form.profession.trim() ? 'provider-profession-error' : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
               />
             </Field>
@@ -423,6 +447,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                   disabled={locating}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90 disabled:opacity-50"
                   style={{ background: GREEN_SOFT }}
+                  aria-label="Use my current location"
                   title="Use my current location"
                 >
                   <LocateFixed size={16} style={{ color: GREEN }} className={locating ? 'animate-spin' : ''} />
@@ -435,6 +460,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 placeholder="Enter or Select Service Area"
                 value={form.serviceArea}
                 onChange={(e) => setForm({ ...form, serviceArea: e.target.value })}
+                aria-describedby={locError ? 'provider-service-area-error' : undefined}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
               />
             </Field>
@@ -468,8 +494,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 setProfessionTouched(false);
                 setPhoneTouched(false);
               }}
-              className="h-11 font-semibold underline-offset-2 active:opacity-70"
-              style={{ color: GREEN }}
+              className={textButton}
             >
               Login
             </button>
@@ -487,7 +512,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
           <BackBtn onClick={leaveOtpStep} />
 
           <div className="mb-7">
-            <h1 className="text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">
+            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>
               Verify your number
             </h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
@@ -555,8 +580,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                   type="button"
                   onClick={() => sendOtp(step === 'signup-otp')}
                   disabled={sending}
-                  className="font-semibold active:opacity-70 disabled:opacity-60"
-                  style={{ color: GREEN }}
+                  className={textButton}
                 >
                   {sending ? 'Sending...' : 'Resend OTP'}
                 </button>
@@ -584,7 +608,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
         </div>
 
         {!isNative && (
-          <p className="relative mx-auto mt-5 w-full max-w-md px-6 text-center text-[11px] leading-5 text-gray-400 dark:text-gray-500">
+          <p className="relative mx-auto mt-5 w-full max-w-md px-6 text-center text-xs leading-5 text-slate-600 dark:text-slate-300">
             Looking for home services instead?{' '}
             <a
               href={CUSTOMER_SITE_URL}
@@ -596,16 +620,14 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
         )}
         </section>
 
-        <aside className={nativeLogin ? "hidden" : "hidden p-5 pl-0 lg:flex"}>
-          <div className="relative isolate flex min-h-[420px] flex-1 items-end overflow-hidden rounded-[28px] bg-slate-950 p-10">
+        {desktopWeb && (
+          <aside className="relative isolate hidden min-h-[32rem] min-w-0 items-end overflow-hidden bg-[#163a31] p-8 lg:flex xl:p-11" aria-hidden="true">
             <img src={partnerPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-slate-950 via-slate-950/75 to-emerald-400/20" />
-            <div className="max-w-md text-white">
-              <p className="text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">Grow your business with LuckySeva.</p>
-              <p className="mt-3 text-base leading-7 text-emerald-50">Manage service requests and bookings in one place.</p>
-            </div>
-          </div>
-        </aside>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b2b24] via-[#143b32]/55 to-transparent" />
+            <p className="font-partner-display max-w-[13ch] text-[clamp(2.65rem,4vw,3.5rem)] font-semibold leading-[1.02] tracking-tight text-white">Grow your business with LuckySeva.</p>
+          </aside>
+        )}
+        </div>
       </div>
     </div>
   );
@@ -626,13 +648,17 @@ const PrimaryButton = ({
     type="button"
     onClick={onClick}
     disabled={disabled || loading}
+    aria-busy={loading}
     className="flex h-[54px] w-full items-center justify-center gap-2 rounded-xl text-[15px] font-semibold text-white transition-all duration-200 focus-visible:ring-4 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 bg-emerald-700 enabled:hover:bg-emerald-800 focus-visible:ring-emerald-600/35"
   >
     {loading ? (
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+      <>
+        <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" />
+        <span className="sr-only">Please wait…</span>
+      </>
     ) : (
       <>
-        {children} <ArrowRight size={18} strokeWidth={2.4} />
+        {children} <ArrowRight aria-hidden="true" size={18} strokeWidth={2.4} />
       </>
     )}
   </button>
@@ -650,7 +676,7 @@ const Field = ({
   compact,
   right,
 }: {
-  id?: string;
+  id: string;
   optional?: boolean;
   icon: React.ReactNode;
   label: string;
@@ -662,24 +688,20 @@ const Field = ({
   right?: React.ReactNode;
 }) => (
   <div>
-    {!hideLabel && (
-      <div className="mb-1.5 flex items-center justify-between">
-        <label htmlFor={id} className="flex items-baseline gap-2 text-[13px] font-semibold text-gray-700 dark:text-gray-200">
-          {label}
-          {optional && <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">Optional</span>}
-        </label>
-      </div>
-    )}
+    <label htmlFor={id} className={`mb-1.5 items-baseline gap-2 text-[13px] font-semibold text-gray-700 dark:text-gray-200 ${hideLabel ? (isNative ? 'sr-only' : 'sr-only lg:not-sr-only lg:mb-1.5 lg:flex') : 'flex'}`}>
+      {label}
+      {optional && <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">Optional</span>}
+    </label>
     <div
       className={`flex items-center gap-3 rounded-[16px] border bg-white/90 dark:bg-gray-900 px-4 transition-all duration-200 focus-within:bg-white dark:focus-within:bg-gray-900 focus-within:ring-4 focus-within:ring-emerald-500/10 ${
         compact ? 'h-12' : 'h-[54px]'
       } ${error ? 'border-red-400 dark:border-red-500/60' : 'border-gray-200 dark:border-gray-700 focus-within:border-emerald-500'}`}
     >
-      <span className="shrink-0 text-gray-500 dark:text-gray-400">{icon}</span>
+      <span aria-hidden="true" className="shrink-0 text-gray-500 dark:text-gray-400">{icon}</span>
       {children}
       {right}
     </div>
-    {errorText && <p className="mt-1.5 text-xs font-medium text-red-500">{errorText}</p>}
+    {errorText && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-300">{errorText}</p>}
   </div>
 );
 

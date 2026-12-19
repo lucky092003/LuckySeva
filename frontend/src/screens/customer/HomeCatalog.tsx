@@ -14,8 +14,9 @@ const tones = [
   "bg-indigo-50 text-indigo-700", "bg-purple-50 text-purple-700",
 ];
 const icons = Icons as unknown as Record<string, typeof Icons.Wrench>;
-const title = "text-lg font-bold tracking-tight md:text-2xl";
-const link = "flex min-h-10 items-center gap-1 text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300";
+const title = "text-lg font-bold tracking-tight md:text-2xl lg:text-[1.65rem]";
+const link = "flex min-h-10 items-center gap-1 rounded-lg text-sm font-semibold text-emerald-700 hover:underline dark:text-emerald-300";
+const panel = "lg:rounded-[24px] lg:border lg:border-[#dfe8de] lg:bg-white lg:p-5 xl:p-6 dark:lg:border-gray-800 dark:lg:bg-gray-900";
 
 export function HomeCatalog() {
   const { navigate } = useApp();
@@ -47,8 +48,8 @@ export function HomeCatalog() {
 
   return (
     <>
-      <section>
-        <div className="mb-3 flex items-center justify-between">
+      <section className={panel}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-4">
           <h2 className={title}>What do you need?</h2>
           {categories.length > 8 && (
             <button className={link} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -57,14 +58,14 @@ export function HomeCatalog() {
             </button>
           )}
         </div>
-        <div className="grid grid-cols-4 gap-x-1 gap-y-4 lg:grid-cols-8 lg:gap-3">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-4 lg:gap-2 xl:gap-3">
           {(expanded ? categories : categories.slice(0, 8)).map((category, index) => {
             const Icon = icons[category.icon] || Icons.Wrench;
             return (
               <button key={category.id} onClick={() => navigate({ name: "category", slug: category.slug })}
-                className="group flex min-w-0 flex-col items-center gap-2 rounded-xl text-center text-xs leading-tight font-medium wrap-anywhere sm:text-sm">
-                <span className={`grid size-14 place-items-center rounded-2xl transition group-hover:scale-105 md:h-20 md:w-full dark:brightness-90 ${tones[index % tones.length]}`}>
-                  <Icon size={26} strokeWidth={1.8} />
+                className="group flex min-w-0 flex-col items-center gap-2 rounded-xl text-center text-xs leading-tight font-semibold wrap-anywhere sm:text-sm lg:min-h-[4.5rem] lg:flex-row lg:rounded-2xl lg:border lg:border-[#e8eee6] lg:px-2 lg:text-left lg:transition-colors lg:hover:border-emerald-300 dark:lg:border-gray-700 xl:px-3">
+                <span className={`grid size-14 shrink-0 place-items-center rounded-2xl transition group-hover:scale-105 md:size-16 lg:size-9 lg:rounded-xl xl:size-11 dark:brightness-90 ${tones[index % tones.length]}`}>
+                  <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                 </span>
                 {category.name}
               </button>
@@ -73,36 +74,38 @@ export function HomeCatalog() {
         </div>
         {!categories.length && <p className="text-sm">No categories available right now.</p>}
       </section>
-      <section>
-        <div className="mb-3 flex items-center justify-between">
+      <section className={panel}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-4">
           <h2 className={title}>{popular.length ? "Popular services" : "Services"}</h2>
           <button className={link} onClick={() => navigate({ name: "services" })}>
             All services <Icons.ChevronRight size={16} />
           </button>
         </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {featured.map(service => {
             const category = categories.find(item => item.id === service.category_id);
             const photo = category && serviceImage(category.slug);
             return (
-              <button className="group flex min-w-0 flex-col gap-1 rounded-xl text-left" key={service.id}
+              <button className="group flex min-w-0 flex-col gap-1 overflow-hidden rounded-xl text-left lg:rounded-2xl lg:border lg:border-[#e8eee6] lg:transition-colors lg:hover:border-emerald-300 dark:lg:border-gray-700" key={service.id}
                 onClick={() => navigate({ name: "service", id: service.id })}>
-                <span className="mb-2 grid aspect-[3/2] w-full place-items-center overflow-hidden rounded-2xl bg-emerald-50 text-emerald-800">
-                  {photo ? <img className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" src={photo} alt="" />
+                <span className="mb-2 grid aspect-[3/2] w-full place-items-center overflow-hidden rounded-2xl bg-emerald-50 text-emerald-800 lg:mb-0 lg:rounded-none">
+                  {photo ? <img className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" src={photo} alt="" loading="lazy" decoding="async" />
                     : <Icons.Wrench size={32} />}
                 </span>
-                <span className="text-sm leading-snug font-semibold md:text-base">{service.name}</span>
-                <span className="text-xs text-gray-600 md:text-sm dark:text-gray-300">{service.estimated_duration}</span>
-                <span className="mt-auto text-sm font-bold text-emerald-700 md:text-base dark:text-emerald-300">From {inr(service.starting_price)}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1 lg:p-3">
+                  <span className="text-sm leading-snug font-semibold xl:text-[15px]">{service.name}</span>
+                  <span className="text-xs text-gray-600 dark:text-gray-300">{service.estimated_duration}</span>
+                  <span className="mt-auto pt-1 text-sm font-bold text-emerald-700 dark:text-emerald-300">From {inr(service.starting_price)}</span>
+                </span>
               </button>
             );
           })}
         </div>
       </section>
       {professionals.length > 0 && (
-        <section>
+        <section className={panel}>
           <h2 className={title}>Top-rated professionals</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {professionals.map(pro => (
               <button key={pro.id} onClick={() => navigate({ name: "professional", id: pro.id })}
                 className="flex min-w-0 items-center gap-3 rounded-2xl border border-gray-200 p-4 text-left hover:border-emerald-500 dark:border-gray-700">
