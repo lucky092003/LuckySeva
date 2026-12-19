@@ -1,7 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-05
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-19
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -10,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-19
+
+### Changed
+- Upgrade the mobile apps to Capacitor 9, use Node 24 in CI, and raise the iOS minimum version to 16.
 
 ## 2026-12-17
 
