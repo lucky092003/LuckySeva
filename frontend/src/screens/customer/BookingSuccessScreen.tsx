@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -24,6 +25,7 @@ const confirmationMessages = {
 };
 
 export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
+  const { language, t } = useTranslation();
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         <div className="flex h-14 shrink-0 items-center justify-end px-5">
           <button
             onClick={() => navigate({ name: 'home' })}
-            aria-label="Close booking confirmation"
+            aria-label={t("Close booking confirmation")}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50"
           >
             <Icons.X size={19} />
@@ -61,7 +63,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
         <div className="flex flex-1 flex-col items-center justify-center gap-3 pb-12">
           <Spinner />
-          <p className="text-sm font-medium text-slate-500">Confirming your booking…</p>
+          <p className="text-sm font-medium text-slate-500">{t("Confirming your booking…")}</p>
         </div>
       </div>
     );
@@ -75,7 +77,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         <div className="mx-auto my-auto w-full max-w-md py-8 text-center">
           <div role="status">
             <Icons.CalendarClock aria-hidden="true" size={36} className="mx-auto mb-4 text-slate-500 dark:text-slate-400" />
-            <h1 className="text-xl font-bold text-slate-950 dark:text-slate-50">{title}</h1>
+            <h1 className="text-xl font-bold text-slate-950 dark:text-slate-50">{t(title)}</h1>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{description}</p>
           </div>
           {confirmation !== 'cancelled' && (
@@ -83,7 +85,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
               className="mt-6 min-h-11 w-full"
               onClick={() => { setLoading(true); setAttempt((value) => value + 1); }}
             >
-              Check again
+              {t("Check again")}
             </Button>
           )}
           <Button
@@ -91,7 +93,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
             className={`min-h-11 w-full ${confirmation === 'cancelled' ? 'mt-6' : 'mt-2'}`}
             onClick={() => navigate({ name: 'bookings' })}
           >
-            View My Bookings
+            {t("View My Bookings")}
           </Button>
         </div>
       </div>
@@ -102,10 +104,10 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f7faf9]">
       <div className="flex h-14 shrink-0 items-center justify-between px-5 md:px-8">
         <div className="w-10" aria-hidden="true" />
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">Booking status</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">{t("Booking status")}</p>
         <button
           onClick={() => navigate({ name: 'home' })}
-          aria-label="Close booking confirmation"
+          aria-label={t("Close booking confirmation")}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
         >
           <Icons.X size={19} />
@@ -122,11 +124,11 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
             </div>
           </div>
           <div className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-700 shadow-sm shadow-emerald-900/[0.03]">
-            <Icons.Sparkles size={12} /> Request received
+            <Icons.Sparkles size={12} /> {t("Request received")}
           </div>
-          <h1 className="mt-3 text-[25px] font-extrabold tracking-tight text-slate-950">Booking confirmed!</h1>
+          <h1 className="mt-3 text-[25px] font-extrabold tracking-tight text-slate-950">{t("Booking confirmed!")}</h1>
           <p className="mt-2 max-w-sm text-[13px] leading-5 text-slate-500">
-            Your service request is in. We’re matching you with the right professional and will keep you updated.
+            {t("Your service request is in. We’re matching you with the right professional and will keep you updated.")}
           </p>
 
           {booking && (
@@ -138,20 +140,20 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[14px] font-bold text-slate-900">{booking.service_name}</p>
                   <p className="mt-1 text-[10px] font-medium tracking-wide text-slate-400">
-                    BOOKING <span className="font-bold text-slate-500">#{booking.id.slice(0, 8).toUpperCase()}</span>
+                    {t("BOOKING")} <span className="font-bold text-slate-500">#{booking.id.slice(0, 8).toUpperCase()}</span>
                   </p>
                 </div>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">Confirmed</span>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">{t("Confirmed")}</span>
               </div>
               <div className="space-y-3 border-t border-slate-100 px-4 py-4">
-                <Row icon={<Icons.CalendarDays size={15} />} label="Date" value={formatRelativeDay(booking.scheduled_date)} />
-                <Row icon={<Icons.Clock3 size={15} />} label="Time" value={booking.scheduled_time} />
-                <Row icon={<Icons.UserRound size={15} />} label="Professional" value={booking.professional_name || 'Matching in progress'} />
+                <Row icon={<Icons.CalendarDays size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
+                <Row icon={<Icons.Clock3 size={15} />} label={t("Time")} value={booking.scheduled_time} />
+                <Row icon={<Icons.UserRound size={15} />} label={t("Professional")} value={booking.professional_name || 'Matching in progress'} />
               </div>
               <div className="mx-4 mb-4 flex items-center justify-between rounded-2xl bg-emerald-50/80 px-4 py-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-800/60">Total amount</p>
-                  <p className="mt-0.5 text-[11px] text-emerald-800/70">Payment for your service</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-emerald-800/60">{t("Total amount")}</p>
+                  <p className="mt-0.5 text-[11px] text-emerald-800/70">{t("Payment for your service")}</p>
                 </div>
                 <span className="text-lg font-extrabold tracking-tight text-emerald-700">{inr(booking.total_amount)}</span>
               </div>
@@ -166,14 +168,14 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
             onClick={() => navigate({ name: 'tracking', bookingId })}
             className="h-12 w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg shadow-emerald-600/20 hover:from-emerald-600 hover:to-teal-700"
           >
-            <Icons.Navigation size={16} /> Track booking <Icons.ArrowRight size={16} />
+            <Icons.Navigation size={16} /> {t("Track booking")} <Icons.ArrowRight size={16} />
           </Button>
           <Button
             variant="ghost"
             onClick={() => navigate({ name: 'home' })}
             className="mt-1 w-full text-slate-500 hover:text-slate-800"
           >
-            Back to home
+            {t("Back to home")}
           </Button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -9,6 +10,7 @@ import { inr } from '@/utils/format';
 import type { Professional } from '@/types';
 
 export const FavouritesScreen = () => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const { favourites, loading, loadFailed, reload } = useFavourites(null);
 
@@ -31,7 +33,7 @@ export const FavouritesScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Favourite Professionals" />
+      <TopBar title={t("Favourite Professionals")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
         {loading ? (
           <Spinner className="py-16" />
@@ -39,16 +41,16 @@ export const FavouritesScreen = () => {
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div role="alert">
               <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Could not load favourites</p>
-              <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">Check your connection and try again.</p>
+              <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">{t("Check your connection and try again.")}</p>
             </div>
-            <Button className="mt-4 min-h-11" onClick={reload}>Retry</Button>
+            <Button className="mt-4 min-h-11" onClick={reload}>{t("Retry")}</Button>
           </div>
         ) : favourites.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-400">
               <Icons.Heart size={28} />
             </div>
-            <p className="text-sm font-semibold text-gray-800">No favourites yet</p>
+            <p className="text-sm font-semibold text-gray-800">{t("No favourites yet")}</p>
             <p className="text-xs text-gray-500">Tap the heart on a professional's profile to save them here.</p>
             <Button className="mt-4" onClick={() => navigate({ name: 'home' })}>Explore professionals</Button>
           </div>

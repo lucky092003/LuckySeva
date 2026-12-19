@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useId, useRef, useState } from 'react';
 
 const privacyEmail = 'support@luckyseva.com';
@@ -56,7 +57,9 @@ const requestTypes = [
 export function PrivacyNotice({ role, settings = false }: { role: 'customer' | 'partner'; settings?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [language, setLanguage] = useState<'en' | 'hi'>('en');
+  const { language: appLanguage, t } = useTranslation();
+  const [noticeLanguage, setNoticeLanguage] = useState<'en' | 'hi' | null>(null);
+  const language = noticeLanguage ?? appLanguage;
   const notice = copy[language];
 
   return (
@@ -65,16 +68,16 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
         type="button"
         aria-haspopup="dialog"
         className={settings ? 'w-full rounded-xl border border-gray-200 p-3 text-left text-sm font-semibold dark:border-gray-700' : 'font-semibold underline underline-offset-2'}
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => { setNoticeLanguage(null); dialog.current?.showModal(); }}
       >
-        {settings ? 'Privacy & Your Data' : 'Privacy Notice'}
+        {t(settings ? 'Privacy & Your Data' : 'Privacy Notice')}
       </button>
       {settings && (
         <a
           className="block rounded-xl border border-gray-200 p-3 text-sm font-semibold dark:border-gray-700"
           href={requestEmail(role, 'Delete my account')}
         >
-          Request account deletion
+          {t('Request account deletion')}
         </a>
       )}
       <dialog
@@ -89,7 +92,7 @@ export function PrivacyNotice({ role, settings = false }: { role: 'customer' | '
             aria-label={language === 'hi' ? 'भाषा' : 'Notice language'}
             className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-slate-900"
             value={language}
-            onChange={(event) => setLanguage(event.target.value === 'hi' ? 'hi' : 'en')}
+            onChange={(event) => setNoticeLanguage(event.target.value === 'hi' ? 'hi' : 'en')}
           >
             <option value="en" lang="en">English</option>
             <option value="hi" lang="hi">हिन्दी</option>

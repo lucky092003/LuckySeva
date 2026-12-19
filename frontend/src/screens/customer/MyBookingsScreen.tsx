@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -79,6 +80,7 @@ const REFUND_LABEL: Record<string, { label: string; tone: 'success' | 'warning' 
 };
 
 export const MyBookingsScreen = () => {
+  const { t } = useTranslation();
   const { navigate, customer } = useApp();
   const [tab, setTab] = useState<BookingFilter>('upcoming');
   const [cancellingId, setCancellingId] = useState<string | null>(null);
@@ -182,13 +184,13 @@ export const MyBookingsScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[#f7f8f7]">
-      <TopBar title="My Bookings" showBack={false} right={
+      <TopBar title={t("My Bookings")} showBack={false} right={
         <button
           onClick={() => navigate({ name: 'refunds' })}
-          aria-label="Refunds"
+          aria-label={t("Refunds")}
           className="flex h-9 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-emerald-200 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         >
-          <Icons.Undo2 size={13} className="shrink-0" /> Refunds
+          <Icons.Undo2 size={13} className="shrink-0" /> {t("Refunds")}
         </button>
       } />
       <div className="shrink-0 border-b border-slate-200/70 bg-white px-5 py-3 lg:px-[25px]">
@@ -245,10 +247,10 @@ export const MyBookingsScreen = () => {
       <ConfirmDialog
         open={!!pendingCancel}
         busy={!!pendingCancel && cancellingId === pendingCancel.id}
-        title="Cancel this booking?"
+        title={t("Cancel this booking?")}
         message={pendingCancel ? bookingCancellationMessage(pendingCancel) : ''}
-        confirmLabel="Cancel booking"
-        cancelLabel="Keep booking"
+        confirmLabel={t("Cancel booking")}
+        cancelLabel={t("Keep booking")}
         onConfirm={cancel}
         onCancel={() => { setPendingCancel(null); setCancelError(''); }}
         extra={
@@ -261,14 +263,14 @@ export const MyBookingsScreen = () => {
       <ConfirmDialog
         open={!!refundBooking}
         busy={requestingRefund}
-        title="Request Refund"
+        title={t("Request Refund")}
         message={
           refundBooking
             ? `Tell us what went wrong with your ${refundBooking.service_name} booking.\n\nRefund amount: ${inr(refundBooking.total_amount)}\n\nReason for refund:`
             : ''
         }
-        confirmLabel="Submit Request"
-        cancelLabel="Cancel"
+        confirmLabel={t("Submit Request")}
+        cancelLabel={t("Cancel")}
         onConfirm={requestRefund}
         onCancel={() => setRefundBooking(null)}
         extra={
@@ -276,7 +278,7 @@ export const MyBookingsScreen = () => {
             <textarea
               value={refundReason}
               onChange={(e) => setRefundReason(e.target.value)}
-              placeholder="Describe the issue (e.g. service not completed, quality issues)..."
+              placeholder={t("Describe the issue (e.g. service not completed, quality issues)...")}
               rows={3}
               className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
             />
@@ -287,15 +289,15 @@ export const MyBookingsScreen = () => {
       <ConfirmDialog
         open={!!rescheduleBooking}
         busy={rescheduling}
-        title="Reschedule Booking"
+        title={t("Reschedule Booking")}
         message={rescheduleBooking ? `Pick a new date and time for your ${rescheduleBooking.service_name} booking.` : ''}
-        confirmLabel="Reschedule"
-        cancelLabel="Keep as is"
+        confirmLabel={t("Reschedule")}
+        cancelLabel={t("Keep as is")}
         onConfirm={reschedule}
         onCancel={() => setRescheduleBooking(null)}
         extra={
           <div className="mt-3 space-y-2">
-            <label className="block text-xs font-semibold text-gray-500">New date</label>
+            <label className="block text-xs font-semibold text-gray-500">{t("New date")}</label>
             <input
               type="date"
               value={rescheduleDate}
@@ -303,7 +305,7 @@ export const MyBookingsScreen = () => {
               onChange={(e) => setRescheduleDate(e.target.value)}
               className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
             />
-            <label className="block text-xs font-semibold text-gray-500">New time</label>
+            <label className="block text-xs font-semibold text-gray-500">{t("New time")}</label>
             <input
               type="time"
               value={rescheduleTime}
@@ -339,6 +341,7 @@ const BookingCard = ({
   onReschedule: () => void;
   onSupport: () => void;
 }) => {
+  const { language, t } = useTranslation();
   const overdue = isVisitOverdue(booking);
   const refundInfo =
     (booking.status === 'cancelled' || booking.status === 'completed') &&
@@ -355,9 +358,9 @@ const BookingCard = ({
         </div>
         <div className="flex flex-col items-end gap-2">
           <Badge tone={STATUS_TONE[booking.status]} className="text-[11px]">
-            {STATUS_LABEL[booking.status]}
+            {t(STATUS_LABEL[booking.status])}
           </Badge>
-          {overdue && <Badge tone="warning">Visit overdue</Badge>}
+          {overdue && <Badge tone="warning">{t("Visit overdue")}</Badge>}
           {refundInfo && (
             <span
               className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
@@ -374,7 +377,7 @@ const BookingCard = ({
       <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-500 border-b border-slate-50 pb-2.5">
         <span className="flex items-center gap-1 shrink-0">
           <Icons.Calendar size={12} className="shrink-0" />
-          {formatRelativeDay(booking.scheduled_date)}
+          {formatRelativeDay(booking.scheduled_date, language)}
         </span>
         <span className="flex items-center gap-1 shrink-0">
           <Icons.Clock size={12} className="shrink-0" />
@@ -392,11 +395,11 @@ const BookingCard = ({
           <>
             <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onReview}>
               <Icons.Star size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">Rate Service</span>
+              <span className="min-w-0 truncate">{t("Rate Service")}</span>
             </Button>
             <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onInvoice}>
               <Icons.Receipt size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">Invoice</span>
+              <span className="min-w-0 truncate">{t("Invoice")}</span>
             </Button>
             {refundInfo && (
               <Button
@@ -406,7 +409,7 @@ const BookingCard = ({
                 onClick={onRefund}
               >
                 <Icons.Undo2 size={14} className="shrink-0" />
-                <span className="min-w-0 truncate">{refundInfo.label === 'Refunded' ? 'Refunded' : 'Request Refund'}</span>
+                <span className="min-w-0 truncate">{refundInfo.label === 'Refunded' ? 'Refunded' : t("Request Refund")}</span>
               </Button>
             )}
           </>
@@ -419,7 +422,7 @@ const BookingCard = ({
               onClick={onRefund}
             >
               <Icons.Undo2 size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">Request Refund</span>
+              <span className="min-w-0 truncate">{t("Request Refund")}</span>
             </Button>
           ) : null
         ) : (
@@ -433,11 +436,11 @@ const BookingCard = ({
                 disabled={cancelling}
               >
                 {cancelling ? (
-                  <span className="min-w-0 truncate">Cancelling...</span>
+                  <span className="min-w-0 truncate">{t("Cancelling...")}</span>
                 ) : (
                   <>
                     <Icons.X size={14} className="shrink-0" />
-                    <span className="min-w-0 truncate">Cancel</span>
+                    <span className="min-w-0 truncate">{t("Cancel")}</span>
                   </>
                 )}
               </Button>
@@ -445,7 +448,7 @@ const BookingCard = ({
             {booking.status === 'confirmed' || booking.status === 'assigned' ? (
               <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onReschedule}>
                 <Icons.CalendarClock size={14} className="shrink-0" />
-                <span className="min-w-0 truncate">Reschedule</span>
+                <span className="min-w-0 truncate">{t("Reschedule")}</span>
               </Button>
             ) : null}
           </>
@@ -454,7 +457,7 @@ const BookingCard = ({
         {/* Track / Support actions */ }
         <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onTrack}>
           <Icons.Navigation size={14} className="shrink-0" />
-          <span className="min-w-0 truncate">Track Booking</span>
+          <span className="min-w-0 truncate">{t("Track Booking")}</span>
         </Button>
         {(overdue || ONGOING.includes(booking.status)) ? (
           <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onSupport}>

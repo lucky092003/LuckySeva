@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useNotifications } from '@/hooks';
@@ -10,6 +11,7 @@ import { timeAgo } from '@/utils/format';
 import type { Notification } from '@/types';
 
 export const NotificationsScreen = () => {
+  const { t } = useTranslation();
   const { navigate, role } = useApp();
   const { notifications, unread: unreadCount, loading, loadFailed, marking, markAllRead, reload } = useNotifications(null);
 
@@ -36,7 +38,7 @@ export const NotificationsScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar
-        title="Notifications"
+        title={t("Notifications")}
         right={
           unreadCount > 0 ? (
             <button
@@ -45,7 +47,7 @@ export const NotificationsScreen = () => {
               className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-[11px] font-bold text-emerald-600 transition-colors hover:bg-emerald-100 disabled:opacity-60"
             >
               {marking ? <Icons.Loader2 size={12} className="animate-spin" /> : <Icons.CheckCheck size={13} />}
-              Mark all read
+              {t("Mark all read")}
             </button>
           ) : undefined
         }
@@ -60,8 +62,8 @@ export const NotificationsScreen = () => {
             <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 text-gray-400">
               <Icons.Bell size={28} />
             </div>
-            <p className="text-sm font-semibold text-gray-800">No notifications</p>
-            <p className="text-xs text-gray-500">You're all caught up!</p>
+            <p className="text-sm font-semibold text-gray-800">{t("No notifications")}</p>
+            <p className="text-xs text-gray-500">{t("You're all caught up!")}</p>
           </div>
         ) : (
           <div className="space-y-2">

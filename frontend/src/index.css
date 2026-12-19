@@ -4,6 +4,7 @@
 /* Landing pages: an editorial serif for the customer site and a technical
    grotesk for the partner site, so the two products never read as one page. */
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap');
 
 /* Class-based dark mode (customer profile theme toggle) */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -51,6 +52,31 @@
   body,
   #root {
     height: 100%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .web-app-shell {
+    --web-app-gutter: clamp(1.5rem, 3vw, 3rem);
+    --web-app-max: 82.5rem;
+  }
+
+  .web-app-shell .web-app-frame {
+    width: min(calc(100% - var(--web-app-gutter) * 2), var(--web-app-max));
+    margin-inline: auto;
+  }
+
+  .web-app-shell .web-app-frame-narrow {
+    --web-app-max: 58rem;
+  }
+
+  .web-app-shell .web-app-navbar {
+    --web-app-max: 75rem;
+  }
+
+  .web-app-shell .app-topbar {
+    min-height: 4.25rem;
+    padding-inline: 1.25rem;
   }
 }
 
@@ -123,6 +149,11 @@
 .font-partner-display {
   font-family: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
+html[lang='hi'] body,
+html[lang='hi'] main[data-theme='light'],
+html[lang='hi'] :is(.font-customer-display, .font-partner-display) {
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
 .landing-float {
   animation: landingFloat 6s ease-in-out infinite;
 }
@@ -155,8 +186,10 @@
 }
 
 /* Screen transition */
-.screen-enter {
-  animation: screenIn 0.25s ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  .screen-enter {
+    animation: screenIn 0.25s ease-out;
+  }
 }
 
 /* Chart bar grow-up animation (transform-origin bottom set in .bar-rise) */

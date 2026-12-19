@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useState, useEffect, useLayoutEffect, useRef, useId } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -8,6 +9,7 @@ import { ReviewRating } from './ReviewRating';
 import type { Booking } from '@/types';
 
 export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,20 +63,20 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
     }
   };
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Review" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Review")} /><Spinner className="py-20" /></div>;
   if (!booking) return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Review" />
+      <TopBar title={t("Review")} />
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
         <p role="alert">Could not load your booking for review.</p>
-        <Button onClick={() => { setLoading(true); setAttempt((value) => value + 1); }}>Retry</Button>
+        <Button onClick={() => { setLoading(true); setAttempt((value) => value + 1); }}>{t("Retry")}</Button>
       </div>
     </div>
   );
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Rate Your Experience" />
+      <TopBar title={t("Rate Your Experience")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-6">
         <div className="flex flex-col items-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
@@ -89,13 +91,13 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
         </Card>
 
         <div className="mt-4">
-          <label htmlFor={commentId} className="mb-2 block text-sm font-bold text-gray-900">Write a review</label>
+          <label htmlFor={commentId} className="mb-2 block text-sm font-bold text-gray-900">{t("Write a review")}</label>
           <textarea
             id={commentId}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             rows={5}
-            placeholder="Tell others about your experience..."
+            placeholder={t("Tell others about your experience...")}
             className="w-full rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-900 placeholder:text-gray-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           />
         </div>

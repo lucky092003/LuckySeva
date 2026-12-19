@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -10,6 +11,7 @@ import { timeAgo } from '@/utils/format';
 import type { Notification } from '@/types';
 
 export const NotificationBell = () => {
+  const { t } = useTranslation();
   const { screen, navigate, customer, role } = useApp();
   const { notifications, unread, loading, loadFailed, marking, markAllRead, reload } = useNotifications(
     customer?.phone || null
@@ -80,7 +82,7 @@ export const NotificationBell = () => {
           className="absolute right-0 top-full z-50 mt-2 w-[360px] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-emerald-900/10"
         >
           <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-3">
-            <h2 className="text-sm font-bold text-gray-900">Notifications</h2>
+            <h2 className="text-sm font-bold text-gray-900">{t("Notifications")}</h2>
             {unread > 0 && (
               <button
                 onClick={markAllRead}
@@ -88,7 +90,7 @@ export const NotificationBell = () => {
                 className="flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-600 transition-colors hover:bg-emerald-100 disabled:opacity-60"
               >
                 {marking ? <Icons.Loader2 size={12} className="animate-spin" /> : <Icons.CheckCheck size={13} />}
-                Mark all read
+                {t("Mark all read")}
               </button>
             )}
           </div>
@@ -103,8 +105,8 @@ export const NotificationBell = () => {
                 <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-400">
                   <Icons.Bell size={20} />
                 </div>
-                <p className="text-sm font-semibold text-gray-800">No notifications</p>
-                <p className="mt-0.5 text-xs text-gray-500">You're all caught up!</p>
+                <p className="text-sm font-semibold text-gray-800">{t("No notifications")}</p>
+                <p className="mt-0.5 text-xs text-gray-500">{t("You're all caught up!")}</p>
               </div>
             ) : (
               <ul className="divide-y divide-gray-50">
@@ -142,7 +144,7 @@ export const NotificationBell = () => {
             onClick={viewAll}
             className="w-full border-t border-gray-100 py-2.5 text-xs font-bold text-emerald-600 transition-colors hover:bg-emerald-50"
           >
-            View all notifications
+            {t("View all notifications")}
           </button>
         </div>
       )}

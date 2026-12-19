@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { api } from '@/services/api';
@@ -12,15 +13,17 @@ type CategoryResult =
   | { slug: string; status: 'failed' };
 
 export function CategoryLoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3 px-4 py-10 text-center">
-      <p role="alert" className="font-semibold text-gray-900 dark:text-gray-100">Could not load services in this category.</p>
-      <Button className="min-h-11" onClick={onRetry}>Retry</Button>
+      <p role="alert" className="font-semibold text-gray-900 dark:text-gray-100">{t("Could not load services in this category.")}</p>
+      <Button className="min-h-11" onClick={onRetry}>{t("Retry")}</Button>
     </div>
   );
 }
 
 export const CategoryScreen = ({ slug }: { slug: string }) => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [result, setResult] = useState<CategoryResult | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -61,19 +64,19 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
               <Icon size={28} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-gray-900">{category.name}</h2>
+              <h2 className="text-base font-bold text-gray-900">{t(category.name)}</h2>
               <p className="text-xs text-gray-500">{category.description}</p>
             </div>
           </div>
         )}
         <div className="px-5 py-4">
-          <h3 className="mb-3 text-sm font-bold text-gray-900">All Services</h3>
+          <h3 className="mb-3 text-sm font-bold text-gray-900">{t("All Services")}</h3>
           {!current ? (
             <Spinner className="py-10" />
           ) : current.status === 'failed' ? (
             <CategoryLoadError onRetry={retry} />
           ) : services.length === 0 ? (
-            <EmptyState icon={<Icons.Wrench size={28} />} title="No services yet" subtitle="Check back soon for new offerings." />
+            <EmptyState icon={<Icons.Wrench size={28} />} title={t("No services yet")} subtitle="Check back soon for new offerings." />
           ) : (
             <div className="space-y-3">
               {services.map((svc) => (
@@ -86,7 +89,7 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
                     <Icon size={22} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-gray-900">{svc.name}</p>
+                    <p className="truncate text-sm font-bold text-gray-900">{t(svc.name)}</p>
                     <p className="truncate text-xs text-gray-500">{svc.description}</p>
                     <div className="mt-1 flex items-center gap-3">
                       <span className="text-[11px] text-gray-400">
@@ -94,12 +97,12 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
                         {svc.estimated_duration}
                       </span>
                       {svc.popular && (
-                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600">Popular</span>
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-600">{t("Popular")}</span>
                       )}
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] text-gray-400">from</p>
+                    <p className="text-[10px] text-gray-400">{t("from")}</p>
                     <p className="text-sm font-bold" style={{ color }}>{inr(svc.starting_price)}</p>
                   </div>
                 </Card>

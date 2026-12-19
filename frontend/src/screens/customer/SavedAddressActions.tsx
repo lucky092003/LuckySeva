@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import type { AddressRow } from '@/types';
 
 export type AddressAction = 'remove' | 'set-default';
@@ -9,7 +10,9 @@ export const SavedAddressActions = ({
   pending: boolean;
   failure?: AddressAction;
   onAction: (action: AddressAction) => void;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <>
     <div className="mt-1 flex flex-wrap items-center gap-x-3">
       {!address.is_default && (
@@ -20,7 +23,7 @@ export const SavedAddressActions = ({
           onClick={() => onAction('set-default')}
           className="min-h-11 min-w-11 rounded text-left text-xs font-semibold text-emerald-700 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 aria-disabled:opacity-60 dark:text-emerald-300 dark:hover:text-emerald-200"
         >
-          Set as default
+          {t("Set as default")}
         </button>
       )}
       <button
@@ -30,7 +33,7 @@ export const SavedAddressActions = ({
         onClick={() => onAction('remove')}
         className="min-h-11 min-w-11 rounded text-left text-xs font-semibold text-red-700 hover:text-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 aria-disabled:opacity-60 dark:text-red-300 dark:hover:text-red-200"
       >
-        Remove
+        {t("Remove")}
       </button>
     </div>
     {failure && (
@@ -42,3 +45,4 @@ export const SavedAddressActions = ({
     )}
   </>
 );
+};

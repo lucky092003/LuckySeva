@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useState, useEffect, type ReactNode } from 'react';
 import { api, ApiError } from '@/services/api';
@@ -31,19 +32,20 @@ export function SavedAddressList({
   onRetry: () => void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   if (status === 'loading') return <Spinner className="py-16" />;
   if (status === 'failed') {
     return (
       <div className="space-y-3 px-4 py-10 text-center">
         <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-          Could not load your saved addresses.
+          {t("Could not load your saved addresses.")}
         </p>
         <button
           type="button"
           onClick={onRetry}
           className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
         >
-          Retry
+          {t("Retry")}
         </button>
       </div>
     );
@@ -52,13 +54,14 @@ export function SavedAddressList({
   return (
     <div className="mt-6 text-center">
       <Icons.MapPin className="mx-auto text-gray-300" size={36} aria-hidden="true" />
-      <p className="mt-2 text-sm font-semibold text-gray-700">No saved addresses yet</p>
-      <p className="mt-0.5 text-xs text-gray-500">Add one to book services faster.</p>
+      <p className="mt-2 text-sm font-semibold text-gray-700">{t("No saved addresses yet")}</p>
+      <p className="mt-0.5 text-xs text-gray-500">{t("Add one to book services faster.")}</p>
     </div>
   );
 }
 
 export const AddressesScreen = ({ detected }: { detected?: string }) => {
+  const { t } = useTranslation();
   const [addresses, setAddresses] = useState<AddressRow[]>([]);
   const [listStatus, setListStatus] = useState<AddressListStatus>('loading');
   const [adding, setAdding] = useState(false);
@@ -193,7 +196,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Saved Addresses" />
+      <TopBar title={t("Saved Addresses")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {!adding && (
           <button
@@ -205,8 +208,8 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
               <Icons.Plus size={20} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900">Add New Address</p>
-              <p className="text-[11px] text-gray-500">House No, Area, Locality, City, State, Pincode</p>
+              <p className="text-sm font-semibold text-gray-900">{t("Add New Address")}</p>
+              <p className="text-[11px] text-gray-500">{t("House No, Area, Locality, City, State, Pincode")}</p>
             </div>
           </button>
         )}
@@ -215,18 +218,18 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
           <Card className="mb-4 border-emerald-200 p-4">
             <fieldset disabled={saving} className="min-w-0 space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-gray-900">Add New Address</h3>
+                <h3 className="text-sm font-bold text-gray-900">{t("Add New Address")}</h3>
                 <p className="mt-0.5 text-[11px] text-gray-500">
-                  Saved addresses can be picked later while booking.
+                  {t("Saved addresses can be picked later while booking.")}
                 </p>
               </div>
 
               <div>
-                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">Label</span>
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-gray-500">{t("Label")}</span>
                 <input
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
-                  placeholder="Home, Work, Other"
+                  placeholder={t("Home, Work, Other")}
                   className={`w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
                     showErrors && !label.trim()
                       ? 'border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-red-100'
@@ -250,7 +253,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                   ))}
                 </div>
                 {showErrors && !label.trim() && (
-                  <p className="mt-1 text-[11px] font-medium text-red-500">Give this address a label</p>
+                  <p className="mt-1 text-[11px] font-medium text-red-500">{t("Give this address a label")}</p>
                 )}
               </div>
 
@@ -267,7 +270,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
 
               {showErrors && !addrValid && (
                 <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-[11px] font-medium text-amber-700">
-                  Please complete: {missingAddressFields(addrErrors).join(', ')}
+                  {t("Please complete:")} {missingAddressFields(addrErrors).join(', ')}
                 </p>
               )}
 
@@ -286,7 +289,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                   }}
                   className="flex-1 py-2.5 text-xs"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button onClick={add} disabled={saving || locating} className="flex-1 py-2.5 text-xs">
                   {saving ? 'Saving...' : 'Save Address'}
@@ -322,7 +325,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                       <p className="text-sm font-bold text-gray-900">{addrRow.label}</p>
                       {addrRow.is_default && (
                         <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
-                          Default
+                          {t("Default")}
                         </span>
                       )}
                     </div>

@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { useTranslation } from '@/i18n/language';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -39,7 +41,9 @@ const PrimaryButton = ({
   onClick: () => void;
   disabled: boolean;
   loading: boolean;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -50,13 +54,14 @@ const PrimaryButton = ({
     {loading ? (
       <>
         <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
-        Please wait…
+        {t("Please wait…")}
       </>
     ) : (
       <>{children} <ArrowRight aria-hidden="true" size={17} /></>
     )}
   </button>
 );
+};
 
 const Field = ({
   id,
@@ -74,11 +79,13 @@ const Field = ({
   errorText?: string;
   optional?: boolean;
   right?: React.ReactNode;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <div>
     <label htmlFor={id} className="mb-1.5 flex items-baseline gap-2 text-sm font-semibold text-slate-900">
       {label}
-      {optional && <span className="text-xs font-medium text-emerald-800">Optional</span>}
+      {optional && <span className="text-xs font-medium text-emerald-800">{t("Optional")}</span>}
     </label>
     <div className={`flex h-[50px] items-center gap-3 rounded-xl border bg-white/90 px-3.5 transition-colors focus-within:ring-2 focus-within:ring-emerald-700/15 ${errorText ? 'border-red-500' : 'border-emerald-900/20 focus-within:border-emerald-700'}`}>
       <span aria-hidden="true" className="shrink-0 text-emerald-700">{icon}</span>
@@ -88,6 +95,7 @@ const Field = ({
     {errorText && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-700">{errorText}</p>}
   </div>
 );
+};
 
 const PhonePrefix = () => (
   <span aria-hidden="true" className="shrink-0 border-r border-slate-200 pr-3 text-sm font-semibold text-slate-800">+91</span>
@@ -100,6 +108,7 @@ const ErrorNote = ({ children }: { children: React.ReactNode }) => (
 import type { PublicSelection } from '@/context/app-context';
 
 export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string; selection?: PublicSelection } = {}) => {
+  const { t } = useTranslation();
   const { navigate, setCustomer } = useApp();
   const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>('phone');
   const [phone, setPhone] = useState(initialPhone ?? '');
@@ -252,17 +261,19 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
   const signingUp = step === 'signup';
   const enteringPhone = step === 'phone';
   const nativeLogin = isNative && enteringPhone;
+  const desktopWeb = !isNative;
   const verifyingPhone = !signingUp && !enteringPhone;
 
   return (
-    <div className="scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950">
-      <div className={`mx-auto grid min-h-full max-w-[1600px] ${nativeLogin ? "" : "lg:grid-cols-2"}`}>
+    <div className={`scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950 ${desktopWeb ? 'lg:bg-[#f1f6f3] lg:bg-none' : ''}`}>
+      <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
+        <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)]' : ''}`}>
         <section
           aria-labelledby="customer-auth-title"
-          className={nativeLogin ? "flex min-w-0 flex-col bg-[#0c0c0f]" : "flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 lg:px-12 lg:pt-8"}
+          className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}
         >
           {nativeLogin ? <NativeLoginHeader onBack={() => navigate({ name: 'landing' })} /> : (
-            <header className="mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:max-w-none">
+            <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
               <div className="flex items-center gap-2.5">
                 <Logo size={38} className="rounded-xl" />
                 <Wordmark className="text-slate-950" />
@@ -273,33 +284,36 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                   onClick={() => navigate({ name: 'landing' })}
                   className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
                 >
-                  <ArrowLeft aria-hidden="true" size={16} /> Back to home
+                  <ArrowLeft aria-hidden="true" size={16} /> {t("Back to home")}
                 </button>
               )}
             </header>
           )}
 
-          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full flex-1 flex-col justify-center ${signingUp ? 'max-w-[420px] pt-3 sm:py-4' : 'max-w-[420px] pt-9 sm:pt-12 lg:pb-8'}`}>
-            <div className={signingUp ? "mb-3" : "mb-6"}>
-              <h1 id="customer-auth-title" className="text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28]">
-                {enteringPhone ? 'Welcome Back' : signingUp ? 'Create your account' : 'Verify your number'}
+          <div className="mx-auto flex w-full max-w-[420px] justify-end px-2 pt-2">
+            <LanguageSwitch className={nativeLogin ? "text-white" : "text-emerald-900 dark:text-emerald-200"} />
+          </div>
+          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center ${signingUp ? 'pt-3 sm:py-4' : 'pt-9 sm:pt-12'} ${desktopWeb ? (signingUp ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
+            <div className={signingUp ? 'mb-3 lg:mb-5' : 'mb-6 lg:mb-7'}>
+              <h1 id="customer-auth-title" className={`text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28] ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>
+                {enteringPhone ? (nativeLogin ? t("Welcome Back") : t("Log in to LuckySeva")) : signingUp ? t("Create your account") : t("Verify your number")}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-                {enteringPhone ? (nativeLogin ? 'Everything you need, right at your fingertips' : 'Log in with your mobile number.') : signingUp ? 'Add your details to start booking home services.' : (
-                  <>Enter the 6-digit code sent to <strong className="whitespace-nowrap text-slate-950">+91 {prettyPhone}</strong>.</>
+                {enteringPhone ? (nativeLogin ? t("Everything you need, right at your fingertips") : t("Log in with your mobile number.")) : signingUp ? 'Add your details to start booking home services.' : (
+                  <>{t("Enter the 6-digit code sent to")} <strong className="whitespace-nowrap text-slate-950">+91 {prettyPhone}</strong>.</>
                 )}
               </p>
             </div>
 
-            <div className={signingUp ? "grid gap-2.5" : "contents"}>
+            <div className={signingUp ? `grid gap-2.5 ${desktopWeb ? 'lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3' : ''}` : 'contents'}>
               {signingUp && (
                 <>
-                  <Field id="customer-name" icon={<User size={17} />} label="Full name" errorText={!name.trim() && nameTouched ? 'Full name is required' : undefined}>
+                  <Field id="customer-name" icon={<User size={17} />} label={t("Full name")} errorText={!name.trim() && nameTouched ? t('Full name is required') : undefined}>
                     <input
                       id="customer-name"
                       type="text"
                       autoComplete="name"
-                      placeholder="Enter your full name"
+                      placeholder={t("Enter your full name")}
                       value={name}
                       onBlur={() => setNameTouched(true)}
                       onChange={(e) => setName(e.target.value)}
@@ -312,14 +326,14 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
               )}
 
               {!verifyingPhone && (
-                <Field id="customer-phone" icon={<Phone size={17} />} label="Mobile number" errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}>
+                <Field id="customer-phone" icon={<Phone size={17} />} label={t("Mobile number")} errorText={badPhone ? t('Enter a valid 10-digit Indian mobile number') : undefined}>
                   <PhonePrefix />
                   <input
                     id="customer-phone"
                     type="tel"
                     inputMode="numeric"
                     autoComplete="tel-national"
-                    placeholder="10-digit mobile number"
+                    placeholder={t("10-digit mobile number")}
                     value={phone}
                     onBlur={() => setPhoneTouched(true)}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
@@ -332,7 +346,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
 
               {signingUp && (
                 <>
-                  <Field id="customer-email" icon={<Mail size={17} />} label="Email address" optional errorText={email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}>
+                  <Field id="customer-email" icon={<Mail size={17} />} label={t("Email address")} optional errorText={email.length > 0 && !validEmail ? t('Enter a valid email address') : undefined}>
                     <input
                       id="customer-email"
                       type="email"
@@ -350,7 +364,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                   <Field
                     id="customer-location"
                     icon={<MapPin size={17} />}
-                    label="Location"
+                    label={t("Location")}
                     optional
                     errorText={locError || undefined}
                     right={
@@ -374,8 +388,8 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                         }}
                         disabled={locating}
                         className={`-mr-2 grid size-11 shrink-0 place-items-center rounded-lg text-emerald-800 hover:bg-emerald-50 disabled:opacity-60 ${focusRing}`}
-                        aria-label="Use my current location"
-                        title="Use my current location"
+                        aria-label={t("Use my current location")}
+                        title={t("Use my current location")}
                       >
                         <LocateFixed size={18} aria-hidden="true" className={locating ? 'animate-spin motion-reduce:animate-none' : ''} />
                       </button>
@@ -384,7 +398,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                     <input
                       id="customer-location"
                       type="text"
-                      placeholder="Enter your location"
+                      placeholder={t("Enter your location")}
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       aria-describedby={locError ? 'customer-location-error' : undefined}
@@ -405,7 +419,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                     inputs.current[debugCode.length - 1]?.focus();
                   }}
                 />
-                <div role="group" aria-label="Verification code" className="grid grid-cols-6 gap-2 sm:gap-3">
+                <div role="group" aria-label={t("Verification code")} className="grid grid-cols-6 gap-2 sm:gap-3">
                   {digits.map((digit, i) => (
                     <input
                       key={i}
@@ -415,7 +429,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                       onKeyDown={(e) => onKey(i, e)}
                       inputMode="numeric"
                       autoComplete="one-time-code"
-                      aria-label={`OTP digit ${i + 1}`}
+                      aria-label={t('OTP digit {number}', { number: i + 1 })}
                       aria-invalid={!!error}
                       className={`h-13 w-full min-w-0 rounded-xl border text-center text-lg font-bold outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 ${error ? 'border-red-500 bg-red-50' : digit ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 bg-white'}`}
                     />
@@ -424,20 +438,20 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
               </>
             )}
 
-            {error && <ErrorNote>{error}</ErrorNote>}
+            {error && <ErrorNote>{t(error)}</ErrorNote>}
 
             <div className="mt-5">
               {verifyingPhone ? (
                 <PrimaryButton onClick={verifyOtp} disabled={code.length !== 6} loading={verifying}>
-                  Verify and continue
+                  {t("Verify and continue")}
                 </PrimaryButton>
               ) : signingUp ? (
                 <PrimaryButton onClick={() => sendOtp(true)} disabled={!validPhone || !name.trim() || (email.length > 0 && !validEmail)} loading={sending}>
-                  Send verification code
+                  {t("Send verification code")}
                 </PrimaryButton>
               ) : (
                 <PrimaryButton onClick={() => sendOtp(false)} disabled={!validPhone} loading={sending}>
-                  {nativeLogin ? "Continue" : "Send login code"}
+                  {nativeLogin ? t("Continue") : t("Send login code")}
                 </PrimaryButton>
               )}
             </div>
@@ -445,24 +459,24 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
             {verifyingPhone ? (
               <div className="mt-4 text-center text-sm text-slate-600">
                 {timer > 0 ? (
-                  <p className="py-3">Resend code in <strong className="tabular-nums text-slate-900">00:{String(timer).padStart(2, '0')}</strong></p>
+                  <p className="py-3">{t("Resend code in")} <strong className="tabular-nums text-slate-900">00:{String(timer).padStart(2, '0')}</strong></p>
                 ) : (
                   <button type="button" onClick={() => sendOtp(step === 'signup-otp')} disabled={sending} className={textButton}>
-                    {sending ? 'Sending…' : 'Resend code'}
+                    {sending ? 'Sending…' : t("Resend code")}
                   </button>
                 )}
                 <div>
-                  <button type="button" onClick={leaveOtpStep} className={textButton}>Change mobile number</button>
+                  <button type="button" onClick={leaveOtpStep} className={textButton}>{t("Change mobile number")}</button>
                 </div>
               </div>
             ) : enteringPhone ? (
               <>
                 <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
                   <LockKeyhole size={15} aria-hidden="true" className="shrink-0 text-emerald-800" />
-                  We’ll send you a one-time verification code.
+                  {t("We’ll send you a one-time verification code.")}
                 </p>
                 <p className="mt-5 border-t border-slate-200 pt-2 text-center text-sm text-slate-600">
-                  {nativeLogin ? "Don't have an account?" : "New to LuckySeva?"}{' '}
+                  {nativeLogin ? t("Don't have an account?") : t("New to LuckySeva?")}{' '}
                   <button
                     type="button"
                     onClick={() => {
@@ -472,7 +486,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                     }}
                     className={textButton}
                   >
-                    {nativeLogin ? "Sign up" : "Create an account"}
+                    {nativeLogin ? t("Sign up") : t("Create an account")}
                   </button>
                 </p>
                 {nativeLogin && <div className="mt-auto pt-8"><NativeLoginFooter /></div>}
@@ -480,7 +494,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
             ) : (
               <>
                 <p className="mt-3 text-center text-sm text-slate-600">
-                  Already have an account?{' '}
+                  {t("Already have an account?")}{' '}
                   <button
                     type="button"
                     onClick={() => {
@@ -492,27 +506,25 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                     }}
                     className={textButton}
                   >
-                    Log in
+                    {t("Log in")}
                   </button>
                 </p>
                 <div className="mt-2 border-t border-slate-200 pt-4 text-center text-xs leading-relaxed text-slate-600">
-                  How we use your information{' '}<PrivacyNotice role="customer" />
+                  {t("How we use your information")}{' '}<PrivacyNotice role="customer" />
                 </div>
               </>
             )}
           </div>
         </section>
 
-        <aside className={nativeLogin ? "hidden" : "hidden p-5 pl-0 lg:flex"} aria-hidden="true">
-          <div className={`relative isolate flex flex-1 items-end overflow-hidden rounded-[28px] bg-slate-900 p-10 xl:p-14 ${signingUp ? "min-h-0" : "min-h-[640px]"}`}>
+        {desktopWeb && (
+          <aside className="relative isolate hidden min-h-[32rem] min-w-0 items-end overflow-hidden bg-[#163a31] p-8 lg:flex xl:p-11" aria-hidden="true">
             <img src={cleaningPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover object-center" />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#092923] via-[#102c28]/65 to-orange-400/20" />
-            <div className="max-w-md">
-              <p className="font-customer-display text-5xl leading-[1.02] tracking-tight text-white xl:text-6xl">Home services, at your doorstep.</p>
-              <p className="mt-4 max-w-xs text-base leading-7 text-slate-200">Book cleaning, repairs and everyday help for your home in one place.</p>
-            </div>
-          </div>
-        </aside>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b2b24] via-[#143b32]/50 to-transparent" />
+            <p className="font-customer-display max-w-[12ch] text-[clamp(3rem,4vw,4rem)] leading-[0.99] tracking-tight text-white">{t("Home services, at your doorstep.")}</p>
+          </aside>
+        )}
+        </div>
       </div>
     </div>
   );

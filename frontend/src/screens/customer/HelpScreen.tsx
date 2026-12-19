@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -17,6 +18,7 @@ const FAQS = [
 ];
 
 export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
+  const { t } = useTranslation();
   const { customer } = useApp();
   const { tickets, loading, loadFailed, reload } = useSupportTickets(customer?.phone || null);
   const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
@@ -53,7 +55,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Help & Support" />
+      <TopBar title={t("Help & Support")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Contact card */}
         <div className="mb-4 grid grid-cols-2 gap-3">
@@ -62,7 +64,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                 <Icons.Phone size={20} />
               </div>
-              <p className="mt-2 text-xs font-bold text-gray-900">Call Us</p>
+              <p className="mt-2 text-xs font-bold text-gray-900">{t("Call Us")}</p>
               <p className="text-[11px] text-gray-500">1800-200-9876</p>
             </Card>
           </a>
@@ -71,8 +73,8 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                 <Icons.MessageCircle size={20} />
               </div>
-              <p className="mt-2 text-xs font-bold text-gray-900">Chat</p>
-              <p className="text-[11px] text-gray-500">Send a support ticket</p>
+              <p className="mt-2 text-xs font-bold text-gray-900">{t("Chat")}</p>
+              <p className="text-[11px] text-gray-500">{t("Send a support ticket")}</p>
             </Card>
           </button>
         </div>
@@ -84,7 +86,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               <Icons.Mail size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900">Email Support</p>
+              <p className="text-sm font-semibold text-gray-900">{t("Email Support")}</p>
               <p className="text-[11px] text-gray-500">support@luckyseva.com</p>
             </div>
             <Icons.ChevronRight size={18} className="text-gray-300" />
@@ -92,7 +94,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
         </a>
 
         {/* FAQs */}
-        <h3 className="mb-2 text-sm font-bold text-gray-900">Frequently Asked Questions</h3>
+        <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Frequently Asked Questions")}</h3>
         <div className="space-y-2">
           {FAQS.map((faq, i) => (
             <FaqItem key={i} q={faq.q} a={faq.a} />
@@ -101,7 +103,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
 
         {/* About */}
         <div className="mt-5 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white">
-          <h4 className="text-sm font-bold">About LuckySeva</h4>
+          <h4 className="text-sm font-bold">{t("About LuckySeva")}</h4>
           <p className="mt-1 text-xs leading-relaxed text-white/90">
             LuckySeva connects you with verified local service professionals for all your home needs.
             Your satisfaction is our priority.
@@ -122,7 +124,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               <Icons.Headphones size={16} />
             </div>
             <div>
-              <p className="text-sm font-bold text-gray-900">LuckySeva Support</p>
+              <p className="text-sm font-bold text-gray-900">{t("LuckySeva Support")}</p>
               <p className="text-[11px] text-emerald-600">{bookingId ? `Booking #${bookingId.slice(0, 8)}` : 'Support tickets'}</p>
             </div>
           </div>
@@ -130,7 +132,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
           <div
             ref={history}
             role="region"
-            aria-label="Support ticket history"
+            aria-label={t("Support ticket history")}
             tabIndex={-1}
             className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600"
           >
@@ -140,7 +142,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
                 reload();
               }} />
             ) : tickets.length === 0 ? (
-              <EmptyState icon={<Icons.MessageCircle size={26} />} title="Start a conversation" subtitle="Tell us how we can help." />
+              <EmptyState icon={<Icons.MessageCircle size={26} />} title={t("Start a conversation")} subtitle="Tell us how we can help." />
             ) : (
               tickets.map((t) => (
                 <div key={t.id} className="rounded-2xl rounded-tr-sm bg-white px-4 py-2.5 shadow-sm">
@@ -153,7 +155,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
             )}
           </div>
 
-          {failed && <p role="alert" className="px-4 py-2 text-sm text-red-700">Could not send your message. Your draft is saved here.</p>}
+          {failed && <p role="alert" className="px-4 py-2 text-sm text-red-700">{t("Could not send your message. Your draft is saved here.")}</p>}
           {receipt && <p role="status" className="break-all px-4 py-2 text-sm text-emerald-800">Ticket #{receipt} received.</p>}
           <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
             <input
@@ -165,7 +167,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
             />
             <Button onClick={sendMessage} disabled={!draft.trim() || sending || !customer} ariaLabel={failed ? 'Retry' : 'Send message'} className="h-11 px-3">
-              {failed ? 'Retry' : <Icons.Send size={18} />}
+              {failed ? t("Retry") : <Icons.Send size={18} />}
             </Button>
           </div>
         </div>

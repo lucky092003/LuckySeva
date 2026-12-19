@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { ProviderRequestsLoadError } from './ProviderRequestsLoadError';
 import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
@@ -31,6 +32,7 @@ const SORTS = [
 ] as const;
 
 export const ProviderHomeScreen = () => {
+  const { t } = useTranslation();
   const { navigate, providerId } = useApp();
   const { professional, loading: proLoading } = useProfessionalWithFallback(providerId);
   const { unread } = useUnreadNotifications(providerId);
@@ -193,8 +195,10 @@ export const ProviderHomeScreen = () => {
   const verified = isVerified(professional);
   const field = professional?.category_slug ? slugToLabel(professional.category_slug) : '';
   const feedScope = [
-    field,
-    `within ${myRadius} km${professional?.service_area ? ` of ${professional.service_area}` : ''}`,
+    t(field),
+    professional?.service_area
+      ? t('within {radius} km of {area}', { radius: myRadius, area: professional.service_area })
+      : t('within {radius} km', { radius: myRadius }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -202,12 +206,12 @@ export const ProviderHomeScreen = () => {
   if (!proLoading && !professional) {
     return (
       <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-        <TopBar title="Requests" showBack={false} />
+        <TopBar title={t("Requests")} showBack={false} />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <Icons.UserPlus size={40} className="text-gray-300 dark:text-gray-600" />
-          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">No provider account found</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Sign in or create a provider account to receive booking requests.</p>
-          <Button onClick={() => navigate({ name: 'provider-auth' })}>Sign in as provider</Button>
+          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{t("No provider account found")}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t("Sign in or create a provider account to receive booking requests.")}</p>
+          <Button onClick={() => navigate({ name: 'provider-auth' })}>{t("Sign in as provider")}</Button>
         </div>
       </div>
     );
@@ -217,7 +221,7 @@ export const ProviderHomeScreen = () => {
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
       <div className="lg:hidden">
         <TopBar
-          title="Requests"
+          title={t("Requests")}
           showBack={false}
           right={
             <div className="flex items-center gap-1">
@@ -229,208 +233,176 @@ export const ProviderHomeScreen = () => {
                 <Icons.Bell size={17} />
                 {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-900" />}
               </button>
-              <button onClick={() => setTick((n) => n + 1)} aria-label="Refresh requests" className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
+              <button onClick={() => setTick((n) => n + 1)} aria-label={t("Refresh requests")} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
                 <Icons.RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
               </button>
             </div>
           }
         />
       </div>
-      <div className="hidden shrink-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:block">
-        <div className="flex w-full items-center justify-between gap-6 px-[25px] py-6">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700 dark:text-emerald-400">Partner Workspace</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-950 dark:text-gray-50 lg:text-3xl">Requests & Active Jobs</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Respond faster to win more jobs near you.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${verified && professional?.accepting_jobs === true ? 'border-emerald-100 bg-emerald-50 text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300' : 'border-amber-100 bg-amber-50 text-amber-700 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300'}`}>
-              <span className={`h-2 w-2 rounded-full ${verified && professional?.accepting_jobs === true ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              {verified ? (professional?.accepting_jobs === true ? 'Available for work' : 'Not accepting new requests') : 'Verification required'}
-            </span>
-              <button onClick={() => setTick((n) => n + 1)} aria-label="Refresh request feed" className="flex h-10 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-600 transition hover:border-emerald-200 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300">
-              <Icons.RefreshCw size={14} className={loading ? 'animate-spin' : ''} /> Refresh feed
-            </button>
-          </div>
-        </div>
-      </div>
-      <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-4 pb-4 pt-3 lg:w-full lg:px-[25px] lg:py-6">
-        {professional && !verified && (
-          <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-3">
-            <div>
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Verify your identity to receive requests</p>
-              <p className="text-xs text-slate-600 dark:text-slate-300">{KYC_STATUS_LABEL[kycStatus(professional)]}</p>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f7f4] dark:bg-gray-950">
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-5 pt-3 sm:px-6 lg:py-7">
+          <header className="mb-5 hidden items-center justify-between gap-6 rounded-[1.75rem] bg-[#122e26] px-7 py-6 text-white ring-1 ring-inset ring-white/10 lg:flex">
+            <div className="min-w-0">
+              <h1 className="font-partner-display text-3xl font-bold tracking-[-0.035em] xl:text-4xl">{t("Requests and active jobs")}</h1>
+              <p className="mt-1.5 flex items-start gap-2 text-sm leading-6 text-[#c7ddd1]">
+                <Icons.MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" />
+                <span>{feedScope}</span>
+              </p>
             </div>
-            <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
-              View verification
-            </Button>
-          </Card>
-        )}
-        {/* Why the last accept didn't go through (taken / expired / offline). */}
-        {actionError && (
-          <div className="mb-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
-            <Icons.AlertCircle size={14} className="mt-0.5 shrink-0" />
-            <span>{actionError}</span>
-          </div>
-        )}
-        {/* Earnings snapshot — compact strip on phone, stat cards on desktop */}
-        <div className="mb-3 lg:mb-6">
-          {/* Phone / tablet: compact 3-up strip */}
-          <div className="grid grid-cols-3 divide-x divide-gray-100 dark:divide-gray-800 rounded-2xl bg-white dark:bg-gray-900 p-2.5 shadow-sm ring-1 ring-gray-100 lg:hidden">
-            {[
-              { label: "Today's Earnings", value: inr(todayEarnings), icon: Icons.Wallet, text: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/30' },
-              { label: 'Jobs Done', value: `${todayCompleted.length}`, icon: Icons.CheckCircle2, text: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-50 dark:bg-sky-900/30' },
-              { label: 'This Week', value: `${weekCompletedCount}`, icon: Icons.Calendar, text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30' },
-            ].map((s) => {
-              const Icon = s.icon;
-              return (
-                <div key={s.label} className="px-2 text-center">
-                  <div className={`mx-auto flex h-8 w-8 items-center justify-center rounded-lg ${s.bg}`}>
-                    <Icon size={14} className={s.text} />
-                  </div>
-                  <p className="mt-1 truncate text-sm font-bold text-gray-900 dark:text-gray-100">{s.value}</p>
-                  <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">{s.label}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Desktop: stat cards */}
-          <div className="hidden lg:grid lg:grid-cols-3 lg:gap-4 xl:gap-6">
-            {[
-              {
-                label: "Today's Earnings",
-                value: inr(todayEarnings),
-                icon: Icons.Wallet,
-                highlight: true,
-              },
-              {
-                label: 'Jobs Done Today',
-                value: `${todayCompleted.length}`,
-                icon: Icons.CheckCircle2,
-                highlight: false,
-              },
-              {
-                label: 'This Week',
-                value: `${weekCompletedCount}`,
-                icon: Icons.Calendar,
-                highlight: false,
-              },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className={`relative overflow-hidden rounded-2xl p-5 transition-all duration-300 hover:-translate-y-1 group ${
-                  s.highlight
-                    ? 'bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-600/20 hover:shadow-xl hover:shadow-emerald-600/25'
-                    : 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-100 hover:shadow-lg hover:shadow-gray-200/70 dark:bg-gray-900 dark:text-gray-100 dark:ring-gray-800'
-                }`}
-              >
-                <div className={`absolute -right-6 -top-8 h-28 w-28 rounded-full ${s.highlight ? 'bg-white/10' : 'bg-emerald-50 dark:bg-emerald-950/40'}`} />
-                <div className="relative">
-                  <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${s.highlight ? 'bg-white/15 backdrop-blur-sm' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'}`}>
-                    <s.icon size={24} className={s.highlight ? '' : 'text-emerald-600 dark:text-emerald-400'} />
-                  </div>
-                  <p className={`mb-1 text-sm font-medium ${s.highlight ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}>{s.label}</p>
-                  <p className="text-3xl font-extrabold tracking-tight xl:text-4xl">{s.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-7">
-        {/* Incoming work is the primary desktop task; active jobs live in a stable side rail. */}
-        <section className="order-2 min-w-0 lg:order-1 lg:col-start-1 lg:row-start-1">
-          <SectionHeading title="New requests" count={feedStatus === 'ready' ? newRequests.length : undefined} tone="emerald" hint={feedScope} />
-          <div className="mb-3 flex rounded-xl bg-gray-100 p-1 dark:bg-gray-800 lg:w-fit">
-            {SORTS.map((s) => (
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5">
+              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/8 px-3.5 text-xs font-semibold text-white">
+                <span aria-hidden="true" className={`size-2 rounded-full ${verified && professional?.accepting_jobs === true ? 'bg-emerald-300' : 'bg-amber-300'}`} />
+                {proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}
+              </span>
               <button
-                key={s.key}
-                onClick={() => setSort(s.key)}
-                className={`flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-[11px] font-semibold transition-all ${sort === s.key ? 'bg-white text-emerald-700 shadow-sm dark:bg-gray-900' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}
+                type="button"
+                onClick={() => setTick((n) => n + 1)}
+                aria-label={t("Refresh request feed")}
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-3.5 text-xs font-bold text-[#194235] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-200"
               >
-                {s.label}
+                <Icons.RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} /> {t("Refresh")}
               </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <div className="space-y-3 pb-2 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
-              <SkeletonCard /><SkeletonCard /><SkeletonCard />
             </div>
-          ) : feedStatus === 'failed' ? (
-            <ProviderRequestsLoadError onRetry={retryRequests} />
-          ) : orderedRequests.length === 0 ? (
-            <Card className="px-5 py-6 text-center shadow-sm">
-              <div className="flex flex-col items-center text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500"><Icons.Inbox size={22} /></div>
-                <p className="mt-3 text-sm font-semibold text-gray-800 dark:text-gray-100">No new requests right now</p>
-                <p className="mt-1 max-w-xs text-xs leading-relaxed text-gray-500 dark:text-gray-400">New {field || 'service'} requests {feedScope} will appear here automatically.</p>
-                <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="mt-4 px-5 py-2 text-xs font-semibold"><Icons.RefreshCw size={13} /> Check again</Button>
+          </header>
+
+          {professional && !verified && (
+            <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-4 lg:mb-5">
+              <div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verify your identity to receive requests")}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t(KYC_STATUS_LABEL[kycStatus(professional)])}</p>
               </div>
+              <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
+                {t("View verification")}
+              </Button>
             </Card>
-          ) : (
-            <div className="space-y-3 pb-2 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0">
-              {orderedRequests.map((b) => (
-                <RequestCard
-                  key={b.id}
-                  booking={b}
-                  km={distanceTo(b)}
-                  myRadius={myRadius}
-                  onView={() => navigate({ name: 'provider-detail', bookingId: b.id })}
-                  onAccept={() => accept(b)}
-                  onReject={() => { setDeclineError(''); setDeclining(b); }}
-                />
-              ))}
+          )}
+          {actionError && (
+            <div role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+              <Icons.AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>{actionError}</span>
             </div>
           )}
-        </section>
 
-        <aside className="order-1 space-y-5 lg:order-2 lg:col-start-2 lg:row-start-1">
-          <section className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <SectionHeading title="Active jobs" count={active.length} tone="sky" />
-            {active.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50 px-4 py-5 text-center dark:border-gray-700 dark:bg-gray-950">
-                <Icons.BriefcaseBusiness size={21} className="mx-auto text-gray-300 dark:text-gray-600" />
-                <p className="mt-2 text-xs font-semibold text-gray-700 dark:text-gray-200">No active jobs</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">Accept a request to see its progress here.</p>
+          <dl aria-label={t("Earnings and completed jobs")} className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:mb-6 lg:gap-4">
+            {[
+              { label: 'Earned today', value: inr(todayEarnings), icon: Icons.Wallet },
+              { label: 'Jobs today', value: `${todayCompleted.length}`, icon: Icons.CircleCheck },
+              { label: 'Jobs this week', value: `${weekCompletedCount}`, icon: Icons.CalendarDays },
+            ].map(({ label, value, icon: Icon }, index) => (
+              <div key={label} className={`min-w-0 rounded-2xl border px-2 py-3 text-center sm:px-3 lg:flex lg:items-center lg:gap-3.5 lg:p-4 lg:text-left ${index === 0 ? 'border-[#d4e7d8] bg-[#ecf5ed] dark:border-emerald-900/70 dark:bg-emerald-950/35' : 'border-[#e0e9e3] bg-white dark:border-gray-800 dark:bg-gray-900'}`}>
+                <span className="mx-auto mb-2 flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 lg:mx-0 lg:mb-0 lg:size-10">
+                  <Icon size={17} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <dt className="text-[11px] font-medium leading-4 text-slate-600 dark:text-slate-400 sm:text-xs">{t(label)}</dt>
+                  <dd className="mt-1 break-words text-sm font-bold leading-tight tracking-tight text-[#172c23] tabular-nums dark:text-gray-100 sm:text-base lg:text-2xl">{value}</dd>
+                </div>
               </div>
-            ) : (
-              <div className="space-y-2">
-                {active.map((b) => <ActiveJobCard key={b.id} booking={b} onClick={() => navigate({ name: 'provider-detail', bookingId: b.id })} />)}
-              </div>
-            )}
-          </section>
+            ))}
+          </dl>
 
-          <section className="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-            <div className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"><Icons.MapPin size={18} /></span>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-gray-900 dark:text-gray-100">Your service area</p>
-                <p className="mt-1 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">{professional?.service_area || 'Your selected area'} · within {myRadius} km</p>
+          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(15.5rem,28%)] lg:items-start lg:gap-6">
+            <section className="order-2 min-w-0 lg:order-1">
+              <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
+                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
+                <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
+                  {SORTS.map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      aria-pressed={sort === s.key}
+                      onClick={() => setSort(s.key)}
+                      className={`min-h-10 flex-1 whitespace-nowrap rounded-[0.625rem] px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                    >
+                      {t(s.label)}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-            <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-[11px] dark:border-gray-800">
-              <span className="text-slate-500 dark:text-slate-400">Trade</span>
-              <span className="font-semibold text-gray-700 dark:text-gray-300">{field || 'Home services'}</span>
-            </div>
-          </section>
-        </aside>
-      </div>
+
+              {loading ? (
+                <div className="space-y-3 pb-2">
+                  <SkeletonCard /><SkeletonCard />
+                </div>
+              ) : feedStatus === 'failed' ? (
+                <ProviderRequestsLoadError onRetry={retryRequests} />
+              ) : orderedRequests.length === 0 ? (
+                <Card className="px-5 py-8 text-center lg:py-11">
+                  <div className="flex flex-col items-center">
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.Inbox size={22} aria-hidden="true" /></span>
+                    <p className="mt-3 text-base font-bold text-gray-900 dark:text-gray-100">{t("No new requests right now")}</p>
+                    <p className="mt-1 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-400">{t("Matching service requests will appear here automatically.")}</p>
+                    <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="mt-4 min-h-11"><Icons.RefreshCw size={14} aria-hidden="true" /> {t("Check again")}</Button>
+                  </div>
+                </Card>
+              ) : (
+                <div className="space-y-3 pb-2 lg:space-y-4">
+                  {orderedRequests.map((b) => (
+                    <RequestCard
+                      key={b.id}
+                      booking={b}
+                      km={distanceTo(b)}
+                      onView={() => navigate({ name: 'provider-detail', bookingId: b.id })}
+                      onAccept={() => accept(b)}
+                      onReject={() => { setDeclineError(''); setDeclining(b); }}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <aside className="order-1 grid gap-3 lg:order-2 lg:gap-4">
+              <section className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                <SectionHeading title={t("Active jobs")} count={active.length} />
+                {active.length === 0 ? (
+                  <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#f3f6f3] px-3 py-4 dark:bg-gray-950">
+                    <Icons.BriefcaseBusiness size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-800 dark:text-emerald-300" />
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t("No active jobs")}</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{t("Accept a request to track its progress here.")}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {active.map((b) => <ActiveJobCard key={b.id} booking={b} onClick={() => navigate({ name: 'provider-detail', bookingId: b.id })} />)}
+                  </div>
+                )}
+              </section>
+
+              <section aria-labelledby="provider-service-area" className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.MapPin size={17} aria-hidden="true" /></span>
+                  <h2 id="provider-service-area" className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Your service area")}</h2>
+                </div>
+                <dl className="mt-3 grid gap-2 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-600 dark:text-slate-400">{t("Coverage")}</dt>
+                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{professional?.service_area || 'Your selected area'} · {myRadius} km</dd>
+                  </div>
+                  <div className="flex items-start justify-between gap-3">
+                    <dt className="text-slate-600 dark:text-slate-400">{t("Trade")}</dt>
+                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{field || 'Home services'}</dd>
+                  </div>
+                </dl>
+              </section>
+            </aside>
+          </div>
+        </div>
       </div>
 
       <ConfirmDialog
         open={!!declining}
         busy={decliningBusy}
-        title="Decline this request?"
+        title={t("Decline this request?")}
         message={
           declining
             ? `The ${declining.service_name} request from ${declining.customer_name} will be passed to other providers. You won't be able to accept it later.`
             : ''
         }
-        extra={declineError && <p role="alert" className="text-sm text-red-700">{declineError}</p>}
-        confirmLabel={declineError ? 'Retry decline' : 'Decline'}
-        cancelLabel="Keep request"
+        extra={declineError && <p role="alert" className="text-sm text-red-700">{t(declineError)}</p>}
+        confirmLabel={t(declineError ? 'Retry decline' : 'Decline')}
+        cancelLabel={t("Keep request")}
         onConfirm={confirmDecline}
         onCancel={() => setDeclining(null)}
       />
@@ -438,31 +410,17 @@ export const ProviderHomeScreen = () => {
   );
 };
 
-const SectionHeading = ({
-  title,
-  count,
-  hint,
-  tone,
-}: {
-  title: string;
-  count?: number;
-  hint?: string;
-  tone: 'sky' | 'emerald';
-}) => (
-  <div className="mb-2.5 flex items-center justify-between gap-3">
-    <div className="flex shrink-0 items-center gap-2">
-      <h3 className="text-sm font-extrabold tracking-tight text-gray-900 dark:text-gray-100">{title}</h3>
+const SectionHeading = ({ title, count, hint }: { title: string; count?: number; hint?: string }) => (
+  <div className="min-w-0">
+    <div className="flex items-center gap-2">
+      <h2 className="text-base font-bold tracking-tight text-gray-900 dark:text-gray-100 lg:text-lg">{title}</h2>
       {count !== undefined && (
-        <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-            tone === 'emerald' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-sky-50 text-sky-700 dark:bg-sky-950/40 dark:text-sky-400'
-          }`}
-        >
+        <span className="rounded-full bg-emerald-100/85 px-2 py-0.5 text-xs font-bold text-emerald-800 tabular-nums dark:bg-emerald-950 dark:text-emerald-300">
           {count}
         </span>
       )}
     </div>
-    {hint && <span className="truncate text-[11px] font-medium text-slate-400 dark:text-slate-500">{hint}</span>}
+    {hint && <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400 lg:hidden">{hint}</p>}
   </div>
 );
 
@@ -488,7 +446,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const PILL = 'inline-flex items-center gap-1 rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-1 text-[11px] font-medium text-gray-600 dark:text-gray-300';
+const PILL = 'inline-flex items-center gap-1.5 rounded-lg bg-[#f0f4f1] px-2 py-1.5 text-xs font-medium text-slate-700 dark:bg-gray-800 dark:text-gray-300';
 
 const ACTIVE_STATUS: Record<string, { label: string; chip: string; icon: 'check' | 'nav' | 'tool' }> = {
   assigned: { label: 'Accepted', chip: 'bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400', icon: 'check' },
@@ -515,20 +473,21 @@ const ExpiryBanner = ({ deadline }: { deadline: string | null | undefined }) => 
         urgent ? 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
       }`}
     >
-      <span className={`h-1.5 w-1.5 animate-pulse rounded-full ${urgent ? 'bg-red-500' : 'bg-emerald-500'}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ${urgent ? 'bg-red-500' : 'bg-emerald-500'}`} />
       {mins}m left
     </span>
   );
 };
 
 const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => void }) => {
+  const { language, t } = useTranslation();
   const meta = ACTIVE_STATUS[booking.status] ?? ACTIVE_STATUS.assigned;
   return (
     <Card
       onClick={onClick}
-      className="group flex cursor-pointer items-center gap-3 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex cursor-pointer items-center gap-2.5 p-2.5 transition hover:border-emerald-200"
     >
-      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ring-black/5 ${meta.chip}`}>
+      <div className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${meta.chip}`}>
         {meta.icon === 'nav' ? (
           <Icons.Navigation size={18} className="animate-pulse" />
         ) : meta.icon === 'tool' ? (
@@ -538,14 +497,14 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{booking.service_name}</p>
+        <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{t(booking.service_name)}</p>
         <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
-          {booking.customer_name} · {formatRelativeDay(booking.scheduled_date)}, {booking.scheduled_time}
+          {booking.customer_name} · {formatRelativeDay(booking.scheduled_date, language)}, {booking.scheduled_time}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span className="text-sm font-bold text-emerald-600">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ${meta.chip}`}>{meta.label}</span>
+        <span className="text-xs font-bold text-emerald-800 tabular-nums dark:text-emerald-300">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
+        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${meta.chip}`}>{t(meta.label)}</span>
       </div>
       <Icons.ChevronRight size={16} className="shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5" />
     </Card>
@@ -555,103 +514,74 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
 const RequestCard = ({
   booking,
   km,
-  myRadius,
   onView,
   onAccept,
   onReject,
 }: {
   booking: Booking;
   km: number | null;
-  myRadius: number;
   onView: () => void;
   onAccept: () => void;
   onReject: () => void;
-}) => (
-  <Card className="group relative overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-    {/* Accent edge for jobs inside the provider's radius */}
-    {km !== null && km <= myRadius && (
-      <div className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-emerald-500 to-teal-600" />
-    )}
-
-    <button type="button" onClick={onView} className="block w-full p-4 pl-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-inset">
-      {/* Headline: icon, service + NEW pulse, earnings */}
+}) => {
+  const { language, t } = useTranslation();
+  return (
+  <article className="overflow-hidden rounded-2xl border border-[#e0e9e3] bg-white transition-colors hover:border-emerald-200 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900">
+    <div className="px-4 pb-3.5 pt-4 lg:px-5">
       <div className="flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-500/20">
-          <Icons.Wrench size={18} />
-        </div>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f3eb] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+          <Icons.Wrench size={17} aria-hidden="true" />
+        </span>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{booking.service_name}</p>
-            <span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-950/40 px-1.5 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
-              <span className="h-1 w-1 animate-pulse rounded-full bg-amber-500" /> NEW
-            </span>
-          </div>
-          <p className="mt-0.5 truncate text-[11px] text-slate-500 dark:text-slate-400">{booking.customer_name}</p>
+          <h3 className="break-words text-base font-bold leading-5 text-gray-900 dark:text-gray-100">{t(booking.service_name)}</h3>
+          <p className="mt-1 break-words text-xs text-slate-600 dark:text-slate-400">{booking.customer_name}</p>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <ExpiryBanner deadline={booking.accept_deadline} />
-
-        </div>
+        <ExpiryBanner deadline={booking.accept_deadline} />
       </div>
 
-      <JobOfferAmounts booking={booking} />
-
-      {/* Meta pills */}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <span className={PILL}>
-          <Icons.Calendar size={11} />
-          {formatRelativeDay(booking.scheduled_date)}
-        </span>
-        <span className={PILL}>
-          <Icons.Clock size={11} />
-          {booking.scheduled_time}
-        </span>
-        {km !== null && (
-          <span className={PILL}>
-            <Icons.Navigation size={11} />
-            {Math.round(km)} km
-            {km <= myRadius && (
-              <span className="ml-0.5 rounded-full bg-emerald-500 px-1.5 py-0.5 text-[11px] font-bold text-white">IN RADIUS</span>
+      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,45%)] sm:items-start lg:gap-5">
+        <div className="min-w-0 space-y-2.5">
+          <div className="flex flex-wrap gap-1.5">
+            <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
+            <span className={PILL}><Icons.Clock size={13} aria-hidden="true" />{booking.scheduled_time}</span>
+            {km !== null && (
+              <span className={PILL}><Icons.Navigation size={13} aria-hidden="true" />{Math.round(km)} {t("km away")}</span>
             )}
-          </span>
-        )}
+          </div>
+          <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600 dark:text-slate-400">
+            <Icons.MapPin size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <span className="line-clamp-2 break-words">{booking.customer_address}</span>
+          </p>
+          {booking.notes && (
+            <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+              <Icons.StickyNote size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span className="line-clamp-2 break-words">{booking.notes}</span>
+            </p>
+          )}
+        </div>
+        <div className="min-w-0 rounded-xl bg-[#f2f7f3] px-3 py-2.5 text-slate-800 dark:bg-emerald-950/35 dark:text-slate-200 [&>dl]:mt-0 [&>dl]:border-0 [&>dl]:pt-0 [&>dl]:text-xs [&_dd]:text-right [&_dd]:tabular-nums">
+          <JobOfferAmounts booking={booking} />
+        </div>
       </div>
 
-      {/* Address */}
-      <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">
-        <Icons.MapPin size={12} className="mt-0.5 shrink-0" />
-        <span className="line-clamp-2">{booking.customer_address}</span>
-      </p>
-
-      {/* Job notes */}
-      {booking.notes && (
-        <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 dark:bg-amber-900/30 p-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-400">
-          <Icons.StickyNote size={12} className="mt-0.5 shrink-0" />
-          <span className="line-clamp-2">{booking.notes}</span>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-0">
+        <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+          <Icons.Lock size={13} aria-hidden="true" /> {t("Phone unlocks after you accept")}
         </p>
-      )}
-
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-gray-50 dark:border-gray-800 pt-3">
-        <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          <Icons.Lock size={11} /> Phone unlocks after you accept
-        </span>
-        <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-emerald-600 transition-transform group-hover:translate-x-0.5">
-          View address <Icons.ChevronRight size={13} />
-        </span>
+        <button type="button" onClick={onView} className="inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300">
+          {t("View request")} <Icons.ChevronRight size={14} aria-hidden="true" />
+        </button>
       </div>
-    </button>
-
-    {/* Actions */}
-    <div className="flex gap-2 border-t border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/70 p-3 pl-5">
-      <Button variant="outline" onClick={onReject} className="flex-1 py-2.5 text-xs font-semibold text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40">
-        Decline
-      </Button>
-      <Button
-        onClick={onAccept}
-        className="flex-1 py-2.5 text-xs font-semibold"
-      >
-        Accept <Icons.ArrowRight size={14} />
-      </Button>
     </div>
-  </Card>
+
+    <div className="flex gap-2 border-t border-[#e5eee8] bg-[#f8faf8] px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:justify-end lg:px-5">
+      <Button variant="outline" onClick={onReject} className="min-h-11 flex-1 text-xs font-semibold lg:min-w-24 lg:flex-none">
+        {t("Decline")}
+      </Button>
+      <button type="button" onClick={onAccept} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-xs font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200 lg:min-w-24 lg:flex-none">
+        {t("Accept")} <Icons.ArrowRight size={14} aria-hidden="true" />
+      </button>
+    </div>
+  </article>
 );
+};
