@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { api } from '@/services/api';
@@ -7,6 +8,7 @@ import { inr } from '@/utils/format';
 import type { Service } from '@/types';
 
 export function PublicAvailability({ category }: { category: string }) {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [services, setServices] = useState<Service[]>([]);
   const [serviceId, setServiceId] = useState('');
@@ -59,18 +61,18 @@ export function PublicAvailability({ category }: { category: string }) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-8 sm:py-8">
       <section aria-labelledby="public-availability-title" className="rounded-[26px] border border-[#dce7dd] bg-[#f6f9f5] p-5 sm:p-7">
-        <h2 id="public-availability-title" className="font-customer-display text-3xl leading-none text-[#153e2e]">Service availability</h2>
+        <h2 id="public-availability-title" className="font-customer-display text-3xl leading-none text-[#153e2e]">{t("Service availability")}</h2>
         <form className="mt-4 grid items-end gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(8.5rem,1fr)_auto]" onSubmit={e => { e.preventDefault(); void check(); }}>
-          <label className="block min-w-0 text-sm font-semibold text-slate-800">Service
+          <label className="block min-w-0 text-sm font-semibold text-slate-800">{t("Service")}
             <select className={fieldStyle} disabled={busy} value={serviceId} onChange={e => {
               setServiceId(e.target.value); setMessage(''); setSelection(null);
               if (e.target.value) selectPublicService();
             }}>
-              <option value="">Choose a service</option>
-              {services.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+              <option value="">{t("Choose a service")}</option>
+              {services.map(s => <option key={s.id} value={s.id}>{t(s.name)}</option>)}
             </select>
           </label>
-          <label className="block min-w-0 text-sm font-semibold text-slate-800">PIN code
+          <label className="block min-w-0 text-sm font-semibold text-slate-800">{t("PIN code")}
             <input className={fieldStyle} required pattern="[1-9][0-9]{5}" inputMode="numeric" autoComplete="postal-code" maxLength={6} value={pin} disabled={busy} onChange={e => {
               setPin(e.target.value.replace(/\D/g, '')); setSelection(null); setMessage('');
             }} />
@@ -79,10 +81,10 @@ export function PublicAvailability({ category }: { category: string }) {
             {busy ? 'Checking…' : 'Check PIN code'}
           </button>
         </form>
-        {loadFailed && <button type="button" className="mt-3 min-h-11 rounded-lg text-sm font-semibold text-emerald-800 underline" onClick={() => setAttempt(n => n + 1)}>Could not load services. Retry</button>}
+        {loadFailed && <button type="button" className="mt-3 min-h-11 rounded-lg text-sm font-semibold text-emerald-800 underline" onClick={() => setAttempt(n => n + 1)}>{t("Could not load services. Retry")}</button>}
         {selected && <p className="mt-4 text-sm text-slate-700">{selected.description} · From {inr(selected.starting_price)}</p>}
         <p role="status" className={message ? 'mt-3 text-sm text-slate-700' : undefined}>{message}</p>
-        {selection && <button type="button" className={actionStyle + ' mt-4'} onClick={() => navigate({ name: 'auth', selection })}>Sign in to book {selected?.name} <ArrowRight size={16} aria-hidden="true" /></button>}
+        {selection && <button type="button" className={actionStyle + ' mt-4'} onClick={() => navigate({ name: 'auth', selection })}>{t("Sign in to book")} {selected?.name} <ArrowRight size={16} aria-hidden="true" /></button>}
       </section>
     </div>
   );

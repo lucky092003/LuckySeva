@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { useTranslation } from '@/i18n/language';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useState } from 'react';
 import {
@@ -228,6 +230,7 @@ const Stars = ({ size = 12, value = 5 }: { size?: number; value?: number }) => (
 /* Customer login card                                                 */
 /* ------------------------------------------------------------------ */
 const LoginCard = () => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [phone, setPhone] = useState('');
   const [touched, setTouched] = useState(false);
@@ -251,16 +254,16 @@ const LoginCard = () => {
           <p className="text-lg font-extrabold tracking-tight text-slate-900">
             Lucky<span className="text-orange-700">Seva</span>
           </p>
-          <p className="text-xs font-semibold text-slate-600">Customer account</p>
+          <p className="text-xs font-semibold text-slate-600">{t("Customer account")}</p>
         </div>
       </div>
 
-      <h2 className="font-customer-display mt-5 text-4xl leading-none text-slate-900">Sign in to book</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">Use your mobile number to get started.</p>
+      <h2 className="font-customer-display mt-5 text-4xl leading-none text-slate-900">{t("Sign in to book")}</h2>
+      <p className="mt-2 text-sm leading-6 text-slate-600">{t("Use your mobile number to get started.")}</p>
 
       <form onSubmit={submit} className="mt-5">
         <label htmlFor="customer-landing-phone" className="text-sm font-semibold text-slate-800">
-          Mobile number
+          {t("Mobile number")}
         </label>
         <div className={`mt-2 flex h-[52px] items-center gap-3 rounded-xl border px-4 focus-within:ring-4 focus-within:ring-emerald-100 ${touched && !valid ? 'border-red-700' : 'border-slate-300 focus-within:border-emerald-700'}`}>
           <span className="border-r border-slate-200 pr-3 text-sm font-semibold text-slate-800">+91</span>
@@ -269,7 +272,7 @@ const LoginCard = () => {
             type="tel"
             inputMode="numeric"
             autoComplete="tel-national"
-            placeholder="Enter mobile number"
+            placeholder={t("Enter mobile number")}
             value={phone}
             onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
             onBlur={() => setTouched(true)}
@@ -280,7 +283,7 @@ const LoginCard = () => {
         </div>
         {touched && !valid && (
           <p id="customer-landing-phone-error" className="mt-2 text-xs font-semibold text-red-700">
-            Enter a valid 10-digit Indian mobile number.
+            {t("Enter a valid 10-digit Indian mobile number.")}
           </p>
         )}
         <button
@@ -288,16 +291,16 @@ const LoginCard = () => {
           disabled={!valid}
           className="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Continue with OTP <ArrowRight size={17} aria-hidden="true" />
+          {t("Continue with OTP")} <ArrowRight size={17} aria-hidden="true" />
         </button>
       </form>
 
       <div className="mt-4 text-xs leading-5 text-slate-600">
 
-        How we use your information{' '}<PrivacyNotice role="customer" />
+        {t("How we use your information")}{' '}<PrivacyNotice role="customer" />
       </div>
       <a href={PARTNER_SITE_URL} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 underline underline-offset-2">
-        Partner sign-in <ArrowUpRight size={13} aria-hidden="true" />
+        {t("Partner sign-in")} <ArrowUpRight size={13} aria-hidden="true" />
       </a>
     </div>
   );
@@ -307,6 +310,7 @@ const LoginCard = () => {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 export const LandingScreen = () => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const { data } = useLandingData();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -341,43 +345,44 @@ export const LandingScreen = () => {
             type="button"
             onClick={() => scrollToId('top')}
             className="flex shrink-0 items-center gap-2 rounded-xl text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:gap-3"
-            aria-label="LuckySeva home"
+            aria-label={t("LuckySeva home")}
           >
             <Logo size={38} className="rounded-xl" />
             <span className="text-lg font-extrabold tracking-tight">
               Lucky<span className="text-orange-700">Seva</span>
             </span>
           </button>
-          <nav aria-label="Customer navigation" className="ml-auto hidden items-center gap-6 lg:flex">
+          <nav aria-label={t("Customer navigation")} className="ml-auto hidden items-center gap-6 lg:flex">
             {navItems.map((item) => (
               <button key={item.id} type="button" onClick={() => scrollToId(item.id)} className="min-h-11 rounded-md px-1 text-sm font-semibold text-slate-700 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
-                {item.label}
+                {t(item.label)}
               </button>
             ))}
           </nav>
-          <button type="button" onClick={goToLogin} className="ml-auto hidden min-h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:inline-flex lg:ml-0">
-            Book a service <ArrowUpRight size={15} aria-hidden="true" />
+          <LanguageSwitch className="ml-auto text-slate-700 sm:ml-0" />
+          <button type="button" onClick={goToLogin} className="hidden min-h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:inline-flex lg:ml-0">
+            {t("Book a service")} <ArrowUpRight size={15} aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:ml-0 lg:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:ml-0 lg:hidden"
+            aria-label={menuOpen ? t("Close menu") : t("Open menu")}
             aria-expanded={menuOpen}
             aria-controls="customer-mobile-nav"
           >
             {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
-        <nav id="customer-mobile-nav" aria-label="Customer navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
+        <nav id="customer-mobile-nav" aria-label={t("Customer navigation")} hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
           <div className="mx-auto flex max-w-[1200px] flex-col gap-1">
             {navItems.map((item) => (
               <button key={item.id} type="button" onClick={() => { setMenuOpen(false); scrollToId(item.id); }} className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                {item.label}
+                {t(item.label)}
               </button>
             ))}
             <button type="button" onClick={goToLogin} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800">
-              Book a service
+              {t("Book a service")}
             </button>
           </div>
         </nav>
@@ -398,23 +403,23 @@ export const LandingScreen = () => {
               className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,#102e24_0%,rgba(16,46,36,0.96)_35%,rgba(16,46,36,0.54)_100%)]"
             />
             <h1 className="max-w-[11ch] font-customer-display text-[clamp(3.2rem,6vw,5.2rem)] leading-[0.94] tracking-[-0.035em]">
-              Book trusted help <span className="italic text-[#c2eccf]">for your home.</span>
+              {t("Book trusted help")} <span className="italic text-[#c2eccf]">{t("for your home.")}</span>
             </h1>
             <p className="mt-5 max-w-[39ch] text-[15px] leading-7 text-emerald-50 sm:text-base">
-              Find local professionals for repairs, cleaning and everyday home services. Compare starting prices and track your booking in one place.
+              {t("Find local professionals for repairs, cleaning and everyday home services. Compare starting prices and track your booking in one place.")}
             </p>
             <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3">
               <button type="button" onClick={goToLogin} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d9f3df] px-5 text-sm font-bold text-[#103d2a] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-6">
-                Book a service <ArrowRight size={17} aria-hidden="true" />
+                {t("Book a service")} <ArrowRight size={17} aria-hidden="true" />
               </button>
               <button type="button" onClick={() => scrollToId('services')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/45 bg-[#102e24]/70 px-5 text-sm font-bold text-white transition hover:border-white hover:bg-[#102e24] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-6">
-                Browse services <ChevronRight size={16} aria-hidden="true" />
+                {t("Browse services")} <ChevronRight size={16} aria-hidden="true" />
               </button>
             </div>
             {hasRating && (
               <div className="mt-6 flex flex-wrap items-center gap-2 text-sm text-emerald-50">
                 <Stars value={stats!.rating_avg!} />
-                <span>{stats!.rating_avg!.toFixed(1)} out of 5 from {stats!.reviews.toLocaleString('en-IN')} {stats!.reviews === 1 ? 'review' : 'reviews'}</span>
+                <span>{t(stats!.reviews === 1 ? '{rating} out of 5 from {count} review' : '{rating} out of 5 from {count} reviews', { rating: stats!.rating_avg!.toFixed(1), count: stats!.reviews.toLocaleString('en-IN') })}</span>
               </div>
             )}
           </div>
@@ -433,8 +438,8 @@ export const LandingScreen = () => {
               <MapPin size={18} aria-hidden="true" />
             </span>
             <div>
-              <p className="text-sm font-bold text-slate-900">Find services near you</p>
-              <p className="mt-0.5 text-sm text-slate-600">Choose a service and check coverage with your PIN code.</p>
+              <p className="text-sm font-bold text-slate-900">{t("Find services near you")}</p>
+              <p className="mt-0.5 text-sm text-slate-600">{t("Choose a service and check coverage with your PIN code.")}</p>
             </div>
           </div>
           <button
@@ -442,7 +447,7 @@ export const LandingScreen = () => {
             onClick={() => openFinder('')}
             className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full border border-emerald-700 px-5 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 sm:shrink-0 sm:self-auto"
           >
-            Check availability <ArrowUpRight size={15} aria-hidden="true" />
+            {t("Check availability")} <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -468,12 +473,12 @@ export const LandingScreen = () => {
             <div className="max-w-[640px]">
 
               <h2 className="font-customer-display text-[40px] leading-[1.0] tracking-[-0.025em] text-[#0F172A] sm:text-[52px]">
-                Explore home services
+                {t("Explore home services")}
               </h2>
             </div>
             <p className="max-w-[360px] text-[15px] leading-7 text-[#64748B]">
               {stats && stats.services > 0
-                ? `${stats.categories} categories and ${stats.services} services, each with a clear starting price. `
+                ? t('{categories} categories and {services} services, each with a clear starting price.', {categories: stats.categories, services: stats.services}) + ' '
                 : 'Browse repairs, cleaning and everyday home services.'}
             </p>
           </div>
@@ -497,9 +502,9 @@ export const LandingScreen = () => {
                   )}
                   <span className="flex min-h-[4.25rem] w-full flex-1 items-center justify-between gap-2 px-3 py-3 sm:px-4">
                     <span className="min-w-0">
-                      <span className="block text-sm font-bold text-slate-900 lg:text-[15px]">{category.name}</span>
+                      <span className="block text-sm font-bold text-slate-900 lg:text-[15px]">{t(category.name)}</span>
                       {category.price ? (
-                        <span className="mt-1 block text-xs text-slate-600">From {formatPrice(category.price)}</span>
+                        <span className="mt-1 block text-xs text-slate-600">{t("From")} {formatPrice(category.price)}</span>
                       ) : null}
                     </span>
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-800 transition group-hover:bg-emerald-100"><ArrowUpRight size={15} aria-hidden="true" /></span>
@@ -526,11 +531,10 @@ export const LandingScreen = () => {
                 </span>
                 <div>
                   <p className="font-customer-display text-[24px] leading-tight tracking-tight sm:text-[26px]">
-                    Not sure what the problem is? Just describe it.
+                    {t("Not sure what the problem is? Just describe it.")}
                   </p>
                   <p className="mt-1.5 max-w-[560px] text-[13.5px] leading-6 text-[#94A3B8]">
-                    Our assistant reads plain language and matches you to the right service,
-                    professional and price — no catalogue scrolling.
+                    {t("Our assistant reads plain language and matches you to the right service, professional and price — no catalogue scrolling.")}
                   </p>
                 </div>
               </div>
@@ -543,7 +547,7 @@ export const LandingScreen = () => {
                   onClick={goToLogin}
                   className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 text-[13px] font-bold text-white transition hover:bg-emerald-800"
                 >
-                  Find my pro
+                  {t("Find my pro")}
                   <ArrowRight size={13} strokeWidth={2.5} />
                 </button>
               </div>
@@ -551,7 +555,7 @@ export const LandingScreen = () => {
           </div>
 
           <p className="mt-5 flex items-center gap-2 text-[12px] font-medium text-[#94A3B8]">
-            <LockKeyhole size={12} /> Check PIN code coverage before you sign in.
+            <LockKeyhole size={12} /> {t("Check PIN code coverage before you sign in.")}
           </p>
         </div>
       </section>
@@ -564,7 +568,7 @@ export const LandingScreen = () => {
           <div className="lg:sticky lg:top-28 lg:self-start">
 
             <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
-              What to expect from LuckySeva
+              {t("What to expect from LuckySeva")}
             </h2>
           </div>
 
@@ -579,10 +583,10 @@ export const LandingScreen = () => {
                 </span>
                 <div>
                   <h3 className="font-customer-display text-[25px] leading-tight tracking-[-0.01em] text-[#0F172A] sm:text-[29px]">
-                    {standard.title}
+                    {t(standard.title)}
                   </h3>
                   <p className="mt-2 max-w-[520px] text-[13.5px] leading-6 text-[#475569]">
-                    {standard.body}
+                    {t(standard.body)}
                   </p>
                 </div>
               </div>
@@ -600,7 +604,7 @@ export const LandingScreen = () => {
             <div className="max-w-[600px]">
 
               <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[48px]">
-                How booking works
+                {t("How booking works")}
               </h2>
             </div>
           </div>
@@ -617,9 +621,9 @@ export const LandingScreen = () => {
                   )}
                 </div>
                 <h3 className="mt-6 text-[15px] font-extrabold tracking-tight text-[#0F172A]">
-                  {step.title}
+                  {t(step.title)}
                 </h3>
-                <p className="mt-2 text-[13px] leading-6 text-[#64748B]">{step.body}</p>
+                <p className="mt-2 text-[13px] leading-6 text-[#64748B]">{t(step.body)}</p>
               </div>
             ))}
           </div>
@@ -637,8 +641,8 @@ export const LandingScreen = () => {
             <div>
 
               <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
-                What customers
-                <span className="italic text-[#059669]"> say.</span>
+                {t("What customers")}
+                <span className="italic text-[#059669]"> {t("say.")}</span>
               </h2>
             </div>
             {hasRating && (
@@ -674,7 +678,7 @@ export const LandingScreen = () => {
                   )}
                 </span>
                 <span className="flex items-center gap-1 rounded-full border border-[#F1F5F9]/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-[#D1FAE5]">
-                  <BadgeCheck size={11} /> Verified
+                  <BadgeCheck size={11} /> {t("Verified")}
                 </span>
               </figcaption>
             </figure>
@@ -719,10 +723,10 @@ export const LandingScreen = () => {
           <div>
 
             <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[44px]">
-              Frequently asked questions
+              {t("Frequently asked questions")}
             </h2>
             <p className="mt-4 max-w-[330px] text-[14px] leading-7 text-[#64748B]">
-              Still unsure? A real person is a call or an email away, seven days a week.
+              {t("Still unsure? A real person is a call or an email away, seven days a week.")}
             </p>
 
             <div className="mt-7 space-y-2.5">
@@ -734,7 +738,7 @@ export const LandingScreen = () => {
                   <PhoneCall size={15} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-extrabold text-[#0F172A]">Call support</span>
+                  <span className="block text-[13px] font-extrabold text-[#0F172A]">{t("Call support")}</span>
                   <span className="mt-0.5 block text-[12px] text-[#94A3B8]">{SUPPORT_PHONE}</span>
                 </span>
                 <ArrowUpRight size={15} className="text-[#94A3B8]" />
@@ -747,7 +751,7 @@ export const LandingScreen = () => {
                   <Mail size={15} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-extrabold text-[#0F172A]">Email support</span>
+                  <span className="block text-[13px] font-extrabold text-[#0F172A]">{t("Email support")}</span>
                   <span className="mt-0.5 block text-[12px] text-[#94A3B8]">{SUPPORT_EMAIL}</span>
                 </span>
                 <ArrowUpRight size={15} className="text-[#94A3B8]" />
@@ -764,7 +768,7 @@ export const LandingScreen = () => {
               >
                 <summary className="flex cursor-pointer list-none items-center gap-4 text-left [&::-webkit-details-marker]:hidden">
                   <span className="flex-1 text-[15px] font-extrabold tracking-tight text-[#0F172A]">
-                    {faq.q}
+                    {t(faq.q)}
                   </span>
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] text-[#64748B] transition group-open:rotate-45 group-open:border-[#059669] group-open:text-[#059669]">
                     <span className="relative block h-2.5 w-2.5">
@@ -774,7 +778,7 @@ export const LandingScreen = () => {
                   </span>
                 </summary>
                 <p className="mt-3 max-w-[560px] pr-6 text-[13.5px] leading-6 text-[#475569]">
-                  {faq.a}
+                  {t(faq.a)}
                 </p>
               </details>
             ))}
@@ -806,10 +810,10 @@ export const LandingScreen = () => {
           />
           <div className="relative">
             <h2 className="mx-auto max-w-[720px] font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] sm:text-[54px]">
-              Book your first home service
+              {t("Book your first home service")}
             </h2>
             <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-7 text-[#94A3B8]">
-              A verified professional, an agreed price and a warranty behind every job.
+              {t("A verified professional, an agreed price and a warranty behind every job.")}
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <button
@@ -817,7 +821,7 @@ export const LandingScreen = () => {
                 onClick={goToLogin}
                 className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-[15px] font-bold text-white transition hover:bg-emerald-800 sm:w-auto"
               >
-                Book your first service
+                {t("Book your first service")}
                 <ArrowRight size={16} strokeWidth={2.5} className="transition group-hover:translate-x-0.5" />
               </button>
               <a
@@ -853,12 +857,11 @@ export const LandingScreen = () => {
                   Lucky<span className="text-[#F97316]">Seva</span>
                 </span>
                 <span className="rounded-full border border-[#F1F5F9]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#94A3B8]">
-                  For homes
+                  {t("For homes")}
                 </span>
               </div>
               <p className="mt-4 max-w-[320px] text-[13px] leading-6 text-slate-300">
-                Verified home services with upfront pricing, live tracking and real human
-                support. One trusted name for every home need.
+                {t("Verified home services with upfront pricing, live tracking and real human support. One trusted name for every home need.")}
               </p>
               <p className="mt-5 text-[12px] font-semibold text-[#94A3B8]">www.luckyseva.in</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -875,7 +878,7 @@ export const LandingScreen = () => {
 
             <div>
               <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">
-                Explore
+                {t("Explore")}
               </h3>
               <ul className="mt-4 space-y-2.5 text-[13px]">
                 {navItems.map((item) => (
@@ -885,7 +888,7 @@ export const LandingScreen = () => {
                       onClick={() => scrollToId(item.id)}
                       className="transition hover:text-[#F1F5F9]"
                     >
-                      {item.label}
+                      {t(item.label)}
                     </button>
                   </li>
                 ))}
@@ -895,7 +898,7 @@ export const LandingScreen = () => {
                     onClick={goToLogin}
                     className="transition hover:text-[#F1F5F9]"
                   >
-                    Book a service
+                    {t("Book a service")}
                   </button>
                 </li>
               </ul>
@@ -903,7 +906,7 @@ export const LandingScreen = () => {
 
             <div>
               <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-300">
-                Support
+                {t("Support")}
               </h3>
               <ul className="mt-4 space-y-2.5 text-[13px]">
                 <li>
@@ -928,7 +931,7 @@ export const LandingScreen = () => {
                     onClick={() => scrollToId('how-it-works')}
                     className="transition hover:text-[#F1F5F9]"
                   >
-                    Cancellations
+                    {t("Cancellations")}
                   </button>
                 </li>
                 <li>
@@ -937,7 +940,7 @@ export const LandingScreen = () => {
                     onClick={() => scrollToId('standard')}
                     className="transition hover:text-[#F1F5F9]"
                   >
-                    Service warranty
+                    {t("Service warranty")}
                   </button>
                 </li>
               </ul>
@@ -948,13 +951,13 @@ export const LandingScreen = () => {
             <p>— 2026 LuckySeva. All rights reserved.</p>
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck size={11} /> Verified professionals
+                <ShieldCheck size={11} /> {t("Verified professionals")}
               </span>
               <span className="flex items-center gap-1.5">
-                <Clock size={11} /> 7 days a week
+                <Clock size={11} /> {t("7 days a week")}
               </span>
               <span className="flex items-center gap-1.5">
-                <CreditCard size={11} /> Secure payments
+                <CreditCard size={11} /> {t("Secure payments")}
               </span>
             </p>
           </div>

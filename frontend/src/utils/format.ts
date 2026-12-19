@@ -15,8 +15,8 @@ export const slugToLabel = (s: string) =>
 const parseLocalDate = (iso: string) =>
   new Date(/^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso + 'T00:00:00' : iso);
 
-export const formatDate = (iso: string) =>
-  parseLocalDate(iso).toLocaleDateString('en-IN', {
+export const formatDate = (iso: string, language: 'en' | 'hi' = 'en') =>
+  parseLocalDate(iso).toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -45,11 +45,16 @@ export const timeAgo = (iso: string) => {
   return `${weeks} wk${weeks === 1 ? '' : 's'} ago`;
 };
 
-export const formatRelativeDay = (iso: string) => {
+export const formatRelativeDay = (iso: string, language: 'en' | 'hi' = 'en') => {
   const d = parseLocalDate(iso);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const diff = Math.round((d.getTime() - today.getTime()) / 86400000);
+  if (language === 'hi') {
+    return diff >= -1 && diff <= 1
+      ? new Intl.RelativeTimeFormat('hi-IN', { numeric: 'auto' }).format(diff, 'day')
+      : formatDate(iso, language);
+  }
   if (diff === 0) return 'Today';
   if (diff === 1) return 'Tomorrow';
   if (diff === -1) return 'Yesterday';

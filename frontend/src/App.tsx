@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppProvider, APP_ROLE, useApp } from '@/context/app-context';
 import type { Screen } from '@/context/app-context';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { useTranslation } from '@/i18n/language';
 import { CustomerThemeProvider } from '@/context/ThemeContext';
 import { AdminThemeProvider } from '@/context/AdminThemeContext';
 import { PhoneShell } from '@/components/PhoneShell';
@@ -93,7 +95,16 @@ function AssistantPanel() {
 
 function Router() {
   const { screen, role, adminAuthed, providerId } = useApp();
+  const { t } = useTranslation();
   const [bgScreen, setBgScreen] = useState<Screen | null>(null);
+
+  useEffect(() => {
+    document.title = role === 'provider'
+      ? t('LuckySeva Partner — For Professionals')
+      : role === 'admin'
+        ? 'LuckySeva Admin'
+        : t('LuckySeva — Verified Home Services, On Demand');
+  }, [role, t]);
 
   // Remember the last non-assistant screen so it shows behind the assistant
   // panel while the assistant is open.
@@ -219,22 +230,13 @@ function renderAdmin(screen: ReturnType<typeof useApp>['screen']) {
 }
 
 export default function App() {
-  // One bundle serves one role (VITE_APP_ROLE), so the browser tab should name
-  // the site the visitor is actually on, not always the customer product.
-  useEffect(() => {
-    document.title =
-      APP_ROLE === 'provider'
-        ? 'LuckySeva Partner — For Professionals'
-        : APP_ROLE === 'admin'
-          ? 'LuckySeva Admin'
-          : 'LuckySeva — Verified Home Services, On Demand';
-  }, []);
-
   return (
-    <CustomerThemeProvider>
-      <AppProvider>
-        <Router />
-      </AppProvider>
-    </CustomerThemeProvider>
+    <LanguageProvider enabled={APP_ROLE !== 'admin'}>
+      <CustomerThemeProvider>
+        <AppProvider>
+          <Router />
+        </AppProvider>
+      </CustomerThemeProvider>
+    </LanguageProvider>
   );
 }

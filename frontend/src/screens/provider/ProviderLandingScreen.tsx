@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { useTranslation } from '@/i18n/language';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useState } from 'react';
 import {
@@ -58,6 +60,7 @@ const scrollTo = (id: string) =>
   });
 
 function EarningsCalculator() {
+  const { t } = useTranslation();
   const [jobsPerWeek, setJobsPerWeek] = useState(15);
   const [averageJobValue, setAverageJobValue] = useState(800);
   const gross = jobsPerWeek * averageJobValue * 4.33;
@@ -65,16 +68,17 @@ function EarningsCalculator() {
   const estimatedEarnings = gross - fee;
   return (
     <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm sm:p-8">
-      <div className="flex items-center justify-between gap-4"><label htmlFor="jobs-per-week" className="text-sm font-semibold text-slate-700">Jobs per week</label><output htmlFor="jobs-per-week" className="text-2xl font-extrabold text-slate-950">{jobsPerWeek}</output></div>
+      <div className="flex items-center justify-between gap-4"><label htmlFor="jobs-per-week" className="text-sm font-semibold text-slate-700">{t("Jobs per week")}</label><output htmlFor="jobs-per-week" className="text-2xl font-extrabold text-slate-950">{jobsPerWeek}</output></div>
       <input id="jobs-per-week" type="range" min="1" max="35" value={jobsPerWeek} onChange={(event) => setJobsPerWeek(Number(event.target.value))} className="mt-5 w-full accent-emerald-500" />
-      <div className="mt-6"><p className="text-sm font-semibold text-slate-700">Average job value</p><div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-6"><p className="text-sm font-semibold text-slate-700">{t("Average job value")}</p><div className="mt-3 grid grid-cols-3 gap-2">
         {[500, 800, 1200].map((value) => <button key={value} type="button" onClick={() => setAverageJobValue(value)} aria-pressed={averageJobValue === value} className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${averageJobValue === value ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'}`}>{formatINR(value)}</button>)}
       </div></div>
-      <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">Example monthly earnings</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedEarnings)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>Gross: {formatINR(gross)}</span><span>Assumed 15% fee: {formatINR(fee)}</span></div></div>
+      <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">{t("Example monthly earnings")}</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedEarnings)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>{t("Gross:")} {formatINR(gross)}</span><span>{t("Assumed 15% fee:")} {formatINR(fee)}</span></div></div>
     </div>
   );
 }
 function PartnerLoginCard() {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [phone, setPhone] = useState('');
   const [touched, setTouched] = useState(false);
@@ -91,10 +95,10 @@ function PartnerLoginCard() {
       <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-[#edf6f0] text-emerald-800">
         <ShieldCheck size={21} aria-hidden="true" />
       </span>
-      <h2 className="font-partner-display text-[1.65rem] font-bold leading-tight tracking-tight text-[#142820]">Start your application</h2>
-      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">Enter your mobile number to begin. You’ll add your trade and service area before OTP verification.</p>
+      <h2 className="font-partner-display text-[1.65rem] font-bold leading-tight tracking-tight text-[#142820]">{t("Start your application")}</h2>
+      <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">{t("Enter your mobile number to begin. You’ll add your trade and service area before OTP verification.")}</p>
       <form onSubmit={submit} className="mt-5">
-        <label htmlFor="partner-phone" className="text-sm font-semibold text-slate-800">Mobile number</label>
+        <label htmlFor="partner-phone" className="text-sm font-semibold text-slate-800">{t("Mobile number")}</label>
         <div className={`mt-2 flex h-[52px] items-center rounded-xl border bg-white px-4 focus-within:ring-4 focus-within:ring-emerald-100 ${touched && !valid ? 'border-red-400' : 'border-slate-200 focus-within:border-emerald-400'}`}>
           <span className="border-r border-slate-200 pr-3 text-sm font-semibold text-slate-800">+91</span>
           <input
@@ -105,27 +109,28 @@ function PartnerLoginCard() {
             value={phone}
             onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 10))}
             onBlur={() => setTouched(true)}
-            placeholder="Enter mobile number"
+            placeholder={t("Enter mobile number")}
             aria-invalid={touched && !valid}
             aria-describedby={touched && !valid ? 'partner-phone-error' : undefined}
             className="h-full min-w-0 flex-1 scroll-mt-28 bg-transparent pl-3 text-base text-slate-900 outline-none placeholder:text-slate-500"
           />
         </div>
-        {touched && !valid && <p id="partner-phone-error" className="mt-2 text-xs text-red-700">Enter a valid 10-digit mobile number.</p>}
+        {touched && !valid && <p id="partner-phone-error" className="mt-2 text-xs text-red-700">{t("Enter a valid 10-digit mobile number.")}</p>}
         <button type="submit" disabled={!valid} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-600 disabled:shadow-none">
-          Continue application <ArrowRight size={16} aria-hidden="true" />
+          {t("Continue application")} <ArrowRight size={16} aria-hidden="true" />
         </button>
       </form>
-      <div className="mt-3 text-xs leading-5 text-slate-600">How we use your information{' '}<PrivacyNotice role="partner" /></div>
+      <div className="mt-3 text-xs leading-5 text-slate-600">{t("How we use your information")}{' '}<PrivacyNotice role="partner" /></div>
       <p className="mt-5 flex flex-wrap items-center justify-between gap-x-3 border-t border-slate-100 text-xs leading-5 text-slate-600">
-        Already a partner?{' '}
-        <button type="button" onClick={() => navigate({ name: 'provider-auth' })} className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline underline-offset-4">Sign in</button>
+        {t("Already a partner?")}{' '}
+        <button type="button" onClick={() => navigate({ name: 'provider-auth' })} className="inline-flex min-h-11 items-center font-semibold text-emerald-800 underline underline-offset-4">{t("Sign in")}</button>
       </p>
     </div>
   );
 }
 
 export const ProviderLandingScreen = () => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const goToLogin = () => navigate({ name: 'provider-auth' });
@@ -149,34 +154,36 @@ export const ProviderLandingScreen = () => {
             <Logo size={37} className="rounded-xl" />
             <span className="text-left">
               <span className="block text-lg font-extrabold leading-none tracking-tight">Lucky<span className="text-orange-700">Seva</span></span>
-              <span className="mt-1 block text-[10px] font-semibold tracking-wide text-slate-500">For professionals</span>
+              <span className="mt-1 block text-[10px] font-semibold tracking-wide text-slate-500">{t("For professionals")}</span>
             </span>
           </button>
-          <nav aria-label="Partner navigation" className="mx-auto hidden items-center gap-4 lg:flex xl:gap-7">
-            {navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="whitespace-nowrap rounded-md text-sm font-medium text-slate-600 transition hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">{item.label}</button>)}
+          <nav aria-label={t("Partner navigation")} className="mx-auto hidden items-center gap-4 lg:flex xl:gap-7">
+            {navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="whitespace-nowrap rounded-md text-sm font-medium text-slate-600 transition hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">{t(item.label)}</button>)}
           </nav>
           <div className="hidden shrink-0 items-center gap-2 lg:flex">
-            <button type="button" onClick={goToLogin} className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Partner login</button>
-            <button type="button" onClick={startApplication} className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">Become a partner <ArrowUpRight size={15} /></button>
+            <button type="button" onClick={goToLogin} className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">{t("Partner login")}</button>
+            <button type="button" onClick={startApplication} className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">{t("Become a partner")} <ArrowUpRight size={15} /></button>
           </div>
-          <button type="button" onClick={goToLogin} aria-label="Partner login" className="ml-auto inline-flex min-h-11 shrink-0 items-center rounded-full border border-slate-200 px-3 text-xs sm:text-sm font-bold text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:hidden">
-            Sign in
+          <LanguageSwitch className="ml-auto text-slate-700 lg:ml-0" />
+          <button type="button" onClick={goToLogin} aria-label={t("Partner login")} className="hidden sm:inline-flex min-h-11 shrink-0 items-center rounded-full border border-slate-200 px-3 text-xs sm:text-sm font-bold text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:hidden">
+            {t("Sign in")}
           </button>
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 lg:hidden"
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? t("Close menu") : t("Open menu")}
             aria-expanded={menuOpen}
             aria-controls="partner-mobile-nav"
           >
             {menuOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
-        <nav id="partner-mobile-nav" aria-label="Partner navigation" hidden={!menuOpen} className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
+        <nav id="partner-mobile-nav" aria-label={t("Partner navigation")} hidden={!menuOpen} className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            {navItems.map((item) => <button key={item.id} type="button" onClick={() => { scrollTo(item.id); setMenuOpen(false); }} className="rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-emerald-50">{item.label}</button>)}
-            <button type="button" onClick={startApplication} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner</button>
+            {navItems.map((item) => <button key={item.id} type="button" onClick={() => { scrollTo(item.id); setMenuOpen(false); }} className="rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-emerald-50">{t(item.label)}</button>)}
+            <button type="button" onClick={goToLogin} className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-emerald-800 sm:hidden">{t("Partner login")}</button>
+            <button type="button" onClick={startApplication} className="mt-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">{t("Become a partner")}</button>
           </div>
         </nav>
       </header>
@@ -196,19 +203,19 @@ export const ProviderLandingScreen = () => {
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#102a24_3%,rgba(16,42,36,.95)_23%,rgba(16,42,36,.62)_65%,rgba(16,42,36,.18)_100%)]" />
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#102a24] via-[#102a24]/50 to-transparent" />
             <div>
-              <p className="text-sm font-semibold text-emerald-200">LuckySeva for professionals</p>
+              <p className="text-sm font-semibold text-emerald-200">{t("LuckySeva for professionals")}</p>
               <h1 className="font-partner-display mt-3 max-w-[12ch] text-[clamp(2.25rem,6vw,4.25rem)] font-bold leading-[1.04] tracking-[-0.045em] text-white">
-                Grow your local service business.
+                {t("Grow your local service business.")}
               </h1>
               <p className="mt-4 max-w-[36ch] text-sm leading-6 text-emerald-50 sm:text-base sm:leading-7">
-                Get discovered by nearby customers, choose the jobs that suit you, and track your work in one place.
+                {t("Get discovered by nearby customers, choose the jobs that suit you, and track your work in one place.")}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <button type="button" onClick={startApplication} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#d2f2b0] px-4 text-sm font-bold text-[#153528] transition hover:bg-[#e1f7cf] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-5">
-                  Become a partner <ArrowRight size={16} aria-hidden="true" />
+                  {t("Become a partner")} <ArrowRight size={16} aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => scrollTo('how-it-works')} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-200">
-                  How it works <ChevronDown size={15} aria-hidden="true" />
+                  {t("How it works")} <ChevronDown size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -219,15 +226,15 @@ export const ProviderLandingScreen = () => {
 
       <section id="benefits" className="scroll-mt-24 bg-white py-12 sm:py-16">
         <div className="mx-auto max-w-[78rem] px-4 sm:px-8">
-          <h2 className="font-partner-display max-w-xl text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">Run your business on your terms.</h2>
+          <h2 className="font-partner-display max-w-xl text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">{t("Run your business on your terms.")}</h2>
           <div className="mt-7 grid overflow-hidden rounded-[1.5rem] border border-[#e0e9e3] bg-[#e0e9e3] sm:grid-cols-2 sm:gap-px lg:grid-cols-4">
             {benefits.map((item) => (
               <article key={item.title} className="border-b border-[#e0e9e3] bg-[#f7faf7] p-5 last:border-b-0 sm:border-0 lg:p-6">
                 <span className="flex size-10 items-center justify-center rounded-xl bg-[#e8f3eb] text-emerald-800">
                   <item.icon size={19} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-base font-bold text-[#142820]">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-600">{item.body}</p>
+                <h3 className="mt-4 text-base font-bold text-[#142820]">{t(item.title)}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{t(item.body)}</p>
               </article>
             ))}
           </div>
@@ -237,17 +244,17 @@ export const ProviderLandingScreen = () => {
       <section id="how-it-works" className="scroll-mt-24 bg-[#f2f6f2] py-12 sm:py-16">
         <div className="mx-auto grid max-w-[78rem] gap-7 px-4 sm:px-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:items-start lg:gap-14">
           <div className="max-w-sm">
-            <h2 className="font-partner-display text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">From application to your first job.</h2>
+            <h2 className="font-partner-display text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">{t("From application to your first job.")}</h2>
             <button type="button" onClick={startApplication} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
-              Start your application <ArrowUpRight size={16} aria-hidden="true" />
+              {t("Start your application")} <ArrowUpRight size={16} aria-hidden="true" />
             </button>
           </div>
           <ol className="grid gap-3 sm:grid-cols-2">
             {steps.map((step) => (
               <li key={step.number} className="rounded-2xl border border-[#e0e9e3] bg-white p-5">
                 <span className="text-xs font-bold tabular-nums text-emerald-800" aria-hidden="true">{step.number}</span>
-                <h3 className="mt-2 text-base font-bold text-[#142820]">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">{step.body}</p>
+                <h3 className="mt-2 text-base font-bold text-[#142820]">{t(step.title)}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-slate-600">{t(step.body)}</p>
               </li>
             ))}
           </ol>
@@ -256,15 +263,15 @@ export const ProviderLandingScreen = () => {
 
       <section id="earnings" className="scroll-mt-24 bg-white py-12 sm:py-16">
         <div className="mx-auto grid max-w-[78rem] gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Earnings estimator</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Plan with a simple estimate.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.</p><p className="mt-4 text-xs leading-5 text-slate-500">Actual fees and earnings vary by job, trade and location.</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Earnings estimator")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Plan with a simple estimate.")}</h2><p className="mt-4 text-sm leading-7 text-slate-600">{t("Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.")}</p><p className="mt-4 text-xs leading-5 text-slate-500">{t("Actual fees and earnings vary by job, trade and location.")}</p></div>
           <EarningsCalculator />
         </div>
       </section>
       <section id="trades" className="scroll-mt-24 bg-[#f2f6f2] py-12 sm:py-16">
         <div className="mx-auto max-w-[78rem] px-4 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Our service network</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your skill has a place here.</h2></div>
-            <p className="max-w-md text-sm leading-6 text-slate-600">Explore the professional categories supported by LuckySeva.</p>
+            <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Our service network")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Your skill has a place here.")}</h2></div>
+            <p className="max-w-md text-sm leading-6 text-slate-600">{t("Explore the professional categories supported by LuckySeva.")}</p>
           </div>
           <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-4 xl:grid-cols-5">
             {trades.map((trade) => (
@@ -282,7 +289,7 @@ export const ProviderLandingScreen = () => {
                   className="aspect-[5/3] w-full bg-slate-100 object-cover"
                 />
                 <span className="flex min-h-14 w-full flex-1 items-center justify-between gap-2 px-3 py-3 text-sm font-semibold text-slate-800 sm:px-4">
-                  {trade.label}
+                  {t(trade.label)}
                   <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-emerald-700" />
                 </span>
               </button>
@@ -292,17 +299,17 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section id="requirements" className="scroll-mt-24 bg-white py-16">
-        <div className="mx-auto max-w-[78rem] px-4 sm:px-8"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Before you apply</p><h2 className="mt-3 text-2xl font-extrabold text-slate-950 sm:text-3xl">Keep these details ready.</h2><p className="mt-3 text-sm leading-6 text-slate-600">The current registration form asks for the following details. Additional verification, if needed, will be requested in the app.</p></div>
-          <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Your name and active mobile number","Your profession or trade","Your service area or locality","Years of experience (if available)","Email address (optional)"].map((item) => <div key={item} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700"><Check size={17} className="mt-0.5 shrink-0 text-emerald-600" />{item}</div>)}</div>
+        <div className="mx-auto max-w-[78rem] px-4 sm:px-8"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Before you apply")}</p><h2 className="mt-3 text-2xl font-extrabold text-slate-950 sm:text-3xl">{t("Keep these details ready.")}</h2><p className="mt-3 text-sm leading-6 text-slate-600">{t("The current registration form asks for the following details. Additional verification, if needed, will be requested in the app.")}</p></div>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Your name and active mobile number","Your profession or trade","Your service area or locality","Years of experience (if available)","Email address (optional)"].map((item) => <div key={item} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700"><Check size={17} className="mt-0.5 shrink-0 text-emerald-600" />{t(item)}</div>)}</div>
         </div>
       </section>
       <section id="faqs" className="scroll-mt-24 bg-white py-12 sm:py-16">
         <div className="mx-auto grid max-w-[78rem] gap-8 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">Need to know</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Questions, answered.</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">A few things professionals often ask before joining the network.</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">Need help with your application?</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
+          <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Need to know")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Questions, answered.")}</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">{t("A few things professionals often ask before joining the network.")}</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">{t("Need help with your application?")}</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {faqs.map((faq, index) => <details key={faq.q} className="group py-5" open={index === 0}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">{faq.q}<ChevronDown size={17} className="shrink-0 text-slate-400 transition group-open:rotate-180" /></summary>
-              <p className="mt-3 max-w-2xl pr-8 text-sm leading-6 text-slate-600">{faq.a}</p>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-slate-900 [&::-webkit-details-marker]:hidden">{t(faq.q)}<ChevronDown size={17} className="shrink-0 text-slate-400 transition group-open:rotate-180" /></summary>
+              <p className="mt-3 max-w-2xl pr-8 text-sm leading-6 text-slate-600">{t(faq.a)}</p>
             </details>)}
           </div>
         </div>
@@ -310,16 +317,16 @@ export const ProviderLandingScreen = () => {
 
       <section className="bg-[#102a24] py-12 text-white sm:py-16">
         <div className="mx-auto flex max-w-[78rem] flex-col gap-8 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-400">Join the partner network</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to grow with LuckySeva?</h2><p className="mt-4 text-sm leading-7 text-slate-300">Create your partner account and take the first step towards managing more local service opportunities.</p></div>
-          <button type="button" onClick={startApplication} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800">Become a partner <ArrowRight size={17} /></button>
+          <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-400">{t("Join the partner network")}</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Ready to grow with LuckySeva?")}</h2><p className="mt-4 text-sm leading-7 text-slate-300">{t("Create your partner account and take the first step towards managing more local service opportunities.")}</p></div>
+          <button type="button" onClick={startApplication} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800">{t("Become a partner")} <ArrowRight size={17} /></button>
         </div>
       </section>
 
       <footer className="border-t border-[#315047] bg-[#132d26]">
         <div className="mx-auto flex max-w-[78rem] flex-col gap-8 px-4 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-300">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">For professionals</p></div></div>
-          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-emerald-200">{item.label}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-emerald-200">Partner support</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-emerald-200">Customer website <ArrowUpRight size={13} /></a></div>
-          <button type="button" onClick={goToLogin} className="text-sm font-bold text-emerald-300 hover:text-emerald-200">Partner login <ArrowRight size={14} className="ml-1 inline" /></button>
+          <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-300">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">{t("For professionals")}</p></div></div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-emerald-200">{t(item.label)}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-emerald-200">{t("Partner support")}</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-emerald-200">{t("Customer website")} <ArrowUpRight size={13} /></a></div>
+          <button type="button" onClick={goToLogin} className="text-sm font-bold text-emerald-300 hover:text-emerald-200">{t("Partner login")} <ArrowRight size={14} className="ml-1 inline" /></button>
         </div>
         <div className="border-t border-[#315047] py-4 text-center text-xs text-slate-300">© {new Date().getFullYear()} LuckySeva. All rights reserved.</div>
       </footer>

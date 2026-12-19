@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -10,22 +11,26 @@ import type { Service, Professional, Category } from '@/types';
 // the chip silently returns nothing.
 const TRENDING = ['AC Service', 'Deep Cleaning', 'Plumber', 'Mens Haircut', 'House Shifting'];
 
-export const SearchLoadError = ({ onRetry }: { onRetry: () => void }) => (
+export const SearchLoadError = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
     <p role="alert" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-      Could not load the service catalog.
+      {t("Could not load the service catalog.")}
     </p>
     <button
       type="button"
       onClick={onRetry}
       className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
     >
-      Retry
+      {t("Retry")}
     </button>
   </div>
 );
+};
 
 export const SearchScreen = () => {
+  const { t } = useTranslation();
   const { navigate, back, screen } = useApp();
   const query = screen.name === 'search' ? screen.q || '' : '';
   const setQuery = (q: string) => navigate({ name: 'search', q });
@@ -79,22 +84,22 @@ export const SearchScreen = () => {
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       {/* Search header */}
       <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-3 pt-3 sm:px-6">
-        <button aria-label="Back" onClick={back} className="flex size-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100">
+        <button aria-label={t("Back")} onClick={back} className="flex size-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100">
           <Icons.ChevronLeft size={22} />
         </button>
         <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-gray-100 pl-3 pr-1 focus-within:ring-2 focus-within:ring-emerald-600">
           <Icons.Search size={18} className="text-gray-400" />
           <input
             ref={input}
-            aria-label="Search services, categories and professionals"
+            aria-label={t("Search services, categories and professionals")}
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="What service do you need?"
+            placeholder={t("What service do you need?")}
             className="h-11 min-w-0 flex-1 bg-transparent text-base sm:text-sm text-gray-900 placeholder:text-gray-600 dark:placeholder:text-gray-300 focus:outline-none"
           />
           {query && (
-            <button aria-label="Clear search" onClick={clearSearch} className="grid size-11 shrink-0 place-items-center rounded-xl text-gray-600 hover:bg-gray-200">
+            <button aria-label={t("Clear search")} onClick={clearSearch} className="grid size-11 shrink-0 place-items-center rounded-xl text-gray-600 hover:bg-gray-200">
               <Icons.X size={16} />
             </button>
           )}
@@ -109,7 +114,7 @@ export const SearchScreen = () => {
           <>
             {/* Trending searches */}
             <div className="mb-5">
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Trending Searches</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Trending Searches")}</h3>
               <div className="flex flex-wrap gap-2">
                 {TRENDING.map((t) => (
                   <button
@@ -139,7 +144,7 @@ export const SearchScreen = () => {
                     <div className="flex size-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cat.color + '18' }}>
                       <Icon size={20} />
                     </div>
-                    <span className="flex-1 text-sm font-semibold text-gray-900">{cat.name}</span>
+                    <span className="flex-1 text-sm font-semibold text-gray-900">{t(cat.name)}</span>
                     <Icons.ChevronRight size={16} className="text-gray-300" />
                   </Card>
                 );
@@ -153,7 +158,7 @@ export const SearchScreen = () => {
             {/* Matched services */}
             {matchedServices.length > 0 && (
               <div className="mb-5">
-                <h3 className="mb-2 text-sm font-bold text-gray-900">Services ({matchedServices.length})</h3>
+                <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Services (")}{matchedServices.length})</h3>
                 <div className="space-y-2">
                   {matchedServices.map((svc) => {
                     const cat = categories.find((c) => c.id === svc.category_id);
@@ -164,7 +169,7 @@ export const SearchScreen = () => {
                           <Icon size={20} />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-bold text-gray-900">{svc.name}</p>
+                          <p className="truncate text-sm font-bold text-gray-900">{t(svc.name)}</p>
                           <p className="truncate text-xs text-gray-600">{cat?.name}</p>
                         </div>
                         <span className="text-sm font-bold text-emerald-700 dark:text-emerald-300">{inr(svc.starting_price)}</span>
@@ -178,7 +183,7 @@ export const SearchScreen = () => {
             {/* Matched professionals */}
             {matchedPros.length > 0 && (
               <div className="mb-5">
-                <h3 className="mb-2 text-sm font-bold text-gray-900">Professionals ({matchedPros.length})</h3>
+                <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Professionals (")}{matchedPros.length})</h3>
                 <div className="space-y-2">
                   {matchedPros.map((pro) => (
                     <Card key={pro.id} onClick={() => navigate({ name: 'professional', id: pro.id })} className="flex items-center gap-3 p-3.5">
@@ -187,11 +192,11 @@ export const SearchScreen = () => {
                         <p className="truncate text-sm font-bold text-gray-900">{pro.name}</p>
                         <div className="flex items-center gap-1">
                           <Stars rating={pro.rating} size={11} />
-                          <span className="text-xs text-gray-600">{pro.rating} · {pro.completed_jobs} jobs</span>
+                          <span className="text-xs text-gray-600">{pro.rating} · {pro.completed_jobs} {t("jobs")}</span>
                         </div>
                       </div>
                       <Badge tone={pro.status === 'available' ? 'success' : 'warning'}>
-                        {pro.status === 'available' ? 'Available' : 'Busy'}
+                        {pro.status === 'available' ? t("Available") : 'Busy'}
                       </Badge>
                     </Card>
                   ))}
@@ -203,7 +208,7 @@ export const SearchScreen = () => {
             {matchedCats.length === 0 && matchedServices.length === 0 && matchedPros.length === 0 && (
               <EmptyState
                 icon={<Icons.SearchX size={28} />}
-                title={`No results for "${query}"`}
+                title={t('No results for "{query}"', { query })}
                 subtitle="Try a different search term or browse categories."
                 action="Browse categories"
                 onAction={clearSearch}

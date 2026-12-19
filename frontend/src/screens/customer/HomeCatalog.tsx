@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
@@ -19,6 +20,7 @@ const link = "flex min-h-10 items-center gap-1 rounded-lg text-sm font-semibold 
 const panel = "lg:rounded-[24px] lg:border lg:border-[#dfe8de] lg:bg-white lg:p-5 xl:p-6 dark:lg:border-gray-800 dark:lg:bg-gray-900";
 
 export function HomeCatalog() {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [catalog, setCatalog] = useState<Catalog>();
   const [expanded, setExpanded] = useState(false);
@@ -35,8 +37,8 @@ export function HomeCatalog() {
 
   if (failed) return (
     <div role="alert" className="py-6 text-center text-sm">
-      Couldn’t load services.
-      <button className={link + " mx-auto"} onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Try again</button>
+      {t("Couldn’t load services.")}
+      <button className={link + " mx-auto"} onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t("Try again")}</button>
     </div>
   );
   if (!catalog) return <Spinner className="py-12" />;
@@ -50,7 +52,7 @@ export function HomeCatalog() {
     <>
       <section className={panel}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-4">
-          <h2 className={title}>What do you need?</h2>
+          <h2 className={title}>{t("What do you need?")}</h2>
           {categories.length > 8 && (
             <button className={link} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
               {expanded ? "Show less" : "View all"}
@@ -67,18 +69,18 @@ export function HomeCatalog() {
                 <span className={`grid size-14 shrink-0 place-items-center rounded-2xl transition group-hover:scale-105 md:size-16 lg:size-9 lg:rounded-xl xl:size-11 dark:brightness-90 ${tones[index % tones.length]}`}>
                   <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                 </span>
-                {category.name}
+                {t(category.name)}
               </button>
             );
           })}
         </div>
-        {!categories.length && <p className="text-sm">No categories available right now.</p>}
+        {!categories.length && <p className="text-sm">{t("No categories available right now.")}</p>}
       </section>
       <section className={panel}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 lg:mb-4">
-          <h2 className={title}>{popular.length ? "Popular services" : "Services"}</h2>
+          <h2 className={title}>{popular.length ? t("Popular services") : t("Services")}</h2>
           <button className={link} onClick={() => navigate({ name: "services" })}>
-            All services <Icons.ChevronRight size={16} />
+            {t("All services")} <Icons.ChevronRight size={16} />
           </button>
         </div>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
@@ -93,9 +95,9 @@ export function HomeCatalog() {
                     : <Icons.Wrench size={32} />}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1 lg:p-3">
-                  <span className="text-sm leading-snug font-semibold xl:text-[15px]">{service.name}</span>
+                  <span className="text-sm leading-snug font-semibold xl:text-[15px]">{t(service.name)}</span>
                   <span className="text-xs text-gray-600 dark:text-gray-300">{service.estimated_duration}</span>
-                  <span className="mt-auto pt-1 text-sm font-bold text-emerald-700 dark:text-emerald-300">From {inr(service.starting_price)}</span>
+                  <span className="mt-auto pt-1 text-sm font-bold text-emerald-700 dark:text-emerald-300">{t("From")} {inr(service.starting_price)}</span>
                 </span>
               </button>
             );
@@ -104,7 +106,7 @@ export function HomeCatalog() {
       </section>
       {professionals.length > 0 && (
         <section className={panel}>
-          <h2 className={title}>Top-rated professionals</h2>
+          <h2 className={title}>{t("Top-rated professionals")}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {professionals.map(pro => (
               <button key={pro.id} onClick={() => navigate({ name: "professional", id: pro.id })}
@@ -113,7 +115,7 @@ export function HomeCatalog() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{pro.name}</span>
                   <span className="text-xs text-gray-600 dark:text-gray-300">
-                    {categories.find(c => c.slug === pro.category_slug)?.name || pro.category_slug} · {pro.completed_jobs} jobs
+                    {categories.find(c => c.slug === pro.category_slug)?.name || pro.category_slug} · {pro.completed_jobs} {t("jobs")}
                   </span>
                 </span>
                 <Icons.Star size={15} className="fill-amber-400 text-amber-400" />

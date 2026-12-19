@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { Home, CalendarCheck, LayoutGrid, User } from 'lucide-react';
 import { useApp, Screen } from '@/context/app-context';
 import { isNative } from '@/utils/native';
@@ -17,6 +18,7 @@ const providerTabs: { label: string; icon: typeof Home; screen: Screen }[] = [
 ];
 
 export const BottomNav = () => {
+  const { t } = useTranslation();
   const { screen, navigate, role } = useApp();
   if (role === 'admin') return null;
   if (screen.name === 'landing' || screen.name === 'provider-landing' || screen.name === 'auth' || screen.name === 'provider-auth') return null;
@@ -26,7 +28,7 @@ export const BottomNav = () => {
   const hideOnDesktop = isNative ? '' : ' lg:hidden';
 
   return (
-    <nav aria-label={role === 'provider' ? 'Partner navigation' : 'Customer navigation'} className={`relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
+    <nav aria-label={role === 'provider' ? t("Partner navigation") : t("Customer navigation")} className={`relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
       {items.map((tab) => {
         const isActive = activeName === tab.screen.name;
         const Icon = tab.icon;
@@ -35,7 +37,7 @@ export const BottomNav = () => {
             key={tab.label}
             type="button"
             onClick={() => navigate(tab.screen)}
-            aria-label={tab.label}
+            aria-label={t(tab.label)}
             aria-current={isActive ? 'page' : undefined}
             className="group flex min-h-[3.25rem] flex-1 min-w-0 flex-col items-center justify-center gap-1 py-1 touch-manipulation transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950"
           >
@@ -47,7 +49,7 @@ export const BottomNav = () => {
               />
             </div>
             <span className={`max-w-full truncate text-[11px] leading-tight font-semibold tracking-tight transition-colors ${isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
-              {tab.label}
+              {t(tab.label)}
             </span>
           </button>
         );

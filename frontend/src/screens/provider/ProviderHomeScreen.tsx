@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { ProviderRequestsLoadError } from './ProviderRequestsLoadError';
 import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
@@ -31,6 +32,7 @@ const SORTS = [
 ] as const;
 
 export const ProviderHomeScreen = () => {
+  const { t } = useTranslation();
   const { navigate, providerId } = useApp();
   const { professional, loading: proLoading } = useProfessionalWithFallback(providerId);
   const { unread } = useUnreadNotifications(providerId);
@@ -193,8 +195,10 @@ export const ProviderHomeScreen = () => {
   const verified = isVerified(professional);
   const field = professional?.category_slug ? slugToLabel(professional.category_slug) : '';
   const feedScope = [
-    field,
-    `within ${myRadius} km${professional?.service_area ? ` of ${professional.service_area}` : ''}`,
+    t(field),
+    professional?.service_area
+      ? t('within {radius} km of {area}', { radius: myRadius, area: professional.service_area })
+      : t('within {radius} km', { radius: myRadius }),
   ]
     .filter(Boolean)
     .join(' · ');
@@ -202,12 +206,12 @@ export const ProviderHomeScreen = () => {
   if (!proLoading && !professional) {
     return (
       <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-        <TopBar title="Requests" showBack={false} />
+        <TopBar title={t("Requests")} showBack={false} />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <Icons.UserPlus size={40} className="text-gray-300 dark:text-gray-600" />
-          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">No provider account found</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Sign in or create a provider account to receive booking requests.</p>
-          <Button onClick={() => navigate({ name: 'provider-auth' })}>Sign in as provider</Button>
+          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{t("No provider account found")}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t("Sign in or create a provider account to receive booking requests.")}</p>
+          <Button onClick={() => navigate({ name: 'provider-auth' })}>{t("Sign in as provider")}</Button>
         </div>
       </div>
     );
@@ -217,7 +221,7 @@ export const ProviderHomeScreen = () => {
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
       <div className="lg:hidden">
         <TopBar
-          title="Requests"
+          title={t("Requests")}
           showBack={false}
           right={
             <div className="flex items-center gap-1">
@@ -229,7 +233,7 @@ export const ProviderHomeScreen = () => {
                 <Icons.Bell size={17} />
                 {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-900" />}
               </button>
-              <button onClick={() => setTick((n) => n + 1)} aria-label="Refresh requests" className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
+              <button onClick={() => setTick((n) => n + 1)} aria-label={t("Refresh requests")} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
                 <Icons.RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
               </button>
             </div>
@@ -240,7 +244,7 @@ export const ProviderHomeScreen = () => {
         <div className="mx-auto w-full max-w-[74rem] px-4 pb-5 pt-3 sm:px-6 lg:py-7">
           <header className="mb-5 hidden items-center justify-between gap-6 rounded-[1.75rem] bg-[#122e26] px-7 py-6 text-white ring-1 ring-inset ring-white/10 lg:flex">
             <div className="min-w-0">
-              <h1 className="font-partner-display text-3xl font-bold tracking-[-0.035em] xl:text-4xl">Requests and active jobs</h1>
+              <h1 className="font-partner-display text-3xl font-bold tracking-[-0.035em] xl:text-4xl">{t("Requests and active jobs")}</h1>
               <p className="mt-1.5 flex items-start gap-2 text-sm leading-6 text-[#c7ddd1]">
                 <Icons.MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" />
                 <span>{feedScope}</span>
@@ -249,15 +253,15 @@ export const ProviderHomeScreen = () => {
             <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5">
               <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/8 px-3.5 text-xs font-semibold text-white">
                 <span aria-hidden="true" className={`size-2 rounded-full ${verified && professional?.accepting_jobs === true ? 'bg-emerald-300' : 'bg-amber-300'}`} />
-                {proLoading ? 'Loading profile…' : verified ? (professional?.accepting_jobs === true ? 'Available for work' : 'Not accepting new requests') : 'Verification required'}
+                {proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}
               </span>
               <button
                 type="button"
                 onClick={() => setTick((n) => n + 1)}
-                aria-label="Refresh request feed"
+                aria-label={t("Refresh request feed")}
                 className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-3.5 text-xs font-bold text-[#194235] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-200"
               >
-                <Icons.RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} /> Refresh
+                <Icons.RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} /> {t("Refresh")}
               </button>
             </div>
           </header>
@@ -265,11 +269,11 @@ export const ProviderHomeScreen = () => {
           {professional && !verified && (
             <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-4 lg:mb-5">
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Verify your identity to receive requests</p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{KYC_STATUS_LABEL[kycStatus(professional)]}</p>
+                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verify your identity to receive requests")}</p>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t(KYC_STATUS_LABEL[kycStatus(professional)])}</p>
               </div>
               <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
-                View verification
+                {t("View verification")}
               </Button>
             </Card>
           )}
@@ -280,7 +284,7 @@ export const ProviderHomeScreen = () => {
             </div>
           )}
 
-          <dl aria-label="Earnings and completed jobs" className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:mb-6 lg:gap-4">
+          <dl aria-label={t("Earnings and completed jobs")} className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:mb-6 lg:gap-4">
             {[
               { label: 'Earned today', value: inr(todayEarnings), icon: Icons.Wallet },
               { label: 'Jobs today', value: `${todayCompleted.length}`, icon: Icons.CircleCheck },
@@ -291,7 +295,7 @@ export const ProviderHomeScreen = () => {
                   <Icon size={17} aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <dt className="text-[11px] font-medium leading-4 text-slate-600 dark:text-slate-400 sm:text-xs">{label}</dt>
+                  <dt className="text-[11px] font-medium leading-4 text-slate-600 dark:text-slate-400 sm:text-xs">{t(label)}</dt>
                   <dd className="mt-1 break-words text-sm font-bold leading-tight tracking-tight text-[#172c23] tabular-nums dark:text-gray-100 sm:text-base lg:text-2xl">{value}</dd>
                 </div>
               </div>
@@ -301,8 +305,8 @@ export const ProviderHomeScreen = () => {
           <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(15.5rem,28%)] lg:items-start lg:gap-6">
             <section className="order-2 min-w-0 lg:order-1">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
-                <SectionHeading title="New requests" count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
-                <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label="Sort requests">
+                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
+                <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
                   {SORTS.map((s) => (
                     <button
                       key={s.key}
@@ -311,7 +315,7 @@ export const ProviderHomeScreen = () => {
                       onClick={() => setSort(s.key)}
                       className={`min-h-10 flex-1 whitespace-nowrap rounded-[0.625rem] px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
                     >
-                      {s.label}
+                      {t(s.label)}
                     </button>
                   ))}
                 </div>
@@ -327,9 +331,9 @@ export const ProviderHomeScreen = () => {
                 <Card className="px-5 py-8 text-center lg:py-11">
                   <div className="flex flex-col items-center">
                     <span className="flex size-12 items-center justify-center rounded-2xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.Inbox size={22} aria-hidden="true" /></span>
-                    <p className="mt-3 text-base font-bold text-gray-900 dark:text-gray-100">No new requests right now</p>
-                    <p className="mt-1 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-400">Matching service requests will appear here automatically.</p>
-                    <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="mt-4 min-h-11"><Icons.RefreshCw size={14} aria-hidden="true" /> Check again</Button>
+                    <p className="mt-3 text-base font-bold text-gray-900 dark:text-gray-100">{t("No new requests right now")}</p>
+                    <p className="mt-1 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-400">{t("Matching service requests will appear here automatically.")}</p>
+                    <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="mt-4 min-h-11"><Icons.RefreshCw size={14} aria-hidden="true" /> {t("Check again")}</Button>
                   </div>
                 </Card>
               ) : (
@@ -350,13 +354,13 @@ export const ProviderHomeScreen = () => {
 
             <aside className="order-1 grid gap-3 lg:order-2 lg:gap-4">
               <section className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                <SectionHeading title="Active jobs" count={active.length} />
+                <SectionHeading title={t("Active jobs")} count={active.length} />
                 {active.length === 0 ? (
                   <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#f3f6f3] px-3 py-4 dark:bg-gray-950">
                     <Icons.BriefcaseBusiness size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-800 dark:text-emerald-300" />
                     <div>
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">No active jobs</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">Accept a request to track its progress here.</p>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t("No active jobs")}</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{t("Accept a request to track its progress here.")}</p>
                     </div>
                   </div>
                 ) : (
@@ -369,15 +373,15 @@ export const ProviderHomeScreen = () => {
               <section aria-labelledby="provider-service-area" className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.MapPin size={17} aria-hidden="true" /></span>
-                  <h2 id="provider-service-area" className="text-sm font-bold text-gray-900 dark:text-gray-100">Your service area</h2>
+                  <h2 id="provider-service-area" className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Your service area")}</h2>
                 </div>
                 <dl className="mt-3 grid gap-2 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-slate-600 dark:text-slate-400">Coverage</dt>
+                    <dt className="text-slate-600 dark:text-slate-400">{t("Coverage")}</dt>
                     <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{professional?.service_area || 'Your selected area'} · {myRadius} km</dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-slate-600 dark:text-slate-400">Trade</dt>
+                    <dt className="text-slate-600 dark:text-slate-400">{t("Trade")}</dt>
                     <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{field || 'Home services'}</dd>
                   </div>
                 </dl>
@@ -390,15 +394,15 @@ export const ProviderHomeScreen = () => {
       <ConfirmDialog
         open={!!declining}
         busy={decliningBusy}
-        title="Decline this request?"
+        title={t("Decline this request?")}
         message={
           declining
             ? `The ${declining.service_name} request from ${declining.customer_name} will be passed to other providers. You won't be able to accept it later.`
             : ''
         }
-        extra={declineError && <p role="alert" className="text-sm text-red-700">{declineError}</p>}
-        confirmLabel={declineError ? 'Retry decline' : 'Decline'}
-        cancelLabel="Keep request"
+        extra={declineError && <p role="alert" className="text-sm text-red-700">{t(declineError)}</p>}
+        confirmLabel={t(declineError ? 'Retry decline' : 'Decline')}
+        cancelLabel={t("Keep request")}
         onConfirm={confirmDecline}
         onCancel={() => setDeclining(null)}
       />
@@ -476,6 +480,7 @@ const ExpiryBanner = ({ deadline }: { deadline: string | null | undefined }) => 
 };
 
 const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => void }) => {
+  const { language, t } = useTranslation();
   const meta = ACTIVE_STATUS[booking.status] ?? ACTIVE_STATUS.assigned;
   return (
     <Card
@@ -492,14 +497,14 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{booking.service_name}</p>
+        <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{t(booking.service_name)}</p>
         <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
-          {booking.customer_name} · {formatRelativeDay(booking.scheduled_date)}, {booking.scheduled_time}
+          {booking.customer_name} · {formatRelativeDay(booking.scheduled_date, language)}, {booking.scheduled_time}
         </p>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-0.5">
         <span className="text-xs font-bold text-emerald-800 tabular-nums dark:text-emerald-300">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${meta.chip}`}>{meta.label}</span>
+        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${meta.chip}`}>{t(meta.label)}</span>
       </div>
       <Icons.ChevronRight size={16} className="shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5" />
     </Card>
@@ -518,7 +523,9 @@ const RequestCard = ({
   onView: () => void;
   onAccept: () => void;
   onReject: () => void;
-}) => (
+}) => {
+  const { language, t } = useTranslation();
+  return (
   <article className="overflow-hidden rounded-2xl border border-[#e0e9e3] bg-white transition-colors hover:border-emerald-200 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900">
     <div className="px-4 pb-3.5 pt-4 lg:px-5">
       <div className="flex items-start gap-3">
@@ -526,7 +533,7 @@ const RequestCard = ({
           <Icons.Wrench size={17} aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-base font-bold leading-5 text-gray-900 dark:text-gray-100">{booking.service_name}</h3>
+          <h3 className="break-words text-base font-bold leading-5 text-gray-900 dark:text-gray-100">{t(booking.service_name)}</h3>
           <p className="mt-1 break-words text-xs text-slate-600 dark:text-slate-400">{booking.customer_name}</p>
         </div>
         <ExpiryBanner deadline={booking.accept_deadline} />
@@ -535,10 +542,10 @@ const RequestCard = ({
       <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,45%)] sm:items-start lg:gap-5">
         <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
-            <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date)}</span>
+            <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
             <span className={PILL}><Icons.Clock size={13} aria-hidden="true" />{booking.scheduled_time}</span>
             {km !== null && (
-              <span className={PILL}><Icons.Navigation size={13} aria-hidden="true" />{Math.round(km)} km away</span>
+              <span className={PILL}><Icons.Navigation size={13} aria-hidden="true" />{Math.round(km)} {t("km away")}</span>
             )}
           </div>
           <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600 dark:text-slate-400">
@@ -559,21 +566,22 @@ const RequestCard = ({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-0">
         <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <Icons.Lock size={13} aria-hidden="true" /> Phone unlocks after you accept
+          <Icons.Lock size={13} aria-hidden="true" /> {t("Phone unlocks after you accept")}
         </p>
         <button type="button" onClick={onView} className="inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300">
-          View request <Icons.ChevronRight size={14} aria-hidden="true" />
+          {t("View request")} <Icons.ChevronRight size={14} aria-hidden="true" />
         </button>
       </div>
     </div>
 
     <div className="flex gap-2 border-t border-[#e5eee8] bg-[#f8faf8] px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:justify-end lg:px-5">
       <Button variant="outline" onClick={onReject} className="min-h-11 flex-1 text-xs font-semibold lg:min-w-24 lg:flex-none">
-        Decline
+        {t("Decline")}
       </Button>
       <button type="button" onClick={onAccept} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-xs font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200 lg:min-w-24 lg:flex-none">
-        Accept <Icons.ArrowRight size={14} aria-hidden="true" />
+        {t("Accept")} <Icons.ArrowRight size={14} aria-hidden="true" />
       </button>
     </div>
   </article>
 );
+};

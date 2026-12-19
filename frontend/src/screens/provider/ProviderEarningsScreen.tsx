@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -24,16 +25,17 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
   available: number | null;
   onAmountChange: (amount: string) => void;
 }) {
+  const { t } = useTranslation();
   const invalidAmount = amount.trim() !== '' && !Number.isFinite(parseWithdrawalAmount(amount));
 
   return (
     <div className="mt-4 rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm">
       <div className="flex items-center justify-between">
         <label htmlFor="withdraw-amount" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
-          Amount
+          {t("Amount")}
         </label>
         <span className="text-xs text-gray-400 dark:text-gray-500">
-          Available <span className="font-bold text-gray-900 dark:text-gray-100">{available === null ? '—' : inr(available)}</span>
+          {t("Available")} <span className="font-bold text-gray-900 dark:text-gray-100">{available === null ? '—' : inr(available)}</span>
         </span>
       </div>
       <div className="mt-2 flex items-center gap-3">
@@ -56,12 +58,12 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
           }}
           className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600 disabled:opacity-50"
         >
-          Full
+          {t("Full")}
         </button>
       </div>
       {invalidAmount && (
         <p id="withdraw-amount-error" className="mt-2 text-xs text-red-700 dark:text-red-300">
-          Enter a valid amount with up to two decimal places.
+          {t("Enter a valid amount with up to two decimal places.")}
         </p>
       )}
     </div>
@@ -69,6 +71,7 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
 }
 
 export const ProviderEarningsScreen = () => {
+  const { language, t } = useTranslation();
   const { providerId, navigate } = useApp();
   const { professional } = useProfessionalWithFallback(providerId);
   const { bookings, loading, loadFailed, reload: reloadHistory } = useProviderBookings(professional?.id || null, 'completed');
@@ -349,18 +352,18 @@ export const ProviderEarningsScreen = () => {
   ];
 
   const payoutStatus = payoutsLoading ? (
-    <p role="status" className="text-sm text-gray-700 dark:text-gray-200">Loading balance and withdrawals…</p>
+    <p role="status" className="text-sm text-gray-700 dark:text-gray-200">{t("Loading balance and withdrawals…")}</p>
   ) : balance === null ? (
     <div className="space-y-2">
       <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-        Could not load your balance and withdrawals.
+        {t("Could not load your balance and withdrawals.")}
       </p>
       <button
         type="button"
         onClick={reloadPayouts}
         className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
       >
-        Retry balance
+        {t("Retry balance")}
       </button>
     </div>
   ) : null;
@@ -368,7 +371,7 @@ export const ProviderEarningsScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
       <TopBar
-        title="Earnings"
+        title={t("Earnings")}
         showBack={false}
         right={
           <div className="flex items-center gap-3">
@@ -377,7 +380,7 @@ export const ProviderEarningsScreen = () => {
               <Icons.FileText size={13} />
             </Button>
             <Button onClick={openWithdraw} disabled={!canOpenWithdrawal} className="gap-1.5 px-2.5 py-1.5 text-xs">
-              <Icons.ArrowDownToLine size={13} /> {sending ? '...' : hasPendingWithdraw ? 'Pending' : 'Withdraw'}
+              <Icons.ArrowDownToLine size={13} /> {sending ? '...' : hasPendingWithdraw ? t("Pending") : t("Withdraw")}
             </Button>
           </div>
         }
@@ -390,15 +393,15 @@ export const ProviderEarningsScreen = () => {
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-600 p-5 text-white shadow-lg shadow-emerald-900/15 lg:hidden">
             <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
             <div className="relative">
-              <p className="text-sm text-white/80">Available Balance</p>
+              <p className="text-sm text-white/80">{t("Available Balance")}</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight">{availableDisplay}</p>
               {balanceReady && hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" onClick={openWithdraw} disabled={!canOpenWithdrawal} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
-                  {sending ? 'Requesting...' : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? 'Withdrawal Pending' : 'Withdraw'}</>}
+                  {sending ? 'Requesting...' : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? 'Withdrawal Pending' : t("Withdraw")}</>}
                 </Button>
                 <Button variant="secondary" onClick={() => setShowStatement(true)} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
-                  <Icons.FileText size={15} /> Statement
+                  <Icons.FileText size={15} /> {t("Statement")}
                 </Button>
               </div>
             </div>
@@ -417,7 +420,7 @@ export const ProviderEarningsScreen = () => {
                       <Icon size={20} />
                     </div>
                     <p className={`mt-4 text-2xl font-extrabold tracking-tight ${s.highlight ? 'text-white' : 'text-gray-900 dark:text-gray-100'}`}>{s.value}</p>
-                    <p className={`mt-0.5 text-xs font-medium ${s.highlight ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}>{s.label}</p>
+                    <p className={`mt-0.5 text-xs font-medium ${s.highlight ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}>{t(s.label)}</p>
                   </div>
                 </Card>
               );
@@ -438,7 +441,7 @@ export const ProviderEarningsScreen = () => {
           <Card className="relative overflow-hidden p-4 shadow-md transition-all duration-300 hover:shadow-lg lg:col-span-5">
             <div className="mb-3 flex items-start justify-between">
               <div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Earnings Overview</h3>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Earnings Overview")}</h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">{periodLabel}</p>
               </div>
               <div className="text-right">
@@ -574,7 +577,7 @@ export const ProviderEarningsScreen = () => {
               </>
             ) : (
               <p className="py-8 text-center text-sm text-gray-700 dark:text-gray-200">
-                No earnings for this period.
+                {t("No earnings for this period.")}
               </p>
             )}
           </Card>
@@ -582,8 +585,8 @@ export const ProviderEarningsScreen = () => {
 
           {/* Quick Stats - 40% */}
           <Card className="relative overflow-hidden p-4 shadow-md transition-all duration-300 hover:shadow-lg lg:col-span-3">
-            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Performance</h3>
-            <p className="text-[10px] text-gray-400 dark:text-gray-500">Key metrics</p>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Performance")}</h3>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500">{t("Key metrics")}</p>
             <div className="mt-4 space-y-2">
               {[
                 { icon: Icons.CheckCircle2, label: 'Jobs Completed', value: historyReady ? completed.length : '—', bg: 'bg-emerald-50 dark:bg-emerald-900/30', text: 'text-emerald-600' },
@@ -598,7 +601,7 @@ export const ProviderEarningsScreen = () => {
                       <div className={`flex h-9 w-9 items-center justify-center rounded-lg ${item.bg}`}>
                         <Icon size={16} className={item.text} />
                       </div>
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{item.label}</span>
+                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{t(item.label)}</span>
                     </div>
                     <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{item.value}</span>
                   </div>
@@ -610,14 +613,14 @@ export const ProviderEarningsScreen = () => {
 
         {/* Transaction History */}
         <div className="mt-4 lg:mt-6">
-          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100 lg:text-base">Recent Transactions</h3>
+          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100 lg:text-base">{t("Recent Transactions")}</h3>
           {loading ? (
             <Spinner className="py-8" />
           ) : loadFailed ? (
-            <p className="text-sm text-gray-600 dark:text-gray-400">Transaction history is unavailable.</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400">{t("Transaction history is unavailable.")}</p>
           ) : completed.length === 0 ? (
             <Card className="p-8 text-center shadow-md">
-              <EmptyState icon={<Icons.Wallet size={32} />} title="No earnings yet" subtitle="Complete jobs to start earning." />
+              <EmptyState icon={<Icons.Wallet size={32} />} title={t("No earnings yet")} subtitle="Complete jobs to start earning." />
             </Card>
           ) : (
             <Card className="overflow-hidden shadow-md">
@@ -625,10 +628,10 @@ export const ProviderEarningsScreen = () => {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50 text-[10px] uppercase tracking-wider text-gray-400 dark:text-gray-500">
-                      <th className="px-5 py-3.5 font-semibold">Service</th>
-                      <th className="px-5 py-3.5 font-semibold">Customer</th>
-                      <th className="px-5 py-3.5 font-semibold hidden md:table-cell">Date</th>
-                      <th className="px-5 py-3 font-semibold">Amount</th>
+                      <th className="px-5 py-3.5 font-semibold">{t("Service")}</th>
+                      <th className="px-5 py-3.5 font-semibold">{t("Customer")}</th>
+                      <th className="px-5 py-3.5 font-semibold hidden md:table-cell">{t("Date")}</th>
+                      <th className="px-5 py-3 font-semibold">{t("Amount")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -638,7 +641,7 @@ export const ProviderEarningsScreen = () => {
                           <p className="font-semibold text-gray-900 dark:text-gray-100">{b.service_name}</p>
                         </td>
                         <td className="px-5 py-4 text-gray-500 dark:text-gray-400">{b.customer_name}</td>
-                        <td className="px-5 py-4 text-gray-400 dark:text-gray-500 hidden md:table-cell">{formatDate(b.scheduled_date)}</td>
+                        <td className="px-5 py-4 text-gray-400 dark:text-gray-500 hidden md:table-cell">{formatDate(b.scheduled_date, language)}</td>
                         <td className="whitespace-nowrap px-5 py-4">
                           <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-sm font-bold text-emerald-600">+{inr(b.provider_earnings ?? b.total_amount)}</span>
                         </td>
@@ -662,7 +665,7 @@ export const ProviderEarningsScreen = () => {
         className="fixed inset-0 z-40 m-0 hidden h-full max-h-none w-full max-w-none flex-col overflow-hidden bg-gray-50 [&[open]]:flex supports-[height:100dvh]:h-dvh dark:bg-gray-950"
       >
           <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 pt-[max(0.75rem,var(--safe-area-top))]">
-            <button type="button" onClick={closeWithdraw} className="grid size-11 place-items-center rounded-lg text-gray-500 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-gray-400 dark:focus-visible:outline-emerald-300" aria-label="Close withdraw sheet">
+            <button type="button" onClick={closeWithdraw} className="grid size-11 place-items-center rounded-lg text-gray-500 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-gray-400 dark:focus-visible:outline-emerald-300" aria-label={t("Close withdraw sheet")}>
               <Icons.X size={22} />
             </button>
             <h2 id={withdrawTitleId} className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">
@@ -670,7 +673,7 @@ export const ProviderEarningsScreen = () => {
             </h2>
             {phase === 'form' && (
               <span className="rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-2.5 py-1 text-[10px] font-bold text-emerald-600">
-                Instant · No approval
+                {t("Instant · No approval")}
               </span>
             )}
           </div>
@@ -696,7 +699,7 @@ export const ProviderEarningsScreen = () => {
                   <p className="mt-3 max-w-xs text-center text-[11px] leading-4 text-gray-400 dark:text-gray-500">{result.note}</p>
                 )}
                 <Button onClick={closeWithdraw} className="mt-8 w-full max-w-xs py-2.5 text-sm">
-                  Done
+                  {t("Done")}
                 </Button>
               </div>
             ) : (
@@ -706,9 +709,9 @@ export const ProviderEarningsScreen = () => {
                   <div role="alert" className="mb-3 flex items-start gap-2.5 rounded-2xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-900/20 p-3.5">
                     <Icons.AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-500" />
                     <div>
-                      <p className="text-xs font-bold text-red-600 dark:text-red-400">Could not confirm withdrawal</p>
+                      <p className="text-xs font-bold text-red-600 dark:text-red-400">{t("Could not confirm withdrawal")}</p>
                       <p className="mt-0.5 text-[11px] leading-4 text-red-500/90 dark:text-red-400/80">
-                        {errorMessage} Check your withdrawal history before trying again.
+                        {errorMessage} {t("Check your withdrawal history before trying again.")}
                       </p>
                     </div>
                   </div>
@@ -717,7 +720,7 @@ export const ProviderEarningsScreen = () => {
                 {payoutStatus && <Card className="mb-3 p-4">{payoutStatus}</Card>}
                 {balanceReady && hasPendingWithdraw && (
                   <p role="status" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">
-                    A withdrawal is already pending. Check your statement for its status.
+                    {t("A withdrawal is already pending. Check your statement for its status.")}
                   </p>
                 )}
 
@@ -726,7 +729,7 @@ export const ProviderEarningsScreen = () => {
                   {accountLoading ? (
                     <div className="flex items-center gap-3 py-1">
                       <Spinner className="!py-0" />
-                      <span className="text-xs text-gray-400 dark:text-gray-500">Loading payout details…</span>
+                      <span className="text-xs text-gray-400 dark:text-gray-500">{t("Loading payout details…")}</span>
                     </div>
                   ) : !account ? (
                     <PayoutAccountNotice
@@ -748,7 +751,7 @@ export const ProviderEarningsScreen = () => {
                             onClick={() => navigate({ name: 'provider-profile' })}
                             className="shrink-0 text-[11px] font-semibold text-emerald-600 underline-offset-2 hover:underline"
                           >
-                            Change
+                            {t("Change")}
                           </button>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-gray-500 dark:text-gray-400">
@@ -760,7 +763,7 @@ export const ProviderEarningsScreen = () => {
                         </p>
                         {!hasDestination && (
                           <p className="mt-1 text-[11px] font-semibold text-red-500">
-                            Save a UPI ID or a bank account with IFSC on your profile first.
+                            {t("Save a UPI ID or a bank account with IFSC on your profile first.")}
                           </p>
                         )}
                       </div>
@@ -797,12 +800,12 @@ export const ProviderEarningsScreen = () => {
                   <Spinner className="!py-0" />
                 ) : (
                   <>
-                    <Icons.Zap size={15} /> {value > 0 ? `Transfer ${inr(value)} now` : 'Transfer now'}
+                    <Icons.Zap size={15} /> {value > 0 ? t('Transfer {amount} now', { amount: inr(value) }) : t('Transfer now')}
                   </>
                 )}
               </Button>
               <p className="mt-2 text-center text-[10px] text-gray-400 dark:text-gray-500">
-                By continuing you confirm the destination on your profile is yours.
+                {t("By continuing you confirm the destination on your profile is yours.")}
               </p>
             </div>
           )}
@@ -812,7 +815,7 @@ export const ProviderEarningsScreen = () => {
         <div className="absolute inset-0 z-40 flex flex-col bg-gray-50 dark:bg-gray-950">
           <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
             <button onClick={() => setShowStatement(false)} className="text-gray-400 dark:text-gray-500"><Icons.X size={22} /></button>
-            <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">Statement</p>
+            <p className="flex-1 text-base font-bold text-gray-900 dark:text-gray-100">{t("Statement")}</p>
           </div>
           <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar space-y-2 p-4">
             {cancellationError && (
@@ -823,7 +826,7 @@ export const ProviderEarningsScreen = () => {
             {payoutStatus && <Card className="p-4">{payoutStatus}</Card>}
             {balanceReady && payouts.length > 0 && (
               <>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Withdrawals</h3>
+                <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Withdrawals")}</h3>
                 {payouts.map((p) => (
                   <Card key={p.id} className="p-3">
                     <div className="flex items-center gap-3">
@@ -834,7 +837,7 @@ export const ProviderEarningsScreen = () => {
                         <p className={`text-sm font-semibold capitalize text-gray-900 dark:text-gray-100`}>
                           {p.status}{p.transfer_mode ? ` · ${p.transfer_mode}` : ''}
                         </p>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(p.created_at)}</p>
+                        <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(p.created_at, language)}</p>
                       </div>
                       <span className="text-sm font-bold text-gray-900 dark:text-gray-100">-{inr(p.amount)}</span>
                     </div>
@@ -849,14 +852,14 @@ export const ProviderEarningsScreen = () => {
                     )}
                     {p.status === 'requested' && (
                       <div className="mt-2 flex items-center justify-between gap-2">
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500">Waiting to transfer — you can still cancel.</p>
+                        <p className="text-[10px] text-gray-400 dark:text-gray-500">{t("Waiting to transfer — you can still cancel.")}</p>
                         <button
                           type="button"
                           disabled={cancellingId !== null || payoutsLoading}
                           onClick={() => cancelWithdrawal(p.id)}
                           className="min-h-11 shrink-0 rounded-full border border-red-200 px-3 text-xs font-bold text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:opacity-50 dark:border-red-900/40 dark:text-red-300"
                         >
-                          {cancellingId === p.id ? 'Cancelling…' : 'Cancel'}
+                          {cancellingId === p.id ? 'Cancelling…' : t("Cancel")}
                         </button>
                       </div>
                     )}
@@ -865,13 +868,13 @@ export const ProviderEarningsScreen = () => {
                 <div className="h-px bg-gray-200 dark:bg-gray-700" />
               </>
             )}
-            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">Earnings</h3>
+            <h3 className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Earnings")}</h3>
             {loading ? (
               <Spinner className="py-8" />
             ) : loadFailed ? (
               <EarningsHistoryError onRetry={reloadHistory} />
             ) : completed.length === 0 ? (
-              <EmptyState icon={<Icons.Wallet size={26} />} title="No earnings yet" subtitle="Complete jobs to start earning." />
+              <EmptyState icon={<Icons.Wallet size={26} />} title={t("No earnings yet")} subtitle="Complete jobs to start earning." />
             ) : (
               completed.map((b: Booking) => (
                 <Card key={b.id} className="flex items-center gap-3 p-3">
@@ -880,14 +883,14 @@ export const ProviderEarningsScreen = () => {
                   </div>
                   <div className="flex-1">
                     <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{b.service_name}</p>
-                    <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(b.scheduled_date)} · {b.customer_name}</p>
+                    <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(b.scheduled_date, language)} · {b.customer_name}</p>
                   </div>
                   <span className="text-sm font-bold text-emerald-600">+{inr(b.provider_earnings ?? b.total_amount)}</span>
                 </Card>
               ))
             )}
             <div className="mt-1 flex items-center justify-between rounded-xl bg-white dark:bg-gray-900 p-4 shadow-sm">
-              <span className="text-sm font-bold text-gray-900 dark:text-gray-100">Total earned</span>
+              <span className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Total earned")}</span>
               <span className="text-base font-bold text-emerald-600">{historyReady ? inr(totalEarnings) : '—'}</span>
             </div>
           </div>

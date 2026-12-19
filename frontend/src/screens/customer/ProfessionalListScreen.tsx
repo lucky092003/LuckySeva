@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -23,6 +24,7 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [category, setCategory] = useState<Category | null>(null);
   const coords = useCustomerCoords();
@@ -122,7 +124,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar
-        title="Available Professionals"
+        title={t("Available Professionals")}
         right={
           <button
             onClick={() => setShowFilters(!showFilters)}
@@ -167,7 +169,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
             availOnly ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
-          Available only{!availOnly && availableCount > 0 ? ` (${availableCount})` : ''}
+          {t("Available only")}{!availOnly && availableCount > 0 ? ` (${availableCount})` : ''}
         </button>
       </div>
 
@@ -201,7 +203,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
           </p>
           {(hasFilters || hasQuery) && (
             <button onClick={resetAll} className="text-xs font-semibold text-emerald-600">
-              Reset all
+              {t("Reset all")}
             </button>
           )}
         </div>
@@ -227,7 +229,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
         ) : !coords ? (
           <EmptyState
             icon={<Icons.MapPin size={28} />}
-            title="Add your address to see nearby professionals"
+            title={t("Add your address to see nearby professionals")}
             subtitle="Save your address so we show professionals near you, not from other cities."
           />
         ) : professionals.length === 0 ? (
@@ -239,7 +241,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon={<Icons.UserSearch size={28} />}
-            title="No professionals match"
+            title={t("No professionals match")}
             subtitle="Try widening your filters or searching a different name."
           />
         ) : (
@@ -259,7 +261,9 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
   );
 };
 
-export const ProfessionalCard = ({ pro, color, onClick }: { pro: Professional; color: string; onClick: () => void }) => (
+export const ProfessionalCard = ({ pro, color, onClick }: { pro: Professional; color: string; onClick: () => void }) => {
+  const { t } = useTranslation();
+  return (
   <Card onClick={onClick} className="p-4">
     <div className="flex items-start gap-3">
       <div className="relative">
@@ -275,7 +279,7 @@ export const ProfessionalCard = ({ pro, color, onClick }: { pro: Professional; c
           <p className="truncate text-sm font-bold text-gray-900">{pro.name}</p>
           {isVerified(pro) && <VerifiedBadge />}
           <Badge tone={pro.status === 'available' ? 'success' : 'warning'} className="ml-auto shrink-0">
-            {pro.status === 'available' ? 'Available' : 'Busy'}
+            {pro.status === 'available' ? t("Available") : 'Busy'}
           </Badge>
         </div>
         <div className="mt-0.5 flex items-center gap-1">
@@ -295,7 +299,7 @@ export const ProfessionalCard = ({ pro, color, onClick }: { pro: Professional; c
           </span>
           <span className="flex items-center gap-1">
             <Icons.CheckCircle2 size={11} />
-            {pro.completed_jobs} jobs
+            {pro.completed_jobs} {t("jobs")}
           </span>
         </div>
       </div>
@@ -307,10 +311,11 @@ export const ProfessionalCard = ({ pro, color, onClick }: { pro: Professional; c
           {inr(pro.starting_price)}
         </span>
       </div>
-      <span className="text-xs font-semibold text-emerald-600">View Profile →</span>
+      <span className="text-xs font-semibold text-emerald-600">{t("View Profile →")}</span>
     </div>
   </Card>
 );
+};
 
 const FilterRow = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>

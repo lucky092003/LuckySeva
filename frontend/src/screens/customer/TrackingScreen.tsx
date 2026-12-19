@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { paymentStatusLabel } from '@/utils/invoice';
 import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
@@ -46,6 +47,7 @@ const STALE_TRACKING_MS = 150000;
 const TRACKING_POLL_MS = 8000;
 
 export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
+  const { language, t } = useTranslation();
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [providerProfile, setProfessional] = useState<Professional | null>(null);
@@ -158,24 +160,24 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [routeKey]);
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Track Booking" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Track Booking")} /><Spinner className="py-20" /></div>;
   if (!booking) {
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
-        <TopBar title="Track Booking" />
+        <TopBar title={t("Track Booking")} />
         <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
             <Icons.ClipboardX size={28} />
           </div>
-          <h2 className="mt-5 text-lg font-bold text-slate-900">Booking details unavailable</h2>
+          <h2 className="mt-5 text-lg font-bold text-slate-900">{t("Booking details unavailable")}</h2>
           <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
             {loadError || 'We couldn’t load this booking. Please check your connection and try again.'}
           </p>
           <Button onClick={() => { setLoading(true); setAttempt((n) => n + 1); }} className="mt-6 w-full max-w-xs">
-            <Icons.RefreshCw size={16} /> Try again
+            <Icons.RefreshCw size={16} /> {t("Try again")}
           </Button>
           <Button variant="ghost" onClick={() => navigate({ name: 'bookings' })} className="mt-2 w-full max-w-xs text-slate-600">
-            Back to My Bookings
+            {t("Back to My Bookings")}
           </Button>
         </div>
       </div>
@@ -240,7 +242,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           <p className="mt-0.5 text-base font-bold tracking-tight">{title}</p>
           {subtitle && <p className="mt-0.5 truncate text-xs text-white/70">{subtitle}</p>}
         </div>
-        {booking.status === 'on_the_way' && proCoords && <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> Live</span>}
+        {booking.status === 'on_the_way' && proCoords && <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" /> {t("Live")}</span>}
       </div>
     </div>
   );
@@ -292,7 +294,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
 
   const timeline = !isCancelled && (
     <Card className="p-4">
-      <h3 className="mb-4 text-sm font-bold text-gray-900">Booking Progress</h3>
+      <h3 className="mb-4 text-sm font-bold text-gray-900">{t("Booking Progress")}</h3>
       <div className="space-y-1">
         {STEPS.map((s, i) => {
           const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[s.icon];
@@ -307,8 +309,8 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
                 {i < STEPS.length - 1 && <div className={`h-8 w-0.5 ${i < currentIdx ? 'bg-emerald-500' : 'bg-gray-100'}`} />}
               </div>
               <div className="pt-1.5">
-                <p className={`text-sm font-semibold ${done ? 'text-gray-900' : 'text-gray-400'}`}>{s.label}</p>
-                {active && <p className="text-[11px] text-emerald-600">In progress...</p>}
+                <p className={`text-sm font-semibold ${done ? 'text-gray-900' : 'text-gray-400'}`}>{t(s.label)}</p>
+                {active && <p className="text-[11px] text-emerald-600">{t("In progress...")}</p>}
               </div>
             </div>
           );
@@ -319,10 +321,10 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
 
   const details = (
     <Card className="space-y-3 p-4">
-      <h3 className="text-sm font-bold text-gray-900">Booking Details</h3>
-      <Detail icon={<Icons.Calendar size={15} />} label="Date" value={formatRelativeDay(booking.scheduled_date)} />
-      <Detail icon={<Icons.Clock size={15} />} label="Time" value={booking.scheduled_time} />
-      <Detail icon={<Icons.MapPin size={15} />} label="Address" value={booking.customer_address} />
+      <h3 className="text-sm font-bold text-gray-900">{t("Booking Details")}</h3>
+      <Detail icon={<Icons.Calendar size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
+      <Detail icon={<Icons.Clock size={15} />} label={t("Time")} value={booking.scheduled_time} />
+      <Detail icon={<Icons.MapPin size={15} />} label={t("Address")} value={booking.customer_address} />
       <div className="flex items-center justify-between border-t border-gray-50 pt-3">
         <span className="text-sm font-bold text-gray-900">{booking.payment_status === 'paid' ? 'Total paid' : 'Booking total'}</span>
         <div className="flex items-center gap-2">
@@ -338,10 +340,10 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   const finishCards = (
     <>
       <Button onClick={() => navigate({ name: 'reviews', bookingId })} className="w-full">
-        <Icons.Star size={16} /> Rate your experience
+        <Icons.Star size={16} /> {t("Rate your experience")}
       </Button>
       <Button variant="outline" onClick={() => navigate({ name: 'invoice', bookingId })} className="mt-2 w-full">
-        <Icons.Receipt size={16} /> View Invoice / Receipt
+        <Icons.Receipt size={16} /> {t("View Invoice / Receipt")}
       </Button>
     </>
   );
@@ -351,7 +353,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
     // screens, give the map and booking details their own side-by-side panels.
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
-        <TopBar title="Track Booking" />
+        <TopBar title={t("Track Booking")} />
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <div className="absolute inset-0 flex flex-col md:absolute md:inset-0 md:flex-row md:gap-6 md:overflow-y-auto md:p-6 lg:gap-7 lg:p-8">
             <section className="relative min-h-0 flex-1 overflow-hidden bg-slate-200 md:min-h-[560px] md:rounded-[28px] md:border md:border-white md:shadow-xl md:shadow-slate-900/10">
@@ -372,7 +374,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
                       </span>
-                      Live
+                      {t("Live")}
                       <span className="text-gray-300">|</span>
                       {distanceKm == null ? (
                         <span className="text-gray-500">Measuring...</span>
@@ -386,7 +388,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
                   ) : (
                     <>
                       <span className="h-2.5 w-2.5 rounded-full bg-gray-300" />
-                      <span className="text-gray-500">Waiting for provider GPS</span>
+                      <span className="text-gray-500">{t("Waiting for provider GPS")}</span>
                     </>
                   )}
                 </div>
@@ -413,13 +415,13 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-slate-50">
-      <TopBar title="Track Booking" />
+      <TopBar title={t("Track Booking")} />
       <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-5 py-5 md:px-8 md:py-8">
         <div className="mx-auto w-full max-w-6xl">
           <div className="mb-6 hidden md:block">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">LuckySeva · Booking #{booking.id.slice(0, 8)}</p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">Your service journey</h2>
-            <p className="mt-1 text-sm text-slate-500">Stay up to date with your professional and booking details.</p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{t("Your service journey")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("Stay up to date with your professional and booking details.")}</p>
           </div>
           {bannerNode}
           <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start md:gap-5">

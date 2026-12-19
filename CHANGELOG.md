@@ -17,6 +17,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Document 20-minute JWT sessions, admin password handling and proxy-aware sign-in limits, and phone OTP verification without SMS.
 - Upgrade the mobile apps to Capacitor 9, use Node 24 in CI, and raise the iOS minimum version to 16.
 - Improve the Customer and Partner layouts on laptop screens, including navigation, sign-in, and the main workspaces.
+- Add a saved English and Hindi language preference for the Customer and Partner apps.
 
 ## 2026-12-17
 

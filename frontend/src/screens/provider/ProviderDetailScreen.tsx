@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { JobOfferAmounts } from '@/components/JobOfferAmounts';
 import * as Icons from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ const NEXT_STATUS: Record<BookingStatus, BookingStatus | null> = {
 };
 
 const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!deadline) return;
@@ -40,14 +42,15 @@ const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
   if (!deadline) return null;
   const end = new Date(deadline).getTime();
   if (isNaN(end)) return null;
-  if (end <= now) return <span className="text-[11px] font-semibold text-red-600">Expired</span>;
+  if (end <= now) return <span className="text-[11px] font-semibold text-red-600">{t("Expired")}</span>;
   const mins = Math.ceil((end - now) / MINUTE_MS);
-  return <span className="text-[11px] font-semibold text-emerald-700">Expires in {mins}m</span>;
+  return <span className="text-[11px] font-semibold text-emerald-700">{t("Expires in")} {mins}m</span>;
 };
 
 
 
 export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
+  const { language, t } = useTranslation();
   const { back, navigate, providerId } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,11 +176,11 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
     }
   };
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Booking Details" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Booking Details")} /><Spinner className="py-20" /></div>;
   if (!booking) {
     return (
       <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-        <TopBar title="Booking Details" />
+        <TopBar title={t("Booking Details")} />
         <ProviderBookingLoadError
           unavailable={unavailable}
           onRetry={reload}
@@ -195,20 +198,20 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-      <TopBar title="Booking Details" />
+      <TopBar title={t("Booking Details")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Status */}
         <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-500' : isCompleted ? 'bg-emerald-600' : 'bg-gradient-to-r from-emerald-500 to-teal-600'}`}>
-          <p className="text-xs text-white/80">Current Status</p>
+          <p className="text-xs text-white/80">{t("Current Status")}</p>
           <p className="text-lg font-bold">{bookingStage[booking.status]}</p>
         </div>
 
         {/* Customer info */}
         <Card className="mb-3 p-4">
-          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">Customer Details</h3>
+          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Customer Details")}</h3>
           {booking.status === 'confirmed' && (
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] text-gray-500 dark:text-gray-400">Accept window</span>
+              <span className="text-[11px] text-gray-500 dark:text-gray-400">{t("Accept window")}</span>
               <ExpiryTimer deadline={booking.accept_deadline} />
             </div>
           )}
@@ -222,7 +225,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
                 <p className="text-[11px] text-gray-500 dark:text-gray-400">{booking.customer_phone}</p>
               ) : (
                 <p className="flex items-center gap-1 text-[11px] font-medium text-amber-600">
-                  <Icons.Lock size={11} /> Number unlocks after you accept
+                  <Icons.Lock size={11} /> {t("Number unlocks after you accept")}
                 </p>
               )}
             </div>
@@ -249,11 +252,11 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
         {/* Service & address */}
         <Card className="mb-3 space-y-3 p-4">
-          <Detail icon={<Icons.Wrench size={15} />} label="Service" value={booking.service_name} />
-          <Detail icon={<Icons.Calendar size={15} />} label="Date" value={formatRelativeDay(booking.scheduled_date)} />
-          <Detail icon={<Icons.Clock size={15} />} label="Time" value={booking.scheduled_time} />
-          <Detail icon={<Icons.MapPin size={15} />} label="Address" value={booking.customer_address} />
-          {booking.notes && <Detail icon={<Icons.StickyNote size={15} />} label="Notes" value={booking.notes} />}
+          <Detail icon={<Icons.Wrench size={15} />} label={t("Service")} value={booking.service_name} />
+          <Detail icon={<Icons.Calendar size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
+          <Detail icon={<Icons.Clock size={15} />} label={t("Time")} value={booking.scheduled_time} />
+          <Detail icon={<Icons.MapPin size={15} />} label={t("Address")} value={booking.customer_address} />
+          {booking.notes && <Detail icon={<Icons.StickyNote size={15} />} label={t("Notes")} value={booking.notes} />}
           {/* Real turn-by-turn directions live in the Google Maps app — Google's
               terms don't allow embedded navigation inside a WebView. */}
           {booking.latitude != null && booking.longitude != null && (
@@ -268,7 +271,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
               }
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-900/30"
             >
-              <Icons.Navigation size={16} /> Navigate to Customer
+              <Icons.Navigation size={16} /> {t("Navigate to Customer")}
             </button>
           )}
         </Card>
@@ -276,7 +279,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         {/* Location sharing status */}
         {booking.status === 'on_the_way' && (
           <Card className="mb-3 p-4">
-            <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">Location Sharing</h3>
+            <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Location Sharing")}</h3>
             {share.state === 'active' && (
               <div className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-[11px] text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
                 <Icons.MapPin size={14} className="mt-0.5" />
@@ -294,7 +297,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
                   </span>
                 </div>
                 <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full">
-                  <Icons.RefreshCw size={14} /> Retry Sharing
+                  <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
                 </Button>
               </div>
             )}
@@ -305,14 +308,14 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
                   <span>{share.detail}</span>
                 </div>
                 <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full">
-                  <Icons.RefreshCw size={14} /> Retry Sharing
+                  <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
                 </Button>
               </div>
             )}
             {share.state === 'idle' && !share.detail && (
               <div className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-[11px] text-gray-600 dark:bg-gray-800 dark:text-gray-300">
                 <Icons.MapPin size={14} className="mt-0.5" />
-                <span>Waiting for a GPS fix to share with the customer.</span>
+                <span>{t("Waiting for a GPS fix to share with the customer.")}</span>
               </div>
             )}
           </Card>
@@ -320,13 +323,13 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
         {/* Payment */}
         <Card className="p-4">
-          <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">Payment</h3>
+          <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Payment")}</h3>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">Method</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Method")}</span>
             <Badge tone="info">{booking.payment_method.toUpperCase()}</Badge>
           </div>
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">Status</span>
+            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Status")}</span>
             <Badge tone={booking.payment_status === 'paid' ? 'success' : 'warning'}>
               {paymentStatusLabel(booking)}
             </Badge>
@@ -347,7 +350,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
           <div className="flex items-center gap-3">
             {booking.status === 'confirmed' && (
               <Button variant="outline" onClick={() => { setDeclineError(''); setShowReject(true); }} disabled={updating} className="text-red-500">
-                Reject
+                {t("Reject")}
               </Button>
             )}
             <Button onClick={advance} disabled={updating} className="flex-1">
@@ -360,11 +363,11 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
           {booking.payment_method === 'cash' && booking.payment_status === 'cash' && (
             <Button variant="outline" onClick={() => { setActionError(null); setShowCashConfirmation(true); }}>
-              Record cash collected
+              {t("Record cash collected")}
             </Button>
           )}
           <Button onClick={() => navigate({ name: 'invoice', bookingId })} className="flex-1">
-            <Icons.Receipt size={16} /> Generate Invoice
+            <Icons.Receipt size={16} /> {t("Generate Invoice")}
           </Button>
         </div>
       )}
@@ -372,22 +375,22 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
       <ConfirmDialog
         open={showCashConfirmation}
         busy={updating}
-        title="Confirm cash collection"
+        title={t("Confirm cash collection")}
         message={`Confirm that you received ${inr(booking.total_amount)} in cash from the customer.`}
         extra={actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
-        confirmLabel="Record payment"
-        cancelLabel="Cancel"
+        confirmLabel={t("Record payment")}
+        cancelLabel={t("Cancel")}
         onConfirm={collectCash}
         onCancel={() => setShowCashConfirmation(false)}
       />
       <ConfirmDialog
         open={showReject}
         busy={rejecting}
-        title="Reject this request?"
+        title={t("Reject this request?")}
         message={`The ${booking.service_name} request will be passed to other providers. You won't be able to accept it later.`}
         extra={declineError && <p role="alert" className="text-sm text-red-700">{declineError}</p>}
-        confirmLabel={declineError ? 'Retry decline' : 'Reject'}
-        cancelLabel="Keep request"
+        confirmLabel={declineError ? 'Retry decline' : t("Reject")}
+        cancelLabel={t("Keep request")}
         onConfirm={confirmReject}
         onCancel={() => setShowReject(false)}
       />

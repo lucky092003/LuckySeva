@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -29,6 +30,7 @@ declare global {
 }
 
 export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
@@ -124,31 +126,31 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
     }
   };
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Payment" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Payment")} /><Spinner className="py-20" /></div>;
   if (!booking) return (
     <div className="flex flex-1 flex-col">
-      <TopBar title="Payment" />
+      <TopBar title={t("Payment")} />
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-        <h2 className="font-bold">Could not load payment details</h2>
+        <h2 className="font-bold">{t("Could not load payment details")}</h2>
         <p role="alert" className="text-sm">{loadError || 'Booking details are unavailable.'}</p>
-        <Button onClick={() => { setLoading(true); setAttempt((n) => n + 1); }}>Retry</Button>
+        <Button onClick={() => { setLoading(true); setAttempt((n) => n + 1); }}>{t("Retry")}</Button>
       </div>
     </div>
   );
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Payment" />
+      <TopBar title={t("Payment")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {/* Amount */}
         <div className="mb-4 flex flex-col items-center rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 p-6 text-white">
-          <p className="text-sm text-white/80">Amount Payable</p>
+          <p className="text-sm text-white/80">{t("Amount Payable")}</p>
           <p className="mt-1 text-3xl font-extrabold">{inr(booking.total_amount)}</p>
           <p className="mt-1 text-xs text-white/90">{booking.service_name}</p>
         </div>
 
         {/* Methods */}
-        <h3 className="mb-2 text-sm font-bold text-gray-900">Choose Payment Method</h3>
+        <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Choose Payment Method")}</h3>
         <CheckoutPaymentMethods
           method={method}
           disabled={paying || paymentLocked}
@@ -159,7 +161,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
         {method !== 'cash' && (
           <Card className="mt-4 flex items-center gap-2 p-3">
             <Icons.ShieldCheck size={16} className="text-emerald-700" />
-            <p className="text-xs text-gray-600">Online payments are processed by Razorpay.</p>
+            <p className="text-xs text-gray-600">{t("Online payments are processed by Razorpay.")}</p>
           </Card>
         )}
       </div>
@@ -174,15 +176,15 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
           </div>
         )}
         {paymentLocked ? (
-          <Button onClick={() => navigate({ name: 'bookings' })} className="w-full">Check booking status</Button>
+          <Button onClick={() => navigate({ name: 'bookings' })} className="w-full">{t("Check booking status")}</Button>
         ) : (
         <Button onClick={pay} disabled={paying} className="w-full">
           {paying ? (
-            <span className="flex items-center gap-2"><Spinner className="p-0 [&>div]:h-4 [&>div]:w-4 [&>div]:border-white/30 [&>div]:border-t-white" /> Processing...</span>
+            <span className="flex items-center gap-2"><Spinner className="p-0 [&>div]:h-4 [&>div]:w-4 [&>div]:border-white/30 [&>div]:border-t-white" /> {t("Processing...")}</span>
           ) : method === 'cash' ? (
-            `Confirm · Pay ${inr(booking.total_amount)} after service`
+            t('Confirm · Pay {amount} after service', { amount: inr(booking.total_amount) })
           ) : (
-            `Pay ${inr(booking.total_amount)}`
+            t('Pay {amount}', { amount: inr(booking.total_amount) })
           )}
         </Button>
         )}

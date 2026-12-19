@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -11,6 +12,7 @@ const iconFor = (name: string) =>
   (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[name] || Icons.Circle;
 
 export const ServicesScreen = () => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const [categories, setCategories] = useState<Category[]>([]);
   const [services, setServices] = useState<Service[]>([]);
@@ -44,24 +46,24 @@ export const ServicesScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[#f7f8f7]">
-      <TopBar title="All Services" showBack={false} />
+      <TopBar title={t("All Services")} showBack={false} />
 
       <div className="shrink-0 border-b border-slate-200/70 bg-white px-5 pb-4 pt-1 lg:px-[25px]">
         <div className="mx-auto w-full">
           <label className="flex h-11 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3.5 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
             <Icons.Search size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
             <input
-              aria-label="Search services"
+              aria-label={t("Search services")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="What service do you need?"
+              placeholder={t("What service do you need?")}
               className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                aria-label="Clear search"
+                aria-label={t("Clear search")}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-200 hover:text-slate-700"
               >
                 <Icons.X size={15} />
@@ -76,7 +78,7 @@ export const ServicesScreen = () => {
                 aria-pressed={activeCategory === 'all'}
                 className={`flex h-9 shrink-0 items-center rounded-full px-4 text-xs font-semibold transition ${activeCategory === 'all' ? 'bg-slate-900 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:text-emerald-800'}`}
               >
-                All
+                {t("All")}
               </button>
               {categories.map((cat) => {
                 const Icon = iconFor(cat.icon);
@@ -89,7 +91,7 @@ export const ServicesScreen = () => {
                     className={`flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-xs font-semibold transition ${isActive ? 'bg-emerald-700 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:text-emerald-800'}`}
                   >
                     <Icon size={14} className={isActive ? 'text-white' : 'text-slate-500'} />
-                    {cat.name}
+                    {t(cat.name)}
                   </button>
                 );
               })}
@@ -103,7 +105,7 @@ export const ServicesScreen = () => {
           {loading ? (
             <Spinner className="py-10" />
           ) : failed ? (
-            <EmptyState icon={<Icons.WifiOff size={28} />} title="Couldn't load services" subtitle="Pull to refresh or check your connection" />
+            <EmptyState icon={<Icons.WifiOff size={28} />} title={t("Couldn't load services")} subtitle="Pull to refresh or check your connection" />
           ) : (
             <section>
               <div className="mb-4 flex items-end justify-between gap-3">
@@ -111,7 +113,7 @@ export const ServicesScreen = () => {
                   <h2 className="text-base font-bold tracking-tight text-slate-900">
                     {activeCategory === 'all' ? 'Explore services' : categories.find((category) => category.slug === activeCategory || category.id === activeCategory)?.name || 'Services'}
                   </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">Find the right help for your home</p>
+                  <p className="mt-0.5 text-xs text-slate-500">{t("Find the right help for your home")}</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                   {visibleServices.length} {visibleServices.length === 1 ? 'service' : 'services'}
@@ -140,13 +142,13 @@ export const ServicesScreen = () => {
                             <Icons.ArrowUpRight size={15} />
                           </span>
                         </div>
-                        <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 sm:text-sm">{svc.name}</p>
+                        <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 sm:text-sm">{t(svc.name)}</p>
                         <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
                           <Icons.Clock3 size={12} className="shrink-0 text-slate-400" />
                           <span className="truncate">{svc.estimated_duration}</span>
                         </p>
                         <div className="mt-auto flex w-full items-end justify-between border-t border-slate-100 pt-2.5">
-                          <span className="text-[10px] font-medium text-slate-400">Starting at</span>
+                          <span className="text-[10px] font-medium text-slate-400">{t("Starting at")}</span>
                           <span className="text-sm font-extrabold tracking-tight text-emerald-700">{inr(svc.starting_price)}</span>
                         </div>
                       </button>

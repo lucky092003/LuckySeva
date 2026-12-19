@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { ReactNode } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import { useApp } from '../context/app-context';
@@ -58,6 +59,7 @@ export const TopBar = ({
   onBack?: () => void;
   alignRight?: boolean;
 }) => {
+  const { t } = useTranslation();
   const { back } = useApp();
   return (
     <div className="app-topbar flex h-14 shrink-0 items-center gap-2 border-b border-gray-100 bg-white px-3 dark:border-gray-800 dark:bg-gray-900">
@@ -65,14 +67,14 @@ export const TopBar = ({
       {showBack && (
         <button
           type="button"
-          aria-label="Go back"
+          aria-label={t("Go back")}
           onClick={onBack || back}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-gray-200 dark:hover:bg-gray-800"
         >
           <ChevronLeft size={22} aria-hidden="true" />
         </button>
       )}
-      <h1 className={`${alignRight ? 'text-right' : 'flex-1'} truncate text-lg font-bold text-gray-900 dark:text-gray-100`}>{title}</h1>
+      <h1 className={`${alignRight ? 'text-right' : 'flex-1'} truncate text-lg font-bold text-gray-900 dark:text-gray-100`}>{t(title)}</h1>
       {right}
     </div>
   );

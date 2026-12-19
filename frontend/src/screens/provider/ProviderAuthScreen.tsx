@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { useTranslation } from '@/i18n/language';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -53,6 +55,7 @@ function categoryFor(profession: string): string {
 }
 
 export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { initialPhone?: string; initialSignup?: boolean } = {}) => {
+  const { t } = useTranslation();
   const { setProviderId, navigate } = useApp();
   const [step, setStep] = useState<'phone' | 'signup' | 'otp' | 'signup-otp'>(initialSignup ? 'signup' : 'phone');
   const [error, setError] = useState('');
@@ -248,27 +251,30 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 onClick={() => navigate({ name: 'provider-landing' })}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300"
               >
-                <ArrowLeft size={16} aria-hidden="true" /> Back to partner home
+                <ArrowLeft size={16} aria-hidden="true" /> {t("Back to partner home")}
               </button>
             )}
             </header>
           )}
+          <div className="mx-auto flex w-full max-w-[420px] justify-end px-2 pt-2">
+            <LanguageSwitch className={nativeLogin ? "text-white" : "text-emerald-900 dark:text-emerald-200"} />
+          </div>
           <div className={nativeLogin ? `${nativeLoginPanel} dark:bg-slate-950` : `mx-auto my-auto w-full max-w-[420px] py-4 ${desktopWeb ? (step === 'signup' ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-7">
-            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{nativeLogin ? 'Welcome Back' : 'Log in as a partner'}</h1>
+            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{nativeLogin ? t("Welcome Back") : t("Log in as a partner")}</h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
-              {nativeLogin ? 'Everything you need, right at your fingertips' : 'Sign in to manage your jobs and earnings'}
+              {nativeLogin ? t("Everything you need, right at your fingertips") : t("Sign in to manage your jobs and earnings")}
             </p>
           </div>
 
           <Field
             id="provider-login-phone"
             icon={<Phone size={18} />}
-            label="Mobile Number"
+            label={t("Mobile Number")}
             error={badPhone}
-            errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}
+            errorText={badPhone ? t('Enter a valid 10-digit Indian mobile number') : undefined}
           >
             <span className="flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-gray-900 dark:text-gray-100">
               +91
@@ -279,7 +285,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               type="tel"
               inputMode="numeric"
               autoComplete="tel-national"
-              placeholder="Enter mobile number"
+              placeholder={t("Enter mobile number")}
               autoFocus
               value={form.phone}
               onBlur={() => setPhoneTouched(true)}
@@ -290,16 +296,16 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             />
           </Field>
 
-          {error && <ErrorNote>{error}</ErrorNote>}
+          {error && <ErrorNote>{t(error)}</ErrorNote>}
 
           <div className="mt-6">
             <PrimaryButton onClick={() => sendOtp(false)} disabled={!validPhone} loading={sending}>
-              Continue
+              {t("Continue")}
             </PrimaryButton>
           </div>
 
           <p className="mt-5 text-center text-sm text-gray-500 dark:text-gray-400">
-            Don't have an account?{' '}
+            {t("Don't have an account?")}{' '}
             <button
               type="button"
               onClick={() => {
@@ -309,7 +315,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               }}
               className={textButton}
             >
-              Sign up
+              {t("Sign up")}
             </button>
           </p>
 
@@ -318,15 +324,15 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
       ) : step === 'signup' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-5">
-            <h1 id="provider-auth-title" className={`text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>Create your partner account</h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Register to start earning with LuckySeva.</p>
+            <h1 id="provider-auth-title" className={`text-2xl font-extrabold tracking-tight text-slate-950 dark:text-white ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{t("Create your partner account")}</h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t("Register to start earning with LuckySeva.")}</p>
           </div>
 
           <div className={`relative grid gap-2 ${desktopWeb ? 'lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3' : ''}`}>
             <Field
               id="provider-name"
               icon={<User size={19} />}
-              label="Full Name"
+              label={t("Full Name")}
               hideLabel
               compact
               error={!form.name.trim() && nameTouched}
@@ -336,7 +342,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 id="provider-name"
                 type="text"
                 autoComplete="name"
-                placeholder="Full Name"
+                placeholder={t("Full Name")}
                 value={form.name}
                 onBlur={() => setNameTouched(true)}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -348,19 +354,19 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
             <Field
               icon={<Mail size={19} />}
-              label="Email Address"
+              label={t("Email Address")}
               id="provider-email"
               optional
               compact
               error={form.email.length > 0 && !validEmail}
-              errorText={form.email.length > 0 && !validEmail ? 'Enter a valid email address' : undefined}
+              errorText={form.email.length > 0 && !validEmail ? t('Enter a valid email address') : undefined}
             >
               <input
                 id="provider-email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
-                placeholder="Email Address"
+                placeholder={t("Email Address")}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 aria-invalid={form.email.length > 0 && !validEmail}
@@ -372,18 +378,18 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             <Field
               id="provider-signup-phone"
               icon={<Phone size={19} />}
-              label="Mobile Number"
+              label={t("Mobile Number")}
               hideLabel
               compact
               error={badPhone}
-              errorText={badPhone ? 'Enter a valid 10-digit Indian mobile number' : undefined}
+              errorText={badPhone ? t('Enter a valid 10-digit Indian mobile number') : undefined}
             >
               <input
                 id="provider-signup-phone"
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel-national"
-                placeholder="Mobile Number"
+                placeholder={t("Mobile Number")}
                 value={form.phone}
                 onBlur={() => setPhoneTouched(true)}
                 onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
@@ -396,7 +402,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             <Field
               id="provider-profession"
               icon={<Wrench size={19} />}
-              label="Profession"
+              label={t("Profession")}
               hideLabel
               compact
               error={professionTouched && !form.profession.trim()}
@@ -405,7 +411,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               <input
                 id="provider-profession"
                 type="text"
-                placeholder="Profession (e.g. Plumber)"
+                placeholder={t("Profession (e.g. Plumber)")}
                 onBlur={() => setProfessionTouched(true)}
                 value={form.profession}
                 onChange={(e) => setForm({ ...form, profession: e.target.value })}
@@ -417,7 +423,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
             <Field
               icon={<Briefcase size={19} />}
-              label="Years of Experience"
+              label={t("Years of Experience")}
               id="provider-experience"
               optional
               compact
@@ -426,7 +432,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 id="provider-experience"
                 type="text"
                 inputMode="numeric"
-                placeholder="Years of Experience"
+                placeholder={t("Years of Experience")}
                 value={form.experience}
                 onChange={(e) => setForm({ ...form, experience: e.target.value.replace(/\D/g, '').slice(0, 2) })}
                 className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-gray-700 dark:text-gray-200 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none"
@@ -435,7 +441,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
             <Field
               icon={<MapPin size={19} />}
-              label="Service Area"
+              label={t("Service Area")}
               id="provider-service-area"
               optional
               compact
@@ -447,8 +453,8 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                   disabled={locating}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90 disabled:opacity-50"
                   style={{ background: GREEN_SOFT }}
-                  aria-label="Use my current location"
-                  title="Use my current location"
+                  aria-label={t("Use my current location")}
+                  title={t("Use my current location")}
                 >
                   <LocateFixed size={16} style={{ color: GREEN }} className={locating ? 'animate-spin' : ''} />
                 </button>
@@ -457,7 +463,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               <input
                 id="provider-service-area"
                 type="text"
-                placeholder="Enter or Select Service Area"
+                placeholder={t("Enter or Select Service Area")}
                 value={form.serviceArea}
                 onChange={(e) => setForm({ ...form, serviceArea: e.target.value })}
                 aria-describedby={locError ? 'provider-service-area-error' : undefined}
@@ -466,7 +472,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             </Field>
           </div>
 
-          {error && <ErrorNote>{error}</ErrorNote>}
+          {error && <ErrorNote>{t(error)}</ErrorNote>}
 
           <div className="relative mt-5">
             <PrimaryButton
@@ -478,12 +484,12 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               disabled={!validPhone || !form.name.trim() || !form.profession.trim() || (form.email.length > 0 && !validEmail)}
               loading={sending}
             >
-              Sign Up
+              {t("Sign Up")}
             </PrimaryButton>
           </div>
 
           <p className="mt-3.5 text-center text-sm text-gray-500 dark:text-gray-400">
-            Already have an account?{' '}
+            {t("Already have an account?")}{' '}
             <button
               type="button"
               onClick={() => {
@@ -496,7 +502,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
               }}
               className={textButton}
             >
-              Login
+              {t("Login")}
             </button>
           </p>
 
@@ -504,7 +510,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
           <div className="relative text-center text-xs leading-relaxed text-slate-600 dark:text-slate-300">
 
 
-            How we use your information{' '}<PrivacyNotice role="partner" />
+            {t("How we use your information")}{' '}<PrivacyNotice role="partner" />
           </div>
         </div>
       ) : (
@@ -513,10 +519,10 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
           <div className="mb-7">
             <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>
-              Verify your number
+              {t("Verify your number")}
             </h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
-              We've sent a 6-digit OTP to{' '}
+              {t("We've sent a 6-digit OTP to")}{' '}
               <span className="whitespace-nowrap font-bold text-gray-900 dark:text-gray-100">+91 {prettyPhone}</span>
             </p>
           </div>
@@ -542,7 +548,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 onKeyDown={(e) => onKey(i, e)}
                 inputMode="numeric"
                 autoComplete="one-time-code"
-                aria-label={`OTP digit ${i + 1}`}
+                aria-label={t('OTP digit {number}', { number: i + 1 })}
                 aria-describedby={error ? "partner-otp-error" : undefined}
                 className={`h-14 w-full min-w-0 rounded-[16px] border-2 text-center text-xl font-extrabold text-gray-900 dark:text-gray-100 transition-all duration-150 focus:outline-none focus:ring-4 ${
                   error
@@ -568,21 +574,21 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
           <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400">
             {timer > 0 ? (
               <p>
-                Resend OTP in{' '}
+                {t("Resend OTP in")}{' '}
                 <span className="font-semibold tabular-nums text-gray-900 dark:text-gray-100">
                   00:{String(timer).padStart(2, '0')}
                 </span>
               </p>
             ) : (
               <p>
-                Didn't receive the OTP?{' '}
+                {t("Didn't receive the OTP?")}{' '}
                 <button
                   type="button"
                   onClick={() => sendOtp(step === 'signup-otp')}
                   disabled={sending}
                   className={textButton}
                 >
-                  {sending ? 'Sending...' : 'Resend OTP'}
+                  {sending ? 'Sending...' : t("Resend OTP")}
                 </button>
               </p>
             )}
@@ -590,7 +596,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
           <div className="mt-7">
             <PrimaryButton onClick={verifyOtp} disabled={code.length !== 6} loading={verifying}>
-              Verify & Continue
+              {t("Verify & Continue")}
             </PrimaryButton>
           </div>
 
@@ -601,7 +607,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             onClick={leaveOtpStep}
             className="mx-auto flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-gray-500 dark:text-gray-400 transition-colors hover:text-gray-800 dark:hover:text-gray-200"
           >
-            <Pencil size={13} /> Change mobile number
+            <Pencil size={13} /> {t("Change mobile number")}
           </button>
         </div>
       )}
@@ -609,12 +615,12 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
 
         {!isNative && (
           <p className="relative mx-auto mt-5 w-full max-w-md px-6 text-center text-xs leading-5 text-slate-600 dark:text-slate-300">
-            Looking for home services instead?{' '}
+            {t("Looking for home services instead?")}{' '}
             <a
               href={CUSTOMER_SITE_URL}
               className="font-semibold text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
             >
-              Visit the customer site
+              {t("Visit the customer site")}
             </a>
           </p>
         )}
@@ -624,7 +630,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
           <aside className="relative isolate hidden min-h-[32rem] min-w-0 items-end overflow-hidden bg-[#163a31] p-8 lg:flex xl:p-11" aria-hidden="true">
             <img src={partnerPhoto} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
             <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0b2b24] via-[#143b32]/55 to-transparent" />
-            <p className="font-partner-display max-w-[13ch] text-[clamp(2.65rem,4vw,3.5rem)] font-semibold leading-[1.02] tracking-tight text-white">Grow your business with LuckySeva.</p>
+            <p className="font-partner-display max-w-[13ch] text-[clamp(2.65rem,4vw,3.5rem)] font-semibold leading-[1.02] tracking-tight text-white">{t("Grow your business with LuckySeva.")}</p>
           </aside>
         )}
         </div>
@@ -643,7 +649,9 @@ const PrimaryButton = ({
   onClick?: () => void;
   disabled?: boolean;
   loading?: boolean;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <button
     type="button"
     onClick={onClick}
@@ -654,7 +662,7 @@ const PrimaryButton = ({
     {loading ? (
       <>
         <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white motion-reduce:animate-none" />
-        <span className="sr-only">Please wait…</span>
+        <span className="sr-only">{t("Please wait…")}</span>
       </>
     ) : (
       <>
@@ -663,6 +671,7 @@ const PrimaryButton = ({
     )}
   </button>
 );
+};
 
 const Field = ({
   id,
@@ -686,11 +695,13 @@ const Field = ({
   hideLabel?: boolean;
   compact?: boolean;
   right?: React.ReactNode;
-}) => (
+}) => {
+  const { t } = useTranslation();
+  return (
   <div>
     <label htmlFor={id} className={`mb-1.5 items-baseline gap-2 text-[13px] font-semibold text-gray-700 dark:text-gray-200 ${hideLabel ? (isNative ? 'sr-only' : 'sr-only lg:not-sr-only lg:mb-1.5 lg:flex') : 'flex'}`}>
       {label}
-      {optional && <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">Optional</span>}
+      {optional && <span className="text-xs font-medium text-emerald-800 dark:text-emerald-300">{t("Optional")}</span>}
     </label>
     <div
       className={`flex items-center gap-3 rounded-[16px] border bg-white/90 dark:bg-gray-900 px-4 transition-all duration-200 focus-within:bg-white dark:focus-within:bg-gray-900 focus-within:ring-4 focus-within:ring-emerald-500/10 ${
@@ -704,17 +715,21 @@ const Field = ({
     {errorText && <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-300">{errorText}</p>}
   </div>
 );
+};
 
-const BackBtn = ({ onClick }: { onClick: () => void }) => (
+const BackBtn = ({ onClick }: { onClick: () => void }) => {
+  const { t } = useTranslation();
+  return (
   <button
     type="button"
     onClick={onClick}
     className="-ml-2 mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-[#FAFAFA] dark:bg-gray-900 text-gray-700 dark:text-gray-200 transition-colors hover:bg-gray-100 dark:hover:bg-gray-800"
-    aria-label="Back"
+    aria-label={t("Back")}
   >
     <ArrowLeft size={20} />
   </button>
 );
+};
 
 const ErrorNote = ({ children }: { children: React.ReactNode }) => (
   <p
