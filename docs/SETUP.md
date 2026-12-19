@@ -19,12 +19,12 @@ For deployment to staging/production instead of local setup, see
 
 | Tool | Version | Check with |
 |------|---------|-----------|
-| Node.js | 22.13+ (22.x series) | `node -v` |
+| Node.js | 24.x | `node -v` |
 | npm | bundled with Node | `npm -v` |
 | Python | 3.11+ | `py --version` (Windows) or `python3 --version` (macOS/Linux) |
 | Git | any recent | `git --version` |
 | JDK 21 | only for Android builds | `java -version` |
-| Android Studio / SDK | only for Android builds (compile SDK 36) | — |
+| Android Studio / SDK | only for Android builds (compile SDK 37) | — |
 
 ## 1. Get the code
 
@@ -179,7 +179,7 @@ and the [CI workflow](../.github/workflows/ci.yml) for all jobs.
 
 ## 6. Android app (optional)
 
-On Windows with JDK 21 and the Android SDK (compile SDK 36) installed:
+On Windows with JDK 21 and the Android SDK (compile SDK 37) installed:
 
 ```powershell
 cd frontend

@@ -47,7 +47,7 @@
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Node.js** | v22.13+ (22.x series) | Frontend + Android web bundle build |
+| **Node.js** | 24.x | Frontend + Android web bundle build |
 | **Python** | 3.11+ | Backend development |
 | **npm** | Latest | Package management |
 | **Git** | Latest | Version control |
@@ -58,7 +58,7 @@
 |------|---------|
 | **JDK 21** | Required to compile the Android app (Capacitor uses Java source release 21) |
 | **Android Studio** | Android app build |
-| **Xcode** (macOS only) | iOS app build |
+| **Xcode** (macOS only) | iOS app build (deployment target iOS 16) |
 | **Capacitor** | Native wrapper CLI |
 
 ---
@@ -273,7 +273,7 @@ Runs for pull requests and pushes to `master`:
 | Job | Steps |
 |-----|-------|
 | **Frontend** | npm ci → ESLint → TypeScript → Vitest → Build → npm audit |
-| **Android** | Build customer and provider debug APKs with Node 22 and JDK 21 |
+| **Android** | Build customer and provider debug APKs with Node 24 and JDK 21 |
 | **iOS** | Build the customer app for the simulator without signing |
 | **Backend** | pip install → compileall → Ruff → pytest → pip-audit |
 | **Migrations** | Apply all migrations to Postgres (twice) → Check for destructive SQL |
