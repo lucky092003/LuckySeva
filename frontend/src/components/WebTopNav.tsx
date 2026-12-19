@@ -25,13 +25,13 @@ const customerItems: { label: string; icon: typeof Home; screen: Screen; routes:
     screen: { name: 'services' },
     routes: ['services', 'category', 'service', 'professionals', 'professional', 'booking', 'payment'],
   },
-  { label: 'Search', icon: Search, screen: { name: 'search' }, routes: ['search'] },
   {
     label: 'Bookings',
     icon: CalendarCheck,
     screen: { name: 'bookings' },
     routes: ['bookings', 'tracking', 'booking-success', 'invoice', 'reviews'],
   },
+  { label: 'Search', icon: Search, screen: { name: 'search' }, routes: ['search'] },
 ];
 
 const partnerItems: typeof customerItems = [
@@ -118,7 +118,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
                 type="button"
                 onClick={() => openScreen(target)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors xl:px-3.5 ${focusRing} ${active
+                className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors xl:px-3.5 ${focusRing} ${target.name === 'search' ? 'min-w-30 justify-center xl:min-w-32' : ''} ${active
                   ? 'bg-white text-emerald-800 shadow-[0_1px_3px_rgba(14,48,26,0.12)] dark:bg-gray-800 dark:text-emerald-300'
                   : 'text-slate-600 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-gray-800/75 dark:hover:text-white'
                 }`}
