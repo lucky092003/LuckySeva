@@ -23,7 +23,9 @@ export const AdminThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<AdminTheme>(loadTheme);
 
   useEffect(() => {
-    localStorage.setItem(LS_THEME, theme);
+    try {
+      localStorage.setItem(LS_THEME, theme);
+    } catch { /* Theme remains usable without browser storage. */ }
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.setProperty('color-scheme', theme);
   }, [theme]);
