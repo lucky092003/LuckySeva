@@ -91,9 +91,10 @@ LuckySeva-APP/
 
 ## Getting started
 
-Prerequisites: Node.js 22.13+ within the 22.x series, npm, Python 3.11+,
+Prerequisites: Node.js 24.x, npm, Python 3.11+,
 and a [Supabase](https://supabase.com) project. JDK 21 and Android Studio are
-only needed for Android builds.
+only needed for Android builds, which use SDK 37 and support Android 8.0 or
+later. The iOS app targets iOS 16 or later.
 
 ### 1. Database
 

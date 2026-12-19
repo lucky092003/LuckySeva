@@ -318,7 +318,7 @@ Acceptance Criteria:
 ### 4.5 Mobile Support
 
 - Android 8.0+ (API 26)
-- iOS 12.0+
+- iOS 16.0+
 - Responsive web (mobile-first)
 
 ---

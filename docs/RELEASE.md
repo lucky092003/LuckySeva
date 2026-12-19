@@ -41,8 +41,8 @@ Behaviour depends on the secrets:
   (installable for testing, not Play-Store-worthy) and skips the release
   upload; the APKs are then only available as workflow artifacts.
 
-Notes learned while setting it up: the runner needs **Node 22** (Capacitor CLI
-requires >=22) and **JDK 21** (Capacitor compiles with Java source release 21);
+Notes learned while setting it up: the runner needs **Node 24** (Capacitor CLI
+requires Node 24 or later) and **JDK 21** (Capacitor compiles with Java source release 21);
 the workflow itself runs `chmod +x android/gradlew` and `mkdir -p releases`
 (the folder is gitignored, so it never exists on a fresh runner).
 

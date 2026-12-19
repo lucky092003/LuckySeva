@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Changed
 - Update FastAPI, OpenTelemetry, Supabase, and Ruff while keeping HTTPX compatible with Supabase.
 - Document 20-minute JWT sessions, admin password handling and proxy-aware sign-in limits, and phone OTP verification without SMS.
+- Upgrade the mobile apps to Capacitor 9, use Node 24 in CI, and raise the iOS minimum version to 16.
 
 ## 2026-12-17
 
