@@ -174,15 +174,16 @@
   .landing-pulse-dot,
   .landing-marquee,
   .landing-draw,
-  .landing-sweep:hover::after,
-  .screen-enter {
+  .landing-sweep:hover::after {
     animation: none;
   }
 }
 
 /* Screen transition */
-.screen-enter {
-  animation: screenIn 0.25s ease-out;
+@media (prefers-reduced-motion: no-preference) {
+  .screen-enter {
+    animation: screenIn 0.25s ease-out;
+  }
 }
 
 /* Chart bar grow-up animation (transform-origin bottom set in .bar-rise) */
