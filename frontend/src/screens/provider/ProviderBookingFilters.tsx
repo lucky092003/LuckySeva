@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 const filters = [
   { key: 'upcoming', label: 'Upcoming' },
   { key: 'completed', label: 'Completed' },
@@ -13,9 +14,10 @@ export function ProviderBookingFilters({
   selected: ProviderBookingFilter;
   onChange: (filter: ProviderBookingFilter) => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="shrink-0 border-b border-gray-100 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:px-[25px]">
-      <div role="group" aria-label="Booking status" className="grid grid-cols-4 gap-1 lg:inline-flex lg:rounded-xl lg:bg-gray-100 lg:p-1 dark:lg:bg-gray-800">
+      <div role="group" aria-label={t("Booking status")} className="grid grid-cols-4 gap-1 lg:inline-flex lg:rounded-xl lg:bg-gray-100 lg:p-1 dark:lg:bg-gray-800">
         {filters.map(({ key, label }) => (
           <button
             key={key}
@@ -26,7 +28,7 @@ export function ProviderBookingFilters({
               ? 'bg-emerald-50 text-emerald-700 lg:bg-white lg:shadow-sm dark:bg-emerald-950/40 dark:text-emerald-400 dark:lg:bg-gray-900'
               : 'text-slate-600 hover:text-gray-900 dark:text-slate-400 dark:hover:text-slate-200'}`}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>

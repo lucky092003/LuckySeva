@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui';
 
@@ -6,6 +7,7 @@ export function ProviderBookingLoadError({ unavailable, onRetry, onBack }: {
   onRetry: () => void;
   onBack: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
       <AlertCircle size={40} aria-hidden="true" className="text-gray-300 dark:text-gray-600" />
@@ -16,11 +18,11 @@ export function ProviderBookingLoadError({ unavailable, onRetry, onBack }: {
         <p className="max-w-sm text-sm leading-relaxed text-gray-600 dark:text-gray-400">
           {unavailable
             ? 'This request may have been accepted by another provider or cancelled by the customer.'
-            : 'Check your connection and try again.'}
+            : t("Check your connection and try again.")}
         </p>
       </div>
-      {!unavailable && <Button className="min-h-11" onClick={onRetry}>Retry</Button>}
-      <Button variant="outline" className="min-h-11" onClick={onBack}>Go back</Button>
+      {!unavailable && <Button className="min-h-11" onClick={onRetry}>{t("Retry")}</Button>}
+      <Button variant="outline" className="min-h-11" onClick={onBack}>{t("Go back")}</Button>
     </div>
   );
 }

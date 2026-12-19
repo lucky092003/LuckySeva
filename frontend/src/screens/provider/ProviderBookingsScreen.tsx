@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '@/context/app-context';
@@ -10,6 +11,7 @@ import type { Booking, BookingStatus } from '@/types';
 import { ProviderBookingFilters, type ProviderBookingFilter } from './ProviderBookingFilters';
 
 export const ProviderBookingsScreen = () => {
+  const { t } = useTranslation();
   const { navigate, providerId } = useApp();
   const [tab, setTab] = useState<ProviderBookingFilter>('upcoming');
   const { professional } = useProfessionalWithFallback(providerId);
@@ -23,13 +25,13 @@ export const ProviderBookingsScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-      <div className="lg:hidden"><TopBar title="My Bookings" showBack={false} /></div>
+      <div className="lg:hidden"><TopBar title={t("My Bookings")} showBack={false} /></div>
       <div className="hidden shrink-0 border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900 lg:block">
         <div className="flex w-full items-center justify-between gap-6 px-[25px] py-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700 dark:text-emerald-400">Partner Workspace</p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-950 dark:text-gray-50 lg:text-3xl">Your Bookings</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Keep track of upcoming work and completed services.</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-emerald-700 dark:text-emerald-400">{t("Partner Workspace")}</p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-950 dark:text-gray-50 lg:text-3xl">{t("Your Bookings")}</h1>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t("Keep track of upcoming work and completed services.")}</p>
           </div>
           {professional && <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">{professional.name}</span>}
         </div>
@@ -44,8 +46,8 @@ export const ProviderBookingsScreen = () => {
         ) : shown.length === 0 ? (
           <EmptyState
             icon={<Icons.CalendarCheck size={28} />}
-            title={tab === 'upcoming' ? 'No upcoming bookings' : 'No bookings'}
-            subtitle={tab === 'upcoming' ? 'Accepted jobs will appear here.' : 'Your bookings will appear here.'}
+            title={t(tab === 'upcoming' ? 'No upcoming bookings' : 'No bookings')}
+            subtitle={t(tab === 'upcoming' ? 'Accepted jobs will appear here.' : 'Your bookings will appear here.')}
           />
         ) : (
           <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">

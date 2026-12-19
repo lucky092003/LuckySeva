@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, PhoneCall, Edit3 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -16,6 +17,7 @@ export const OtpSection = ({
   onResend?: () => void | Promise<void>;
   debugCode?: string | null;
 }) => {
+  const { t } = useTranslation();
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(60);
   const [resending, setResending] = useState(false);
@@ -120,13 +122,13 @@ export const OtpSection = ({
             disabled={!onResend || resending}
             className="font-semibold text-emerald-600 hover:text-emerald-700 disabled:cursor-default disabled:opacity-60"
           >
-            {resending ? 'Sending...' : 'Resend OTP'}
+            {resending ? 'Sending...' : t("Resend OTP")}
           </button>
         )}
       </div>
 
       <Button onClick={() => onVerify(digits.join(''))} disabled={!complete} className="w-full">
-        <ShieldCheck size={18} /> Verify & Continue
+        <ShieldCheck size={18} /> {t("Verify & Continue")}
       </Button>
 
       <button

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AppProvider, APP_ROLE, useApp } from '@/context/app-context';
 import type { Screen } from '@/context/app-context';
+import { LanguageProvider } from '@/i18n/LanguageProvider';
+import { useTranslation } from '@/i18n/language';
 import { CustomerThemeProvider } from '@/context/ThemeContext';
 import { AdminThemeProvider } from '@/context/AdminThemeContext';
 import { PhoneShell } from '@/components/PhoneShell';
@@ -58,6 +60,15 @@ import {
   AdminNotifications,
 } from '@/screens/admin/AdminScreens';
 
+const fullWidthScreens = new Set<Screen['name']>([
+  'landing', 'provider-landing', 'auth', 'provider-auth', 'splash',
+]);
+
+const focusedScreens = new Set<Screen['name']>([
+  'addresses', 'booking', 'booking-success', 'help', 'invoice', 'notifications',
+  'payment', 'profile', 'provider-detail', 'provider-profile', 'refunds', 'reviews',
+]);
+
 function AssistantPanel() {
   const { back } = useApp();
   const [visible, setVisible] = useState(false);
@@ -84,7 +95,16 @@ function AssistantPanel() {
 
 function Router() {
   const { screen, role, adminAuthed, providerId } = useApp();
+  const { t } = useTranslation();
   const [bgScreen, setBgScreen] = useState<Screen | null>(null);
+
+  useEffect(() => {
+    document.title = role === 'provider'
+      ? t('LuckySeva Partner — For Professionals')
+      : role === 'admin'
+        ? 'LuckySeva Admin'
+        : t('LuckySeva — Verified Home Services, On Demand');
+  }, [role, t]);
 
   // Remember the last non-assistant screen so it shows behind the assistant
   // panel while the assistant is open.
@@ -124,7 +144,11 @@ function Router() {
       <WebTopNav role={role} />
       <div
         key={displayScreen.name + ('id' in displayScreen ? (displayScreen as { id?: string }).id || '' : '')}
-        className="screen-enter flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+        className={`screen-enter flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden ${
+          fullWidthScreens.has(displayScreen.name) ? '' : 'web-app-frame'
+        } ${
+          focusedScreens.has(displayScreen.name) ? 'web-app-frame-narrow' : ''
+        }`}
       >
         {role === 'customer' ? renderCustomer(displayScreen) : renderProvider(displayScreen)}
       </div>
@@ -206,22 +230,13 @@ function renderAdmin(screen: ReturnType<typeof useApp>['screen']) {
 }
 
 export default function App() {
-  // One bundle serves one role (VITE_APP_ROLE), so the browser tab should name
-  // the site the visitor is actually on, not always the customer product.
-  useEffect(() => {
-    document.title =
-      APP_ROLE === 'provider'
-        ? 'LuckySeva Partner — For Professionals'
-        : APP_ROLE === 'admin'
-          ? 'LuckySeva Admin'
-          : 'LuckySeva — Verified Home Services, On Demand';
-  }, []);
-
   return (
-    <CustomerThemeProvider>
-      <AppProvider>
-        <Router />
-      </AppProvider>
-    </CustomerThemeProvider>
+    <LanguageProvider enabled={APP_ROLE !== 'admin'}>
+      <CustomerThemeProvider>
+        <AppProvider>
+          <Router />
+        </AppProvider>
+      </CustomerThemeProvider>
+    </LanguageProvider>
   );
 }

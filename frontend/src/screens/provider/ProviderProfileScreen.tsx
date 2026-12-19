@@ -1,3 +1,5 @@
+import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { useTranslation } from '@/i18n/language';
 import { PushNotificationSetting } from '@/components/PushNotificationSetting';
 import { PrivacyNotice } from '@/components/PrivacyNotice';
 import * as Icons from 'lucide-react';
@@ -30,6 +32,7 @@ const servicesErrorMessage = (e: unknown) => {
 };
 
 export const ProviderProfileScreen = () => {
+  const { t } = useTranslation();
   const { logout, navigate, providerId } = useApp();
   const { theme, setTheme } = useTheme();
   const { professional: pro, confirmAvailability, loading, reload } = useProfessionalWithFallback(providerId);
@@ -150,16 +153,16 @@ export const ProviderProfileScreen = () => {
     pickTrade(slug);
   };
 
-  if (loading) return <div className="flex flex-1 flex-col bg-gray-50 dark:bg-gray-950"><TopBar title="Profile" showBack={false} /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col bg-gray-50 dark:bg-gray-950"><TopBar title={t("Profile")} showBack={false} /><Spinner className="py-20" /></div>;
   if (!pro)
     return (
       <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-        <TopBar title="My Profile" showBack={false} />
+        <TopBar title={t("My Profile")} showBack={false} />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
           <Icons.UserPlus size={40} className="text-gray-300 dark:text-gray-600" />
-          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">No provider account found</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Sign in or create a provider account to continue.</p>
-          <Button onClick={() => navigate({ name: 'provider-auth' })}>Sign in as provider</Button>
+          <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{t("No provider account found")}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t("Sign in or create a provider account to continue.")}</p>
+          <Button onClick={() => navigate({ name: 'provider-auth' })}>{t("Sign in as provider")}</Button>
         </div>
       </div>
     );
@@ -282,12 +285,12 @@ export const ProviderProfileScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
       <TopBar
-        title="My Profile"
+        title={t("My Profile")}
         showBack={false}
         right={
           <button
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-            aria-label="Toggle theme"
+            aria-label={t("Toggle theme")}
             className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-amber-300"
           >
             {theme === 'dark' ? <Icons.Sun size={18} /> : <Icons.Moon size={18} />}
@@ -295,6 +298,10 @@ export const ProviderProfileScreen = () => {
         }
       />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4 dark:bg-gray-950">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 dark:border-gray-800 dark:bg-gray-900">
+          <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t("Language")}</span>
+          <LanguageSwitch className="text-emerald-800 dark:text-emerald-300" />
+        </div>
         {/* Profile header */}
         <Card className="flex items-center gap-4 border-gray-100 p-4 shadow-sm dark:border-gray-800">
           <Avatar src={pro.avatar_url} name={pro.name} className="h-16 w-16 rounded-2xl text-lg ring-1 ring-black/5 dark:ring-white/10" />
@@ -314,24 +321,24 @@ export const ProviderProfileScreen = () => {
 
         {/* Stats */}
         <div className="mt-3 grid grid-cols-3 gap-2">
-          <StatBox icon={<Icons.Briefcase size={16} />} label="Experience" value={`${pro.experience_years} yrs`} />
-          <StatBox icon={<Icons.CheckCircle2 size={16} />} label="Completed" value={`${pro.completed_jobs}`} />
-          <StatBox icon={<Icons.Star size={16} />} label="Reviews" value={`${pro.reviews_count}`} />
+          <StatBox icon={<Icons.Briefcase size={16} />} label={t("Experience")} value={`${pro.experience_years} yrs`} />
+          <StatBox icon={<Icons.CheckCircle2 size={16} />} label={t("Completed")} value={`${pro.completed_jobs}`} />
+          <StatBox icon={<Icons.Star size={16} />} label={t("Reviews")} value={`${pro.reviews_count}`} />
         </div>
 
         {/* Availability toggle */}
         <Card className="mt-3 p-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Availability</p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400">Accept new booking requests</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Availability")}</p>
+              <p className="text-[11px] text-gray-500 dark:text-gray-400">{t("Accept new booking requests")}</p>
             </div>
             <button
               type="button"
               role="switch"
               onClick={toggleAvailability}
               disabled={updatingAvail}
-              aria-label="Accept new booking requests"
+              aria-label={t("Accept new booking requests")}
               aria-checked={pro.accepting_jobs === true}
               className="flex h-11 w-12 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-60"
             >
@@ -356,14 +363,14 @@ export const ProviderProfileScreen = () => {
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">My Location</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("My Location")}</p>
               <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
                 {pro.service_area || (pro.latitude != null && pro.longitude != null ? `${pro.latitude.toFixed(4)}, ${pro.longitude.toFixed(4)}` : 'No location set')}
               </p>
             </div>
             <Button variant="outline" onClick={updateLocation} disabled={updatingLoc} className="min-h-11 shrink-0 py-1.5 text-[11px]">
               <Icons.LocateFixed size={12} />
-              {updatingLoc ? 'Detecting...' : 'Update'}
+              {updatingLoc ? t("Detecting...") : 'Update'}
             </Button>
           </div>
 
@@ -371,11 +378,11 @@ export const ProviderProfileScreen = () => {
 
           <div className="mt-4 border-t border-gray-100 pt-3 dark:border-gray-800">
             <div className="mb-1 flex items-center justify-between">
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Service Radius</p>
+              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Service Radius")}</p>
               <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">{savedRadius} km</span>
             </div>
             <p className="mb-3 text-[11px] text-gray-500 dark:text-gray-400">
-              Receive booking requests from customers within this radius of your location.
+              {t("Receive booking requests from customers within this radius of your location.")}
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {[10, 25, 50, 75, 100].map((n) => (
@@ -401,7 +408,7 @@ export const ProviderProfileScreen = () => {
                   onChange={(e) => setRadius(e.target.value)}
                   inputMode="numeric"
                   placeholder="?"
-                  aria-label="Custom service radius in km"
+                  aria-label={t("Custom service radius in km")}
                   className="w-9 text-center text-xs font-semibold text-gray-700 dark:text-gray-200 focus:outline-none"
                 />
                 <span className="text-[10px] text-gray-400 dark:text-gray-500">km</span>
@@ -426,7 +433,7 @@ export const ProviderProfileScreen = () => {
         <div className="mt-4 space-y-2">
           <MenuRow
             icon={<Icons.Wrench size={18} />}
-            label="Services Offered"
+            label={t("Services Offered")}
             value={
               loadingServices
                 ? 'loading...'
@@ -441,22 +448,22 @@ export const ProviderProfileScreen = () => {
               if (!catalog.length) loadTrades();
             }}
           />
-          <MenuRow icon={<Icons.Tags size={18} />} label="Pricing" value={inr(pro.starting_price) + '+'} onClick={() => { setPriceError(''); setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
-          <MenuRow icon={<Icons.Star size={18} />} label="Ratings & Reviews" value={`${pro.reviews_count}`} onClick={() => setSheet('reviews')} />
-          <MenuRow icon={<Icons.Banknote size={18} />} label="Bank Details" value="Withdraw" onClick={() => {
+          <MenuRow icon={<Icons.Tags size={18} />} label={t("Pricing")} value={inr(pro.starting_price) + '+'} onClick={() => { setPriceError(''); setPrice(String(pro.starting_price)); setSheet('pricing'); }} />
+          <MenuRow icon={<Icons.Star size={18} />} label={t("Ratings & Reviews")} value={`${pro.reviews_count}`} onClick={() => setSheet('reviews')} />
+          <MenuRow icon={<Icons.Banknote size={18} />} label={t("Bank Details")} value="Withdraw" onClick={() => {
                 setBankLoad('loading');
                 setBankMsg('');
                 setSheet('bank');
               }} />
-          <MenuRow icon={<Icons.Settings size={18} />} label="Settings" value="" onClick={() => setSheet('settings')} />
-          <MenuRow icon={<Icons.Bell size={18} />} label="Notifications" value={unread > 0 ? `${unread > 9 ? '9+' : unread} new` : ''} onClick={() => navigate({ name: 'notifications' })} />
-          <MenuRow icon={<Icons.HeadphonesIcon size={18} />} label="Help & Support" value="" onClick={() => navigate({ name: 'help' })} />
+          <MenuRow icon={<Icons.Settings size={18} />} label={t("Settings")} value="" onClick={() => setSheet('settings')} />
+          <MenuRow icon={<Icons.Bell size={18} />} label={t("Notifications")} value={unread > 0 ? `${unread > 9 ? '9+' : unread} new` : ''} onClick={() => navigate({ name: 'notifications' })} />
+          <MenuRow icon={<Icons.HeadphonesIcon size={18} />} label={t("Help & Support")} value="" onClick={() => navigate({ name: 'help' })} />
         </div>
 
         {/* Recent reviews */}
         {reviews.length > 0 && (
           <div className="mt-4">
-            <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">Recent Reviews</h3>
+            <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Recent Reviews")}</h3>
             <div className="space-y-2">
               {reviews.slice(0, 2).map((rev) => (
                 <Card key={rev.id} className="p-3">
@@ -479,7 +486,7 @@ export const ProviderProfileScreen = () => {
           onClick={logout}
           className="mt-4 w-full text-red-600 dark:text-red-400"
         >
-          <Icons.LogOut size={16} /> Logout
+          <Icons.LogOut size={16} /> {t("Logout")}
         </Button>
         <p className="mt-3 text-center text-[10px] text-gray-400 dark:text-gray-500">LuckySeva Provider v1.0.0</p>
       </div>
@@ -494,8 +501,8 @@ export const ProviderProfileScreen = () => {
               {sheet === 'services'
                 ? pickingTrade && catalog.length
                   ? 'Change Trade'
-                  : 'Services Offered'
-                : sheet === 'pricing' ? 'Pricing' : sheet === 'reviews' ? 'Ratings & Reviews' : sheet === 'bank' ? 'Bank Details' : 'Settings'}
+                  : t("Services Offered")
+                : sheet === 'pricing' ? t("Pricing") : sheet === 'reviews' ? t("Ratings & Reviews") : sheet === 'bank' ? t("Bank Details") : t("Settings")}
             </p>
             {sheet === 'services' && tradeLabel && !pickingTrade && (
               <button
@@ -513,9 +520,9 @@ export const ProviderProfileScreen = () => {
               ) : servicesError && catalog.length === 0 ? (
                 <Card className="p-4 text-center">
                   <Icons.WifiOff size={26} className="mx-auto text-gray-300 dark:text-gray-600" />
-                  <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Could not load your services</p>
+                  <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Could not load your services")}</p>
                   <p className="mt-1 text-[11px] leading-relaxed text-gray-500 dark:text-gray-400">{servicesError}</p>
-                  <Button variant="outline" onClick={loadServices} className="mt-3 w-full">Retry</Button>
+                  <Button variant="outline" onClick={loadServices} className="mt-3 w-full">{t("Retry")}</Button>
                 </Card>
               ) : pickingTrade || catalog.length === 0 ? (
                 /* No trade set (or one the catalogue has nothing for): let the
@@ -526,9 +533,9 @@ export const ProviderProfileScreen = () => {
                 ) : trades.length === 0 ? (
                   <Card className="p-4 text-center">
                     <Icons.Wrench size={26} className="mx-auto text-gray-300 dark:text-gray-600" />
-                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Could not load the trades</p>
-                    <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">Check your connection and try again.</p>
-                    <Button variant="outline" onClick={loadTrades} className="mt-3 w-full">Retry</Button>
+                    <p className="mt-2 text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Could not load the trades")}</p>
+                    <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-400">{t("Check your connection and try again.")}</p>
+                    <Button variant="outline" onClick={loadTrades} className="mt-3 w-full">{t("Retry")}</Button>
                   </Card>
                 ) : (
                   <>
@@ -585,10 +592,10 @@ export const ProviderProfileScreen = () => {
                       </span>
                       <div className="flex items-center gap-3">
                         <button onClick={() => { setServicesError(''); setPicked(catalog.map((s) => s.id)); }} className="text-[11px] font-semibold text-emerald-600">
-                          Select all
+                          {t("Select all")}
                         </button>
                         <button onClick={() => { setServicesError(''); setPicked([]); }} className="text-[11px] font-semibold text-gray-400 dark:text-gray-500">
-                          Clear
+                          {t("Clear")}
                         </button>
                       </div>
                     </div>
@@ -651,7 +658,7 @@ export const ProviderProfileScreen = () => {
             {sheet === 'pricing' && (
               <>
                 <Card className="p-4">
-                  <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">Starting price (INR)</p>
+                  <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">{t("Starting price (INR)")}</p>
                   <input
                     value={price}
                     disabled={savingPrice}
@@ -665,15 +672,15 @@ export const ProviderProfileScreen = () => {
               </>
             )}
             {sheet === 'bank' && bankLoad === 'loading' && (
-              <div role="status"><Spinner className="py-6" /><p className="text-sm">Loading bank details…</p></div>
+              <div role="status"><Spinner className="py-6" /><p className="text-sm">{t("Loading bank details…")}</p></div>
             )}
             {sheet === 'bank' && bankLoad === 'failed' && (
               <div className="space-y-3">
-                <p role="alert" className="text-sm">Could not load bank details.</p>
+                <p role="alert" className="text-sm">{t("Could not load bank details.")}</p>
                 <Button className="min-h-11" onClick={() => {
                   setBankLoad('loading');
                   setBankAttempt((attempt) => attempt + 1);
-                }}>Retry</Button>
+                }}>{t("Retry")}</Button>
               </div>
             )}
             {sheet === 'bank' && bankLoad === 'ready' && (
@@ -688,7 +695,7 @@ export const ProviderProfileScreen = () => {
                     />
                   </div>
                   <div>
-                    <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">Account number</p>
+                    <p className="mb-1 text-xs font-semibold text-gray-700 dark:text-gray-200">{t("Account number")}</p>
                     <input
                       value={bank.bank_account_number}
                       onChange={(e) => setBank({ ...bank, bank_account_number: e.target.value })}
@@ -724,7 +731,7 @@ export const ProviderProfileScreen = () => {
                   </div>
                   <p className="mt-1 text-[11px] text-gray-600 dark:text-gray-300">{rev.comment}</p>
                 </Card>
-              )) : <EmptyState icon={<Icons.Star size={26} />} title="No reviews yet" />)
+              )) : <EmptyState icon={<Icons.Star size={26} />} title={t("No reviews yet")} />)
             }
 
             {sheet === 'settings' && (
@@ -740,10 +747,10 @@ export const ProviderProfileScreen = () => {
       <ConfirmDialog
         open={!!pendingTrade}
         busy={!!savingTrade}
-        title="Change your trade?"
+        title={t("Change your trade?")}
         message={`Switching to ${trades.find((t) => t.slug === pendingTrade)?.name || 'this trade'} will remove the ${tradeLabel || 'current'} services you selected. You can tick the new ones after that.`}
-        confirmLabel="Change trade"
-        cancelLabel="Keep trade"
+        confirmLabel={t("Change trade")}
+        cancelLabel={t("Keep trade")}
         onConfirm={() => pendingTrade && pickTrade(pendingTrade)}
         onCancel={() => setPendingTrade('')}
       />
@@ -752,6 +759,7 @@ export const ProviderProfileScreen = () => {
 };
 
 const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => void }) => {
+  const { language, t } = useTranslation();
   const status = kycStatus(pro);
   const statusTone =
     status === 'approved' ? { text: 'text-emerald-600', bg: 'bg-emerald-50 dark:bg-emerald-900/30' }
@@ -786,8 +794,8 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
             {status === 'approved' ? <Icons.BadgeCheck size={20} /> : <Icons.ShieldCheck size={20} />}
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">Verification (KYC)</p>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400">Build trust and get the Verified badge</p>
+            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verification (KYC)")}</p>
+            <p className="text-[11px] text-gray-500 dark:text-gray-400">{t("Build trust and get the Verified badge")}</p>
           </div>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusTone.bg} ${statusTone.text}`}>
@@ -804,7 +812,7 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
 
       {status === 'pending' && (
         <div className="mt-3 rounded-xl bg-amber-50/60 px-3 py-2.5 text-[11px] text-amber-700 dark:text-amber-400">
-          Verification under review. Submitted {pro.kyc_submitted_at ? formatDate(pro.kyc_submitted_at) : ''} — {kycDocLabel(pro)}{pro.kyc_doc_number ? ` (${pro.kyc_doc_number})` : ''}.
+          Verification under review. Submitted {pro.kyc_submitted_at ? formatDate(pro.kyc_submitted_at, language) : ''} — {kycDocLabel(pro)}{pro.kyc_doc_number ? ` (${pro.kyc_doc_number})` : ''}.
         </div>
       )}
 
@@ -823,20 +831,20 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
           ) : (
             <>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">Document type</span>
+                <span className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">{t("Document type")}</span>
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
                   className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                 >
-                  <option value="aadhaar">Aadhaar Card</option>
-                  <option value="pan">PAN Card</option>
-                  <option value="voter">Voter ID</option>
-                  <option value="driving">Driving Licence</option>
+                  <option value="aadhaar">{t("Aadhaar Card")}</option>
+                  <option value="pan">{t("PAN Card")}</option>
+                  <option value="voter">{t("Voter ID")}</option>
+                  <option value="driving">{t("Driving Licence")}</option>
                 </select>
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">Document number</span>
+                <span className="mb-1 block text-xs font-semibold text-gray-700 dark:text-gray-200">{t("Document number")}</span>
                 <input
                   value={docNumber}
                   onChange={(e) => setDocNumber(e.target.value.toUpperCase().slice(0, 20))}
@@ -847,7 +855,7 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
               {error && <p className="text-[11px] font-medium text-red-500">{error}</p>}
               <div className="flex gap-2">
                 <Button variant="outline" onClick={() => setOpen(false)} disabled={saving} className="flex-1 py-2 text-xs">
-                  Cancel
+                  {t("Cancel")}
                 </Button>
                 <Button onClick={submit} disabled={saving || docNumber.trim().length < 6} className="flex-1 py-2 text-xs">
                   {saving ? 'Submitting...' : 'Submit for Review'}

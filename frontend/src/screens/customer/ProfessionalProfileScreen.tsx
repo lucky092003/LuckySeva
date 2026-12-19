@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -64,9 +65,11 @@ const ReviewCard = ({ review }: { review: Review }) => {
 export const ProfessionalProfileLoadError = ({
   unavailable,
   onRetry,
-}: { unavailable: boolean; onRetry: () => void }) => (
+}: { unavailable: boolean; onRetry: () => void }) => {
+  const { t } = useTranslation();
+  return (
   <div className="flex flex-1 flex-col">
-    <TopBar title="Profile" />
+    <TopBar title={t("Profile")} />
     {unavailable ? (
       <EmptyState
         icon={<Icons.UserRound size={28} />}
@@ -84,14 +87,16 @@ export const ProfessionalProfileLoadError = ({
           onClick={onRetry}
           className="min-h-11 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500"
         >
-          Retry
+          {t("Retry")}
         </button>
       </div>
     )}
   </div>
 );
+};
 
 export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
+  const { t } = useTranslation();
   const { navigate, customer } = useApp();
   const { isFav } = useIsFavourite(customer?.phone || null, id);
   const coords = useCustomerCoords();
@@ -157,7 +162,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
   if (loading) {
     return (
       <div className="flex flex-1 flex-col">
-        <TopBar title="Profile" />
+        <TopBar title={t("Profile")} />
         <Spinner className="py-20" />
       </div>
     );
@@ -258,7 +263,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
                 href={`tel:${professional.phone}`}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-50 py-2.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
               >
-                <Icons.Phone size={14} /> Call
+                <Icons.Phone size={14} /> {t("Call")}
               </a>
             ) : (
               <span className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gray-50 py-2.5 text-xs font-bold text-gray-400">
@@ -269,7 +274,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
               onClick={() => navigate({ name: 'help' })}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-50 py-2.5 text-xs font-bold text-sky-700 transition-colors hover:bg-sky-100"
             >
-              <Icons.MessageCircle size={14} /> Chat
+              <Icons.MessageCircle size={14} /> {t("Chat")}
             </button>
           </div>
         </div>
@@ -277,7 +282,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         {/* Stats */}
         <div className="px-5 pt-4">
           <div className="grid grid-cols-3 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-            <StatCell label="Experience" value={`${professional.experience_years} yrs`} />
+            <StatCell label={t("Experience")} value={`${professional.experience_years} yrs`} />
             <StatCell label="Jobs done" value={`${professional.completed_jobs}`} divider />
             <StatCell
               label="Distance"
@@ -313,7 +318,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         {/* Services offered */}
         <div className="px-5 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">
-            Services Offered{services.length > 0 ? ` (${services.length})` : ''}
+            {t("Services Offered")}{services.length > 0 ? ` (${services.length})` : ''}
           </h3>
           {services.length === 0 ? (
             <Card className="p-4 text-center text-sm text-gray-500">
@@ -332,11 +337,11 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
                   }`}
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-bold text-gray-900">{svc.name}</p>
+                    <p className="truncate text-sm font-bold text-gray-900">{t(svc.name)}</p>
                     <p className="mt-0.5 truncate text-[11px] text-gray-400">{svc.estimated_duration}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className="text-[10px] text-gray-400">from </span>
+                    <span className="text-[10px] text-gray-400">{t("from")} </span>
                     <span className="text-sm font-bold text-emerald-600">{inr(svc.starting_price)}</span>
                   </div>
                   <Icons.ChevronRight size={16} className="shrink-0 text-gray-300" />
@@ -348,7 +353,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
 
         {/* Service area */}
         <div className="px-5 pt-5">
-          <h3 className="mb-2 text-sm font-bold text-gray-900">Service Area</h3>
+          <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Service Area")}</h3>
           <Card className="flex items-center gap-3 p-3.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
               <Icons.MapPin size={17} />

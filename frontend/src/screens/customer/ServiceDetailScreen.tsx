@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
 import { useServiceDetail, useCustomerCoords, NEARBY_LIMIT } from '@/hooks';
@@ -8,14 +9,15 @@ import { inr } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
 
 export const ServiceDetailScreen = ({ id }: { id: string }) => {
+  const { t } = useTranslation();
   const { navigate } = useApp();
   const coords = useCustomerCoords();
   const { service, providers, nearby, radiusKm, loading, unavailable, retry, located } = useServiceDetail(id, coords);
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Service" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Service")} /><Spinner className="py-20" /></div>;
   if (!service) return (
     <div className="flex flex-1 flex-col overflow-y-auto bg-gray-50">
-      <TopBar title="Service" />
+      <TopBar title={t("Service")} />
       <ServiceLoadError unavailable={unavailable} onRetry={retry} />
     </div>
   );
@@ -43,7 +45,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title={service.name} />
+      <TopBar title={t(service.name)} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar pb-4">
         {/* Hero */}
         <div className="relative px-5 py-6" style={{ backgroundColor: color + '14' }}>
@@ -52,7 +54,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
               <Icon size={32} />
             </div>
             <div className="flex-1">
-              <h2 className="text-lg font-bold text-gray-900">{service.name}</h2>
+              <h2 className="text-lg font-bold text-gray-900">{t(service.name)}</h2>
               <p className="mt-1 text-sm text-gray-600">{service.description}</p>
             </div>
           </div>
@@ -101,7 +103,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
                 onClick={() => navigate({ name: 'professionals', slug: cat.slug })}
                 className="shrink-0 text-xs font-semibold text-emerald-600"
               >
-                See all
+                {t("See all")}
               </button>
             )}
           </div>
@@ -163,7 +165,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <span className="block text-[10px] leading-none text-gray-400">from</span>
+                      <span className="block text-[10px] leading-none text-gray-400">{t("from")}</span>
                       <span className="mt-1 block text-sm font-bold leading-none" style={{ color }}>
                         {inr(pro.starting_price)}
                       </span>
@@ -177,7 +179,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
 
         {/* Reviews summary */}
         <div className="px-5 pt-5">
-          <h3 className="mb-2 text-sm font-bold text-gray-900">Ratings & Reviews</h3>
+          <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Ratings & Reviews")}</h3>
           {pros.length > 0 ? (
             <>
               <Card className="flex items-center gap-4 p-4">

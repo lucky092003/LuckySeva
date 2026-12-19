@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useRefunds } from '@/hooks';
 import { TopBar } from '@/components/PhoneShell';
@@ -5,23 +6,24 @@ import { Card, Spinner, EmptyState, Badge, Button } from '@/components/ui';
 import { inr, formatDate } from '@/utils/format';
 
 export const RefundsScreen = () => {
+  const { t } = useTranslation();
   const { refunds, loading, loadFailed, reload } = useRefunds();
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="My Refunds" showBack />
+      <TopBar title={t("My Refunds")} showBack />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
         {loading ? (
           <Spinner className="py-16" />
         ) : loadFailed ? (
           <div className="space-y-3 px-4 py-10 text-center">
-            <p role="alert" className="font-semibold text-slate-900 dark:text-slate-100">Could not load your refunds.</p>
-            <Button className="min-h-11" onClick={reload}>Retry</Button>
+            <p role="alert" className="font-semibold text-slate-900 dark:text-slate-100">{t("Could not load your refunds.")}</p>
+            <Button className="min-h-11" onClick={reload}>{t("Retry")}</Button>
           </div>
         ) : refunds.length === 0 ? (
           <EmptyState
             icon={<Icons.Undo2 size={28} />}
-            title="No refunds yet"
+            title={t("No refunds yet")}
             subtitle="Your refund requests and their status will appear here."
           />
         ) : (

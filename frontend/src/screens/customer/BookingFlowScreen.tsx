@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { useState, useEffect, useMemo, useRef } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -83,6 +84,7 @@ import type { PublicSelection } from '@/context/app-context';
 import { rememberPublicBooking } from '@/services/publicBookingEvents';
 
 export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { serviceId: string; professionalId?: string; selection?: PublicSelection }) => {
+  const { t } = useTranslation();
   const { navigate, customer } = useApp();
   const savedCoords = useCustomerCoords();
   const coords = selection ?? savedCoords;
@@ -357,10 +359,10 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
     return match ? Number(match.starting_price) || floor : floor;
   };
 
-  if (loading) return <div className="flex flex-1 flex-col"><TopBar title="Book Service" /><Spinner className="py-20" /></div>;
+  if (loading) return <div className="flex flex-1 flex-col"><TopBar title={t("Book Service")} /><Spinner className="py-20" /></div>;
   if (!service) return (
     <div className="flex flex-1 flex-col overflow-y-auto bg-gray-50">
-      <TopBar title="Book Service" />
+      <TopBar title={t("Book Service")} />
       <ServiceLoadError unavailable={unavailable} onRetry={retry} />
     </div>
   );
@@ -528,7 +530,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
-      <TopBar title="Book Service" />
+      <TopBar title={t("Book Service")} />
       <BookingProgress step={step} />
 
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
@@ -564,7 +566,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         {step === PRO_STEP && (
           <div>
             <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-bold text-gray-900">Choose a Professional</h3>
+              <h3 className="text-sm font-bold text-gray-900">{t("Choose a Professional")}</h3>
               <span className="text-xs text-gray-600">
                 {located ? `Top ${candidates.length} within range` : `Top ${candidates.length} rated`}
               </span>
@@ -572,7 +574,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
             {candidates.length === 0 ? (
               <Card className="p-4 text-center text-sm text-gray-500">
-                Add your service address to check whether a verified professional can take this booking.
+                {t("Add your service address to check whether a verified professional can take this booking.")}
               </Card>
             ) : (
               <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
@@ -655,10 +657,10 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
           <div className="space-y-4">
             <div>
               <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">Select Date</h3>
-                <span className="text-xs text-gray-600">Next {BOOKING_DAYS} days</span>
+                <h3 className="text-sm font-bold text-gray-900">{t("Select Date")}</h3>
+                <span className="text-xs text-gray-600">{t("Next")} {BOOKING_DAYS} {t("days")}</span>
               </div>
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label="Select a date">
+              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label={t("Select a date")}>
                 {dates.map((d) => {
                   const iso = toISODate(d);
                   const active = date === iso;
@@ -683,7 +685,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                     >
                       <span className={`text-xs font-medium ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
                         {iso === todayISO
-                          ? 'Today'
+                          ? t("Today")
                           : d.toLocaleDateString('en-IN', { weekday: 'short' })}
                       </span>
                       <span className={`text-base font-bold ${active ? 'text-emerald-600' : 'text-gray-900'}`}>{d.getDate()}</span>
@@ -697,9 +699,9 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             </div>
             <div>
               <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">Select Time Slot</h3>
+                <h3 className="text-sm font-bold text-gray-900">{t("Select Time Slot")}</h3>
                 {isToday && availableSlots.length > 0 && availableSlots.length < TIME_SLOTS.length && (
-                  <span className="text-xs text-amber-800">Same-day from {nextFreeSlot}</span>
+                  <span className="text-xs text-amber-800">{t("Same-day from")} {nextFreeSlot}</span>
                 )}
               </div>
               {availableSlots.length === 0 ? (
@@ -708,7 +710,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                   Please pick another day.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Select a time slot">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t("Select a time slot")}>
                   {availableSlots.map((s) => (
                     <button
                       key={s.label}
@@ -730,21 +732,21 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
           <div className="space-y-5">
             <div>
               <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">Service Address</h3>
+                <h3 className="text-sm font-bold text-gray-900">{t("Service Address")}</h3>
                 <span className="text-xs text-gray-600">
                   {selectedAddressId ? 'Editing deselects the saved address' : 'Tap a saved one or add new'}
                 </span>
               </div>
 
-              {savedAddressStatus === 'loading' && <p role="status" className="mb-2 text-sm">Loading saved addresses…</p>}
+              {savedAddressStatus === 'loading' && <p role="status" className="mb-2 text-sm">{t("Loading saved addresses…")}</p>}
               {savedAddressStatus === 'failed' && (
                 <div className="mb-3">
-                  <p role="alert" className="text-sm">Could not load saved addresses. You can still enter an address below.</p>
+                  <p role="alert" className="text-sm">{t("Could not load saved addresses. You can still enter an address below.")}</p>
                   <button type="button" className="min-h-11 rounded px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
                     onClick={() => {
                       setSavedAddressStatus('loading');
                       setSavedAddressAttempt((attempt) => attempt + 1);
-                    }}>Retry saved addresses</button>
+                    }}>{t("Retry saved addresses")}</button>
                 </div>
               )}
               {savedAddrs.length > 0 && (
@@ -781,7 +783,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                             <p className={`text-xs font-bold ${selected ? 'text-emerald-800' : 'text-gray-900'}`}>{a.label}</p>
                             {a.is_default && (
                               <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
-                                Default
+                                {t("Default")}
                               </span>
                             )}
                           </div>
@@ -803,7 +805,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               {savedAddrs.length > 0 && (
                 <div className="my-3 flex items-center gap-3">
                   <span className="h-px flex-1 bg-gray-200" />
-                  <span className="text-xs font-bold uppercase tracking-wide text-gray-600">Or add a new address</span>
+                  <span className="text-xs font-bold uppercase tracking-wide text-gray-600">{t("Or add a new address")}</span>
                   <span className="h-px flex-1 bg-gray-200" />
                 </div>
               )}
@@ -819,18 +821,18 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               />
               {showAddrErrors && !addrValid && (
                 <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700">
-                  Please complete: {missing.join(', ')}
+                  {t("Please complete:")} {missing.join(', ')}
                 </p>
               )}
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Add Notes / Instructions</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Add Notes / Instructions")}</h3>
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
-                placeholder="Any specific requirements or instructions for the professional"
+                placeholder={t("Any specific requirements or instructions for the professional")}
                 className="w-full rounded-xl border border-gray-200 p-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
               />
             </div>
@@ -840,7 +842,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
         {step === REVIEW_STEP && (
           <div className="space-y-4">
             <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Choose Payment Method</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Choose Payment Method")}</h3>
               <div className="space-y-2">
                 {PAYMENT_METHODS.map((pm) => {
                   const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[pm.icon] || Icons.Wallet;
@@ -868,21 +870,21 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
             </div>
 
             <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Booking Summary</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Booking Summary")}</h3>
               <Card className="space-y-3 p-4">
-                <Row label="Service" value={service.name} />
-                <Row label="Professional" value={picked?.name || 'Auto-assigned'} />
-                <Row label="Date" value={dateLabel} />
-                <Row label="Time" value={slot} />
-                <Row label="Address" value={address} />
-                <Row label="Payment" value={PAYMENT_METHODS.find((pm) => pm.key === method)?.label || method} />
-                {notes && <Row label="Notes" value={notes} />}
+                <Row label={t("Service")} value={service.name} />
+                <Row label={t("Professional")} value={picked?.name || 'Auto-assigned'} />
+                <Row label={t("Date")} value={dateLabel} />
+                <Row label={t("Time")} value={slot} />
+                <Row label={t("Address")} value={address} />
+                <Row label={t("Payment")} value={PAYMENT_METHODS.find((pm) => pm.key === method)?.label || method} />
+                {notes && <Row label={t("Notes")} value={notes} />}
               </Card>
             </div>
 
             {/* Coupon */}
             <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Apply Coupon</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Apply Coupon")}</h3>
               {appliedCoupon ? (
                 <Card className="flex items-center gap-3 border-emerald-200 bg-emerald-50/40 p-3.5">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
@@ -890,9 +892,9 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
-                    {serverQuote && <p className="text-xs text-gray-500">You saved {inr(shownDiscount)}</p>}
+                    {serverQuote && <p className="text-xs text-gray-500">{t("You saved")} {inr(shownDiscount)}</p>}
                   </div>
-                  <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">Remove</button>
+                  <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">{t("Remove")}</button>
                 </Card>
               ) : (
                 <>
@@ -900,11 +902,11 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                     <input
                       value={couponCode}
                       onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
-                      placeholder="Enter coupon code"
+                      placeholder={t("Enter coupon code")}
                       className="flex-1 rounded-xl border border-gray-200 px-3.5 py-3 text-sm uppercase placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                     />
                     <Button variant="outline" onClick={applyCoupon} disabled={!couponCode.trim()} className="px-5">
-                      Apply
+                      {t("Apply")}
                     </Button>
                   </div>
                   {couponError && <p className="mt-1.5 text-xs text-red-500">{couponError}</p>}
@@ -930,18 +932,18 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
             {/* Price breakdown */}
             <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">Price Breakdown</h3>
+              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Price Breakdown")}</h3>
               <Card className="space-y-2.5 p-4">
                 <Row
                   label={service.name}
                   value={serverQuote ? inr(serverQuote.basePrice) : '—'}
                 />
                 <Row
-                  label="Visitation fee"
+                  label={t("Visitation fee")}
                   value={`${inr(visitFee)}${picked ? '' : ' (added at checkout)'}`}
                 />
                 {serverQuote && serverQuote.priorityFee > 0 && (
-                  <Row label="Priority charge" value={inr(serverQuote.priorityFee)} />
+                  <Row label={t("Priority charge")} value={inr(serverQuote.priorityFee)} />
                 )}
                 {shownDiscount > 0 && (
                   <div className="flex items-center justify-between">
@@ -951,7 +953,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                 )}
                 <div className="border-t border-gray-100 pt-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-gray-900">Total Amount</span>
+                    <span className="text-sm font-bold text-gray-900">{t("Total Amount")}</span>
                     <span className="text-lg font-bold text-emerald-600">{serverQuote ? inr(serverQuote.total) : '—'}</span>
                   </div>
                   {!serverQuote && <CheckoutQuoteStatus failed={currentQuote !== null} onRetry={() => setQuoteAttempt((value) => value + 1)} />}
@@ -979,16 +981,16 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
               setStep(step - 1);
             }}
           >
-            Back
+            {t("Back")}
           </Button>
           )}
           {step < REVIEW_STEP ? (
             <Button onClick={goNext} disabled={!canNext} className="flex-1">
-              Continue
+              {t("Continue")}
             </Button>
           ) : (
             <Button onClick={confirm} disabled={submitting || !serverQuote} className="flex-1">
-              {submitting ? 'Confirming...' : !serverQuote ? 'Waiting for total' : method === 'cash' ? `Confirm · ${inr(serverQuote.total)}` : `Pay ${inr(serverQuote.total)}`}
+              {submitting ? t('Confirming...') : !serverQuote ? t('Waiting for total') : t(method === 'cash' ? 'Confirm · {amount}' : 'Pay {amount}', { amount: inr(serverQuote.total) })}
             </Button>
           )}
         </div>

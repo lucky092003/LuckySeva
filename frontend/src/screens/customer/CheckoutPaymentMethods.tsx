@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 
 const METHODS = [
@@ -16,8 +17,9 @@ export function CheckoutPaymentMethods({
   disabled: boolean;
   onSelect: (method: string) => void;
 }) {
+  const { t } = useTranslation();
   return (
-    <div role="group" aria-label="Payment method" className="space-y-2.5">
+    <div role="group" aria-label={t("Payment method")} className="space-y-2.5">
       {METHODS.map((m) => {
         const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; 'aria-hidden'?: string }>>)[m.icon];
         const selected = method === m.key;
