@@ -379,8 +379,12 @@ process stores a salted PBKDF2-HMAC-SHA256 hash. A code can only be verified by
 that process and is lost on restart.
 
 Admin password verification uses a database-backed budget of ten attempts per
-minute per source network shared by API workers. FastAPI derives the network
-from the ASGI client address (individual IPv4 address or IPv6 /64).
+minute shared by API workers for each network ASGI observes. FastAPI derives
+the network from the ASGI client address (individual IPv4 address or IPv6 /64).
+Behind a reverse proxy, clients can share the proxy's budget unless the ASGI
+server resolves client addresses through a trusted proxy chain. Follow the
+[cutover verification](ADMIN_PASSWORD_CUTOVER.md#admin-password-cutover) to check
+that two independent networks receive separate budgets.
 
 ---
 

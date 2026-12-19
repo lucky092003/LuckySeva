@@ -387,7 +387,7 @@ Acceptance Criteria:
 |----------|-------|
 | `/auth/request-otp` | Default 30-second cooldown per phone and role while the issuing process holds an unconsumed code |
 | `/auth/verify-otp` (customer or provider) | Default five incorrect attempts per code |
-| `/auth/verify-otp` (admin) | Ten password verification attempts per minute per source network |
+| `/auth/verify-otp` (admin) | Ten password verification attempts per minute per ASGI-observed network. See [proxy handling](../SECURITY.md#63-rate-limiting). |
 | Other endpoints | No general API rate limit |
 
 ### 7.3 Versioning
