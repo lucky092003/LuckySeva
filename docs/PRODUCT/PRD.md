@@ -250,7 +250,7 @@ Acceptance Criteria:
 
 | ID | Feature | Priority | Status |
 |----|---------|----------|--------|
-| F-1 | OTP-based Authentication | P0 | Implemented |
+| F-1 | OTP generation and verification | P0 | Implemented; SMS delivery pending |
 | F-2 | Service Catalog Browsing | P0 | Implemented |
 | F-3 | Professional Search & Discovery | P0 | Implemented |
 | F-4 | Booking Creation & Management | P0 | Implemented |
@@ -310,9 +310,9 @@ Acceptance Criteria:
 ### 4.4 Security
 
 - All API calls over HTTPS
-- JWT tokens with 30-day expiry
+- JWT access tokens with 20-minute expiry
 - No sensitive data in URLs or logs
-- Admin credentials secured
+- Admin password verification uses a salted bcrypt hash of the password's SHA-256 digest
 - RLS enabled on all tables
 
 ### 4.5 Mobile Support
@@ -385,9 +385,10 @@ Acceptance Criteria:
 
 | Endpoint | Limit |
 |----------|-------|
-| `/auth/request-otp` | 1 per 30 seconds |
-| `/auth/verify-otp` | 10 per minute |
-| Other endpoints | No limit (future) |
+| `/auth/request-otp` | Default 30-second cooldown per phone and role while the issuing process holds an unconsumed code |
+| `/auth/verify-otp` (customer or provider) | Default five incorrect attempts per code |
+| `/auth/verify-otp` (admin) | Ten password verification attempts per minute per ASGI-observed network. See [proxy handling](../SECURITY.md#63-rate-limiting). |
+| Other endpoints | No general API rate limit |
 
 ### 7.3 Versioning
 

@@ -77,7 +77,7 @@ entirely. Therefore:
 
 ### 1.4 Identity is a phone number
 
-`JWT.sub` **is** the phone. `profiles.phone` is the **PRIMARY KEY** (not a uuid). `customer_phone`
+For customers and providers, `JWT.sub` is the phone. `profiles.phone` is the **PRIMARY KEY** (not a uuid). `customer_phone`
 columns are plain `text` with no FK. There are no user ids anywhere.
 
 ### 1.5 `VITE_APP_ROLE` silently defaults to `customer`
@@ -170,7 +170,7 @@ backend/
     main.py          FastAPI("LuckySeva API"), CORS *, /health, mounts 5 routers
     config.py        load_dotenv + SUPABASE_URL / SERVICE_ROLE_KEY / JWT_SECRET + require_env()
     db.py            @lru_cache service-role client + one()          <- see 1.1
-    security.py      PyJWT HS256, 30-day tokens, sign_token/verify_token
+    security.py      PyJWT HS256, 20-minute tokens, sign_token/verify_token
     dependencies.py  HTTPBearer, get_claims, require_role factory, 3 guards
     exceptions.py    ApiError(status, message)
     routers/         auth, catalog, customer, provider, admin
@@ -281,12 +281,13 @@ no autocomplete and no safety.
 ### 5.1 Auth
 
 - `POST /auth/verify-otp` is the **single** login endpoint for all three roles.
-- `security.py`: PyJWT **HS256**, `TOKEN_TTL_DAYS = 30`. Claims: `sub` (= phone / admin
-  identifier), `phone`, `role`, `exp`, plus `professional_id` **only for provider tokens**.
+- `security.py` signs PyJWT HS256 tokens with a 20-minute lifetime. Claims are
+  `sub`, `phone`, `role`, `iat`, `exp`, plus `professional_id` for providers.
+  The `sub` and `phone` claims both carry the phone or admin identifier.
 - `dependencies.py`: `HTTPBearer(auto_error=False)` -> `get_claims()` -> `require_role(role)`
   factory producing `require_customer` / `require_provider` / `require_admin`.
 - `require_role` raises `ApiError(403, f"{role.capitalize()} token required")`.
-- `verify_token` echoes the raw PyJWT message into the 401 body: `Invalid token: {e}`.
+- `verify_token` returns a generic `401 Invalid or expired token` for PyJWT failures and legacy tokens without `iat`.
 - `bearer()` in `dependencies.py` is **dead code** — nothing imports it. Don't use it.
 - `config.SUPABASE_JWT_SECRET` is **not** wrapped in `require_env`, so a missing secret fails at
   request time (signature errors) rather than at boot. `SUPABASE_URL` / `SERVICE_ROLE_KEY` *are*
@@ -360,10 +361,10 @@ Exactly **four** automatic write sites, all in `admin.py`: `provider_add`, `prov
 - whole table -> `GET /admin/settings` **flattens** to `{key: value}` (the only endpoint that
   doesn't return rows verbatim).
 
-Writes are `upsert(..., on_conflict="key")`. Seeded: `admin_password='admin123'`,
-`admin_commission_pct='10'`, `notify_email='on'`, `notify_push='on'`. `admin_email` is **not**
-seeded, which is why `verify_admin` falls back to the literal identifier `"admin"` and the literal
-password `"admin123"`.
+Settings writes use `upsert(..., on_conflict="key")`. The optional
+`admin_email` setting supplies the login identifier. When unset, the identifier
+is `admin`. The password hash is stored in `luckyseva_private.admin_credential`
+and is managed through the [admin credential workflow](../ADMIN_PASSWORD_CUTOVER.md).
 
 ### 5.7 Complete route table (64 app routes + 4 framework)
 
@@ -378,6 +379,7 @@ production all four 404 (Render sets `RENDER=true`, or `ENV=production`;
 ```
 PUBLIC (no auth)
   GET    /health
+  POST   /auth/request-otp
   POST   /auth/verify-otp
   GET    /catalog
   GET    /catalog/categories
@@ -577,9 +579,11 @@ is the single shared form used by `AddressesScreen` and `BookingFlowScreen`.
 
 ### 7.7 Auth details
 
-- **The OTP is never verified against anything.** `POST /auth/verify-otp` only checks
-  `re.fullmatch(r"\d{6}", code)`. Any 6 digits mints a 30-day token. The UI still shows a 60 s
-  resend timer.
+- `POST /auth/request-otp` generates a six-digit code but has no SMS sender.
+  By default a code expires after five minutes and allows five incorrect
+  attempts. The 30-second resend cooldown applies while the issuing process
+  holds an unconsumed code for the same phone and role. Verification checks the
+  salted hash and consumes the code on success. Use `OTP_DEBUG` for local testing.
 - `clean_phone`: strips non-digits, drops a leading `91` when the result is exactly 12 digits,
   requires exactly 10, else `400 Invalid phone number (10 digits required)`.
 - An unknown `role` in the body is **silently coerced to `customer`** (not a 400).
@@ -593,9 +597,10 @@ is the single shared form used by `AddressesScreen` and `BookingFlowScreen`.
   `"other"`. `ProviderAuthScreen.categoryFor` mirrors the same list. They are kept in sync by hand —
   the backend was missing its `physiotherapy` branch until `20261003000000`, so a physiotherapy
   provider who self-signed-up before that landed in `other`.
-- `verify_admin` compares credentials with plain `==` against `admin_settings` (cleartext).
-  Fallbacks: identifier `"admin"`, password `"admin123"`.
-- `admin_password` is written in cleartext by `AdminProfile.changePassword`.
+- `verify_admin` checks the identifier and calls the database-backed
+  `verify_admin_login` RPC to verify the password with a per-network attempt budget.
+- `POST /admin/password` checks the current password and rotates the stored hash
+  via `rotate_admin_password`. Existing JWTs retain their original expiry.
 
 ---
 
@@ -712,13 +717,9 @@ update this file rather than leaving the doc and the code disagreeing.
 
 **Auth / security**
 
-- The OTP is never actually verified (7.7). No SMS provider is integrated.
-- The admin password is cleartext in `admin_settings`, defaults to `admin123`, and is also
-  hardcoded in the frontend as `ADMIN_CREDENTIALS` in `app-context.tsx:6` (exported, used to
-  prefill the admin login form).
+- No SMS provider is integrated. Phone OTP state is local to the issuing process.
 - CORS is `allow_origins=["*"]` with `allow_credentials=False` — no origin allowlist anywhere.
-- JWT lifetime is 30 days with no revocation mechanism.
-- `verify_token` leaks the raw PyJWT decode error into the response body.
+- JWTs expire after 20 minutes. There is no refresh or server-side revocation endpoint.
 
 **Data isolation holes** — each is a real authorization gap; 1.3 explains why nothing catches them
 
@@ -764,8 +765,6 @@ update this file rather than leaving the doc and the code disagreeing.
 
 **Coverage gaps**
 
-- No test touches `sign_token`, `verify_token`, `require_role`, any router business logic, or
-  `clean_phone` / `category_for` / `verify_admin`. `POST /auth/verify-otp` is untested.
 - The frontend has only 2 test files (`address.test.ts`, `format.test.ts`) with
   `environment: 'node'` — no component, hook, or context tests. `api.ts` has none.
 - `@supabase/supabase-js` is an unused dependency.
@@ -868,7 +867,7 @@ and will look wrong in isolation:
 | `ownership-filter-removed` compares removals against additions **per column** | A refactor that moves `.eq("phone", p)` onto a rewritten line shows as `-` then `+`. Counting deletions alone flagged 6 false blockers on `cd977cd`. |
 | `secret`'s fuzzy pattern is skipped in tests and `.example` files | A repo's own fakes live there. Known-shape tokens (private key, `ghp_`, `eyJ...`, `sk-`, `AKIA`, Supabase key) are still reported everywhere. |
 | `secret` / `hardcoded-admin-credentials` skip `pr-review-bot/` | The rules match their own pattern literals. Every other rule still runs there. |
-| `hardcoded-admin-credentials` is scoped to code files | `docs/brain.md` documents the `admin` / `admin123` fallback on purpose. |
+| `hardcoded-admin-credentials` is scoped to code files | Docs can mention the retired shared password for historical context. The [credential migration](../../backend/supabase/migrations/20261122180000_admin_credentials.sql) excludes it from migration to the private credential table. |
 | `destructive-sql` excludes `DROP POLICY` | Every migration opens `CREATE POLICY` with `DROP POLICY IF EXISTS`; that is what makes the second CI pass a no-op. |
 
 `deno task review <ref>` runs the rules against any diff in the repo with no deploy

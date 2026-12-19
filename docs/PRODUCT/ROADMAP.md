@@ -70,7 +70,7 @@
 |------|-------------|--------|--------|
 | S-01 | SMS OTP provider integration | Planned | - |
 | S-02 | JWT refresh tokens | Planned | - |
-| S-03 | Hash admin passwords (bcrypt) | Planned | - |
+| S-03 | Hash admin passwords (salted bcrypt of the SHA-256 digest) | Done | - |
 | S-04 | CORS origin allowlist | Planned | - |
 | S-05 | API rate limiting | Planned | - |
 | S-06 | Security headers (CSP, HSTS) | Planned | - |
@@ -103,9 +103,9 @@
 
 | ID | Issue | Description | Status |
 |----|-------|-------------|--------|
-| B-05 | Admin password cleartext | Stored in plain text in `admin_settings` | Open |
-| B-06 | OTP never expires | No real SMS verification | Open |
-| B-07 | No JWT revocation | 30-day tokens cannot be invalidated | Open |
+| B-05 | Admin password cleartext | Replaced by a private credential table with a salted password hash | Fixed |
+| B-06 | OTP expiry | Issued codes expire after five minutes by default. SMS delivery is tracked in S-01. | Fixed |
+| B-07 | No JWT revocation | Issued tokens remain valid until their 20-minute expiry | Open |
 | B-08 | Invoice amount mismatch | Discounted booking shows higher invoice | Open |
 
 ### Low Priority

@@ -12,18 +12,26 @@ For handlers that accept a plain dictionary, see the examples below and the rout
 
 ## Authentication
 
-All authenticated endpoints require `Authorization: Bearer <JWT>` header.
+Send `Authorization: Bearer <JWT>` to authenticated endpoints. Access tokens
+are signed with HS256 and expire 20 minutes after issue. Sign in again after
+expiry. The API has no refresh or revocation endpoint.
 
 ### JWT Structure
+
+Example customer claims:
 
 ```json
 {
   "sub": "9876543210",
   "phone": "9876543210",
-  "role": "customer | provider | admin",
-  "professional_id": "uuid (provider only)"
+  "role": "customer",
+  "iat": 1735688400,
+  "exp": 1735689600
 }
 ```
+
+Provider tokens also include `professional_id`. Admin tokens carry the admin
+identifier in both `sub` and `phone`.
 
 ---
 
@@ -39,8 +47,10 @@ Health check.
 ---
 
 #### `POST /auth/request-otp`
-Generate an OTP for login or signup. The current handler does not deliver it by SMS.
-Local development can expose the generated code through `OTP_DEBUG`.
+Generate an OTP for login or signup. Login mode requires a registered number.
+`sent: true` indicates that a code was generated. The handler has no outbound
+SMS integration. In local development, `OTP_DEBUG=true` adds `debug_code` to
+the response.
 
 **Request:**
 ```json
@@ -65,7 +75,8 @@ Local development can expose the generated code through `OTP_DEBUG`.
 ---
 
 #### `POST /auth/verify-otp`
-Verify OTP and receive JWT.
+Consume a valid OTP and receive a JWT. Signup mode can create a missing
+account after verification. Login mode requires an existing account.
 
 **Request:**
 ```json
@@ -95,8 +106,9 @@ Verify OTP and receive JWT.
 }
 ```
 
-For admin sign-in, send `role: "admin"`, the admin identifier in `phone`,
-and the admin password in `code`.
+For admin sign-in, send `role: "admin"`, the configured admin email (or
+`admin` if no email is configured) in `phone`, and the current password in
+`code`. This flow uses password verification and does not request an OTP.
 
 **Response (admin):**
 ```json
@@ -1271,6 +1283,22 @@ Update coupon.
 Delete coupon.
 
 **Response:** `{"ok": true}`
+
+---
+
+#### `POST /admin/password`
+Rotate the admin password. Requires an admin JWT and the current password.
+
+**Request:**
+```json
+{
+  "current_password": "<current password>",
+  "new_password": "<new password>"
+}
+```
+
+The new password must be 12 to 1024 characters. Success returns
+`{"ok": true}`. Existing access tokens keep their original expiry.
 
 ---
 
