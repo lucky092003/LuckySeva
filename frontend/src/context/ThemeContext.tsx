@@ -11,13 +11,19 @@ const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void;
 export const KEY = 'luckyseva.theme';
 
 export const CustomerThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>(() =>
-    (localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light') as Theme,
-  );
+  const [theme, setThemeState] = useState<Theme>(() => {
+    try {
+      return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
-    localStorage.setItem(KEY, theme);
+    try {
+      localStorage.setItem(KEY, theme);
+    } catch { /* Theme remains usable without browser storage. */ }
   }, [theme]);
 
   const setTheme = (t: Theme) => setThemeState(t);
