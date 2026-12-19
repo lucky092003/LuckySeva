@@ -1,5 +1,5 @@
 import { useTranslation } from '@/i18n/language';
-import { ArrowRight, Bell, ChevronDown, ChevronRight, MapPin, Search } from "lucide-react";
+import { ArrowRight, Bell, ChevronDown, ChevronRight, MapPin } from "lucide-react";
 import homePhoto from "@/assets/services/cleaning.jpg";
 import { useApp } from "@/context/app-context";
 import { isNative } from "@/utils/native";
@@ -9,29 +9,11 @@ type Props = {
   onLocationClick: () => void;
 };
 
-function HomeSearchButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex min-h-[52px] w-full max-w-sm items-center gap-3 rounded-xl border border-[#c5dacb] bg-white py-1.5 pl-4 pr-1.5 text-left text-sm font-semibold text-[#214735] shadow-sm transition-colors hover:border-emerald-600 hover:bg-emerald-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-    >
-      <Search size={19} className="shrink-0 text-emerald-700" aria-hidden="true" />
-      <span className="min-w-0 flex-1">{label}</span>
-      <span className="grid size-9 shrink-0 place-items-center rounded-md bg-emerald-50 text-emerald-800 transition-colors group-hover:bg-emerald-100">
-        <ArrowRight size={18} aria-hidden="true" />
-      </span>
-    </button>
-  );
-}
-
 export function HomeHero({ locating, onLocationClick }: Props) {
   const { t } = useTranslation();
   const { customer, navigate } = useApp();
   const name = customer?.name?.trim().split(/\s+/)[0] || "there";
   const location = customer?.location;
-  const openSearch = () => navigate({ name: "search" });
-  const searchLabel = t("Search home services");
 
   return (
     <>
@@ -71,23 +53,17 @@ export function HomeHero({ locating, onLocationClick }: Props) {
             </button>
           </div>
 
-          <div className="mt-5 md:grid md:grid-cols-2 md:items-center md:gap-10">
-            <div>
-              <h1 className="max-w-xl text-[34px] font-extrabold leading-[1.08] tracking-[-0.04em] text-slate-950 sm:text-4xl md:text-5xl">
-                {t("Home care,")}
-                <br className="sm:hidden" />{" "}
-                <span className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 bg-clip-text text-transparent">
-                  {t("made effortless.")}
-                </span>
-              </h1>
-              <p className="mt-2.5 max-w-lg text-sm leading-6 text-slate-600 md:mt-4 md:text-base md:leading-7">
-                {t("Trusted local professionals for repairs, cleaning, and everything your home needs.")}
-              </p>
-            </div>
-
-            <div className="mt-4 md:mt-0">
-              <HomeSearchButton label={searchLabel} onClick={openSearch} />
-            </div>
+          <div className="mt-5">
+            <h1 className="max-w-xl text-[34px] font-extrabold leading-[1.08] tracking-[-0.04em] text-slate-950 sm:text-4xl md:text-5xl">
+              {t("Home care,")}
+              <br className="sm:hidden" />{" "}
+              <span className="bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                {t("made effortless.")}
+              </span>
+            </h1>
+            <p className="mt-2.5 max-w-lg text-sm leading-6 text-slate-600 md:mt-4 md:text-base md:leading-7">
+              {t("Trusted local professionals for repairs, cleaning, and everything your home needs.")}
+            </p>
           </div>
         </div>
       </section>
@@ -109,11 +85,10 @@ export function HomeHero({ locating, onLocationClick }: Props) {
                 {t("What can we help you with?")}
               </h1>
               <div className="mt-6">
-                <HomeSearchButton label={searchLabel} onClick={openSearch} />
                 <button
                   type="button"
                   onClick={() => navigate({ name: "services" })}
-                  className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold text-emerald-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-emerald-800 px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
                 >
                   {t("Book a service")} <ArrowRight size={17} aria-hidden="true" />
                 </button>

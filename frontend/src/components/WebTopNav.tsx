@@ -25,6 +25,7 @@ const customerItems: { label: string; icon: typeof Home; screen: Screen; routes:
     screen: { name: 'services' },
     routes: ['services', 'category', 'service', 'professionals', 'professional', 'booking', 'payment'],
   },
+  { label: 'Search', icon: Search, screen: { name: 'search' }, routes: ['search'] },
   {
     label: 'Bookings',
     icon: CalendarCheck,
@@ -117,7 +118,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
                 type="button"
                 onClick={() => openScreen(target)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-10 items-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors ${focusRing} ${active
+                className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors xl:px-3.5 ${focusRing} ${active
                   ? 'bg-white text-emerald-800 shadow-[0_1px_3px_rgba(14,48,26,0.12)] dark:bg-gray-800 dark:text-emerald-300'
                   : 'text-slate-600 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-gray-800/75 dark:hover:text-white'
                 }`}
@@ -130,17 +131,6 @@ export const WebTopNav = ({ role }: { role: Role }) => {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
-          {!partner && screen.name !== 'home' && screen.name !== 'search' && (
-            <button
-              type="button"
-              aria-label={t("Search home services")}
-              onClick={() => openScreen({ name: 'search' })}
-              className={`flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dce5df] px-2.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 xl:px-3.5 dark:border-gray-800 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:bg-emerald-950 ${focusRing}`}
-            >
-              <Search size={17} aria-hidden="true" />
-              <span className="hidden xl:inline">{t("Search")}</span>
-            </button>
-          )}
           <LanguageSwitch className="text-slate-700 dark:text-slate-200" />
           {showBell && <NotificationBell />}
 

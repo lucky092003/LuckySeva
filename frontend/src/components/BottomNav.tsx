@@ -1,11 +1,12 @@
 import { useTranslation } from '@/i18n/language';
-import { Home, CalendarCheck, LayoutGrid, User } from 'lucide-react';
+import { Home, CalendarCheck, LayoutGrid, Search, User } from 'lucide-react';
 import { useApp, Screen } from '@/context/app-context';
 import { isNative } from '@/utils/native';
 
 const tabs: { label: string; icon: typeof Home; screen: Screen }[] = [
   { label: 'Home', icon: Home, screen: { name: 'home' } },
   { label: 'Bookings', icon: CalendarCheck, screen: { name: 'bookings' } },
+  { label: 'Search', icon: Search, screen: { name: 'search' } },
   { label: 'Services', icon: LayoutGrid, screen: { name: 'services' } },
   { label: 'Profile', icon: User, screen: { name: 'profile' } },
 ];
