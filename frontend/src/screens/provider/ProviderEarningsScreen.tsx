@@ -56,7 +56,7 @@ export function WithdrawalAmount({ amount, available, onAmountChange }: {
           onClick={() => {
             if (available !== null) onAmountChange(available.toFixed(2));
           }}
-          className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-[11px] font-bold text-emerald-600 disabled:opacity-50"
+          className="shrink-0 rounded-full bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 text-xs font-bold text-emerald-600 disabled:opacity-50"
         >
           {t("Full")}
         </button>
@@ -390,15 +390,15 @@ export const ProviderEarningsScreen = () => {
         {/* Mobile: Balance card | Desktop: Stats grid */}
         <div className="lg:mb-6">
           {/* Mobile Balance Card */}
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-600 p-5 text-white shadow-lg shadow-emerald-900/15 lg:hidden">
+          <div className="relative overflow-hidden rounded-2xl bg-[#006747]! p-5 text-white shadow-lg shadow-emerald-900/15 lg:hidden">
             <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
             <div className="relative">
               <p className="text-sm text-white/80">{t("Available Balance")}</p>
               <p className="mt-1 text-3xl font-extrabold tracking-tight">{availableDisplay}</p>
-              {balanceReady && hasPendingWithdraw && <p className="mt-1 text-[11px] text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
+              {balanceReady && hasPendingWithdraw && <p className="mt-1 text-xs text-white/80">Withdrawal of {inr(onHold)} requested — processing</p>}
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" onClick={openWithdraw} disabled={!canOpenWithdrawal} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
-                  {sending ? 'Requesting...' : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? 'Withdrawal Pending' : t("Withdraw")}</>}
+                  {sending ? t('Requesting...') : <><Icons.ArrowDownToLine size={15} /> {hasPendingWithdraw ? t('Withdrawal Pending') : t("Withdraw")}</>}
                 </Button>
                 <Button variant="secondary" onClick={() => setShowStatement(true)} className="flex-1 bg-white/20 py-2.5 text-xs hover:bg-white/30">
                   <Icons.FileText size={15} /> {t("Statement")}
@@ -412,14 +412,14 @@ export const ProviderEarningsScreen = () => {
             {stats.map((s) => {
               const Icon = s.icon;
               return (
-                <Card key={s.label} className={`group relative overflow-hidden p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${s.highlight ? 'border-0 bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/25' : 'shadow-sm hover:shadow-lg dark:border-gray-800'}`}>
+                <Card key={s.label} className={`group relative overflow-hidden p-5 transition-all duration-300 hover:shadow-md ${s.highlight ? 'border-0 bg-[#006747]! text-white shadow-lg shadow-emerald-500/25' : 'shadow-sm hover:shadow-lg dark:border-gray-800'}`}>
                   {/* Decorative circle */}
                   <div className={`absolute -right-6 -top-6 h-24 w-24 rounded-full ${s.highlight ? 'bg-white/10' : 'bg-gray-50 dark:bg-gray-800'} transition-transform duration-300 group-hover:scale-110`} />
                   <div className="relative">
                     <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-lg shadow-gray-200/50`}>
                       <Icon size={20} />
                     </div>
-                    <p className={`mt-4 text-2xl font-extrabold tracking-tight ${s.highlight ? 'text-white' : 'text-gray-900 dark:text-gray-100'}`}>{s.value}</p>
+                    <p className={`mt-4 wrap-anywhere text-xl font-extrabold tabular-nums xl:text-2xl tracking-tight ${s.highlight ? 'text-white' : 'text-gray-900 dark:text-gray-100'}`}>{s.value}</p>
                     <p className={`mt-0.5 text-xs font-medium ${s.highlight ? 'text-white/80' : 'text-slate-500 dark:text-slate-400'}`}>{t(s.label)}</p>
                   </div>
                 </Card>
@@ -446,7 +446,7 @@ export const ProviderEarningsScreen = () => {
               </div>
               <div className="text-right">
                 <p className="text-lg font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100">{inr(periodTotal)}</p>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                   {trendPct === null ? (
                     'no data to compare'
                   ) : (
@@ -467,7 +467,7 @@ export const ProviderEarningsScreen = () => {
                   type="button"
                   aria-pressed={period === p}
                   onClick={() => { setPeriod(p); setSelectedBar(null); }}
-                  className={`flex-1 rounded-lg py-1.5 text-[11px] font-semibold capitalize transition-all ${
+                  className={`flex-1 rounded-lg py-1.5 text-xs font-semibold capitalize transition-all ${
                     period === p ? 'bg-white dark:bg-gray-900 text-emerald-600 shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
                   }`}
                 >
@@ -545,14 +545,14 @@ export const ProviderEarningsScreen = () => {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                  <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">Earnings by {period === 'year' ? 'month' : 'day'}</label>
+                  <label htmlFor="earnings-chart-period" className="font-semibold text-gray-700 dark:text-gray-200">{t(period === 'year' ? 'Earnings by month' : 'Earnings by day')}</label>
                   <select
                     id="earnings-chart-period"
                     value={selectedBar ?? ''}
                     onChange={(event) => setSelectedBar(event.target.value || null)}
                     className="min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-gray-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
                   >
-                    <option value="">Choose a {period === 'year' ? 'month' : 'day'}</option>
+                    <option value="">{t(period === 'year' ? 'Choose a month' : 'Choose a day')}</option>
                     {chartBars.map(({ label }) => (
                       <option key={label} value={label}>{period === 'month' ? `${MONTH_KEYS[todayMonth]} ${label}` : label}</option>
                     ))}
@@ -696,7 +696,7 @@ export const ProviderEarningsScreen = () => {
                   </p>
                 )}
                 {result.note && (
-                  <p className="mt-3 max-w-xs text-center text-[11px] leading-4 text-gray-400 dark:text-gray-500">{result.note}</p>
+                  <p className="mt-3 max-w-xs text-center text-xs leading-4 text-gray-400 dark:text-gray-500">{result.note}</p>
                 )}
                 <Button onClick={closeWithdraw} className="mt-8 w-full max-w-xs py-2.5 text-sm">
                   {t("Done")}
@@ -710,7 +710,7 @@ export const ProviderEarningsScreen = () => {
                     <Icons.AlertTriangle size={15} className="mt-0.5 shrink-0 text-red-500" />
                     <div>
                       <p className="text-xs font-bold text-red-600 dark:text-red-400">{t("Could not confirm withdrawal")}</p>
-                      <p className="mt-0.5 text-[11px] leading-4 text-red-500/90 dark:text-red-400/80">
+                      <p className="mt-0.5 text-xs leading-4 text-red-500/90 dark:text-red-400/80">
                         {errorMessage} {t("Check your withdrawal history before trying again.")}
                       </p>
                     </div>
@@ -749,7 +749,7 @@ export const ProviderEarningsScreen = () => {
                           </p>
                           <button
                             onClick={() => navigate({ name: 'provider-profile' })}
-                            className="shrink-0 text-[11px] font-semibold text-emerald-600 underline-offset-2 hover:underline"
+                            className="shrink-0 text-xs font-semibold text-emerald-600 underline-offset-2 hover:underline"
                           >
                             {t("Change")}
                           </button>
@@ -762,7 +762,7 @@ export const ProviderEarningsScreen = () => {
                             : `••••${(account.bank_account || '').slice(-4)} · IFSC pending`}
                         </p>
                         {!hasDestination && (
-                          <p className="mt-1 text-[11px] font-semibold text-red-500">
+                          <p className="mt-1 text-xs font-semibold text-red-500">
                             {t("Save a UPI ID or a bank account with IFSC on your profile first.")}
                           </p>
                         )}
@@ -780,7 +780,7 @@ export const ProviderEarningsScreen = () => {
                 {/* How it works now */}
                 <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-emerald-100 dark:border-emerald-900/40 bg-emerald-50/60 dark:bg-emerald-900/20 p-3.5">
                   <Icons.Zap size={15} className="mt-0.5 shrink-0 text-emerald-600" />
-                  <p className="text-[11px] leading-4 text-emerald-700 dark:text-emerald-300">
+                  <p className="text-xs leading-4 text-emerald-700 dark:text-emerald-300">
                     Transfers go out the moment you confirm — no admin approval to wait for.
                     UPI usually lands in minutes; bank payouts settle over IMPS the same day.
                   </p>
@@ -837,7 +837,7 @@ export const ProviderEarningsScreen = () => {
                         <p className={`text-sm font-semibold capitalize text-gray-900 dark:text-gray-100`}>
                           {p.status}{p.transfer_mode ? ` · ${p.transfer_mode}` : ''}
                         </p>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(p.created_at, language)}</p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(p.created_at, language)}</p>
                       </div>
                       <span className="text-sm font-bold text-gray-900 dark:text-gray-100">-{inr(p.amount)}</span>
                     </div>
@@ -883,7 +883,7 @@ export const ProviderEarningsScreen = () => {
                   </div>
                   <div className="flex-1">
                     <p className="truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{b.service_name}</p>
-                    <p className="text-[11px] text-gray-400 dark:text-gray-500">{formatDate(b.scheduled_date, language)} · {b.customer_name}</p>
+                    <p className="text-xs text-gray-400 dark:text-gray-500">{formatDate(b.scheduled_date, language)} · {b.customer_name}</p>
                   </div>
                   <span className="text-sm font-bold text-emerald-600">+{inr(b.provider_earnings ?? b.total_amount)}</span>
                 </Card>

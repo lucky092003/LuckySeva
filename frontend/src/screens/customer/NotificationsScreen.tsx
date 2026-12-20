@@ -11,7 +11,7 @@ import { timeAgo } from '@/utils/format';
 import type { Notification } from '@/types';
 
 export const NotificationsScreen = () => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { navigate, role } = useApp();
   const { notifications, unread: unreadCount, loading, loadFailed, marking, markAllRead, reload } = useNotifications(null);
 
@@ -36,7 +36,7 @@ export const NotificationsScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar
         title={t("Notifications")}
         right={
@@ -66,7 +66,7 @@ export const NotificationsScreen = () => {
             <p className="text-xs text-gray-500">{t("You're all caught up!")}</p>
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-2 md:items-start">
             {notifications.map((n) => {
               const Icon = TYPE_ICON[n.type] || TYPE_ICON.bell;
               const toneColor = TYPE_TONE[n.type] || TYPE_TONE.booking;
@@ -81,7 +81,7 @@ export const NotificationsScreen = () => {
                       {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />}
                     </div>
                     <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{n.message}</p>
-                    <p className="mt-1.5 text-[10px] font-medium text-gray-400">{timeAgo(n.created_at)}</p>
+                    <p className="mt-1.5 text-xs font-medium text-[var(--ls-muted)]">{timeAgo(n.created_at, language)}</p>
                   </div>
                 </Card>
               );

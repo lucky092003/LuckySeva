@@ -44,7 +44,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
   const geoSorted = nearby.length > 0;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t(service.name)} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar pb-4">
         {/* Hero */}
@@ -60,11 +60,11 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
           </div>
           <div className="mt-4 flex items-center gap-4">
             <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
-              <p className="text-[10px] font-medium text-gray-400">STARTING PRICE</p>
+              <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Starting price")}</p>
               <p className="text-base font-bold" style={{ color }}>{inr(service.starting_price)}</p>
             </div>
             <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
-              <p className="text-[10px] font-medium text-gray-400">DURATION</p>
+              <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Duration")}</p>
               <p className="text-base font-bold text-gray-900">{service.estimated_duration}</p>
             </div>
           </div>
@@ -72,7 +72,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
 
         {/* What's included */}
         <div className="px-5 pt-5">
-          <h3 className="mb-2 text-sm font-bold text-gray-900">What's included</h3>
+          <h3 className="mb-2 text-sm font-bold text-gray-900">{t("What's included")}</h3>
           <Card className="p-4">
             <ul className="space-y-2.5">
               {['Professional inspection & diagnosis', 'Quality spare parts if needed', 'Workmanship guaranteed', 'Service warranty up to 30 days'].map((item) => (

@@ -1,3 +1,4 @@
+import { activeDestination } from './navigation';
 import { useTranslation } from '@/i18n/language';
 import { Home, CalendarCheck, LayoutGrid, Search, User } from 'lucide-react';
 import { useApp, Screen } from '@/context/app-context';
@@ -25,11 +26,15 @@ export const BottomNav = () => {
   if (screen.name === 'landing' || screen.name === 'provider-landing' || screen.name === 'auth' || screen.name === 'provider-auth') return null;
 
   const items = role === 'provider' ? providerTabs : tabs;
-  const activeName = screen.name;
+  const activeName = screen.name === 'invoice'
+    ? (role === 'provider' ? 'provider-bookings' : 'bookings')
+    : screen.name === 'help'
+      ? (role === 'provider' ? 'provider-profile' : 'profile')
+      : activeDestination(screen.name);
   const hideOnDesktop = isNative ? '' : ' lg:hidden';
 
   return (
-    <nav aria-label={role === 'provider' ? t("Partner navigation") : t("Customer navigation")} className={`relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
+    <nav aria-label={role === 'provider' ? t("Partner navigation") : t("Customer navigation")} className={`ls-tabs relative z-10 flex w-full flex-none shrink-0 items-stretch justify-around border-t border-gray-100 bg-white shadow-[0_-8px_30px_-20px_rgba(15,23,42,0.6)] dark:border-gray-800 dark:bg-gray-950 dark:shadow-[0_-8px_30px_-20px_rgba(0,0,0,0.9)] pl-[max(0.75rem,var(--safe-area-left))] pr-[max(0.75rem,var(--safe-area-right))] pt-1.5 pb-[calc(var(--safe-area-bottom)+0.9rem)] min-h-[calc(4.75rem+var(--safe-area-bottom))] ${hideOnDesktop}`}>
       {items.map((tab) => {
         const isActive = activeName === tab.screen.name;
         const Icon = tab.icon;
@@ -45,11 +50,11 @@ export const BottomNav = () => {
             <div className={`flex h-8 w-8 items-center justify-center rounded-full transition-all ${isActive ? 'bg-emerald-50 dark:bg-emerald-950/40' : ''}`}>
               <Icon
                 size={22}
-                className={`shrink-0 transition-colors ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}
+                className={`shrink-0 transition-colors ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-current'}`}
                 strokeWidth={isActive ? 2.6 : 2}
               />
             </div>
-            <span className={`max-w-full truncate text-[11px] leading-tight font-semibold tracking-tight transition-colors ${isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
+            <span className={`max-w-full text-xs leading-tight font-semibold tracking-tight transition-colors ${isActive ? 'text-emerald-700 dark:text-emerald-400' : 'text-current'}`}>
               {t(tab.label)}
             </span>
           </button>

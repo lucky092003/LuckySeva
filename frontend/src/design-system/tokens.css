@@ -1,0 +1,152 @@
+.marketplace {
+  --ls-canvas: #fbfaf7;
+  --ls-surface: #fff;
+  --ls-text: #14251e;
+  --ls-muted: #4c6058;
+  --ls-border: #dce4de;
+  --ls-primary: #006747;
+  --ls-on-primary: white;
+  --ls-tint: #eaf4e8;
+  --ls-radius: 1rem;
+  --ls-panel: 1.5rem;
+  --ls-gap: clamp(1rem, 2vw, 1.5rem);
+  --ls-shadow: 0 3px 12px #132c2210;
+  --ls-motion: 160ms;
+  --ls-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ls-display: 'Instrument Serif', Georgia, serif;
+  --color-emerald-700: var(--ls-primary);
+  --color-emerald-800: #00583e;
+  --color-gray-50: var(--ls-canvas);
+  --color-gray-100: #edf1ee;
+  --color-gray-200: var(--ls-border);
+  --color-gray-900: var(--ls-text);
+  --color-gray-500: var(--ls-muted);
+  --color-slate-500: var(--ls-muted);
+  background: var(--ls-canvas);
+  color: var(--ls-text);
+  font-family: var(--ls-body);
+}
+
+.dark .marketplace, .marketplace.dark {
+  --ls-canvas: #0d1714;
+  --ls-surface: #172620;
+  --ls-text: #f4faf6;
+  --ls-muted: #c1d1c9;
+  --ls-border: #384f44;
+  --ls-tint: #1b392e;
+  --ls-primary: #7be3b9;
+  --ls-on-primary: #08271d;
+  --color-emerald-700: #006747;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-500: #9ca3af;
+  --color-slate-500: #94a3b8;
+  --color-gray-900: var(--ls-surface);
+  --color-gray-950: var(--ls-canvas);
+}
+
+.marketplace:lang(hi) {
+  --ls-body: 'Noto Sans Devanagari', system-ui, sans-serif;
+  --ls-display: var(--ls-body);
+}
+/* Let field and button utilities supply their own focus treatment. */
+@layer base {
+  .marketplace :focus-visible {
+    outline: 2px solid var(--ls-primary);
+    outline-offset: 2px;
+    scroll-margin-block: 1rem;
+  }
+}
+
+/* Composite fields have one focus indicator on their rounded container. */
+.marketplace .ls-search:focus-within {
+  border-color: var(--ls-primary);
+}
+.marketplace .ls-search input:focus {
+  outline: none;
+  box-shadow: none;
+}
+@media (forced-colors: active) {
+  .marketplace .ls-search:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+.marketplace button:enabled { cursor: pointer; }
+.marketplace .ls-action {
+  min-height: 44px;
+  border-radius: var(--ls-radius);
+  transition: background-color var(--ls-motion), box-shadow var(--ls-motion);
+}
+.marketplace .ls-action[data-variant="primary"] {
+  color: var(--ls-on-primary);
+  background: var(--ls-primary);
+  box-shadow: var(--ls-shadow);
+}
+.marketplace .ls-action[data-variant="danger"] { background: #b42318; color: white; }
+.marketplace .ls-action:enabled:hover { filter: brightness(.94); }
+.marketplace .ls-card {
+  background: var(--ls-surface);
+  border-color: var(--ls-border);
+  border-radius: var(--ls-radius);
+  box-shadow: var(--ls-shadow);
+}
+.marketplace .app-topbar {
+  background: var(--ls-surface);
+  border-color: var(--ls-border);
+  min-height: 3.5rem;
+  height: auto;
+  padding-block: .5rem;
+}
+.marketplace .app-topbar h1 { white-space: normal; overflow-wrap: anywhere; }
+.marketplace .ls-nav button[aria-current] {
+  color: var(--ls-primary);
+  box-shadow: inset 0 -3px var(--ls-primary);
+}
+.marketplace .ls-nav { background: var(--ls-surface); }
+.marketplace .ls-tabs button { color: var(--ls-muted); }
+.marketplace .ls-tabs button[aria-current] { color: var(--ls-primary); }
+.marketplace .ls-tabs span { overflow-wrap: anywhere; }
+.marketplace:lang(hi) :is(h1, h2, h3, .ls-tabs span) {
+  letter-spacing: normal;
+  line-height: 1.35;
+}
+.marketplace .ls-tabs button[aria-current] > div {
+  background: var(--ls-tint);
+}
+.marketplace .ls-tabs {
+  padding-bottom: calc(var(--safe-area-bottom) + .5rem);
+  min-height: calc(4.25rem + var(--safe-area-bottom));
+}
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .marketplace .web-app-frame-narrow {
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+}
+@media (max-width: 39.999rem) {
+  .marketplace:lang(hi) .ls-home-title {
+    width: 54%;
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+}
+@media (max-height: 31rem) and (orientation: landscape) {
+  .marketplace .ls-tabs {
+    min-height: 0;
+    padding-block: .25rem calc(var(--safe-area-bottom) + .25rem);
+  }
+  .marketplace .ls-tabs button {
+    flex-direction: row;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marketplace *, .marketplace *::before, .marketplace *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

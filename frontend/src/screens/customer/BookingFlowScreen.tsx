@@ -529,7 +529,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       : true;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Book Service")} />
       <BookingProgress step={step} />
 
@@ -633,7 +633,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
 
                       <span
                         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          selected ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300'
+                          selected ? 'border-emerald-500 bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'border-gray-300'
                         }`}
                       >
                         {selected && <Icons.Check size={12} />}
@@ -773,7 +773,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                       >
                         <div
                           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                            selected ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'
+                            selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'
                           }`}
                         >
                           <Icon size={16} />
@@ -791,7 +791,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                         </div>
                         <span
                           className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                            selected ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-gray-300'
+                            selected ? 'border-emerald-500 bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'border-gray-300'
                           }`}
                         >
                           {selected && <Icons.Check size={12} strokeWidth={3} />}
@@ -853,7 +853,7 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                       onClick={() => setMethod(pm.key)}
                       className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${selected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
                     >
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'}`}>
+                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'}`}>
                         <Icon size={18} />
                       </div>
                       <div className="min-w-0 flex-1">
