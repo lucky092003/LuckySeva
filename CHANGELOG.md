@@ -28,6 +28,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Keep long service names and booking actions readable by wrapping titles and arranging actions in two columns.
 - Prevent the assistant launcher from covering controls on small screens and keep Partner application forms within narrow viewports.
 - Make admin booking status filters accessible by keyboard, screen reader and touch.
+- Keep unsaved admin profile edits available for retry and show which update failed.
 - Remove duplicate search field outlines while retaining keyboard focus indicators.
 - Offer booking support when customer live tracking is unavailable.
 
