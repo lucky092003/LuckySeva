@@ -3,6 +3,7 @@ import { AdminNotificationPreferences, type NotificationPreference } from './Adm
 import { AdminPayoutQueueNotice } from './AdminPayoutQueueNotice';
 import { AdminServiceCatalogLoadError } from './AdminServiceCatalogLoadError';
 import { AdminBookingsLoadError } from './AdminBookingsLoadError';
+import { AdminBookingFilters, type AdminBookingFilter } from './AdminBookingFilters';
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { paidBookingValue } from './paidBookingValue';
 import { canRejectRefund } from './refundQueueActions';
@@ -901,7 +902,7 @@ export const AdminBookings = () => {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
-  const [filter, setFilter] = useState<string>('all');
+  const [filter, setFilter] = useState<AdminBookingFilter>('all');
   const { navigate } = useApp();
 
   useEffect(() => {
@@ -940,7 +941,6 @@ export const AdminBookings = () => {
     );
   }
 
-  const filters = ['all', 'confirmed', 'assigned', 'on_the_way', 'started', 'completed', 'cancelled'];
   const filtered = filter === 'all' ? bookings : bookings.filter((b) => b.status === filter);
   const tone: Record<string, 'success' | 'warning' | 'info' | 'neutral'> = {
     confirmed: 'info', assigned: 'info', on_the_way: 'warning', started: 'warning', completed: 'success', cancelled: 'neutral',
@@ -966,17 +966,7 @@ export const AdminBookings = () => {
         }
       />
       <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <div className="mb-4 flex flex-wrap gap-2">
-          {filters.map((f) => (
-            <button
-              key={f}
-              onClick={() => setFilter(f)}
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold capitalize transition-colors ${filter === f ? 'bg-gray-900 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}
-            >
-              {f.replace('_', ' ')}
-            </button>
-          ))}
-        </div>
+        <AdminBookingFilters selected={filter} onChange={setFilter} />
 
         {filtered.length === 0 ? (
           <EmptyState icon={<Icons.CalendarCheck size={28} />} title="No bookings" />
