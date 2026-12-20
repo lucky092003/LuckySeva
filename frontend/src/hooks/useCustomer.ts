@@ -7,6 +7,19 @@ const COORDS_KEY = 'luckyseva.coords';
 
 export type Coords = { latitude: number; longitude: number };
 
+export const unreadNotificationKey = (notifications: Pick<Notification, 'id' | 'read'>[]) => {
+  const ids = notifications.filter((notification) => !notification.read).map((notification) => notification.id).sort();
+  return ids.length > 0 ? JSON.stringify(ids) : '';
+};
+
+export const hasCurrentMarkAllFailure = (
+  failedUnreadKey: string | null,
+  notifications: Pick<Notification, 'id' | 'read'>[],
+) => {
+  const currentUnreadKey = unreadNotificationKey(notifications);
+  return currentUnreadKey !== '' && failedUnreadKey === currentUnreadKey;
+};
+
 function readCachedCoords(): Coords | null {
   try {
     const raw = localStorage.getItem(COORDS_KEY);
@@ -64,7 +77,7 @@ export const useNotifications = (_customerPhone: string | null) => {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [marking, setMarking] = useState(false);
-  const [markAllFailed, setMarkAllFailed] = useState(false);
+  const [failedUnreadKey, setFailedUnreadKey] = useState<string | null>(null);
   const requestState = useRef({ latest: 0, foreground: false });
 
   // `silent` swaps the list in place without touching `loading`, so a
@@ -125,21 +138,31 @@ export const useNotifications = (_customerPhone: string | null) => {
   }, [load]);
 
   const unread = data.filter((n) => !n.read).length;
+  const unreadKey = unreadNotificationKey(data);
   const markAllRead = useCallback(async () => {
     if (unread === 0) return;
-    setMarkAllFailed(false);
+    setFailedUnreadKey(null);
     setMarking(true);
     try {
       if (role === 'provider') await api.provider.markAllNotificationsRead();
       else await api.customer.markAllNotificationsRead();
       load(true);
     } catch {
-      setMarkAllFailed(true);
+      setFailedUnreadKey(unreadKey);
     } finally {
       setMarking(false);
     }
-  }, [unread, load, role]);
-  return { notifications: data, unread, loading, loadFailed, marking, markAllFailed: unread > 0 && markAllFailed, markAllRead, reload: load };
+  }, [unread, unreadKey, load, role]);
+  return {
+    notifications: data,
+    unread,
+    loading,
+    loadFailed,
+    marking,
+    markAllFailed: hasCurrentMarkAllFailure(failedUnreadKey, data),
+    markAllRead,
+    reload: load,
+  };
 };
 
 export const useUnreadNotifications = (customerPhone: string | null) => {
