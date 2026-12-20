@@ -195,7 +195,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Saved Addresses")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
         {!adding && (
@@ -209,7 +209,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-gray-900">{t("Add New Address")}</p>
-              <p className="text-[11px] text-gray-500">{t("House No, Area, Locality, City, State, Pincode")}</p>
+              <p className="text-xs text-[var(--ls-muted)]">{t("House No, Area, Locality, City, State, Pincode")}</p>
             </div>
           </button>
         )}
@@ -219,7 +219,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
             <fieldset disabled={saving} className="min-w-0 space-y-4">
               <div>
                 <h3 className="text-sm font-bold text-gray-900">{t("Add New Address")}</h3>
-                <p className="mt-0.5 text-[11px] text-gray-500">
+                <p className="mt-0.5 text-xs text-[var(--ls-muted)]">
                   {t("Saved addresses can be picked later while booking.")}
                 </p>
               </div>
@@ -229,6 +229,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                 <input
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
+                  aria-label={t("Label")}
                   placeholder={t("Home, Work, Other")}
                   className={`w-full rounded-xl border bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
                     showErrors && !label.trim()
@@ -309,7 +310,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
                 <div className="flex items-start gap-3">
                   <div
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                      addrRow.is_default ? 'bg-emerald-500 text-white' : 'bg-emerald-50 text-emerald-600'
+                      addrRow.is_default ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-emerald-50 text-emerald-600'
                     }`}
                   >
                     {addrRow.label.toLowerCase().includes('work') ? (

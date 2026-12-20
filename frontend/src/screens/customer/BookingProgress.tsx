@@ -13,7 +13,7 @@ export function BookingProgress({ step }: { step: number }) {
         const current = step === number;
         return (
           <li key={label} aria-current={current ? 'step' : undefined} className="flex min-w-0 flex-col items-center gap-1 text-center sm:flex-row sm:justify-center sm:gap-2">
-            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${completed ? 'bg-emerald-500 text-white' : current ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-600'}`}>
+            <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${completed ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : current ? 'bg-[var(--ls-text)] text-[var(--ls-surface)]' : 'bg-gray-100 text-gray-600'}`}>
               {completed ? <Check size={12} /> : number}
             </span>
             <span className={`min-w-0 max-w-full [overflow-wrap:anywhere] text-[11px] font-semibold sm:text-xs ${step >= number ? 'text-gray-900' : 'text-gray-600'}`}>{t(label)}</span>

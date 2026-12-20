@@ -81,12 +81,12 @@ export const SearchScreen = () => {
   );
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-3 pt-4 sm:gap-3 sm:px-6 lg:pt-7">
         <button type="button" aria-label={t("Back")} onClick={back} className="grid size-11 shrink-0 place-items-center rounded-xl text-gray-700 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-gray-200 dark:hover:bg-gray-800">
           <Icons.ChevronLeft size={22} aria-hidden="true" />
         </button>
-        <div className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-xl border border-gray-200 bg-white pl-3.5 pr-1 shadow-sm focus-within:border-emerald-700 focus-within:ring-1 focus-within:ring-emerald-700 dark:border-gray-800 dark:bg-gray-900">
+        <div className="ls-search flex min-h-[52px] min-w-0 flex-1 items-center gap-3 rounded-xl border border-gray-200 bg-white pl-3.5 pr-1 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <Icons.Search size={19} className="shrink-0 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
           <input
             ref={input}

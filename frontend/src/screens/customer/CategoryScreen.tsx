@@ -55,7 +55,7 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
     : Icons.Circle;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={category?.name || 'Category'} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar">
         {category && (

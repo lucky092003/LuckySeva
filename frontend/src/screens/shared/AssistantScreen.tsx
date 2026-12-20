@@ -1,3 +1,4 @@
+import { useTranslation } from "@/i18n/language";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import * as Icons from "lucide-react";
 import { useApp } from "@/context/app-context";
@@ -50,11 +51,11 @@ const statusColors = new Map<string, string>(Object.entries({
   cancelled: "bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200",
 }));
 
-const bookingDate = (value: string) => {
+const bookingDate = (value: string, language: string) => {
   const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}:\d{2}(?: [AP]M)?)$/.exec(value);
   if (!match) return value;
   const [, year, month, day, time] = match;
-  const date = new Intl.DateTimeFormat("en-IN", {
+  const date = new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en-IN", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -76,6 +77,7 @@ const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
   onPick: (item: QuickReply, restoreComposerFocus: boolean) => void;
   sending: boolean;
 }) => {
+  const { t, language } = useTranslation();
   if (!cards.length) return null;
 
   const visibleCount = cards.every(isBookingCard) ? 3 : cards.length;
@@ -94,7 +96,7 @@ const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
         {card.when && (
           <p className="mt-2 flex items-center gap-1.5 text-xs tabular-nums text-gray-600 dark:text-gray-300">
             <Icons.CalendarDays size={14} className="shrink-0" aria-hidden="true" />
-            {bookingDate(card.when)}
+            {bookingDate(card.when, language)}
           </p>
         )}
         {card.subtitle && <p>{card.subtitle}</p>}
@@ -105,11 +107,11 @@ const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
           <button
             type="button"
             disabled={sending}
-            aria-label={`Select booking: ${card.title || pick.label}${card.when ? `, ${bookingDate(card.when)}` : ""}`}
+            aria-label={`${t("Select booking")}: ${card.title || pick.label}${card.when ? `, ${bookingDate(card.when, language)}` : ""}`}
             onClick={(event) => onPick(pick, event.detail === 0)}
             className="mt-2 min-h-11 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900 hover:bg-emerald-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 disabled:opacity-50 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-100"
           >
-            Select booking
+            {t("Select booking")}
           </button>
         )}
       </div>
@@ -122,8 +124,8 @@ const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
       {cards.length > visibleCount && (
         <details className="group">
           <summary className="cursor-pointer rounded-lg px-2 py-2 text-sm font-medium text-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-500 dark:text-emerald-300">
-            <span className="group-open:hidden">Show {cards.length - visibleCount} more bookings</span>
-            <span className="hidden group-open:inline">Show fewer bookings</span>
+            <span className="group-open:hidden">{t("Show {count} more bookings", { count: cards.length - visibleCount })}</span>
+            <span className="hidden group-open:inline">{t("Show fewer bookings")}</span>
           </summary>
           <div className="mt-2 space-y-2">{cards.slice(visibleCount).map(renderCard)}</div>
         </details>
@@ -133,6 +135,7 @@ const AssistantCards = ({ cards, bookingPicks, onPick, sending }: {
 };
 
 export const AssistantScreen = () => {
+  const { t } = useTranslation();
   const { role, back, navigate } = useApp();
   const conversationId = useRef<string>();
   const sendingRef = useRef(false);
@@ -215,10 +218,10 @@ export const AssistantScreen = () => {
       }
       // A failed response does not prove that a confirmation was never processed.
       const message = action?.type === "confirm"
-        ? "LuckySeva AI couldn't verify the result. Check your bookings or jobs before trying again."
+        ? t("LuckySeva AI couldn't verify the result. Check your bookings or jobs before trying again.")
         : action
-          ? "LuckySeva AI couldn't complete this step. Start a new request to see your current options."
-          : "LuckySeva AI couldn't reply right now. Please try again.";
+          ? t("LuckySeva AI couldn't complete this step. Start a new request to see your current options.")
+          : t("LuckySeva AI couldn't reply right now. Please try again.");
       setMessages((current) => [
         ...current.map((item) => item.id === outgoing.id ? { ...item, failed: true } : item),
         createMessage("assistant", message, true),
@@ -284,7 +287,7 @@ export const AssistantScreen = () => {
     void sendMessage(item.message || item.label, item.action, { restoreComposerFocus });
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#f3f7f5] dark:bg-gray-950">
+    <div className={`flex h-full min-h-0 flex-col overflow-hidden dark:bg-gray-950 ${isAdmin ? 'bg-[#f3f7f5]' : 'bg-(--ls-canvas) wrap-anywhere [&_article_button]:min-h-11 [&_article_button]:min-w-11'}`}>
 
       {/* ── Gradient Header ── */}
       <div
@@ -301,13 +304,13 @@ export const AssistantScreen = () => {
               <span className="text-white">LuckySeva AI</span>
             </h1>
             <p role="status" className="mt-0.5 text-xs text-emerald-100">
-              {sending ? "Typing…" : audience}
+              {sending ? t("Typing…") : t(audience)}
             </p>
           </div>
           <button
             type="button"
             onClick={back}
-            aria-label="Close assistant"
+            aria-label={t("Close assistant")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white active:scale-95"
           >
             <Icons.X size={16} />
@@ -318,13 +321,13 @@ export const AssistantScreen = () => {
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement && (
           <span key={announcement.id}>
-            {announcement.failed ? "Could not deliver: " : "LuckySeva AI: "}{announcement.content}
+            {announcement.failed ? t("Could not deliver") + ": " : "LuckySeva AI: "}{announcement.content}
           </span>
         )}
       </div>
 
       {/* ── Messages ── */}
-      <section ref={messageList} aria-label="Conversation" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
+      <section ref={messageList} aria-label={t("Conversation")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
 
         {messages.length === 1 && (
           <div className="mx-auto max-w-md pb-4 pt-3 sm:pt-8">
@@ -333,14 +336,14 @@ export const AssistantScreen = () => {
                 <Icons.Sparkles size={22} aria-hidden="true" />
               </div>
               <h2 className="text-3xl font-semibold leading-tight tracking-tight text-gray-950 dark:text-white">
-                How can I help?
+                {t("How can I help?")}
               </h2>
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-gray-600 dark:text-gray-300">
                 {isAdmin
                   ? "Ask about platform activity, bookings, or payments."
                   : isProvider
-                    ? "Get help with assigned jobs, earnings, or payouts."
-                    : "Find the right service or get help with your bookings."}
+                    ? t("Get help with assigned jobs, earnings, or payouts.")
+                    : t("Find the right service or get help with your bookings.")}
               </p>
             </div>
             <div className="space-y-2">
@@ -355,7 +358,7 @@ export const AssistantScreen = () => {
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200">
                     <Icons.MessageCircle size={15} aria-hidden="true" />
                   </span>
-                  <span className="flex-1 leading-snug">{prompt}</span>
+                  <span className="flex-1 leading-snug">{t(prompt)}</span>
                   <Icons.ChevronRight size={16} className="shrink-0 text-gray-500 group-hover:text-emerald-700 dark:text-gray-400" aria-hidden="true" />
                 </button>
               ))}
@@ -398,7 +401,7 @@ export const AssistantScreen = () => {
                     {message.role === "assistant" && message.failed && (
                       <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                         <Icons.AlertCircle size={12} />
-                        <span>Could not deliver</span>
+                        <span>{t("Could not deliver")}</span>
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{message.content}</p>
@@ -419,31 +422,31 @@ export const AssistantScreen = () => {
                     )}
                     {message.role === "assistant" && !message.failed && (
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                        <button type="button" onClick={() => speak(message.content)} aria-label="Read aloud" className="inline-flex items-center gap-1">
-                          <Icons.Volume2 size={14} /> Listen
+                        <button type="button" onClick={() => speak(message.content)} aria-label={t("Read aloud")} className="inline-flex items-center gap-1">
+                          <Icons.Volume2 size={14} /> {t("Listen")}
                         </button>
                         {feedback[message.id] === "saved" ? (
-                          <span role="status">Feedback saved</span>
+                          <span role="status">{t("Feedback saved")}</span>
                         ) : (
                           <>
-                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "helpful")} aria-label="Helpful reply">
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "helpful")} aria-label={t("Helpful reply")}>
                               <Icons.ThumbsUp size={14} />
                             </button>
-                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "unhelpful")} aria-label="Unhelpful reply">
+                            <button type="button" disabled={feedback[message.id] === "sending"} onClick={() => void rateReply(message.id, "unhelpful")} aria-label={t("Unhelpful reply")}>
                               <Icons.ThumbsDown size={14} />
                             </button>
                           </>
                         )}
-                        {feedback[message.id] === "error" && <span role="status">Could not save. Try again.</span>}
+                        {feedback[message.id] === "error" && <span role="status">{t("Could not save. Try again.")}</span>}
                       </div>
                     )}
                   </div>
                   <p className="px-1 text-[10px] text-gray-400 dark:text-gray-500">
-                    {message.role === "user" ? "You" : (
+                    {message.role === "user" ? t("You") : (
                       <>
                         <span className="text-black dark:text-gray-100">Lucky</span><span className="text-orange-500">Seva</span>
                       </>
-                    )} · now
+                    )} · {t("now")}
                   </p>
                 </div>
               </article>
@@ -491,8 +494,8 @@ export const AssistantScreen = () => {
               }}
               maxLength={2000}
               rows={1}
-              placeholder="Type a message..."
-              aria-label="Message LuckySeva AI"
+              placeholder={t("Type a message...")}
+              aria-label={t("Message LuckySeva AI")}
               className="block max-h-28 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-gray-900 outline-none placeholder:text-gray-600 dark:text-gray-100 dark:placeholder:text-gray-400"
             />
           </div>
@@ -500,7 +503,7 @@ export const AssistantScreen = () => {
           <button
             type="submit"
             disabled={!draft.trim() || sending}
-            aria-label="Send"
+            aria-label={t("Send")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             style={{ background: "linear-gradient(135deg,#059669 0%,#047857 100%)", boxShadow: "0 4px 12px rgba(5,150,105,.4)" }}
           >
@@ -513,7 +516,7 @@ export const AssistantScreen = () => {
         </form>
 
         <p className="mt-2 text-center text-xs text-gray-600 dark:text-gray-400">
-          Never share OTPs or passwords.
+          {t("Never share OTPs or passwords.")}
         </p>
       </div>
     </div>

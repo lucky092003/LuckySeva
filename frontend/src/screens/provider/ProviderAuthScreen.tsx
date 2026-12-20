@@ -233,7 +233,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
   return (
-    <div className={`min-h-0 flex-1 overflow-y-auto bg-[#f0fdf4] bg-[radial-gradient(ellipse_at_bottom_left,#a7f3d0,transparent_55%),radial-gradient(ellipse_at_top_right,#d1fae5,transparent_60%)] dark:bg-slate-950 dark:bg-none ${desktopWeb ? 'lg:bg-[#f1f6f3] lg:bg-none dark:lg:bg-slate-950' : ''}`}>
+    <div className={`no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)] dark:bg-slate-950 dark:bg-none ${desktopWeb ? 'lg:bg-[var(--ls-canvas)] lg:bg-none dark:lg:bg-slate-950' : ''}`}>
       <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
         <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)] dark:lg:border-slate-700 dark:lg:bg-slate-900' : ''}`}>
         <section aria-labelledby="provider-auth-title" className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>

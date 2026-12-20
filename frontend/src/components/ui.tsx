@@ -1,9 +1,11 @@
+import { useTranslation } from '@/i18n/language';
 import { ReactNode, useState } from 'react';
 import { Star, BadgeCheck, Search, X } from 'lucide-react';
 import { inr } from '@/utils/format';
 
 export const Spinner = ({ className = '' }: { className?: string }) => (
-  <div className={`flex items-center justify-center ${className}`}>
+  <div role="status" className={`flex items-center justify-center ${className}`}>
+    <span className="sr-only">{useTranslation().t("Loading…")}</span>
     <div className="h-6 w-6 animate-spin rounded-full border-2 border-gray-200 border-t-emerald-500 dark:border-gray-700 dark:border-t-emerald-400" />
   </div>
 );
@@ -30,7 +32,7 @@ export const EmptyState = ({
     {action && onAction && (
       <button
         onClick={onAction}
-        className="mt-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-500/20 transition hover:shadow-md hover:shadow-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950"
+        data-variant="primary" className="ls-action mt-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-emerald-500/20 transition hover:shadow-md hover:shadow-emerald-500/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950"
       >
         {action}
       </button>
@@ -43,7 +45,7 @@ export const ErrorState = ({ message }: { message: string }) => (
     <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500 ring-1 ring-red-100 dark:bg-red-950/40 dark:text-red-400 dark:ring-red-900/60">
       !
     </div>
-    <p className="text-base font-bold text-gray-900 dark:text-gray-100">Something went wrong</p>
+    <p className="text-base font-bold text-gray-900 dark:text-gray-100" role="alert">{useTranslation().t("Something went wrong")}</p>
     <p className="mt-1 max-w-xs text-sm text-slate-500 dark:text-slate-400">{message}</p>
   </div>
 );
@@ -109,7 +111,7 @@ export const PriceTag = ({ amount, label = 'Starts at' }: { amount: number; labe
 
 export const VerifiedBadge = () => (
   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700 ring-1 ring-emerald-100 dark:bg-emerald-950/40 dark:text-emerald-400 dark:ring-emerald-900/60">
-    <BadgeCheck size={11} /> Verified
+    <BadgeCheck size={11} /> {useTranslation().t("Verified")}
   </span>
 );
 
@@ -150,7 +152,8 @@ export const Button = ({
       onClick={onClick}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950 ${variants[variant]} ${sizes[size]} ${className}`}
+      data-variant={variant}
+      className={`ls-action inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-950 ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </button>
@@ -159,13 +162,13 @@ export const Button = ({
 
 export const Card = ({ children, className = '', onClick }: { children: ReactNode; className?: string; onClick?: () => void }) => {
   if (!onClick) {
-    return <div className={`rounded-2xl border border-gray-100 bg-white shadow-sm shadow-gray-100/70 dark:border-gray-800 dark:bg-gray-900 dark:shadow-none ${className}`}>{children}</div>;
+    return <div className={`ls-card rounded-2xl border border-gray-100 bg-white shadow-sm shadow-gray-100/70 dark:border-gray-800 dark:bg-gray-900 dark:shadow-none ${className}`}>{children}</div>;
   }
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`block w-full cursor-pointer rounded-2xl border border-gray-100 bg-white text-left shadow-sm shadow-gray-100/70 transition-all duration-200 hover:-translate-y-[1px] hover:border-gray-200 hover:shadow-md hover:shadow-gray-200/70 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:shadow-none dark:hover:border-gray-700 dark:hover:shadow-gray-950/40 dark:focus-visible:ring-offset-gray-950 ${className}`}
+      className={`block w-full cursor-pointer ls-card rounded-2xl border border-gray-100 bg-white text-left shadow-sm shadow-gray-100/70 transition-all duration-200 hover:-translate-y-[1px] hover:border-gray-200 hover:shadow-md hover:shadow-gray-200/70 active:scale-[0.995] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:border-gray-800 dark:bg-gray-900 dark:shadow-none dark:hover:border-gray-700 dark:hover:shadow-gray-950/40 dark:focus-visible:ring-offset-gray-950 ${className}`}
     >
       {children}
     </button>
@@ -182,23 +185,27 @@ export const SearchBar = ({
   onChange: (v: string) => void;
   placeholder?: string;
   autoFocus?: boolean;
-}) => (
-  <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-gray-100 transition-all focus-within:ring-2 focus-within:ring-emerald-500/40 dark:bg-gray-900 dark:ring-gray-800">
+}) => {
+  const { t } = useTranslation();
+  return (
+  <div className="ls-search flex items-center gap-2 rounded-2xl border border-[var(--ls-border)] bg-white px-4 py-2.5 shadow-sm transition-colors dark:bg-gray-900 dark:ring-gray-800">
     <Search size={18} className="shrink-0 text-slate-400" />
     <input
       autoFocus={autoFocus}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className="flex-1 bg-transparent text-sm text-gray-900 placeholder:text-slate-400 focus:outline-none dark:text-gray-100"
+      placeholder={t(placeholder)}
+      aria-label={t(placeholder)}
+      className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 placeholder:text-slate-400 focus:outline-none dark:text-gray-100"
     />
     {value && (
-      <button onClick={() => onChange('')} aria-label="Clear search" className="shrink-0 rounded-full p-1 text-slate-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
+      <button onClick={() => onChange('')} aria-label={t("Clear search")} className="shrink-0 rounded-full p-1 text-slate-400 transition hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800 dark:hover:text-gray-300">
         <X size={16} />
       </button>
     )}
   </div>
 );
+};
 
 export const Input = ({
   value,

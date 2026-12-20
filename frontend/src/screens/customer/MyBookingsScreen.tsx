@@ -162,17 +162,17 @@ export const MyBookingsScreen = () => {
     }
   };
 
-  const TabButton = ({ t, count }: { t: typeof TABS[number]; count: number }) => {
-    const active = tab === t.key;
+  const TabButton = ({ t: item, count }: { t: typeof TABS[number]; count: number }) => {
+    const active = tab === item.key;
     return (
       <button
-        key={t.key}
-        onClick={() => setTab(t.key)}
+        key={item.key}
+        onClick={() => setTab(item.key)}
         aria-pressed={active}
-        className={`flex min-w-0 items-center justify-center gap-2 rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${active ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm shadow-emerald-600/20' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:text-emerald-700'}`}
+        className={`flex min-w-0 items-center justify-center gap-2 rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${active ? 'border-[var(--ls-primary)] bg-[var(--ls-primary)] text-[var(--ls-on-primary)] shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:text-emerald-700'}`}
       >
-        <t.icon size={12} className={`shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
-        <span className="truncate">{t.label}</span>
+        <item.icon size={12} className={`shrink-0 ${active ? 'text-current' : 'text-[var(--ls-muted)]'}`} />
+        <span className="min-w-0 wrap-anywhere">{t(item.label)}</span>
         {active && count > 0 && (
           <span className="shrink-0 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[9px] font-bold text-white">
             {count}
@@ -183,7 +183,7 @@ export const MyBookingsScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-[#f7f8f7]">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("My Bookings")} showBack={false} right={
         <button
           onClick={() => navigate({ name: 'refunds' })}
@@ -224,7 +224,7 @@ export const MyBookingsScreen = () => {
               }
             />
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {bookings.map((b) => (
                 <BookingCard
                   key={b.id}
@@ -350,13 +350,11 @@ const BookingCard = ({
       : undefined;
 
   return (
-    <Card className="relative overflow-hidden rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_4px_12px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-slate-900">{booking.service_name}</p>
-          <p className="mt-0.5 text-[11px] text-slate-500">{booking.professional_name}</p>
-        </div>
-        <div className="flex flex-col items-end gap-2">
+    <Card className="flex min-w-0 flex-col p-4 sm:p-5">
+      <div className="mb-4">
+        <h2 className="wrap-anywhere text-base font-bold leading-snug text-[var(--ls-text)]">{booking.service_name}</h2>
+        <p className="mt-1 wrap-anywhere text-sm text-[var(--ls-muted)]">{t(booking.professional_name)}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <Badge tone={STATUS_TONE[booking.status]} className="text-[11px]">
             {t(STATUS_LABEL[booking.status])}
           </Badge>
@@ -374,7 +372,7 @@ const BookingCard = ({
       </div>
 
       {/* Booking meta row */ }
-      <div className="mt-3 flex items-center gap-3 text-[11px] text-slate-500 border-b border-slate-50 pb-2.5">
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pb-4 text-xs text-[var(--ls-muted)]">
         <span className="flex items-center gap-1 shrink-0">
           <Icons.Calendar size={12} className="shrink-0" />
           {formatRelativeDay(booking.scheduled_date, language)}
@@ -383,23 +381,23 @@ const BookingCard = ({
           <Icons.Clock size={12} className="shrink-0" />
           {booking.scheduled_time}
         </span>
-        <span className="ml-auto flex items-center gap-1 font-bold text-emerald-700">
+        <span className="ml-auto flex items-center gap-1 text-sm font-bold text-[var(--ls-primary)]">
           <Icons.Wallet size={12} className="shrink-0" />
           {inr(booking.total_amount)}
         </span>
       </div>
 
-      <div className="mt-3 flex items-stretch gap-2 border-t border-slate-50 pt-3">
+      <div className="grid grid-cols-2 gap-2 border-t border-[var(--ls-border)] pt-4 [&>button:last-child:nth-child(odd)]:col-span-2 [&>button]:gap-1.5 [&>button]:px-1.5">
         {/* Primary actions */ }
         {booking.status === 'completed' ? (
           <>
             <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onReview}>
               <Icons.Star size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">{t("Rate Service")}</span>
+              <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Rate Service")}</span>
             </Button>
             <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onInvoice}>
               <Icons.Receipt size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">{t("Invoice")}</span>
+              <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Invoice")}</span>
             </Button>
             {refundInfo && (
               <Button
@@ -409,7 +407,7 @@ const BookingCard = ({
                 onClick={onRefund}
               >
                 <Icons.Undo2 size={14} className="shrink-0" />
-                <span className="min-w-0 truncate">{refundInfo.label === 'Refunded' ? 'Refunded' : t("Request Refund")}</span>
+                <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{refundInfo.label === 'Refunded' ? 'Refunded' : t("Request Refund")}</span>
               </Button>
             )}
           </>
@@ -422,7 +420,7 @@ const BookingCard = ({
               onClick={onRefund}
             >
               <Icons.Undo2 size={14} className="shrink-0" />
-              <span className="min-w-0 truncate">{t("Request Refund")}</span>
+              <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Request Refund")}</span>
             </Button>
           ) : null
         ) : (
@@ -431,16 +429,16 @@ const BookingCard = ({
               <Button
                 size="sm"
                 variant="outline"
-                className="min-w-0 flex-1 text-red-500"
+                className="min-w-0 text-red-700 dark:text-red-300"
                 onClick={onCancel}
                 disabled={cancelling}
               >
                 {cancelling ? (
-                  <span className="min-w-0 truncate">{t("Cancelling...")}</span>
+                  <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Cancelling...")}</span>
                 ) : (
                   <>
                     <Icons.X size={14} className="shrink-0" />
-                    <span className="min-w-0 truncate">{t("Cancel")}</span>
+                    <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Cancel")}</span>
                   </>
                 )}
               </Button>
@@ -448,21 +446,21 @@ const BookingCard = ({
             {booking.status === 'confirmed' || booking.status === 'assigned' ? (
               <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onReschedule}>
                 <Icons.CalendarClock size={14} className="shrink-0" />
-                <span className="min-w-0 truncate">{t("Reschedule")}</span>
+                <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Reschedule")}</span>
               </Button>
             ) : null}
           </>
         )}
 
         {/* Track / Support actions */ }
-        <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onTrack}>
+        <Button size="sm" variant="primary" className="min-w-0" onClick={onTrack}>
           <Icons.Navigation size={14} className="shrink-0" />
-          <span className="min-w-0 truncate">{t("Track Booking")}</span>
+          <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t("Track Booking")}</span>
         </Button>
         {(overdue || ONGOING.includes(booking.status)) ? (
           <Button size="sm" variant="outline" className="min-w-0 flex-1" onClick={onSupport}>
             <Icons.Headphones size={14} className="shrink-0" />
-            <span className="min-w-0 truncate">{overdue ? 'Get help' : 'Chat Support'}</span>
+            <span className="min-w-0 whitespace-normal wrap-anywhere leading-snug">{t(overdue ? 'Get help' : 'Chat Support')}</span>
           </Button>
         ) : null}
       </div>
