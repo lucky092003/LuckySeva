@@ -64,6 +64,7 @@ export const useNotifications = (_customerPhone: string | null) => {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [marking, setMarking] = useState(false);
+  const [markAllFailed, setMarkAllFailed] = useState(false);
   const requestState = useRef({ latest: 0, foreground: false });
 
   // `silent` swaps the list in place without touching `loading`, so a
@@ -126,18 +127,19 @@ export const useNotifications = (_customerPhone: string | null) => {
   const unread = data.filter((n) => !n.read).length;
   const markAllRead = useCallback(async () => {
     if (unread === 0) return;
+    setMarkAllFailed(false);
     setMarking(true);
     try {
       if (role === 'provider') await api.provider.markAllNotificationsRead();
       else await api.customer.markAllNotificationsRead();
       load(true);
     } catch {
-      /* ignore */
+      setMarkAllFailed(true);
     } finally {
       setMarking(false);
     }
   }, [unread, load, role]);
-  return { notifications: data, unread, loading, loadFailed, marking, markAllRead, reload: load };
+  return { notifications: data, unread, loading, loadFailed, marking, markAllFailed: unread > 0 && markAllFailed, markAllRead, reload: load };
 };
 
 export const useUnreadNotifications = (customerPhone: string | null) => {
