@@ -23,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Extend Hindi labels and date formatting across notifications, invoices, job offers and the assistant.
 
 ### Fixed
+- Keep the Admin Add Provider form open when creation fails so admins can retry without re-entering details.
 - Use the current mobile web login layout in both Customer and Partner apps, keeping the back button and language switch together with the form.
 - Report failed Render keepalive checks in GitHub Actions instead of marking the workflow successful.
 - Keep long service names and booking actions readable by wrapping titles and arranging actions in two columns.
