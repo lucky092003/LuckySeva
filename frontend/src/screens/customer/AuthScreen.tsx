@@ -13,7 +13,6 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
-import { NativeLoginFooter, NativeLoginHeader, nativeLoginPanel } from '@/components/NativeLoginBranding';
 import { DevOtpHint } from '@/components/DevOtpHint';
 import { useApp } from '@/context/app-context';
 import { api, isSignupRequired, otpErrorMessage, setApiToken } from '@/services/api';
@@ -260,7 +259,6 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
 
   const signingUp = step === 'signup';
   const enteringPhone = step === 'phone';
-  const nativeLogin = isNative && enteringPhone;
   const desktopWeb = !isNative;
   const verifyingPhone = !signingUp && !enteringPhone;
 
@@ -270,36 +268,34 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
         <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)]' : ''}`}>
         <section
           aria-labelledby="customer-auth-title"
-          className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}
+          className={`flex min-w-0 flex-col px-[max(1.25rem,var(--safe-area-left))] pb-[max(2rem,var(--safe-area-bottom))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}
         >
-          {nativeLogin ? <NativeLoginHeader onBack={() => navigate({ name: 'landing' })} /> : (
-            <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
-              <div className="flex items-center gap-2.5">
-                <Logo size={38} className="rounded-xl" />
-                <Wordmark className="text-slate-950" />
-              </div>
-              {!isNative && (
-                <button
-                  type="button"
-                  onClick={() => navigate({ name: 'landing' })}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
-                >
-                  <ArrowLeft aria-hidden="true" size={16} /> {t("Back to home")}
-                </button>
-              )}
-            </header>
-          )}
+          <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-x-4 gap-y-1 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
+            <div className="flex items-center gap-2.5">
+              <Logo size={38} className="rounded-xl" />
+              <Wordmark className="text-slate-950" />
+            </div>
+            {(!isNative || enteringPhone) && (
+              <button
+                type="button"
+                onClick={() => navigate({ name: 'landing' })}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm font-semibold text-slate-600 hover:text-emerald-800 ${focusRing}`}
+              >
+                <ArrowLeft aria-hidden="true" size={16} /> {t("Back to home")}
+              </button>
+            )}
+          </header>
 
           <div className="mx-auto flex w-full max-w-[420px] justify-end px-2 pt-2">
-            <LanguageSwitch className={nativeLogin ? "text-white" : "text-emerald-900 dark:text-emerald-200"} />
+            <LanguageSwitch className="text-emerald-900" />
           </div>
-          <div className={nativeLogin ? nativeLoginPanel : `mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center ${signingUp ? 'pt-3 sm:py-4' : 'pt-9 sm:pt-12'} ${desktopWeb ? (signingUp ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
+          <div className={`mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center ${signingUp ? 'pt-3 sm:py-4' : 'pt-9 sm:pt-12'} ${desktopWeb ? (signingUp ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
             <div className={signingUp ? 'mb-3 lg:mb-5' : 'mb-6 lg:mb-7'}>
               <h1 id="customer-auth-title" className={`text-[clamp(1.9rem,5vw,2.6rem)] font-bold leading-tight tracking-tight text-[#102c28] ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>
-                {enteringPhone ? (nativeLogin ? t("Welcome Back") : t("Log in to LuckySeva")) : signingUp ? t("Create your account") : t("Verify your number")}
+                {enteringPhone ? t("Log in to LuckySeva") : signingUp ? t("Create your account") : t("Verify your number")}
               </h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">
-                {enteringPhone ? (nativeLogin ? t("Everything you need, right at your fingertips") : t("Log in with your mobile number.")) : signingUp ? 'Add your details to start booking home services.' : (
+                {enteringPhone ? t("Log in with your mobile number.") : signingUp ? 'Add your details to start booking home services.' : (
                   <>{t("Enter the 6-digit code sent to")} <strong className="whitespace-nowrap text-slate-950">+91 {prettyPhone}</strong>.</>
                 )}
               </p>
@@ -451,7 +447,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                 </PrimaryButton>
               ) : (
                 <PrimaryButton onClick={() => sendOtp(false)} disabled={!validPhone} loading={sending}>
-                  {nativeLogin ? t("Continue") : t("Send login code")}
+                  {t("Send login code")}
                 </PrimaryButton>
               )}
             </div>
@@ -476,7 +472,7 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                   {t("We’ll send you a one-time verification code.")}
                 </p>
                 <p className="mt-5 border-t border-slate-200 pt-2 text-center text-sm text-slate-600">
-                  {nativeLogin ? t("Don't have an account?") : t("New to LuckySeva?")}{' '}
+                  {t("New to LuckySeva?")}{' '}
                   <button
                     type="button"
                     onClick={() => {
@@ -486,10 +482,9 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
                     }}
                     className={textButton}
                   >
-                    {nativeLogin ? t("Sign up") : t("Create an account")}
+                    {t("Create an account")}
                   </button>
                 </p>
-                {nativeLogin && <div className="mt-auto pt-8"><NativeLoginFooter /></div>}
               </>
             ) : (
               <>

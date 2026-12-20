@@ -15,7 +15,6 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { Logo, Wordmark } from '@/components/Logo';
-import { NativeLoginFooter, NativeLoginHeader, nativeLoginPanel } from '@/components/NativeLoginBranding';
 import { DevOtpHint } from '@/components/DevOtpHint';
 import { useApp } from '@/context/app-context';
 import { CUSTOMER_SITE_URL } from '@/config/site-links';
@@ -228,7 +227,6 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
     }
   };
 
-  const nativeLogin = isNative && step === 'phone';
   const desktopWeb = !isNative;
   const prettyPhone = form.phone.replace(/^(\d{5})(\d{5})$/, '$1 $2');
 
@@ -236,16 +234,13 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
     <div className={`no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)] dark:bg-slate-950 dark:bg-none ${desktopWeb ? 'lg:bg-[var(--ls-canvas)] lg:bg-none dark:lg:bg-slate-950' : ''}`}>
       <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
         <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)] dark:lg:border-slate-700 dark:lg:bg-slate-900' : ''}`}>
-        <section aria-labelledby="provider-auth-title" className={nativeLogin ? 'flex min-w-0 flex-col bg-[#0c0c0f]' : `flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>
-          {nativeLogin ? (
-            <NativeLoginHeader onBack={() => navigate({ name: 'provider-landing' })} />
-          ) : (
-            <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
+        <section aria-labelledby="provider-auth-title" className={`flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>
+          <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
             <div className="flex items-center gap-2.5">
               <Logo size={38} />
               <Wordmark className="text-slate-950 dark:text-white" />
             </div>
-            {!isNative && (
+            {(!isNative || step === 'phone') && (
               <button
                 type="button"
                 onClick={() => navigate({ name: 'provider-landing' })}
@@ -254,18 +249,17 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
                 <ArrowLeft size={16} aria-hidden="true" /> {t("Back to partner home")}
               </button>
             )}
-            </header>
-          )}
+          </header>
           <div className="mx-auto flex w-full max-w-[420px] justify-end px-2 pt-2">
-            <LanguageSwitch className={nativeLogin ? "text-white" : "text-emerald-900 dark:text-emerald-200"} />
+            <LanguageSwitch className="text-emerald-900 dark:text-emerald-200" />
           </div>
-          <div className={nativeLogin ? `${nativeLoginPanel} dark:bg-slate-950` : `mx-auto my-auto w-full max-w-[420px] py-4 ${desktopWeb ? (step === 'signup' ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
+          <div className={`mx-auto my-auto w-full max-w-[420px] py-4 ${desktopWeb ? (step === 'signup' ? 'lg:max-w-none lg:pb-0 lg:pt-8' : 'lg:max-w-[23rem] lg:py-8') : ''}`}>
       {step === 'phone' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
           <div className="mb-7">
-            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{nativeLogin ? t("Welcome Back") : t("Log in as a partner")}</h1>
+            <h1 id="provider-auth-title" className={`text-[26px] font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 ${desktopWeb ? 'lg:text-[2rem] xl:text-[2.25rem]' : ''}`}>{t("Log in as a partner")}</h1>
             <p className="mt-1.5 text-[15px] text-gray-500 dark:text-gray-400">
-              {nativeLogin ? t("Everything you need, right at your fingertips") : t("Sign in to manage your jobs and earnings")}
+              {t("Sign in to manage your jobs and earnings")}
             </p>
           </div>
 
@@ -319,7 +313,6 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
             </button>
           </p>
 
-          {nativeLogin && <div className="mt-auto pt-8"><NativeLoginFooter /></div>}
         </div>
       ) : step === 'signup' ? (
         <div className="relative flex flex-1 flex-col animate-[slideUp_0.4s_ease-out]">
