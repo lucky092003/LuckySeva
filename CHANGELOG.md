@@ -23,6 +23,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Extend Hindi labels and date formatting across notifications, invoices, job offers and the assistant.
 
 ### Fixed
+- Report failed Render keepalive checks in GitHub Actions instead of marking the workflow successful.
 - Keep long service names and booking actions readable by wrapping titles and arranging actions in two columns.
 - Prevent the assistant launcher from covering controls on small screens and keep Partner application forms within narrow viewports.
 - Remove duplicate search field outlines while retaining keyboard focus indicators.
