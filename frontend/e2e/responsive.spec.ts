@@ -1,0 +1,186 @@
+import { expect, test, type Page } from '@playwright/test';
+import { apiBase, booking, openApp, screens, type AppRole } from './fixtures';
+
+async function expectNoPageOverflow(page: Page) {
+  await expect.poll(() => page.evaluate(() => {
+    const root = document.documentElement;
+    const containers = document.querySelectorAll<HTMLElement>(
+      '.marketplace .screen-enter, .marketplace .overflow-y-auto, .marketplace .ls-tabs, .web-app-navbar'
+    );
+    const overflow = Array.from(containers)
+      .filter(element => element.clientWidth && !element.classList.contains('overflow-x-auto'))
+      .map(element => element.scrollWidth - element.clientWidth);
+    return Math.max(root.scrollWidth - root.clientWidth, document.body.scrollWidth - root.clientWidth, ...overflow);
+  })).toBeLessThanOrEqual(1);
+}
+
+for (const role of ['customer', 'provider'] as const) {
+  test.describe(role, () => {
+    for (const language of ['en', 'hi'] as const) {
+      for (const fixture of screens[role]) {
+        test(`${language} · ${fixture.screen.name} fits the viewport`, async ({ page }) => {
+          const errors: string[] = [];
+          page.on('pageerror', (error) => errors.push(error.message));
+          const missingRequests = await openApp(page, role, language, fixture);
+          await expect(page.locator('html')).toHaveAttribute('lang', language);
+          if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
+          else await expect(page.locator('#root')).not.toBeEmpty();
+          await expectNoPageOverflow(page);
+          if (fixture.screen.name === 'home' || fixture.screen.name === 'provider-home') {
+            await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
+            const assistant = page.getByRole('button', { name: /Open LuckySeva AI assistant/i });
+            if (language === 'en') {
+              await expect(assistant).toHaveCount(1);
+              await assistant.click({ trial: true });
+            }
+            await page.screenshot({ path: test.info().outputPath('dashboard.png'), animations: 'disabled' });
+          }
+          expect(errors).toEqual([]);
+          expect(missingRequests).toEqual([]);
+        });
+      }
+    }
+  });
+}
+
+test.describe('customer', () => {
+  for (const language of ['en', 'hi'] as const) {
+    test(`${language} overdue bookings display complete service and action labels`, async ({ page }, testInfo) => {
+      await openApp(page, 'customer', language);
+      const title = 'Ceiling Fan Repair & Installation';
+      const rows = Array.from({ length: 6 }, (_, index) => ({
+        ...booking, id: 'overdue-' + index, service_name: title, scheduled_date: '2025-01-01',
+      }));
+      await page.route(`**${apiBase}/customer/bookings`, route => route.fulfill({ json: rows }));
+      await page.locator('nav:visible button').filter({ hasText: /Bookings|बुकिंग/ }).first().click();
+      const cards = page.locator('.ls-card').filter({ hasText: title });
+      await expect(cards).toHaveCount(rows.length);
+      const card = cards.first();
+      await expect(card.getByRole('button')).toHaveCount(4);
+      const labels = card.locator('h2, button span');
+      await expect(labels).toHaveCount(5);
+      for (const label of await labels.all()) {
+        await expect(label).toBeVisible();
+        expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+      }
+      await expectNoPageOverflow(page);
+      await card.screenshot({ path: testInfo.outputPath('booking-card.png') });
+    });
+  }
+
+  test('search uses a single rounded focus indicator', async ({ page }) => {
+    await openApp(page, 'customer', 'en');
+    for (const destination of ['Search', 'Services']) {
+      const nav = page.getByRole('navigation', { name: 'Customer navigation' });
+      await nav.getByRole('button', { name: destination, exact: true }).click();
+      const field = page.locator('.ls-search input');
+      await field.click();
+      await expect(field).toBeFocused();
+      await expect(field).toHaveCSS('outline-style', 'none');
+      await expect(field).toHaveCSS('box-shadow', 'none');
+      await expect(page.locator('.ls-search')).toHaveCSS('border-color', 'rgb(0, 103, 71)');
+      await field.fill('clean');
+      await page.keyboard.press('Tab');
+      const clear = page.getByRole('button', { name: 'Clear search' });
+      await expect(clear).toBeFocused();
+      await expect(clear).toHaveCSS('outline-style', 'solid');
+    }
+  });
+
+  for (const language of ['en', 'hi'] as const) {
+    test(`${language} expanded category images`, async ({ page }, testInfo) => {
+      await openApp(page, 'customer', language);
+      const grid = page.locator('#home-categories');
+      const toggle = page.locator('[aria-controls="home-categories"]');
+      await expect(grid.getByRole('button')).toHaveCount(8);
+      await toggle.click();
+      await expect(grid.getByRole('button')).toHaveCount(15);
+      const tiles = grid.locator('button > span[style]');
+      await expect(tiles).toHaveCount(15);
+      const positions = await tiles.evaluateAll(async elements => {
+        const images = new Map<string, HTMLImageElement>();
+        const cells = elements.map(element => {
+          const style = getComputedStyle(element);
+          const url = style.backgroundImage.slice(5, -2);
+          if (!images.has(url)) {
+            const image = new Image();
+            image.src = url;
+            images.set(url, image);
+          }
+          if (!element.clientWidth || !element.clientHeight) throw new Error('Hidden category image');
+          return url + style.backgroundPosition;
+        });
+        await Promise.all(Array.from(images.values(), image => image.decode()));
+        return cells;
+      });
+      expect(new Set(positions).size).toBe(15);
+      await expectNoPageOverflow(page);
+      await grid.screenshot({ path: testInfo.outputPath('categories.png'), animations: 'disabled' });
+      await toggle.click();
+      await expect(grid.getByRole('button')).toHaveCount(8);
+    });
+  }
+});
+
+test('primary navigation stays operable across the laptop handoff', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  await openApp(page, role, 'en');
+
+  const primaryNav = page.getByRole('navigation', {
+    name: role === 'provider' ? 'Partner navigation' : 'Customer navigation',
+    exact: true,
+  });
+  for (const width of [1023, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(primaryNav).toHaveCount(1);
+    const bookings = primaryNav.getByRole('button', { name: 'Bookings', exact: true });
+    await bookings.focus();
+    await expect(bookings).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(bookings).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
+    await expectNoPageOverflow(page);
+  }
+});
+
+test('booking list recovers from a failed load with the keyboard', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  await openApp(page, role, 'en');
+  const endpoint = role === 'provider' ? '/provider/bookings/mine' : '/customer/bookings';
+  const routePattern = `**${apiBase}${endpoint}`;
+  await page.route(routePattern, (route) => route.fulfill({ status: 503, json: { error: 'Fixture unavailable' } }));
+  await page.getByRole('navigation', {
+    name: role === 'provider' ? 'Partner navigation' : 'Customer navigation',
+    exact: true,
+  }).getByRole('button', { name: 'Bookings', exact: true }).click();
+  const retry = page.getByRole('button', { name: /^retry$/i });
+  await expect(retry).toBeVisible();
+  await page.unroute(routePattern);
+  await retry.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
+  await expect(retry).toHaveCount(0);
+});
+
+
+test('large desktop dashboard supports dark mode', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  await page.setViewportSize({ width: 1600, height: 960 });
+  await page.addInitScript(() => localStorage.setItem('luckyseva.theme', 'dark'));
+  await openApp(page, role, 'en');
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
+  await expectNoPageOverflow(page);
+  await page.screenshot({ path: testInfo.outputPath('dark.png'), animations: 'disabled' });
+});
+
+test('landscape navigation leaves the dashboard usable', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  await page.setViewportSize({ width: 740, height: 360 });
+  await openApp(page, role, 'hi');
+  await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
+  await expectNoPageOverflow(page);
+  const tabs = page.locator('.ls-tabs');
+  await expect(tabs).toBeVisible();
+  expect(await tabs.evaluate(element => element.clientHeight)).toBeLessThan(80);
+});

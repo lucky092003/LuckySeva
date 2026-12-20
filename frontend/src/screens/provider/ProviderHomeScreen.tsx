@@ -1,3 +1,7 @@
+import { AssistantLauncher } from '@/components/AssistantLauncher';
+import { isNative } from '@/utils/native';
+import { BookingListError } from '@/components/BookingListError';
+import { AvailabilitySwitch } from './AvailabilitySwitch';
 import { useTranslation } from '@/i18n/language';
 import { ProviderRequestsLoadError } from './ProviderRequestsLoadError';
 import { JobOfferAmounts } from '@/components/JobOfferAmounts';
@@ -7,7 +11,8 @@ import { useApp } from '@/context/app-context';
 import { useProfessionalWithFallback, useUnreadNotifications } from '@/hooks';
 import { api } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
-import { Card, Button } from '@/components/ui';
+import { Avatar, Card, Button, EmptyState, Spinner } from '@/components/ui';
+import { serviceImage } from '@/utils/service-images';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { inr, formatRelativeDay, slugToLabel } from '@/utils/format';
 import { haversineKm } from '@/services/location';
@@ -34,9 +39,10 @@ const SORTS = [
 export const ProviderHomeScreen = () => {
   const { t } = useTranslation();
   const { navigate, providerId } = useApp();
-  const { professional, loading: proLoading } = useProfessionalWithFallback(providerId);
+  const { professional, confirmAvailability, loading: proLoading } = useProfessionalWithFallback(providerId);
   const { unread } = useUnreadNotifications(providerId);
   const [requests, setRequests] = useState<Booking[]>([]);
+  const [historyStatus, setHistoryStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [myBookings, setMyBookings] = useState<Booking[]>([]);
   const [declined, setDeclined] = useState<Set<string>>(new Set());
   const [feedStatus, setFeedStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -75,6 +81,7 @@ export const ProviderHomeScreen = () => {
 
   useEffect(() => {
     if (!professional?.id) {
+      setHistoryStatus('loading');
       setMyBookings([]);
       return;
     }
@@ -82,10 +89,12 @@ export const ProviderHomeScreen = () => {
     api.provider
       .myBookings()
       .then((data) => {
-        if (!cancelled) setMyBookings(data || []);
+        if (cancelled) return;
+        setMyBookings(data || []);
+        setHistoryStatus('ready');
       })
       .catch(() => {
-        /* ignore */
+        if (!cancelled) setHistoryStatus('failed');
       });
     return () => {
       cancelled = true;
@@ -218,51 +227,38 @@ export const ProviderHomeScreen = () => {
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
-      <div className="lg:hidden">
-        <TopBar
-          title={t("Requests")}
-          showBack={false}
-          right={
-            <div className="flex items-center gap-1">
-              <button
-                onClick={() => navigate({ name: 'notifications' })}
-                aria-label={`Notifications${unread > 0 ? `, ${unread} unread` : ''}`}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"
-              >
-                <Icons.Bell size={17} />
-                {unread > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-900" />}
-              </button>
-              <button onClick={() => setTick((n) => n + 1)} aria-label={t("Refresh requests")} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800">
-                <Icons.RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
-              </button>
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
+      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)]">
+        <div className="mx-auto w-full max-w-[74rem] px-4 pb-24 pt-4 sm:px-6 lg:py-7">
+          <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-tint)] p-4 sm:p-6">
+            <div className="flex min-w-0 flex-[1_1_22rem] items-center gap-3">
+              <Avatar name={professional?.name || t("Partner")} className="size-11 rounded-full sm:size-14" />
+              <div className="min-w-0">
+                <h1 className="break-words text-xl font-extrabold leading-tight text-[var(--ls-text)] sm:text-3xl">
+                  {professional?.name ? t("Hello, {name}", { name: professional.name }) : t("Requests and active jobs")}
+                </h1>
+                <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-[var(--ls-muted)] sm:text-sm">
+                  <Icons.MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <span>{feedScope}</span>
+                </p>
+              </div>
             </div>
-          }
-        />
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f7f4] dark:bg-gray-950">
-        <div className="mx-auto w-full max-w-[74rem] px-4 pb-5 pt-3 sm:px-6 lg:py-7">
-          <header className="mb-5 hidden items-center justify-between gap-6 rounded-[1.75rem] bg-[#122e26] px-7 py-6 text-white ring-1 ring-inset ring-white/10 lg:flex">
-            <div className="min-w-0">
-              <h1 className="font-partner-display text-3xl font-bold tracking-[-0.035em] xl:text-4xl">{t("Requests and active jobs")}</h1>
-              <p className="mt-1.5 flex items-start gap-2 text-sm leading-6 text-[#c7ddd1]">
-                <Icons.MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" />
-                <span>{feedScope}</span>
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2.5">
-              <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/8 px-3.5 text-xs font-semibold text-white">
-                <span aria-hidden="true" className={`size-2 rounded-full ${verified && professional?.accepting_jobs === true ? 'bg-emerald-300' : 'bg-amber-300'}`} />
-                {proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setTick((n) => n + 1)}
-                aria-label={t("Refresh request feed")}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-3.5 text-xs font-bold text-[#194235] transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-emerald-200"
-              >
-                <Icons.RefreshCw size={14} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} /> {t("Refresh")}
-              </button>
+            <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+              <div className="flex max-w-full items-center gap-2 text-sm font-semibold">
+                {professional && verified && (
+                  <AvailabilitySwitch providerId={professional.id} available={professional.accepting_jobs === true} confirmAvailability={confirmAvailability} />
+                )}
+                <span>{proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}</span>
+              </div>
+              <div className={isNative ? "contents" : "contents lg:hidden"}><AssistantLauncher /></div>
+              <Button variant="outline" type="button" onClick={() => navigate({ name: 'notifications' })} ariaLabel={unread > 0 ? t("Notifications, {count} unread", { count: unread }) : t("Notifications")} className={`relative min-h-11 min-w-11 px-2.5 ${isNative ? "" : "lg:hidden"}`}>
+                <Icons.Bell size={16} aria-hidden="true" />
+                {unread > 0 && <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--ls-primary)]" />}
+              </Button>
+              <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="min-h-11 gap-2">
+                <Icons.RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />
+                {t("Refresh")}
+              </Button>
             </div>
           </header>
 
@@ -284,78 +280,15 @@ export const ProviderHomeScreen = () => {
             </div>
           )}
 
-          <dl aria-label={t("Earnings and completed jobs")} className="mb-5 grid grid-cols-3 gap-2 sm:gap-3 lg:mb-6 lg:gap-4">
-            {[
-              { label: 'Earned today', value: inr(todayEarnings), icon: Icons.Wallet },
-              { label: 'Jobs today', value: `${todayCompleted.length}`, icon: Icons.CircleCheck },
-              { label: 'Jobs this week', value: `${weekCompletedCount}`, icon: Icons.CalendarDays },
-            ].map(({ label, value, icon: Icon }, index) => (
-              <div key={label} className={`min-w-0 rounded-2xl border px-2 py-3 text-center sm:px-3 lg:flex lg:items-center lg:gap-3.5 lg:p-4 lg:text-left ${index === 0 ? 'border-[#d4e7d8] bg-[#ecf5ed] dark:border-emerald-900/70 dark:bg-emerald-950/35' : 'border-[#e0e9e3] bg-white dark:border-gray-800 dark:bg-gray-900'}`}>
-                <span className="mx-auto mb-2 flex size-8 shrink-0 items-center justify-center rounded-xl bg-emerald-100/80 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 lg:mx-0 lg:mb-0 lg:size-10">
-                  <Icon size={17} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <dt className="text-[11px] font-medium leading-4 text-slate-600 dark:text-slate-400 sm:text-xs">{t(label)}</dt>
-                  <dd className="mt-1 break-words text-sm font-bold leading-tight tracking-tight text-[#172c23] tabular-nums dark:text-gray-100 sm:text-base lg:text-2xl">{value}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-
-          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(15.5rem,28%)] lg:items-start lg:gap-6">
-            <section className="order-2 min-w-0 lg:order-1">
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
-                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
-                <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
-                  {SORTS.map((s) => (
-                    <button
-                      key={s.key}
-                      type="button"
-                      aria-pressed={sort === s.key}
-                      onClick={() => setSort(s.key)}
-                      className={`min-h-10 flex-1 whitespace-nowrap rounded-[0.625rem] px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
-                    >
-                      {t(s.label)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {loading ? (
-                <div className="space-y-3 pb-2">
-                  <SkeletonCard /><SkeletonCard />
-                </div>
-              ) : feedStatus === 'failed' ? (
-                <ProviderRequestsLoadError onRetry={retryRequests} />
-              ) : orderedRequests.length === 0 ? (
-                <Card className="px-5 py-8 text-center lg:py-11">
-                  <div className="flex flex-col items-center">
-                    <span className="flex size-12 items-center justify-center rounded-2xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.Inbox size={22} aria-hidden="true" /></span>
-                    <p className="mt-3 text-base font-bold text-gray-900 dark:text-gray-100">{t("No new requests right now")}</p>
-                    <p className="mt-1 max-w-xs text-sm leading-6 text-slate-600 dark:text-slate-400">{t("Matching service requests will appear here automatically.")}</p>
-                    <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="mt-4 min-h-11"><Icons.RefreshCw size={14} aria-hidden="true" /> {t("Check again")}</Button>
-                  </div>
-                </Card>
-              ) : (
-                <div className="space-y-3 pb-2 lg:space-y-4">
-                  {orderedRequests.map((b) => (
-                    <RequestCard
-                      key={b.id}
-                      booking={b}
-                      km={distanceTo(b)}
-                      onView={() => navigate({ name: 'provider-detail', bookingId: b.id })}
-                      onAccept={() => accept(b)}
-                      onReject={() => { setDeclineError(''); setDeclining(b); }}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <aside className="order-1 grid gap-3 lg:order-2 lg:gap-4">
-              <section className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-                <SectionHeading title={t("Active jobs")} count={active.length} />
-                {active.length === 0 ? (
+          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(17rem,31%)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
+            <aside className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-1 lg:gap-4">
+              <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
+                <SectionHeading title={t("Active jobs")} count={historyStatus === 'ready' ? active.length : undefined} />
+                 {historyStatus === 'loading' ? (
+                  <Spinner className="py-4" />
+                ) : historyStatus === 'failed' ? (
+                  <BookingListError onRetry={() => setTick(n => n + 1)} />
+                ) : active.length === 0 ? (
                   <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#f3f6f3] px-3 py-4 dark:bg-gray-950">
                     <Icons.BriefcaseBusiness size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-800 dark:text-emerald-300" />
                     <div>
@@ -370,7 +303,80 @@ export const ProviderHomeScreen = () => {
                 )}
               </section>
 
-              <section aria-labelledby="provider-service-area" className="rounded-2xl border border-[#e0e9e3] bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            </aside>
+            <section className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+              <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
+                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
+                <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
+                  {SORTS.map((s) => (
+                    <button
+                      key={s.key}
+                      type="button"
+                      aria-pressed={sort === s.key}
+                      onClick={() => setSort(s.key)}
+                      className={`min-h-11 min-w-0 flex-1 break-words rounded-[0.625rem] px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                    >
+                      {t(s.label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {loading ? (
+                <div role="status" className="space-y-3 pb-2">
+                  <span className="sr-only">{t("Loading requests…")}</span>
+                  <SkeletonCard /><SkeletonCard />
+                </div>
+              ) : feedStatus === 'failed' ? (
+                <ProviderRequestsLoadError onRetry={retryRequests} />
+              ) : orderedRequests.length === 0 ? (
+                <Card className="pb-5 text-center">
+                  <EmptyState icon={<Icons.Inbox size={24} />} title={t("No new requests right now")} subtitle={t("Matching service requests will appear here automatically.")} />
+                  <Button variant="outline" onClick={() => setTick((n) => n + 1)} className="min-h-11">
+                    <Icons.RefreshCw size={14} aria-hidden="true" /> {t("Check again")}
+                  </Button>
+                </Card>
+              ) : (
+                <div className="space-y-3 pb-2 lg:space-y-4">
+                  {orderedRequests.map((b) => (
+                    <RequestCard
+                      key={b.id}
+                      booking={b}
+                      km={distanceTo(b)}
+                      photo={professional?.category_slug ? serviceImage(professional.category_slug) : undefined}
+                      onView={() => navigate({ name: 'provider-detail', bookingId: b.id })}
+                      onAccept={() => accept(b)}
+                      onReject={() => { setDeclineError(''); setDeclining(b); }}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <aside className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-2 lg:gap-4">
+              <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <SectionHeading title={t("Earnings summary")} />
+                  <Button variant="outline" size="sm" onClick={() => navigate({ name: 'provider-earnings' })} className="min-h-11">
+                    {t("View earnings")}
+                  </Button>
+                </div>
+                {historyStatus === 'ready' && <dl className="mt-3 grid gap-2">
+                  {[
+                    { label: 'Earned today', value: inr(todayEarnings) },
+                    { label: 'Jobs today', value: todayCompleted.length },
+                    { label: 'Jobs this week', value: weekCompletedCount },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="flex items-baseline justify-between gap-3 rounded-xl bg-[var(--ls-tint)] px-3 py-2">
+                      <dt className="min-w-0 text-sm text-[var(--ls-muted)]">{t(label)}</dt>
+                      <dd className="break-words text-right text-sm font-bold tabular-nums text-[var(--ls-text)]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>}
+                {historyStatus === 'ready' && <WeeklyEarnings completed={completed} />}
+              </section>
+
+              <section aria-labelledby="provider-service-area" className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#edf5ee] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"><Icons.MapPin size={17} aria-hidden="true" /></span>
                   <h2 id="provider-service-area" className="text-sm font-bold text-gray-900 dark:text-gray-100">{t("Your service area")}</h2>
@@ -378,11 +384,11 @@ export const ProviderHomeScreen = () => {
                 <dl className="mt-3 grid gap-2 border-t border-gray-100 pt-3 text-xs dark:border-gray-800">
                   <div className="flex items-start justify-between gap-3">
                     <dt className="text-slate-600 dark:text-slate-400">{t("Coverage")}</dt>
-                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{professional?.service_area || 'Your selected area'} · {myRadius} km</dd>
+                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{professional?.service_area || t("Your selected area")} · {myRadius} km</dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
                     <dt className="text-slate-600 dark:text-slate-400">{t("Trade")}</dt>
-                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{field || 'Home services'}</dd>
+                    <dd className="break-words text-right font-semibold text-gray-800 dark:text-gray-200">{t(field || "Home services")}</dd>
                   </div>
                 </dl>
               </section>
@@ -397,7 +403,9 @@ export const ProviderHomeScreen = () => {
         title={t("Decline this request?")}
         message={
           declining
-            ? `The ${declining.service_name} request from ${declining.customer_name} will be passed to other providers. You won't be able to accept it later.`
+            ? t("The {service} request from {customer} will be passed to other providers. You won't be able to accept it later.", {
+                service: t(declining.service_name), customer: declining.customer_name,
+              })
             : ''
         }
         extra={declineError && <p role="alert" className="text-sm text-red-700">{t(declineError)}</p>}
@@ -426,7 +434,7 @@ const SectionHeading = ({ title, count, hint }: { title: string; count?: number;
 
 /* Placeholder shown while the request feed is loading */
 const SkeletonCard = () => (
-  <div className="animate-pulse rounded-2xl bg-white dark:bg-gray-900 p-4 shadow-sm ring-1 ring-gray-100">
+  <div aria-hidden="true" className="motion-safe:animate-pulse rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
     <div className="flex items-center gap-3">
       <div className="h-11 w-11 shrink-0 rounded-xl bg-gray-100 dark:bg-gray-800" />
       <div className="min-w-0 flex-1 space-y-2">
@@ -449,12 +457,13 @@ const SkeletonCard = () => (
 const PILL = 'inline-flex items-center gap-1.5 rounded-lg bg-[#f0f4f1] px-2 py-1.5 text-xs font-medium text-slate-700 dark:bg-gray-800 dark:text-gray-300';
 
 const ACTIVE_STATUS: Record<string, { label: string; chip: string; icon: 'check' | 'nav' | 'tool' }> = {
-  assigned: { label: 'Accepted', chip: 'bg-sky-50 text-sky-600 dark:bg-sky-900/30 dark:text-sky-400', icon: 'check' },
-  on_the_way: { label: 'On the way', chip: 'bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400', icon: 'nav' },
-  started: { label: 'In service', chip: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400', icon: 'tool' },
+  assigned: { label: 'Accepted', chip: 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400', icon: 'check' },
+  on_the_way: { label: 'On the way', chip: 'bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-400', icon: 'nav' },
+  started: { label: 'In service', chip: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400', icon: 'tool' },
 };
 
 const ExpiryBanner = ({ deadline }: { deadline: string | null | undefined }) => {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!deadline) return;
@@ -474,7 +483,7 @@ const ExpiryBanner = ({ deadline }: { deadline: string | null | undefined }) => 
       }`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${urgent ? 'bg-red-500' : 'bg-emerald-500'}`} />
-      {mins}m left
+      {t("{minutes} min left", { minutes: mins })}
     </span>
   );
 };
@@ -483,55 +492,55 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
   const { language, t } = useTranslation();
   const meta = ACTIVE_STATUS[booking.status] ?? ACTIVE_STATUS.assigned;
   return (
-    <Card
-      onClick={onClick}
-      className="group flex cursor-pointer items-center gap-2.5 p-2.5 transition hover:border-emerald-200"
-    >
-      <div className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${meta.chip}`}>
-        {meta.icon === 'nav' ? (
-          <Icons.Navigation size={18} className="animate-pulse" />
-        ) : meta.icon === 'tool' ? (
-          <Icons.Wrench size={18} />
-        ) : (
-          <Icons.ClipboardCheck size={18} />
-        )}
+    <article className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-canvas)] p-3">
+      <div className="flex items-start gap-2.5">
+        <div className={`grid size-9 shrink-0 place-items-center rounded-lg ${meta.chip}`}>
+          {meta.icon === 'nav' ? <Icons.Navigation size={16} aria-hidden="true" /> : meta.icon === 'tool' ? <Icons.Wrench size={16} aria-hidden="true" /> : <Icons.ClipboardCheck size={16} aria-hidden="true" />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="break-words text-sm font-bold text-[var(--ls-text)]">{t(booking.service_name)}</h3>
+          <p className="mt-0.5 break-words text-xs leading-5 text-[var(--ls-muted)]">
+            {booking.customer_name} · {formatRelativeDay(booking.scheduled_date, language)}, {booking.scheduled_time}
+          </p>
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{t(booking.service_name)}</p>
-        <p className="truncate text-[11px] text-gray-500 dark:text-gray-400">
-          {booking.customer_name} · {formatRelativeDay(booking.scheduled_date, language)}, {booking.scheduled_time}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-0.5">
-        <span className="text-xs font-bold text-emerald-800 tabular-nums dark:text-emerald-300">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
-        <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${meta.chip}`}>{t(meta.label)}</span>
-      </div>
-      <Icons.ChevronRight size={16} className="shrink-0 text-gray-300 dark:text-gray-600 transition-transform group-hover:translate-x-0.5" />
-    </Card>
+      <p className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <span className={`rounded-full px-2 py-1 text-xs font-bold ${meta.chip}`}>{t(meta.label)}</span>
+        <span className="text-sm font-bold tabular-nums text-[var(--ls-text)]">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
+      </p>
+      <Button onClick={onClick} className="mt-3 min-h-11 w-full">
+        {t(booking.status === 'assigned' ? "Open job to start journey" : "View active job")}
+        <Icons.ChevronRight size={15} aria-hidden="true" />
+      </Button>
+    </article>
   );
 };
 
 const RequestCard = ({
   booking,
   km,
+  photo,
   onView,
   onAccept,
   onReject,
 }: {
   booking: Booking;
   km: number | null;
+  photo?: string;
   onView: () => void;
   onAccept: () => void;
   onReject: () => void;
 }) => {
   const { language, t } = useTranslation();
   return (
-  <article className="overflow-hidden rounded-2xl border border-[#e0e9e3] bg-white transition-colors hover:border-emerald-200 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-emerald-900">
+  <article className="overflow-hidden rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] shadow-sm">
     <div className="px-4 pb-3.5 pt-4 lg:px-5">
       <div className="flex items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f3eb] text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-          <Icons.Wrench size={17} aria-hidden="true" />
-        </span>
+        {photo ? (
+          <img src={photo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover sm:size-14" />
+        ) : (
+          <Avatar name={booking.service_name} className="size-12 rounded-xl sm:size-14" />
+        )}
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-base font-bold leading-5 text-gray-900 dark:text-gray-100">{t(booking.service_name)}</h3>
           <p className="mt-1 break-words text-xs text-slate-600 dark:text-slate-400">{booking.customer_name}</p>
@@ -574,14 +583,46 @@ const RequestCard = ({
       </div>
     </div>
 
-    <div className="flex gap-2 border-t border-[#e5eee8] bg-[#f8faf8] px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:justify-end lg:px-5">
+    <div className="flex flex-wrap gap-2 border-t border-[var(--ls-border)] bg-[var(--ls-canvas)] px-4 py-3 lg:justify-end lg:px-5">
       <Button variant="outline" onClick={onReject} className="min-h-11 flex-1 text-xs font-semibold lg:min-w-24 lg:flex-none">
         {t("Decline")}
       </Button>
-      <button type="button" onClick={onAccept} className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-xs font-bold text-white transition hover:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200 lg:min-w-24 lg:flex-none">
+      <Button onClick={onAccept} className="min-h-11 flex-1 gap-2 text-xs lg:min-w-24 lg:flex-none">
         {t("Accept")} <Icons.ArrowRight size={14} aria-hidden="true" />
-      </button>
+      </Button>
     </div>
   </article>
 );
 };
+
+function WeeklyEarnings({ completed }: { completed: Booking[] }) {
+  const { language, t } = useTranslation();
+  const locale = language === 'hi' ? 'hi-IN' : 'en-IN';
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const today = new Date();
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index);
+    const amount = completed
+      .filter(job => new Date(job.scheduled_date + 'T00:00:00').getTime() === date.getTime())
+      .reduce((total, job) => total + Number(job.provider_earnings ?? job.total_amount), 0);
+    return { label: weekday.format(date), amount };
+  });
+  const peak = Math.max(...days.map(day => day.amount));
+  if (!peak) return null;
+
+  return (
+    <figure className="mt-4 border-t border-[var(--ls-border)] pt-3">
+      <figcaption className="text-sm font-semibold">{t("Last 7 days")}</figcaption>
+      <ul className="mt-2 grid grid-cols-7 gap-1">
+        {days.map(({ label, amount }) => (
+          <li key={label} className="min-w-0 text-center text-xs text-[var(--ls-muted)]" title={inr(amount)}>
+            <div aria-hidden="true" className="mb-1 flex h-16 items-end justify-center">
+              <span className="w-4 rounded-t bg-[var(--ls-primary)]" style={{ height: (amount / peak) * 100 + '%' }} />
+            </div>
+            {label}<span className="sr-only"> {inr(amount)}</span>
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}

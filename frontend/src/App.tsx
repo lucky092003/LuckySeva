@@ -9,7 +9,6 @@ import { PhoneShell } from '@/components/PhoneShell';
 import { BottomNav } from '@/components/BottomNav';
 import { WebTopNav } from '@/components/WebTopNav';
 import { ProviderLocationPublisher } from '@/components/ProviderLocationPublisher';
-import { AssistantLauncher } from '@/components/AssistantLauncher';
 import { AssistantScreen } from '@/screens/shared/AssistantScreen';
 import { AdminSidebar } from '@/screens/admin/AdminSidebar';
 
@@ -153,7 +152,6 @@ function Router() {
         {role === 'customer' ? renderCustomer(displayScreen) : renderProvider(displayScreen)}
       </div>
       <BottomNav />
-      <AssistantLauncher />
       {/* Silent GPS publisher so customers can track an in-progress job. */}
       {role === 'provider' && providerId && screen.name !== 'provider-auth' && <ProviderLocationPublisher key={providerId} />}
       {assistantOpen && <AssistantPanel />}

@@ -32,7 +32,7 @@ export const FavouritesScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Favourite Professionals")} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
         {loading ? (
@@ -40,7 +40,7 @@ export const FavouritesScreen = () => {
         ) : loadFailed ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 text-center">
             <div role="alert">
-              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Could not load favourites</p>
+              <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">{t("Could not load favourites")}</p>
               <p className="mt-1 text-xs text-gray-600 dark:text-gray-300">{t("Check your connection and try again.")}</p>
             </div>
             <Button className="mt-4 min-h-11" onClick={reload}>{t("Retry")}</Button>
@@ -51,11 +51,11 @@ export const FavouritesScreen = () => {
               <Icons.Heart size={28} />
             </div>
             <p className="text-sm font-semibold text-gray-800">{t("No favourites yet")}</p>
-            <p className="text-xs text-gray-500">Tap the heart on a professional's profile to save them here.</p>
-            <Button className="mt-4" onClick={() => navigate({ name: 'home' })}>Explore professionals</Button>
+            <p className="text-xs text-gray-500">{t("Tap the heart on a professional's profile to save them here.")}</p>
+            <Button className="mt-4" onClick={() => navigate({ name: 'home' })}>{t("Explore professionals")}</Button>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {favourites.map((pro) => (
               <FavCard
                 key={pro.id}
@@ -76,6 +76,7 @@ export const FavouritesScreen = () => {
 const FavCard = ({ pro, onOpen, onRemove, removeFailed, removeDisabled }: {
   pro: Professional; onOpen: () => void; onRemove: () => void; removeFailed: boolean; removeDisabled: boolean;
 }) => {
+  const { t } = useTranslation();
   const { professional } = useProfessional(pro.id);
   const current = professional || pro;
   return (
@@ -84,21 +85,21 @@ const FavCard = ({ pro, onOpen, onRemove, removeFailed, removeDisabled }: {
       <div className="min-w-0 flex-1">
         <button
           type="button"
-          aria-label={`View ${current.name}'s profile`}
+          aria-label={t("View {name}'s profile", { name: current.name })}
           onClick={onOpen}
           className="block min-h-11 w-full rounded-md text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
         >
-          <span className="block truncate text-sm font-bold text-gray-900">{current.name}</span>
-          <span className="block text-[11px] text-gray-500">{current.skills.join(', ')}</span>
-          <span className="mt-0.5 flex items-center gap-2 text-[11px] text-gray-400">
+          <span className="block wrap-anywhere text-sm font-bold text-gray-900">{current.name}</span>
+          <span className="block wrap-anywhere text-xs text-[var(--ls-muted)]">{current.skills.join(', ')}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[var(--ls-muted)]">
             <span className="flex items-center gap-0.5"><Icons.Star size={11} className="fill-amber-400 text-amber-400" />{current.rating}</span>
-            <span>· {inr(current.starting_price)} onwards</span>
+            <span>· {t('{price} onwards', { price: inr(current.starting_price) })}</span>
             {current.service_area && <span className="truncate">· {current.service_area.split(',')[0]}</span>}
           </span>
         </button>
-        {removeFailed && <p role="alert" className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">Could not remove this favourite. Try again.</p>}
+        {removeFailed && <p role="alert" className="mt-2 text-xs font-medium text-red-700 dark:text-red-300">{t("Could not remove this favourite. Try again.")}</p>}
       </div>
-      <button type="button" aria-label={`Remove ${current.name} from favourites`} disabled={removeDisabled} onClick={onRemove} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500 disabled:opacity-50">
+      <button type="button" aria-label={t("Remove {name} from favourites", { name: current.name })} disabled={removeDisabled} onClick={onRemove} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-500 disabled:opacity-50">
         <Icons.Heart size={16} className="fill-red-500" />
       </button>
     </Card>

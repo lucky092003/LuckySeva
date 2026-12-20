@@ -27,3 +27,18 @@ Use emerald for primary actions and active navigation across Customer, Partner a
 3. Tab through controls and verify focus visibility and activation. Check CTA contrast in its normal and hover states.
 4. For native UI, check safe-area spacing around the status bar and bottom navigation using [the global CSS](../frontend/src/index.css) and an emulator or device.
 5. Include screenshots or a preview link and follow the [QA checklist](QA_SMOKE_TESTS.md) for affected flows.
+
+## Customer and Partner design system
+
+[Marketplace tokens](../frontend/src/design-system/tokens.css) apply inside the
+Customer and Partner shell. Use the surface, text, muted, border, tint, primary
+and on-primary variables in pairs. Keep interactive content in the existing
+screen stack. Reuse the shared controls in [ui.tsx](../frontend/src/components/ui.tsx).
+Use a skeleton for a known layout and a loading announcement for short waits.
+Show empty content only after a successful response.
+
+From `frontend/`, run `npm run storybook` and select a theme and language in
+the toolbar. Run `npm run build-storybook` to verify the static documentation.
+Install Chromium with `npx playwright install chromium` and run `npm run test:e2e`
+for the isolated fixture builds. Review the dashboard captures under
+`test-results/`. Check device safe areas and software keyboards separately.

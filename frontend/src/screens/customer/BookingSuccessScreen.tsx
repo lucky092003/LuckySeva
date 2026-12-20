@@ -166,7 +166,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         <div className="mx-auto w-full max-w-md">
           <Button
             onClick={() => navigate({ name: 'tracking', bookingId })}
-            className="h-12 w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 shadow-lg shadow-emerald-600/20 hover:from-emerald-600 hover:to-teal-700"
+            className="h-12 w-full rounded-2xl"
           >
             <Icons.Navigation size={16} /> {t("Track booking")} <Icons.ArrowRight size={16} />
           </Button>

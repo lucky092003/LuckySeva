@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-20
+
+### Added
+- Add shared Customer and Partner design tokens, loading skeletons and Storybook examples with language and theme controls.
+- Add illustrations for all 15 home service categories and a seven-day earnings chart to the Partner dashboard.
+- Add Playwright coverage for English and Hindi layouts, navigation, loading failures, category images and booking actions across phone, tablet and laptop widths.
+
+### Changed
+- Refresh Customer Home, service discovery, booking, tracking and profile layouts. Show upcoming bookings alongside the catalog on larger screens.
+- Bring Partner availability, active jobs, incoming requests and earnings into a responsive dashboard.
+- Extend Hindi labels and date formatting across notifications, invoices, job offers and the assistant.
+
+### Fixed
+- Keep long service names and booking actions readable by wrapping titles and arranging actions in two columns.
+- Prevent the assistant launcher from covering controls on small screens and keep Partner application forms within narrow viewports.
+- Remove duplicate search field outlines while retaining keyboard focus indicators.
 
 ## 2026-12-19
 

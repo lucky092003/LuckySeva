@@ -11,26 +11,20 @@ export const AssistantLauncher = () => {
     return null;
   }
 
-  const desktopPosition = customerHome && !isNative ? 'lg:bottom-6 lg:right-6' : '';
+  const position = isNative
+    ? 'inline-flex'
+    : 'inline-flex 2xl:fixed 2xl:bottom-6 2xl:right-6 2xl:z-40';
 
   return (
     <button
+      type="button"
       onClick={() => navigate({ name: 'assistant' })}
-      aria-label={t("Open LuckySeva AI assistant")}
-      title={t("Ask AI")}
-      className={`fixed right-[max(1rem,var(--safe-area-right))] bottom-[calc(var(--safe-area-bottom)+5.5rem)] z-40 flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-semibold text-white shadow-lg shadow-emerald-900/25 ring-1 ring-white/30 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 ${desktopPosition} ${customerHome ? 'min-w-12 lg:px-4' : 'px-4'}`}
+      aria-label={t('Open LuckySeva AI assistant')}
+      title={t('Ask AI')}
+      className={`${position} min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--ls-primary)] px-2 text-sm font-semibold text-[var(--ls-on-primary)] shadow-sm transition hover:brightness-95 sm:px-4`}
     >
-      {customerHome ? (
-        <>
-          <Sparkles size={23} aria-hidden="true" />
-          <span className="hidden lg:inline">{t("Ask AI")}</span>
-        </>
-      ) : (
-        <>
-          <Sparkles size={17} />
-          <span>{t("Ask")}</span>
-        </>
-      )}
+      <Sparkles size={19} aria-hidden="true" />
+      <span className="hidden sm:inline lg:max-xl:hidden">{t('Ask AI')}</span>
     </button>
   );
 };

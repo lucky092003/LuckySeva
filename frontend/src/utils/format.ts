@@ -32,9 +32,16 @@ export const formatDate = (iso: string, language: 'en' | 'hi' = 'en') =>
 export const toISODate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const timeAgo = (iso: string) => {
+export const timeAgo = (iso: string, language: 'en' | 'hi' = 'en') => {
   const diff = Date.now() - new Date(iso).getTime();
   const mins = Math.floor(diff / 60000);
+  if (language === 'hi') {
+    if (mins < 1) return 'अभी';
+    const relative = new Intl.RelativeTimeFormat('hi-IN');
+    if (mins < 60) return relative.format(-mins, 'minute');
+    if (mins < 1440) return relative.format(-Math.floor(mins / 60), 'hour');
+    return relative.format(-Math.floor(mins / 1440), 'day');
+  }
   if (mins < 1) return 'Just now';
   if (mins < 60) return `${mins} min${mins === 1 ? '' : 's'} ago`;
   const hrs = Math.floor(mins / 60);

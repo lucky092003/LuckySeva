@@ -10,7 +10,7 @@ export const RefundsScreen = () => {
   const { refunds, loading, loadFailed, reload } = useRefunds();
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("My Refunds")} showBack />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
         {loading ? (

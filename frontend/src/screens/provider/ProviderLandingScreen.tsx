@@ -69,9 +69,9 @@ function EarningsCalculator() {
   return (
     <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm sm:p-8">
       <div className="flex items-center justify-between gap-4"><label htmlFor="jobs-per-week" className="text-sm font-semibold text-slate-700">{t("Jobs per week")}</label><output htmlFor="jobs-per-week" className="text-2xl font-extrabold text-slate-950">{jobsPerWeek}</output></div>
-      <input id="jobs-per-week" type="range" min="1" max="35" value={jobsPerWeek} onChange={(event) => setJobsPerWeek(Number(event.target.value))} className="mt-5 w-full accent-emerald-500" />
+      <input id="jobs-per-week" type="range" min="1" max="35" value={jobsPerWeek} onChange={(event) => setJobsPerWeek(Number(event.target.value))} className="mt-5 w-full accent-[#006747]" />
       <div className="mt-6"><p className="text-sm font-semibold text-slate-700">{t("Average job value")}</p><div className="mt-3 grid grid-cols-3 gap-2">
-        {[500, 800, 1200].map((value) => <button key={value} type="button" onClick={() => setAverageJobValue(value)} aria-pressed={averageJobValue === value} className={`rounded-xl border px-3 py-3 text-sm font-bold transition ${averageJobValue === value ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'}`}>{formatINR(value)}</button>)}
+        {[500, 800, 1200].map((value) => <button key={value} type="button" onClick={() => setAverageJobValue(value)} aria-pressed={averageJobValue === value} className={`min-h-11 rounded-2xl border px-1 py-3 text-sm sm:px-3 font-bold transition ${averageJobValue === value ? 'border-emerald-500 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200'}`}>{formatINR(value)}</button>)}
       </div></div>
       <div className="mt-7 rounded-2xl bg-slate-950 p-5 text-white"><p className="text-xs font-semibold uppercase tracking-wider text-slate-300">{t("Example monthly earnings")}</p><p className="mt-2 text-3xl font-extrabold">{formatINR(estimatedEarnings)}</p><div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-white/15 pt-3 text-xs text-slate-300"><span>{t("Gross:")} {formatINR(gross)}</span><span>{t("Assumed 15% fee:")} {formatINR(fee)}</span></div></div>
     </div>
@@ -91,11 +91,11 @@ function PartnerLoginCard() {
   };
 
   return (
-    <div className="flex h-full flex-col justify-center rounded-[1.75rem] border border-[#dce6df] bg-white p-5 shadow-[0_20px_50px_-44px_rgba(16,42,36,0.45)] sm:p-7 lg:p-8">
+    <div className="flex h-full min-w-0 flex-col justify-center rounded-3xl border border-[#dce6df] bg-white p-5 shadow-[0_20px_50px_-44px_rgba(16,42,36,0.45)] sm:p-7 lg:p-8">
       <span className="mb-5 flex size-11 items-center justify-center rounded-xl bg-[#edf6f0] text-emerald-800">
         <ShieldCheck size={21} aria-hidden="true" />
       </span>
-      <h2 className="font-partner-display text-[1.65rem] font-bold leading-tight tracking-tight text-[#142820]">{t("Start your application")}</h2>
+      <h2 className="font-partner-display wrap-anywhere text-2xl sm:text-[1.65rem] font-bold leading-tight tracking-tight text-[#142820]">{t("Start your application")}</h2>
       <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">{t("Enter your mobile number to begin. You’ll add your trade and service area before OTP verification.")}</p>
       <form onSubmit={submit} className="mt-5">
         <label htmlFor="partner-phone" className="text-sm font-semibold text-slate-800">{t("Mobile number")}</label>
@@ -190,12 +190,11 @@ export const ProviderLandingScreen = () => {
 
       <div id="top" className="scroll-mt-[72px]" />
       <section className="bg-[#f2f6f2]">
-        <div className="mx-auto grid max-w-[78rem] gap-4 px-4 py-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.5rem)] lg:gap-5 lg:py-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
-          <div className="relative isolate flex min-w-0 items-end overflow-hidden rounded-[1.75rem] bg-[#102a24] px-5 py-9 sm:px-9 sm:py-11 lg:min-h-[29rem] lg:px-10">
+        <div className="mx-auto grid min-w-0 max-w-[78rem] grid-cols-1 gap-4 px-4 py-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.5rem)] lg:gap-5 lg:py-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
+          <div className="relative isolate flex min-w-0 items-end overflow-hidden rounded-3xl bg-[#102a24] px-5 py-9 sm:px-9 sm:py-11 lg:min-h-[29rem] lg:px-10">
             <img
               src={serviceImage('electrician')}
               alt=""
-              fetchPriority="high"
               width={720}
               height={481}
               className="absolute inset-y-0 right-0 -z-20 h-full w-[83%] object-cover object-[58%_center]"
@@ -204,7 +203,7 @@ export const ProviderLandingScreen = () => {
             <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-[#102a24] via-[#102a24]/50 to-transparent" />
             <div>
               <p className="text-sm font-semibold text-emerald-200">{t("LuckySeva for professionals")}</p>
-              <h1 className="font-partner-display mt-3 max-w-[12ch] text-[clamp(2.25rem,6vw,4.25rem)] font-bold leading-[1.04] tracking-[-0.045em] text-white">
+              <h1 className="font-partner-display mt-3 max-w-[12ch] text-[clamp(2rem,6vw,4.25rem)] font-bold leading-[1.04] tracking-[-0.045em] text-white">
                 {t("Grow your local service business.")}
               </h1>
               <p className="mt-4 max-w-[36ch] text-sm leading-6 text-emerald-50 sm:text-base sm:leading-7">
