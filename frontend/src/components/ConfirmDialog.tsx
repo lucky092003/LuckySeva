@@ -1,3 +1,4 @@
+import { useTranslation } from '@/i18n/language';
 import { AlertTriangle } from 'lucide-react';
 import { Button } from './ui';
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
@@ -33,6 +34,7 @@ export const ConfirmDialog = ({
   onCancel: () => void;
   extra?: ReactNode;
 }) => {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -65,10 +67,10 @@ export const ConfirmDialog = ({
       {extra && <div className="mt-3">{extra}</div>}
       <div className="mt-5 flex gap-2">
         <Button variant="outline" onClick={onCancel} disabled={busy} className="min-h-11 flex-1 py-2.5 text-xs">
-          {cancelLabel}
+          {t(cancelLabel)}
         </Button>
         <Button variant="danger" onClick={onConfirm} disabled={busy} className="min-h-11 flex-1 py-2.5 text-xs">
-          {busy ? 'Working...' : confirmLabel}
+          {t(busy ? 'Working...' : confirmLabel)}
         </Button>
       </div>
     </>

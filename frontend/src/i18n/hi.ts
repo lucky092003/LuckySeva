@@ -1,4 +1,11 @@
+import { sharedMessages } from './sharedMessages';
+import { partnerMessages } from './partnerMessages';
+import { customerMessages } from './customerMessages';
+
 export const hindiMessages: Record<string, string> = {
+  ...customerMessages,
+  ...sharedMessages,
+  ...partnerMessages,
   "Switch to Hindi": "हिन्दी में बदलें",
   "Switch to English": "अंग्रेज़ी में बदलें",
   "Language": "भाषा",

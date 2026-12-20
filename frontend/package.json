@@ -17,7 +17,10 @@
     "build:customer": "cross-env-shell VITE_APP_ROLE=customer VITE_API_URL=https://luckyseva-app-gbjw.onrender.com \"vite build && cap sync android\"",
     "build:partner": "cross-env-shell VITE_APP_ROLE=provider VITE_API_URL=https://luckyseva-app-gbjw.onrender.com \"vite build && cap sync android\"",
     "apk:customer": "npm run build:customer && cd ../android && gradlew.bat assembleRelease",
-    "apk:partner": "npm run build:partner && cd ../android && gradlew.bat assembleRelease"
+    "apk:partner": "npm run build:partner && cd ../android && gradlew.bat assembleRelease",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",
@@ -33,6 +36,10 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/leaflet": "^1.9.23",
     "@types/react": "^18.3.5",
@@ -44,6 +51,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.15.0",
     "postcss": "^8.5.35",
+    "storybook": "^11.0.7",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

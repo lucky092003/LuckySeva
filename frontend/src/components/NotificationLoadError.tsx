@@ -4,7 +4,7 @@ export const NotificationLoadError = ({ onRetry }: { onRetry: () => void }) => {
   return (
   <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
     <p role="alert" className="text-sm font-semibold text-gray-800 dark:text-gray-100">
-      Could not load notifications.
+      {t('Could not load notifications.')}
     </p>
     <button
       type="button"
