@@ -46,6 +46,19 @@ const STALE_TRACKING_MS = 150000;
 /** Background refresh while the booking is still in motion (mobile-friendly). */
 const TRACKING_POLL_MS = 8000;
 
+export const TrackingHelpButton = ({ onHelp }: { onHelp: () => void }) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onHelp}
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-100 dark:hover:bg-emerald-900"
+    >
+      <Icons.MessageCircle size={16} aria-hidden="true" /> {t('Get booking help')}
+    </button>
+  );
+};
+
 export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   const { language, t } = useTranslation();
   const { navigate } = useApp();
@@ -214,10 +227,10 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
       ? distanceKm != null
         ? null
         : tracking?.active
-          ? 'Live location has not updated for a few minutes — your provider may be out of network range. You can call them below.'
-          : "Live location will appear as soon as your provider's GPS reports in. They are on their way — call them below if you need an update."
+          ? t('Live location has not updated for a few minutes. Your provider may be out of network range.')
+          : t("Your provider is on the way. Live location will appear once their GPS reports in.")
       : booking.status === 'assigned'
-        ? 'Live tracking starts when your provider taps Start Journey.'
+        ? t('Live tracking starts when your provider taps Start Journey.')
         : null;
 
   const banner = (
@@ -253,10 +266,15 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
     booking.status === 'on_the_way' && etaMin ? `Estimated arrival in about ${etaMin} min` : booking.service_name,
   );
 
+  const showHelpInNotice = onTheWay && Boolean(locationNotice);
+  const bookingHelp = <TrackingHelpButton onHelp={() => navigate({ name: 'help', bookingId })} />;
   const noticeCard = locationNotice && (
-    <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] leading-relaxed text-amber-800">
-      <Icons.Info size={14} className="mt-0.5 shrink-0" />
-      <span>{locationNotice}</span>
+    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+      <p className="flex items-start gap-2">
+        <Icons.Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <span>{locationNotice}</span>
+      </p>
+      {showHelpInNotice && <div className="mt-2">{bookingHelp}</div>}
     </div>
   );
 
@@ -276,19 +294,8 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
             <span className="text-[11px] font-semibold text-gray-700">{professional.rating}</span>
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          {professional.phone ? (
-            <a href={`tel:${professional.phone}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <Icons.Phone size={18} />
-            </a>
-          ) : (
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 text-emerald-600/40"><Icons.Phone size={18} /></span>
-          )}
-          <button onClick={() => navigate({ name: 'help', bookingId })} className="flex h-10 w-10 items-center justify-center rounded-full bg-sky-50 text-sky-600">
-            <Icons.MessageCircle size={18} />
-          </button>
-        </div>
       </div>
+      {!showHelpInNotice && <div className="mt-3">{bookingHelp}</div>}
     </Card>
   );
 
@@ -449,3 +456,4 @@ const Detail = ({ icon, label, value }: { icon: React.ReactNode; label: string; 
     </div>
   </div>
 );
+
