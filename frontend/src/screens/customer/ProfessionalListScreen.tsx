@@ -122,7 +122,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
   ].filter(Boolean) as { label: string; clear: () => void }[];
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar
         title={t("Available Professionals")}
         right={
@@ -166,7 +166,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
           onClick={() => setAvailOnly(!availOnly)}
           aria-pressed={availOnly}
           className={`ml-auto shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
-            availOnly ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            availOnly ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
           {t("Available only")}{!availOnly && availableCount > 0 ? ` (${availableCount})` : ''}

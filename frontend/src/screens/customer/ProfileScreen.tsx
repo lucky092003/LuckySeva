@@ -61,10 +61,10 @@ export const ProfileScreen = () => {
 
   if (!customer) {
     return (
-      <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
+      <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
         <TopBar title={t("Profile")} showBack={false} />
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <Icons.User size={40} className="text-gray-300 dark:text-gray-600" />
+          <Icons.User size={40} aria-label={t("Saved Addresses")} className="grid size-11 shrink-0 place-items-center text-[var(--ls-muted)]" />
           <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t("You're not signed in")}</p>
           <Button onClick={() => navigate({ name: 'auth' })}>{t("Sign in")}</Button>
         </div>
@@ -155,7 +155,7 @@ export const ProfileScreen = () => {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar
         title={t("Profile")}
         showBack={false}
@@ -199,12 +199,12 @@ export const ProfileScreen = () => {
           ) : (
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-bold text-gray-900 dark:text-gray-100">{customer.name}</p>
-              <p className="truncate text-xs text-gray-500 dark:text-gray-400">{customer.email || 'No email added'}</p>
+              <p className="truncate text-xs text-gray-500 dark:text-gray-400">{customer.email || t('No email added')}</p>
               <p className="text-xs text-gray-500 dark:text-gray-400">{customer.phone}</p>
             </div>
           )}
           {!editing && (
-            <button onClick={() => setEditing(true)} className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300">
+            <button aria-label={t("Edit profile")} onClick={() => setEditing(true)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-300">
               <Icons.Pencil size={16} />
             </button>
           )}
@@ -213,24 +213,24 @@ export const ProfileScreen = () => {
         {/* Location */}
         <Card className="mt-3 flex items-center gap-3 p-4">
           <Icons.MapPin size={18} className="text-emerald-500" />
-          <div className="flex-1">
-            <p className="text-[11px] text-gray-400 dark:text-gray-500">{t("Current Location")}</p>
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{customer.location || 'Not set'}</p>
+          <div className="min-w-0 flex-1 wrap-anywhere">
+            <p className="text-xs text-[var(--ls-muted)]">{t("Current Location")}</p>
+            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{customer.location || t('Not set')}</p>
           </div>
-          <button onClick={saveCurrentLocation} disabled={detecting || saving} className="text-emerald-500" title={t("Detect current location")}>
+          <button onClick={saveCurrentLocation} disabled={detecting || saving} className="grid size-11 shrink-0 place-items-center rounded-full text-[var(--ls-primary)]" title={t("Detect current location")}>
             <Icons.LocateFixed size={18} />
           </button>
-          <button onClick={() => navigate({ name: 'addresses' })} className="text-gray-300 dark:text-gray-600">
+          <button onClick={() => navigate({ name: 'addresses' })} aria-label={t("Saved Addresses")} className="grid size-11 shrink-0 place-items-center text-[var(--ls-muted)]">
             <Icons.ChevronRight size={18} />
           </button>
         </Card>
 
         {/* Menu */}
-        <div className="mt-4 space-y-2">
-          <MenuItem icon={<Icons.MapPin size={18} />} label={t("Saved Addresses")} value="Manage" onClick={() => navigate({ name: 'addresses' })} />
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <MenuItem icon={<Icons.MapPin size={18} />} label={t("Saved Addresses")} value={t("Manage")} onClick={() => navigate({ name: 'addresses' })} />
           <MenuItem icon={<Icons.CreditCard size={18} />} label={t("Payment Methods")} value="UPI, Card" onClick={() => setShowPayments(true)} />
-          <MenuItem icon={<Icons.History size={18} />} label={t("Booking History")} value={`${bookings.length} completed`} onClick={() => navigate({ name: 'bookings' })} />
-          <MenuItem icon={<Icons.Heart size={18} />} label={t("Favourites")} value={`${favourites.length} providers`} onClick={() => navigate({ name: 'favourites' })} />
+          <MenuItem icon={<Icons.History size={18} />} label={t("Booking History")} value={t("{count} completed", { count: bookings.length })} onClick={() => navigate({ name: 'bookings' })} />
+          <MenuItem icon={<Icons.Heart size={18} />} label={t("Favourites")} value={t("{count} providers", { count: favourites.length })} onClick={() => navigate({ name: 'favourites' })} />
           <MenuItem icon={<Icons.HeadphonesIcon size={18} />} label={t("Help & Support")} value="" onClick={() => navigate({ name: 'help' })} />
           <MenuItem icon={<Icons.Bell size={18} />} label={t("Notifications")} value={unread > 0 ? `${unread > 9 ? '9+' : unread} new` : ''} onClick={() => navigate({ name: 'notifications' })} />
           <MenuItem icon={<Icons.Settings size={18} />} label={t("Settings")} value="" onClick={() => setShowSettings(true)} />
@@ -337,11 +337,11 @@ export const ProfileScreen = () => {
 };
 
 const MenuItem = ({ icon, label, value, onClick }: { icon: React.ReactNode; label: string; value: string; onClick: () => void }) => (
-  <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 text-left transition-all hover:shadow-sm dark:border-gray-800 dark:bg-gray-900">
+  <button onClick={onClick} className="flex min-w-0 w-full items-center gap-2 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-3 text-left sm:p-4 transition-all hover:shadow-sm dark:border-gray-800 dark:bg-gray-900">
     <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-50 text-gray-600 dark:bg-gray-800 dark:text-gray-300">{icon}</div>
-    <span className="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{label}</span>
-    {value && <span className="text-xs text-gray-400 dark:text-gray-500">{value}</span>}
-    <Icons.ChevronRight size={16} className="text-gray-300 dark:text-gray-600" />
+    <span className="min-w-0 flex-1 wrap-anywhere text-sm font-medium text-gray-900 dark:text-gray-100">{label}</span>
+    {value && <span className="max-w-[40%] wrap-anywhere text-end text-xs text-[var(--ls-muted)]">{value}</span>}
+    <Icons.ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[var(--ls-muted)]" />
   </button>
 );
 

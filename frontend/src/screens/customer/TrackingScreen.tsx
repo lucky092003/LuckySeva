@@ -303,7 +303,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
           return (
             <div key={s.key} className="flex gap-3">
               <div className="flex flex-col items-center">
-                <div className={`flex h-9 w-9 items-center justify-center rounded-full transition-all ${done ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-400'} ${active ? 'ring-4 ring-emerald-100' : ''}`}>
+                <div className={`flex h-9 w-9 items-center justify-center rounded-full transition-all ${done ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-400'} ${active ? 'ring-4 ring-emerald-100' : ''}`}>
                   {done ? <Icons.Check size={16} /> : <Icon size={16} />}
                 </div>
                 {i < STEPS.length - 1 && <div className={`h-8 w-0.5 ${i < currentIdx ? 'bg-emerald-500' : 'bg-gray-100'}`} />}
@@ -349,16 +349,15 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   );
 
   if (showLiveMap) {
-    // On phones, keep the familiar floating status and bottom sheet. On wider
-    // screens, give the map and booking details their own side-by-side panels.
+    // Tablets stack details below the map until both panels fit side by side.
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <TopBar title={t("Track Booking")} />
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          <div className="absolute inset-0 flex flex-col md:absolute md:inset-0 md:flex-row md:gap-6 md:overflow-y-auto md:p-6 lg:gap-7 lg:p-8">
-            <section className="relative min-h-0 flex-1 overflow-hidden bg-slate-200 md:min-h-[560px] md:rounded-[28px] md:border md:border-white md:shadow-xl md:shadow-slate-900/10">
+          <div className="absolute inset-0 flex flex-col md:gap-4 md:overflow-y-auto md:p-5 lg:flex-row lg:gap-7 lg:p-8">
+            <section className="relative min-h-0 flex-1 overflow-hidden bg-slate-200 md:min-h-[clamp(20rem,43dvh,32rem)] lg:min-h-[28rem] md:rounded-[28px] md:border md:border-white md:shadow-xl md:shadow-slate-900/10">
               <LiveMap
-                className="absolute inset-0 z-0 md:static md:h-full md:min-h-[560px]"
+                className="absolute inset-0 z-0 md:static md:h-full md:min-h-[clamp(20rem,43dvh,32rem)] lg:min-h-[28rem]"
                 customer={{ latitude: booking.latitude!, longitude: booking.longitude! }}
                 professional={proCoords}
                 route={route?.path ?? null}
@@ -397,7 +396,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
             </section>
 
             {/* Bottom sheet on mobile; a clean details rail on laptop. */}
-            <aside className="no-scrollbar absolute inset-x-0 bottom-0 z-10 max-h-[58%] overflow-y-auto rounded-t-3xl border-t border-white/80 bg-white/95 px-4 pb-4 pt-2.5 shadow-[0_-10px_40px_rgba(15,23,42,0.16)] backdrop-blur-xl md:relative md:inset-auto md:flex md:max-h-full md:min-h-0 md:w-[360px] md:shrink-0 md:flex-col md:gap-3 md:overflow-y-auto md:rounded-[28px] md:border md:border-slate-200/80 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none lg:w-[390px]">
+            <aside className="no-scrollbar absolute inset-x-0 bottom-0 z-10 max-h-[58%] overflow-y-auto rounded-t-3xl border-t border-white/80 bg-white/95 px-4 pb-4 pt-2.5 shadow-[0_-10px_40px_rgba(15,23,42,0.16)] backdrop-blur-xl md:relative md:inset-auto md:flex md:max-h-none md:min-h-0 md:w-full lg:max-h-full md:shrink-0 md:flex-col md:gap-3 md:overflow-visible lg:overflow-y-auto md:rounded-[28px] md:border md:border-slate-200/80 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none lg:w-[390px]">
             <div className="mx-auto mb-2 h-1 w-10 shrink-0 rounded-full bg-gray-200 md:hidden" />
             <div className="space-y-3 md:space-y-4">
               {noticeCard}

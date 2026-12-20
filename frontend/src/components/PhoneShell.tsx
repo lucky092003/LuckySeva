@@ -11,7 +11,7 @@ const showPhoneMockup =
 export const PhoneShell = ({ children }: { children: ReactNode }) => {
   if (isNative) {
     return (
-      <div className="flex h-full w-full flex-col overflow-hidden bg-white pt-[var(--safe-area-top)]">
+      <div className="marketplace flex h-full w-full flex-col overflow-hidden bg-white pt-[var(--safe-area-top)]">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
       </div>
     );
@@ -20,7 +20,7 @@ export const PhoneShell = ({ children }: { children: ReactNode }) => {
   if (showPhoneMockup) {
     return (
     <div className="flex min-h-screen w-full items-center justify-center bg-gray-100 py-4">
-      <div className="relative flex h-[860px] max-h-[95vh] w-full max-w-[420px] flex-col overflow-hidden rounded-[44px] border-[10px] border-gray-900 bg-white shadow-2xl">
+      <div className="marketplace relative flex h-[860px] max-h-[95vh] w-full max-w-[420px] flex-col overflow-hidden rounded-[44px] border-[10px] border-gray-900 bg-white shadow-2xl">
         {/* Notch */}
         <div className="absolute left-1/2 top-0 z-50 h-6 w-32 -translate-x-1/2 rounded-b-2xl bg-gray-900" />
         {/* Status bar */}
@@ -40,7 +40,7 @@ export const PhoneShell = ({ children }: { children: ReactNode }) => {
   }
 
   return (
-    <div className="web-app-shell mx-auto flex h-full w-full max-w-lg flex-col overflow-hidden border-x border-gray-200 bg-white pt-[var(--safe-area-top)] md:max-w-none md:border-x-0 md:bg-[#f3f6f4] dark:md:bg-gray-950">
+    <div className="marketplace web-app-shell mx-auto flex h-full w-full sm:max-w-none max-w-lg flex-col overflow-hidden border-x border-gray-200 bg-white pt-[var(--safe-area-top)] md:max-w-none md:border-x-0 md:bg-[#f3f6f4] dark:md:bg-gray-950">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
     </div>
   );

@@ -1,3 +1,4 @@
+import { AssistantLauncher } from '@/components/AssistantLauncher';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useTranslation } from '@/i18n/language';
 import {
@@ -92,7 +93,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
     <header className="relative z-40 hidden shrink-0 border-b border-[#dce5df] bg-white/95 lg:block dark:border-gray-800 dark:bg-gray-950">
       <nav
         aria-label={partner ? t("Partner navigation") : t("Customer navigation")}
-        className="web-app-frame web-app-navbar grid h-[72px] w-full grid-cols-[1fr_auto_1fr] items-center gap-4"
+        className="web-app-frame web-app-navbar grid h-[72px] w-full grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr] items-center gap-4"
       >
         <button
           type="button"
@@ -109,7 +110,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
           </span>
         </button>
 
-        <div className="flex items-center gap-1 rounded-xl bg-[#eff3f0] p-1 dark:bg-gray-900">
+        <div className="ls-nav mx-auto flex h-full items-stretch gap-1">
           {items.map(({ label, icon: Icon, screen: target, routes }) => {
             const active = routes.includes(screen.name);
             return (
@@ -118,8 +119,8 @@ export const WebTopNav = ({ role }: { role: Role }) => {
                 type="button"
                 onClick={() => openScreen(target)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors xl:px-3.5 ${focusRing} ${target.name === 'search' ? 'min-w-30 justify-center xl:min-w-32' : ''} ${active
-                  ? 'bg-white text-emerald-800 shadow-[0_1px_3px_rgba(14,48,26,0.12)] dark:bg-gray-800 dark:text-emerald-300'
+                className={`flex min-h-11 items-center gap-2 px-3 text-sm font-semibold transition-colors xl:px-3.5 ${focusRing} ${target.name === 'search' ? 'min-w-30 justify-center xl:min-w-32' : ''} ${active
+                  ? 'font-bold'
                   : 'text-slate-600 hover:bg-white/70 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-gray-800/75 dark:hover:text-white'
                 }`}
               >
@@ -131,6 +132,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
+          <AssistantLauncher />
           <LanguageSwitch className="text-slate-700 dark:text-slate-200" />
           {showBell && <NotificationBell />}
 
