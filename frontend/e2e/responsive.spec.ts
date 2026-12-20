@@ -143,6 +143,32 @@ test('primary navigation stays operable across the laptop handoff', async ({ pag
   }
 });
 
+test('sign-in respects asymmetric safe areas at phone and tablet widths', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  const screenName = role === 'provider' ? 'provider-auth' : 'auth';
+  const fixture = screens[role].find(({ screen }) => screen.name === screenName);
+  if (!fixture) throw new Error(`Missing sign-in fixture for ${role}`);
+  await openApp(page, role, 'en', fixture);
+  const formSection = page.locator(`section[aria-labelledby="${role}-auth-title"]`);
+
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 650 });
+    for (const [left, right] of [[24, 64], [64, 24]]) {
+      await page.locator('html').evaluate((element, [left, right]) => {
+        element.style.setProperty('--safe-area-inset-left', `${left}px`);
+        element.style.setProperty('--safe-area-inset-right', `${right}px`);
+      }, [left, right]);
+      const padding = await formSection.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { left: parseFloat(style.paddingLeft), right: parseFloat(style.paddingRight) };
+      });
+      expect(padding.left).toBeGreaterThanOrEqual(left);
+      expect(padding.right).toBeGreaterThanOrEqual(right);
+      await expectNoPageOverflow(page);
+    }
+  }
+});
+
 test('booking list recovers from a failed load with the keyboard', async ({ page }, testInfo) => {
   const role = testInfo.project.metadata.role as AppRole;
   await openApp(page, role, 'en');
