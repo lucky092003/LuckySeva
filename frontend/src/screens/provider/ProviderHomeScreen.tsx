@@ -229,82 +229,60 @@ export const ProviderHomeScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)]">
-        <div className="mx-auto w-full px-4 pb-24 pt-4 sm:px-6 lg:py-6">
-          <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-linear-to-br from-[#073f34] via-[#006747] to-[#14835e] p-4 text-white shadow-sm sm:p-6 lg:p-8">
-            <div className="flex min-w-0 flex-[1_1_22rem] items-center gap-3">
-              <Avatar name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
-              <div className="min-w-0">
-                <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
-                  {professional?.name ? t("Hello, {name}", { name: professional.name }) : t("Requests and active jobs")}
-                </h1>
-                <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-emerald-50 sm:text-sm">
-                  <Icons.MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
-                  <span>{feedScope}</span>
-                </p>
-              </div>
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-[var(--ls-surface)] p-2 text-[var(--ls-text)] sm:gap-4 sm:px-4 lg:w-auto">
-              <div className="flex w-full max-w-full items-center gap-2 text-sm font-semibold sm:w-auto">
-                {professional && verified && (
-                  <AvailabilitySwitch providerId={professional.id} available={professional.accepting_jobs === true} confirmAvailability={confirmAvailability} />
-                )}
-                <span>{proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}</span>
-              </div>
-              <div className={isNative ? "contents" : "contents lg:hidden"}><AssistantLauncher /></div>
-              <Button variant="outline" type="button" onClick={() => navigate({ name: 'notifications' })} ariaLabel={unread > 0 ? t("Notifications, {count} unread", { count: unread }) : t("Notifications")} className={`relative min-h-11 min-w-11 px-2.5 ${isNative ? "" : "lg:hidden"}`}>
-                <Icons.Bell size={16} aria-hidden="true" />
-                {unread > 0 && <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--ls-primary)]" />}
-              </Button>
-              <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="ml-auto min-h-11 gap-2">
-                <Icons.RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />
-                {t("Refresh")}
-              </Button>
-            </div>
-          </header>
-
-          {professional && !verified && (
-            <Card className="mb-3 flex flex-wrap items-center justify-between gap-3 p-4 lg:mb-5">
-              <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verify your identity to receive requests")}</p>
-                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t(KYC_STATUS_LABEL[kycStatus(professional)])}</p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
-                {t("View verification")}
-              </Button>
-            </Card>
-          )}
-          {actionError && (
-            <div role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
-              <Icons.AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
-              <span>{actionError}</span>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(17rem,31%)] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-6">
-            <aside className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-1 lg:gap-4">
-              <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
-                <SectionHeading title={t("Active jobs")} count={historyStatus === 'ready' ? active.length : undefined} />
-                 {historyStatus === 'loading' ? (
-                  <Spinner className="py-4" />
-                ) : historyStatus === 'failed' ? (
-                  <BookingListError onRetry={() => setTick(n => n + 1)} />
-                ) : active.length === 0 ? (
-                  <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#f3f6f3] px-3 py-4 dark:bg-gray-950">
-                    <Icons.BriefcaseBusiness size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-800 dark:text-emerald-300" />
-                    <div>
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t("No active jobs")}</p>
-                      <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{t("Accept a request to track its progress here.")}</p>
-                    </div>
+        <div className="mx-auto flex w-full flex-col gap-5 px-4 pb-24 pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_38%] lg:items-start lg:gap-6 lg:py-6">
+          <div className="contents lg:block lg:min-w-0">
+            <div>
+              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-linear-to-br from-[#073f34] via-[#006747] to-[#14835e] p-4 text-white shadow-sm sm:p-6 lg:gap-x-3 lg:p-5 xl:p-6">
+                <div className="flex min-w-0 flex-[1_1_18rem] items-center gap-3">
+                  <Avatar name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
+                  <div className="min-w-0">
+                    <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl 2xl:text-3xl">
+                      {professional?.name ? t("Hello, {name}", { name: professional.name }) : t("Requests and active jobs")}
+                    </h1>
+                    <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-emerald-50 sm:text-sm">
+                      <Icons.MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+                      <span>{feedScope}</span>
+                    </p>
                   </div>
-                ) : (
-                  <div className="mt-3 space-y-2">
-                    {active.map((b) => <ActiveJobCard key={b.id} booking={b} onClick={() => navigate({ name: 'provider-detail', bookingId: b.id })} />)}
+                </div>
+                <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-[var(--ls-surface)] p-2 text-[var(--ls-text)] sm:gap-3 sm:px-3 xl:w-auto">
+                  <div className="flex w-full max-w-full items-center gap-2 text-sm font-semibold sm:w-auto">
+                    {professional && verified && (
+                      <AvailabilitySwitch providerId={professional.id} available={professional.accepting_jobs === true} confirmAvailability={confirmAvailability} />
+                    )}
+                    <span>{proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}</span>
                   </div>
-                )}
-              </section>
+                  <div className={isNative ? "contents" : "contents lg:hidden"}><AssistantLauncher /></div>
+                  <Button variant="outline" type="button" onClick={() => navigate({ name: 'notifications' })} ariaLabel={unread > 0 ? t("Notifications, {count} unread", { count: unread }) : t("Notifications")} className={`relative min-h-11 min-w-11 px-2.5 ${isNative ? "" : "lg:hidden"}`}>
+                    <Icons.Bell size={16} aria-hidden="true" />
+                    {unread > 0 && <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--ls-primary)]" />}
+                  </Button>
+                  <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="ml-auto min-h-11 gap-2">
+                    <Icons.RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />
+                    {t("Refresh")}
+                  </Button>
+                </div>
+              </header>
 
-            </aside>
-            <section className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+              {professional && !verified && (
+                <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verify your identity to receive requests")}</p>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">{t(KYC_STATUS_LABEL[kycStatus(professional)])}</p>
+                  </div>
+                  <Button size="sm" variant="outline" onClick={() => navigate({ name: 'provider-profile' })}>
+                    {t("View verification")}
+                  </Button>
+                </Card>
+              )}
+              {actionError && (
+                <div role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-xs leading-relaxed text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300">
+                  <Icons.AlertCircle size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <span>{actionError}</span>
+                </div>
+              )}
+            </div>
+            <section className="order-1 min-w-0 lg:mt-5">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
                 <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
                 <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
@@ -337,7 +315,7 @@ export const ProviderHomeScreen = () => {
                   </Button>
                 </Card>
               ) : (
-                <div className={`grid gap-4 pb-2 ${orderedRequests.length > 1 ? "xl:grid-cols-2" : ""}`}>
+                <div className={`grid gap-4 pb-2 ${orderedRequests.length > 1 ? "2xl:grid-cols-2" : ""}`}>
                   {orderedRequests.map((b) => (
                     <RequestCard
                       key={b.id}
@@ -352,8 +330,32 @@ export const ProviderHomeScreen = () => {
                 </div>
               )}
             </section>
+          </div>
 
-            <aside className="grid min-w-0 gap-3 lg:col-start-2 lg:row-start-2 lg:gap-4">
+          <div className="contents lg:grid lg:min-w-0 lg:gap-5">
+            <aside className="min-w-0">
+              <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
+                <SectionHeading title={t("Active jobs")} count={historyStatus === 'ready' ? active.length : undefined} />
+                {historyStatus === 'loading' ? (
+                  <Spinner className="py-4" />
+                ) : historyStatus === 'failed' ? (
+                  <BookingListError onRetry={() => setTick(n => n + 1)} />
+                ) : active.length === 0 ? (
+                  <div className="mt-3 flex items-start gap-3 rounded-xl bg-[#f3f6f3] px-3 py-4 dark:bg-gray-950">
+                    <Icons.BriefcaseBusiness size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-800 dark:text-emerald-300" />
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{t("No active jobs")}</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">{t("Accept a request to track its progress here.")}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3 space-y-2">
+                    {active.map((b) => <ActiveJobCard key={b.id} booking={b} onClick={() => navigate({ name: 'provider-detail', bookingId: b.id })} />)}
+                  </div>
+                )}
+              </section>
+            </aside>
+            <aside className="order-2 grid min-w-0 gap-4 lg:gap-5">
               <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <SectionHeading title={t("Earnings summary")} />
@@ -361,15 +363,15 @@ export const ProviderHomeScreen = () => {
                     {t("View earnings")}
                   </Button>
                 </div>
-                {historyStatus === 'ready' && <dl className="mt-3 grid gap-2">
+                {historyStatus === 'ready' && <dl className="mt-3 grid gap-2 lg:grid-cols-3">
                   {[
                     { label: 'Earned today', value: inr(todayEarnings) },
                     { label: 'Jobs today', value: todayCompleted.length },
                     { label: 'Jobs this week', value: weekCompletedCount },
                   ].map(({ label, value }) => (
-                    <div key={label} className="flex items-baseline justify-between gap-3 rounded-xl bg-[var(--ls-tint)] px-3 py-2">
-                      <dt className="min-w-0 text-sm text-[var(--ls-muted)]">{t(label)}</dt>
-                      <dd className="break-words text-right text-sm font-bold tabular-nums text-[var(--ls-text)]">{value}</dd>
+                    <div key={label} className="flex items-baseline justify-between gap-3 rounded-xl bg-[var(--ls-tint)] px-3 py-2 lg:flex-col lg:gap-1 lg:py-3">
+                      <dt className="min-w-0 text-sm text-[var(--ls-muted)] lg:text-xs">{t(label)}</dt>
+                      <dd className="break-words text-right text-sm font-bold tabular-nums text-[var(--ls-text)] lg:text-lg">{value}</dd>
                     </div>
                   ))}
                 </dl>}
@@ -508,7 +510,7 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
         <span className={`rounded-full px-2 py-1 text-xs font-bold ${meta.chip}`}>{t(meta.label)}</span>
         <span className="text-sm font-bold tabular-nums text-[var(--ls-text)]">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
       </p>
-      <Button onClick={onClick} className="mt-3 min-h-11 w-full">
+      <Button onClick={onClick} className="mt-3 min-h-11 w-full lg:w-auto">
         {t(booking.status === 'assigned' ? "Open job to start journey" : "View active job")}
         <Icons.ChevronRight size={15} aria-hidden="true" />
       </Button>
@@ -548,7 +550,7 @@ const RequestCard = ({
         <ExpiryBanner deadline={booking.accept_deadline} />
       </div>
 
-      <div className="mt-4 grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,45%)] @xl:items-start">
+      <div className="mt-4 grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] @xl:items-start">
         <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>

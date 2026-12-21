@@ -404,7 +404,7 @@ export const ProviderProfileScreen = () => {
         </div>
         <div className="min-w-0">
           {/* Menu */}
-          <div className="mt-4 space-y-2 lg:mt-0">
+          <div className="mt-4 grid gap-2 lg:mt-0 xl:grid-cols-2 xl:gap-3">
             <MenuRow
               icon={<Icons.Wrench size={18} />}
               label={t("Services Offered")}
@@ -458,7 +458,7 @@ export const ProviderProfileScreen = () => {
           <Button
             variant="outline"
             onClick={logout}
-            className="mt-4 w-full text-red-600 dark:text-red-400"
+            className="mt-4 w-full text-red-600 dark:text-red-400 lg:mx-auto lg:flex lg:w-auto lg:min-w-40"
           >
             <Icons.LogOut size={16} /> {t("Logout")}
           </Button>
@@ -854,7 +854,7 @@ const StatBox = ({ icon, label, value }: { icon: React.ReactNode; label: string;
 
 const MenuRow = ({ icon, label, value, onClick }: { icon: React.ReactNode; label: string; value: string; onClick: () => void }) => (
   <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 text-left transition-all hover:border-emerald-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-800 dark:bg-gray-900">
-    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-50 text-slate-600 dark:bg-gray-800 dark:text-slate-300">{icon}</div>
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-slate-600 dark:bg-gray-800 dark:text-slate-300">{icon}</div>
     <span className="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{label}</span>
     {value && <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{value}</span>}
     <Icons.ChevronRight size={16} className="text-gray-300 dark:text-gray-600" />

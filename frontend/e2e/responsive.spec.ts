@@ -242,6 +242,10 @@ test.describe('provider', () => {
         const action = page.getByRole('button', { name: jobAction[language], exact: true });
         await expect(action).toBeEnabled();
         await expect(action).toBeInViewport();
+        const viewport = page.viewportSize();
+        if (viewport && viewport.width >= 1024) {
+          expect(await action.evaluate(button => button.offsetWidth)).toBeLessThan(viewport.width / 3);
+        }
         await expectNoPageOverflow(page);
       }
     });
