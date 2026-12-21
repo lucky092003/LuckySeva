@@ -140,7 +140,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
       />
 
       {/* Search */}
-      <div className="shrink-0 border-b border-gray-100 bg-white px-5 pb-3">
+      <div className="shrink-0 border-b border-gray-100 bg-white px-5 lg:px-6 pb-3">
         <SearchBar
           value={query}
           onChange={setQuery}
@@ -149,7 +149,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
       </div>
 
       {/* Sort chips + availability toggle */}
-      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-gray-100 bg-white px-5 py-2.5 no-scrollbar">
+      <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b border-gray-100 bg-white px-5 lg:px-6 py-2.5 no-scrollbar">
         {SORTS.map(({ key, label }) => (
           <button
             key={key}
@@ -174,7 +174,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
       </div>
 
       {showFilters && (
-        <div className="shrink-0 space-y-3 border-b border-gray-100 bg-white px-5 py-3">
+        <div className="shrink-0 space-y-3 border-b border-gray-100 bg-white px-5 lg:px-6 py-3">
           <FilterRow label={`Min rating · ${minRating.toFixed(1)}+`}>
             <input type="range" min={0} max={5} step={0.5} value={minRating} onChange={(e) => setMinRating(Number(e.target.value))} className="w-full accent-emerald-500" />
           </FilterRow>
@@ -193,7 +193,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
       )}
 
       {/* Result count + active filter chips */}
-      <div className="flex shrink-0 flex-col gap-2 bg-white px-5 pb-3 pt-2.5">
+      <div className="flex shrink-0 flex-col gap-2 bg-white px-5 lg:px-6 pb-3 pt-2.5">
         <div className="flex items-center justify-between">
           <div>
             {(loading || (coords && !loadFailed)) && (
@@ -227,7 +227,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4">
         {loading ? (
           <Spinner className="py-16" />
         ) : !coords ? (

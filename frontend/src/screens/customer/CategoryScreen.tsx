@@ -59,7 +59,7 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
       <TopBar title={category?.name || 'Category'} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar">
         {category && (
-          <div className="flex items-center gap-3 bg-white px-5 py-4">
+          <div className="flex items-center gap-3 bg-white px-5 lg:px-6 py-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ backgroundColor: color + '18' }}>
               <Icon size={28} />
             </div>
@@ -69,7 +69,7 @@ export const CategoryScreen = ({ slug }: { slug: string }) => {
             </div>
           </div>
         )}
-        <div className="px-5 py-4">
+        <div className="px-5 lg:px-6 py-4">
           <h3 className="mb-3 text-sm font-bold text-gray-900">{t("All Services")}</h3>
           {!current ? (
             <Spinner className="py-10" />

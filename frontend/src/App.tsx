@@ -144,7 +144,7 @@ function Router() {
       <div
         key={displayScreen.name + ('id' in displayScreen ? (displayScreen as { id?: string }).id || '' : '')}
         className={`screen-enter flex min-h-0 min-w-0 w-full flex-1 flex-col overflow-hidden ${
-          fullWidthScreens.has(displayScreen.name) ? '' : 'web-app-frame'
+          fullWidthScreens.has(displayScreen.name) ? '' : role === 'customer' ? 'customer-frame' : 'web-app-frame'
         } ${
           focusedScreens.has(displayScreen.name) ? 'web-app-frame-narrow' : ''
         }`}

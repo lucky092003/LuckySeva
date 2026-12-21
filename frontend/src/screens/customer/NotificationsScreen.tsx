@@ -52,7 +52,7 @@ export const NotificationsScreen = () => {
           ) : undefined
         }
       />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-3">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 lg:px-6 py-3">
         {markAllFailed && (
           <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">
             {t('Could not mark notifications as read. Try again.')}

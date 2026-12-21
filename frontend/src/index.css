@@ -79,6 +79,16 @@
     --web-app-max: 97rem;
   }
 
+  /* Customer pages include their own gutters, just like Home. */
+  .web-app-shell .customer-frame {
+    max-width: 100rem;
+    margin-inline: auto;
+  }
+
+  .web-app-shell .customer-frame .app-topbar {
+    padding-inline: 1.5rem;
+  }
+
   .web-app-shell .app-topbar {
     min-height: 4.25rem;
     padding-inline: 1.25rem;

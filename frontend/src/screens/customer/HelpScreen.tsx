@@ -74,7 +74,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       {!chatOpen && <TopBar title={t("Help & Support")} />}
-      <div className={chatOpen ? 'hidden' : 'flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4'}>
+      <div className={chatOpen ? 'hidden' : 'flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4'}>
         {/* Contact card */}
         <div className="mb-4 grid grid-cols-2 gap-3">
           <a href="tel:18002009876">
@@ -187,7 +187,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
 
           {failed && <p role="alert" className="px-4 py-2 text-sm text-red-700">{t("Could not send your message. Your draft is saved here.")}</p>}
           {receipt && <p role="status" className="break-all px-4 py-2 text-sm text-emerald-800">Ticket #{receipt} received.</p>}
-          <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3">
+          <div className="flex items-center gap-2 border-t border-gray-100 bg-white p-3 lg:px-6">
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}

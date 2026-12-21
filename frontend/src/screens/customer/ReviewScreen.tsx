@@ -77,7 +77,7 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Rate Your Experience")} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-6">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-6">
         <div className="flex flex-col items-center">
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
             <Icons.Heart size={28} className="text-emerald-500" />
@@ -115,7 +115,7 @@ export const ReviewScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-gray-100 bg-white p-3">
+      <div className="shrink-0 border-t border-gray-100 bg-white p-3 lg:px-6">
         <Button onClick={submit} disabled={submitting} className="w-full">
           {submitting ? 'Submitting...' : 'Submit Review'}
         </Button>

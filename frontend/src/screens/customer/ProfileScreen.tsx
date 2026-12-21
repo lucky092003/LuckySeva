@@ -169,7 +169,7 @@ export const ProfileScreen = () => {
           </button>
         }
       />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4 dark:bg-gray-950">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4 dark:bg-gray-950">
         <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 dark:border-gray-800 dark:bg-gray-900">
           <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t("Language")}</span>
           <LanguageSwitch className="text-emerald-800 dark:text-emerald-300" />

@@ -74,7 +74,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
     const { title, description } = confirmationMessages[confirmation];
     return (
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-50 px-5 dark:bg-slate-950">
-        <div className="mx-auto my-auto w-full max-w-md py-8 text-center">
+        <div className="mx-auto my-auto w-full max-w-md lg:max-w-none py-8 text-center">
           <div role="status">
             <Icons.CalendarClock aria-hidden="true" size={36} className="mx-auto mb-4 text-slate-500 dark:text-slate-400" />
             <h1 className="text-xl font-bold text-slate-950 dark:text-slate-50">{t(title)}</h1>
@@ -102,7 +102,7 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[#f7faf9]">
-      <div className="flex h-14 shrink-0 items-center justify-between px-5 md:px-8">
+      <div className="flex h-14 shrink-0 items-center justify-between px-5 md:px-8 lg:px-6">
         <div className="w-10" aria-hidden="true" />
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">{t("Booking status")}</p>
         <button
@@ -113,8 +113,8 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
           <Icons.X size={19} />
         </button>
       </div>
-      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 md:px-8">
-        <div className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center py-4 text-center sm:py-6">
+      <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 md:px-8 lg:px-6">
+        <div className="mx-auto flex w-full max-w-md lg:max-w-none flex-1 flex-col items-center justify-center py-4 text-center sm:py-6">
           {/* A quieter success mark with a soft halo, rather than a large looping pulse. */}
           <div className="relative flex h-[88px] w-[88px] items-center justify-center">
             <div className="absolute inset-0 scale-[1.35] rounded-full bg-emerald-100/70 blur-xl" />
@@ -162,8 +162,8 @@ export const BookingSuccessScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
       </div>
 
-      <div className="shrink-0 border-t border-slate-200/70 bg-white/90 px-5 pb-3 pt-3 backdrop-blur-xl md:px-8">
-        <div className="mx-auto w-full max-w-md">
+      <div className="shrink-0 border-t border-slate-200/70 bg-white/90 px-5 pb-3 pt-3 backdrop-blur-xl md:px-8 lg:px-6">
+        <div className="mx-auto w-full max-w-md lg:max-w-none">
           <Button
             onClick={() => navigate({ name: 'tracking', bookingId })}
             className="h-12 w-full rounded-2xl"

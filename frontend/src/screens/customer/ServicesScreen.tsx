@@ -54,8 +54,8 @@ export const ServicesScreen = () => {
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)] text-[var(--ls-text)]">
       <TopBar title={t("All Services")} showBack={false} />
 
-      <div className="shrink-0 border-b border-[var(--ls-border)] bg-[var(--ls-surface)] px-5 pb-4 pt-1 lg:px-[25px]">
-        <div className="mx-auto w-full max-w-7xl">
+      <div className="shrink-0 border-b border-[var(--ls-border)] bg-[var(--ls-surface)] px-5 pb-4 pt-1 lg:px-6">
+        <div className="mx-auto w-full max-w-7xl lg:max-w-none">
           <label className="ls-search flex min-h-11 items-center gap-3 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-canvas)] px-3.5 transition">
             <Icons.Search size={18} className="shrink-0 text-slate-400" aria-hidden="true" />
             <input
@@ -106,8 +106,8 @@ export const ServicesScreen = () => {
         </div>
       </div>
 
-      <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-5 lg:px-[25px] lg:py-7">
-        <div className="mx-auto w-full max-w-7xl">
+      <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-5 lg:px-6 lg:py-7">
+        <div className="mx-auto w-full max-w-7xl lg:max-w-none">
           {loading ? (
             <Spinner className="py-10" />
           ) : failed ? (
