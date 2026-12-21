@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 
 - Reduced excess side margins on laptop screens and aligned the customer landing page, home screen and navigation. (#330)
+- Clarify when a Partner booking request is awaiting the Partner’s response.
 
 ## 2026-12-20
 

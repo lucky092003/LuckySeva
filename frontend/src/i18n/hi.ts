@@ -418,6 +418,7 @@ export const hindiMessages: Record<string, string> = {
   "Expires in": "समय बाकी",
   "Booking Details": "बुकिंग की जानकारी",
   "Current Status": "मौजूदा स्थिति",
+  "Awaiting your response": "आपके जवाब का इंतज़ार है",
   "Customer Details": "ग्राहक की जानकारी",
   "Accept window": "स्वीकार करने का समय",
   "Number unlocks after you accept": "स्वीकार करने के बाद नंबर दिखेगा",
