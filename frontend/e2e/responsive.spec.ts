@@ -14,6 +14,11 @@ async function expectNoPageOverflow(page: Page) {
   })).toBeLessThanOrEqual(1);
 }
 
+const alignedScreens = new Set([
+  'services', 'search', 'profile', 'booking', 'payment', 'invoice', 'bookings',
+  'provider-bookings', 'provider-profile', 'provider-earnings', 'provider-detail',
+]);
+
 for (const role of ['customer', 'provider'] as const) {
   test.describe(role, () => {
     for (const language of ['en', 'hi'] as const) {
@@ -26,13 +31,18 @@ for (const role of ['customer', 'provider'] as const) {
           if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
           else await expect(page.locator('#root')).not.toBeEmpty();
           await expectNoPageOverflow(page);
-          if (role === 'customer' && (page.viewportSize()?.width ?? 0) >= 1024 &&
-              ['services', 'search', 'profile', 'booking', 'payment', 'invoice', 'bookings'].includes(fixture.screen.name)) {
-            const content = page.locator('.screen-enter .overflow-y-auto').first().locator(':scope > :first-child');
-            await expect.poll(() => content.evaluate(element => {
-              const bounds = element.getBoundingClientRect();
-              return [Math.round(bounds.left), Math.round(innerWidth - bounds.right)];
-            })).toEqual([24, 24]);
+          const width = page.viewportSize()?.width ?? 0;
+          if (width >= 1024 && alignedScreens.has(fixture.screen.name)) {
+            const margin = Math.max(24, (width - 1552) / 2);
+            const content = page.locator('.screen-enter .overflow-y-auto').first();
+            await expect.poll(() => content.evaluate(container => {
+              const items = Array.from(container.children)
+                .map(child => child.getBoundingClientRect())
+                .filter(rect => rect.width > 0);
+              const left = Math.min(...items.map(rect => rect.left));
+              const right = Math.max(...items.map(rect => rect.right));
+              return [Math.round(left), Math.round(innerWidth - right)];
+            })).toEqual([Math.round(margin), Math.round(margin)]);
           }
           if (fixture.screen.name === 'home' || fixture.screen.name === 'provider-home') {
             await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
@@ -222,16 +232,27 @@ test.describe('provider', () => {
         json: { ...booking, status, professional_id: status === 'confirmed' ? null : booking.professional_id },
       }));
 
-      for (const jobAction of jobActions) {
+      for (const [index, jobAction] of jobActions.entries()) {
         status = jobAction.status;
         await page.reload();
         await expect(page.getByText(booking.service_name).first()).toBeVisible();
         if (status === 'confirmed' && language === 'hi' && process.env.QA_CAPTURE_BOOKING_LABELS === '1' && testInfo.project.name === 'provider-mobile') {
           await page.screenshot({ path: testInfo.outputPath('partner-booking-hindi.png'), animations: 'disabled' });
         }
+        const progress = page.getByRole('list', { name: language === 'hi' ? 'बुकिंग की प्रगति' : 'Booking progress' });
+        if (status === 'confirmed') {
+          await expect(progress).toHaveCount(0);
+        } else {
+          await expect(progress.locator('[aria-current="step"]')).toHaveCount(1);
+          await expect(progress.getByRole('listitem').nth(index - 1)).toHaveAttribute('aria-current', 'step');
+        }
         const action = page.getByRole('button', { name: jobAction[language], exact: true });
         await expect(action).toBeEnabled();
         await expect(action).toBeInViewport();
+        const viewport = page.viewportSize();
+        if (viewport && viewport.width >= 1024) {
+          expect(await action.evaluate(button => button.offsetWidth)).toBeLessThan(viewport.width / 3);
+        }
         await expectNoPageOverflow(page);
       }
     });

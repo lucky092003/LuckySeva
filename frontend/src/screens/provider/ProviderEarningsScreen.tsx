@@ -386,9 +386,9 @@ export const ProviderEarningsScreen = () => {
         }
       />
 
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar lg:p-6">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar p-4 sm:p-6">
         {/* Mobile: Balance card | Desktop: Stats grid */}
-        <div className="lg:mb-6">
+        <div className="mb-4 lg:mb-6">
           {/* Mobile Balance Card */}
           <div className="relative overflow-hidden rounded-2xl bg-[#006747]! p-5 text-white shadow-lg shadow-emerald-900/15 lg:hidden">
             <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />

@@ -38,8 +38,8 @@ export function AvailabilitySwitch({ providerId, available, confirmAvailability 
         aria-checked={available}
         className="flex h-11 w-12 shrink-0 items-center rounded-full disabled:opacity-60"
       >
-        <span aria-hidden="true" className={`relative h-7 w-12 rounded-full transition-colors ${available ? 'bg-[#006747]' : 'bg-slate-500'}`}>
-          <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-all ${available ? 'left-[22px]' : 'left-0.5'}`} />
+        <span aria-hidden="true" className={`relative h-7 w-12 rounded-full transition-colors ${available ? 'bg-[#006747] dark:bg-emerald-600' : 'bg-slate-500'}`}>
+          <span className={`absolute top-0.5 size-6 rounded-full bg-emerald-50 shadow transition-[left] ${available ? 'left-[22px]' : 'left-0.5'}`} />
         </span>
       </button>
       {availabilityError && <p role="alert" className="max-w-48 text-sm text-red-800 dark:text-red-300">{t(availabilityError)}</p>}

@@ -149,7 +149,7 @@ export const ProviderLandingScreen = () => {
   return (
     <main data-theme="light" className="scheme-light min-h-0 flex-1 overflow-y-auto bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900">
       <header className="sticky top-0 z-50 border-b border-[#e1e9e4] bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[72px] max-w-[78rem] items-center gap-2 px-3 sm:gap-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1600px] items-center gap-2 px-3 sm:gap-5 sm:px-8 lg:px-6">
           <button type="button" onClick={() => scrollTo('top')} className="flex shrink-0 items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
             <Logo size={37} className="rounded-xl" />
             <span className="text-left">
@@ -190,7 +190,7 @@ export const ProviderLandingScreen = () => {
 
       <div id="top" className="scroll-mt-[72px]" />
       <section className="bg-[#f2f6f2]">
-        <div className="mx-auto grid min-w-0 max-w-[78rem] grid-cols-1 gap-4 px-4 py-5 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.5rem)] lg:gap-5 lg:py-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
+        <div className="mx-auto grid min-w-0 max-w-[1600px] grid-cols-1 gap-4 px-4 py-5 sm:px-8 lg:px-6 sm:py-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,23.5rem)] lg:gap-5 lg:py-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
           <div className="relative isolate flex min-w-0 items-end overflow-hidden rounded-3xl bg-[#102a24] px-5 py-9 sm:px-9 sm:py-11 lg:min-h-[29rem] lg:px-10">
             <img
               src={serviceImage('electrician')}
@@ -224,7 +224,7 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section id="benefits" className="scroll-mt-24 bg-white py-12 sm:py-16">
-        <div className="mx-auto max-w-[78rem] px-4 sm:px-8">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-6">
           <h2 className="font-partner-display max-w-xl text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">{t("Run your business on your terms.")}</h2>
           <div className="mt-7 grid overflow-hidden rounded-[1.5rem] border border-[#e0e9e3] bg-[#e0e9e3] sm:grid-cols-2 sm:gap-px lg:grid-cols-4">
             {benefits.map((item) => (
@@ -241,7 +241,7 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section id="how-it-works" className="scroll-mt-24 bg-[#f2f6f2] py-12 sm:py-16">
-        <div className="mx-auto grid max-w-[78rem] gap-7 px-4 sm:px-8 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:items-start lg:gap-14">
+        <div className="mx-auto grid max-w-[1600px] gap-7 px-4 sm:px-8 lg:px-6 lg:grid-cols-[minmax(0,0.65fr)_minmax(0,1.35fr)] lg:items-start lg:gap-14">
           <div className="max-w-sm">
             <h2 className="font-partner-display text-3xl font-bold tracking-tight text-[#142820] sm:text-4xl">{t("From application to your first job.")}</h2>
             <button type="button" onClick={startApplication} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700">
@@ -261,13 +261,13 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section id="earnings" className="scroll-mt-24 bg-white py-12 sm:py-16">
-        <div className="mx-auto grid max-w-[78rem] gap-8 px-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center">
+        <div className="mx-auto grid max-w-[1600px] gap-8 px-4 sm:px-8 lg:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:items-center">
           <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Earnings estimator")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Plan with a simple estimate.")}</h2><p className="mt-4 text-sm leading-7 text-slate-600">{t("Adjust the number of jobs and average job value to see an illustrative monthly estimate after the platform fee.")}</p><p className="mt-4 text-xs leading-5 text-slate-500">{t("Actual fees and earnings vary by job, trade and location.")}</p></div>
           <EarningsCalculator />
         </div>
       </section>
       <section id="trades" className="scroll-mt-24 bg-[#f2f6f2] py-12 sm:py-16">
-        <div className="mx-auto max-w-[78rem] px-4 sm:px-8">
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Our service network")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Your skill has a place here.")}</h2></div>
             <p className="max-w-md text-sm leading-6 text-slate-600">{t("Explore the professional categories supported by LuckySeva.")}</p>
@@ -298,12 +298,12 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section id="requirements" className="scroll-mt-24 bg-white py-16">
-        <div className="mx-auto max-w-[78rem] px-4 sm:px-8"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Before you apply")}</p><h2 className="mt-3 text-2xl font-extrabold text-slate-950 sm:text-3xl">{t("Keep these details ready.")}</h2><p className="mt-3 text-sm leading-6 text-slate-600">{t("The current registration form asks for the following details. Additional verification, if needed, will be requested in the app.")}</p></div>
+        <div className="mx-auto max-w-[1600px] px-4 sm:px-8 lg:px-6"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Before you apply")}</p><h2 className="mt-3 text-2xl font-extrabold text-slate-950 sm:text-3xl">{t("Keep these details ready.")}</h2><p className="mt-3 text-sm leading-6 text-slate-600">{t("The current registration form asks for the following details. Additional verification, if needed, will be requested in the app.")}</p></div>
           <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{["Your name and active mobile number","Your profession or trade","Your service area or locality","Years of experience (if available)","Email address (optional)"].map((item) => <div key={item} className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700"><Check size={17} className="mt-0.5 shrink-0 text-emerald-600" />{t(item)}</div>)}</div>
         </div>
       </section>
       <section id="faqs" className="scroll-mt-24 bg-white py-12 sm:py-16">
-        <div className="mx-auto grid max-w-[78rem] gap-8 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="mx-auto grid max-w-[1600px] gap-8 px-4 sm:px-8 lg:px-6 lg:grid-cols-[0.8fr_1.2fr]">
           <div><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-700">{t("Need to know")}</p><h2 className="font-partner-display mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{t("Questions, answered.")}</h2><p className="mt-4 max-w-sm text-sm leading-7 text-slate-600">{t("A few things professionals often ask before joining the network.")}</p><div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5"><p className="text-sm font-bold text-slate-900">{t("Need help with your application?")}</p><a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Phone size={15} />{SUPPORT_PHONE}</a><a href={`mailto:${SUPPORT_EMAIL}`} className="mt-2 flex items-center gap-2 text-sm font-semibold text-emerald-700"><Mail size={15} />{SUPPORT_EMAIL}</a></div></div>
           <div className="divide-y divide-slate-200 border-y border-slate-200">
             {faqs.map((faq, index) => <details key={faq.q} className="group py-5" open={index === 0}>
@@ -315,14 +315,14 @@ export const ProviderLandingScreen = () => {
       </section>
 
       <section className="bg-[#102a24] py-12 text-white sm:py-16">
-        <div className="mx-auto flex max-w-[78rem] flex-col gap-8 px-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 sm:px-8 lg:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.22em] text-emerald-400">{t("Join the partner network")}</p><h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Ready to grow with LuckySeva?")}</h2><p className="mt-4 text-sm leading-7 text-slate-300">{t("Create your partner account and take the first step towards managing more local service opportunities.")}</p></div>
           <button type="button" onClick={startApplication} className="inline-flex h-[52px] shrink-0 items-center justify-center gap-2 rounded-full bg-emerald-700 px-7 text-sm font-bold text-white transition hover:bg-emerald-800">{t("Become a partner")} <ArrowRight size={17} /></button>
         </div>
       </section>
 
       <footer className="border-t border-[#315047] bg-[#132d26]">
-        <div className="mx-auto flex max-w-[78rem] flex-col gap-8 px-4 py-10 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-8 px-4 py-10 sm:px-8 lg:px-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-3"><Logo size={38} className="rounded-xl" /><div><p className="font-extrabold text-slate-100">Lucky<span className="text-orange-300">Seva</span></p><p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-slate-300">{t("For professionals")}</p></div></div>
           <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-300">{navItems.map((item) => <button key={item.id} type="button" onClick={() => scrollTo(item.id)} className="transition hover:text-emerald-200">{t(item.label)}</button>)}<a href={`tel:${SUPPORT_PHONE.replace(/\D/g, '')}`} className="transition hover:text-emerald-200">{t("Partner support")}</a><a href={CUSTOMER_SITE_URL} className="inline-flex items-center gap-1 transition hover:text-emerald-200">{t("Customer website")} <ArrowUpRight size={13} /></a></div>
           <button type="button" onClick={goToLogin} className="text-sm font-bold text-emerald-300 hover:text-emerald-200">{t("Partner login")} <ArrowRight size={14} className="ml-1 inline" /></button>

@@ -31,6 +31,13 @@ const NEXT_STATUS: Record<BookingStatus, BookingStatus | null> = {
   cancelled: null,
 };
 
+const JOB_STEPS = [
+  { status: 'assigned', label: 'Accepted', icon: Icons.ClipboardCheck },
+  { status: 'on_the_way', label: 'On the way', icon: Icons.Navigation },
+  { status: 'started', label: 'Service started', icon: Icons.Wrench },
+  { status: 'completed', label: 'Completed', icon: Icons.CircleCheck },
+] as const;
+
 const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
@@ -191,149 +198,153 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   }
 
   const nextStatus = NEXT_STATUS[booking.status];
+  const step = JOB_STEPS.findIndex(item => item.status === booking.status);
   const isCancelled = booking.status === 'cancelled';
   const isCompleted = booking.status === 'completed';
   // The number is released on accept, never on merely reading the request.
   const showPhone = Boolean(booking.customer_phone) && (booking.status !== 'confirmed' || booking.professional_id === providerId);
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
+    <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_minmax(0,1fr)] lg:[&>.app-topbar]:h-auto">
       <TopBar title={t("Booking Details")} />
-      <div className="no-scrollbar mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6">
-        {/* Status */}
-        <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
-          <p className="text-xs text-white/80">{t("Current Status")}</p>
-          <p className="text-lg font-bold">
-            {booking.status === 'confirmed' ? t("Awaiting your response") : bookingStage[booking.status]}
-          </p>
-        </div>
-
-        {/* Customer info */}
-        <Card className="mb-3 p-4">
-          <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Customer Details")}</h3>
-          {booking.status === 'confirmed' && (
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs text-gray-500 dark:text-gray-400">{t("Accept window")}</span>
-              <ExpiryTimer deadline={booking.accept_deadline} />
+      <div className="no-scrollbar mx-auto grid w-full max-w-4xl flex-1 content-start items-start gap-4 overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6 lg:col-span-2 lg:row-start-2 lg:max-w-none lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-5">
+        <header className={`col-span-full grid min-w-0 items-center gap-6 rounded-2xl p-4 text-white sm:p-7 lg:grid-cols-2 ${isCancelled ? 'bg-red-900' : 'partner-cover'}`}>
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+              <span className="size-2 shrink-0 rounded-full bg-emerald-50" aria-hidden="true" />
+              {booking.status === 'confirmed' ? t("Awaiting your response") : t(bookingStage[booking.status])}
+            </p>
+            <h2 className="font-partner-display mt-3 wrap-anywhere text-2xl font-bold tracking-tight sm:text-3xl">{t(booking.service_name)}</h2>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-emerald-50 sm:text-base">
+              <span className="flex items-center gap-2"><Icons.CalendarDays size={18} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
+              <span className="flex items-center gap-2"><Icons.Clock size={18} aria-hidden="true" />{booking.scheduled_time}</span>
             </div>
+          </div>
+          {step >= 0 && (
+            <ol aria-label={t("Booking progress")} className="grid grid-cols-4">
+              {JOB_STEPS.map(({ status, label, icon: Icon }, index) => (
+                <li key={status} aria-current={index === step ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center gap-2 text-center text-xs max-[360px]:text-[11px] sm:text-sm">
+                  {index > 0 && <span aria-hidden="true" className={`absolute top-5 right-[calc(50%+1.5rem)] w-[calc(100%-3rem)] border-t ${index <= step ? 'border-white' : 'border-dashed border-white/50'}`} />}
+                  <span className={`grid size-10 place-items-center rounded-full border ${index <= step ? 'bg-emerald-50 text-emerald-900' : 'border-white/50 text-white'}`}>
+                    {index < step ? <Icons.Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
+                  </span>
+                  <span className={index === step ? 'font-bold' : 'text-emerald-50'}>{t(label)}</span>
+                </li>
+              ))}
+            </ol>
           )}
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-sm font-bold text-gray-600 dark:text-gray-300">
-              {booking.customer_name[0]}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{booking.customer_name}</p>
-              {showPhone ? (
-                <p className="text-xs text-gray-500 dark:text-gray-400">{booking.customer_phone}</p>
-              ) : (
-                <p className="flex items-center gap-1 text-xs font-medium text-amber-600">
-                  <Icons.Lock size={11} /> {t("Number unlocks after you accept")}
-                </p>
+        </header>
+
+        <div className="grid min-w-0 gap-4">
+          <Card className="min-w-0 space-y-4 p-4 sm:p-6">
+            <h3 className="font-partner-display text-xl font-bold tracking-tight">{t("Customer Details")}</h3>
+            {booking.status === 'confirmed' && booking.accept_deadline && (
+              <div className="flex items-center justify-between rounded-xl bg-[var(--ls-canvas)] p-3 text-sm">
+                <span>{t("Accept window")}</span>
+                <ExpiryTimer deadline={booking.accept_deadline} />
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--ls-tint)] text-lg font-bold text-[var(--ls-primary)]">
+                {booking.customer_name[0]}
+              </span>
+              <div className="min-w-0 flex-1 wrap-anywhere">
+                <p className="font-bold">{booking.customer_name}</p>
+                {showPhone ? (
+                  <p className="text-sm text-[var(--ls-muted)]">{booking.customer_phone}</p>
+                ) : (
+                  <p className="flex items-center gap-1 text-sm text-[var(--ls-muted)]">
+                    <Icons.Lock size={14} className="shrink-0" aria-hidden="true" /> {t("Number unlocks after you accept")}
+                  </p>
+                )}
+              </div>
+              {showPhone && (
+                <a href={`tel:${booking.customer_phone}`} aria-label={t("Call customer")} className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--ls-tint)] text-[var(--ls-primary)] hover:ring-1">
+                  <Icons.Phone size={19} aria-hidden="true" />
+                </a>
               )}
             </div>
-            {showPhone ? (
-              <a href={`tel:${booking.customer_phone}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600">
-                <Icons.Phone size={18} />
-              </a>
-            ) : (
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-300 dark:text-gray-600">
-                <Icons.Lock size={16} />
-              </span>
-            )}
-          </div>
-          {!showPhone && (
-            <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/30 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-400">
-              <Icons.Lock size={13} className="mt-0.5 shrink-0" />
-              <span>
-                The customer's number is hidden while this request is open. Accept the job to see
-                it and get the call button.
-              </span>
-            </p>
-          )}
-        </Card>
-
-        {/* Service & address */}
-        <Card className="mb-3 space-y-3 p-4">
-          <Detail icon={<Icons.Wrench size={15} />} label={t("Service")} value={booking.service_name} />
-          <Detail icon={<Icons.Calendar size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
-          <Detail icon={<Icons.Clock size={15} />} label={t("Time")} value={booking.scheduled_time} />
-          <Detail icon={<Icons.MapPin size={15} />} label={t("Address")} value={booking.customer_address} />
-          {booking.notes && <Detail icon={<Icons.StickyNote size={15} />} label={t("Notes")} value={booking.notes} />}
-          {/* Real turn-by-turn directions live in the Google Maps app — Google's
-              terms don't allow embedded navigation inside a WebView. */}
-          {booking.latitude != null && booking.longitude != null && (
-            <button
-              type="button"
-              onClick={() =>
-                window.open(
-                  `https://www.google.com/maps/dir/?api=1&destination=${booking.latitude},${booking.longitude}`,
-                  '_blank',
-                  'noopener',
-                )
-              }
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-900/30"
-            >
-              <Icons.Navigation size={16} /> {t("Navigate to Customer")}
-            </button>
-          )}
-        </Card>
-
-        {/* Location sharing status */}
-        {booking.status === 'on_the_way' && (
-          <Card className="mb-3 p-4">
-            <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Location Sharing")}</h3>
-            {share.state === 'active' && (
-              <div className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
-                <Icons.MapPin size={14} className="mt-0.5" />
-                <span>
-                  Live location is streaming to the customer. If the map doesn't show you, switch to high-accuracy GPS and disable battery-saving mode for this app.
-                </span>
-              </div>
-            )}
-            {share.state === 'denied' && (
-              <div className="space-y-2">
-                <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                  <Icons.AlertCircle size={14} className="mt-0.5" />
-                  <span>
-                    {share.detail || 'Location permission is blocked, so the customer cannot see your position. Allow access in device settings and retry.'}
-                  </span>
-                </div>
-                <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full">
-                  <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
-                </Button>
-              </div>
-            )}
-            {(share.state === 'unavailable' || share.state === 'idle') && share.detail && (
-              <div className="space-y-2">
-                <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
-                  <Icons.AlertTriangle size={14} className="mt-0.5" />
-                  <span>{share.detail}</span>
-                </div>
-                <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full">
-                  <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
-                </Button>
-              </div>
-            )}
-            {share.state === 'idle' && !share.detail && (
-              <div className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                <Icons.MapPin size={14} className="mt-0.5" />
-                <span>{t("Waiting for a GPS fix to share with the customer.")}</span>
-              </div>
+            <div className="space-y-3 border-t border-[var(--ls-border)] pt-4">
+              <Detail icon={<Icons.MapPin size={19} />} label={t("Address")} value={booking.customer_address} />
+              {booking.notes && <Detail icon={<Icons.StickyNote size={19} />} label={t("Notes")} value={booking.notes} />}
+            </div>
+            {/* Real turn-by-turn directions live in the Google Maps app — Google's
+                terms don't allow embedded navigation inside a WebView. */}
+            {booking.latitude != null && booking.longitude != null && (
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(
+                    `https://www.google.com/maps/dir/?api=1&destination=${booking.latitude},${booking.longitude}`,
+                    '_blank',
+                    'noopener',
+                  )
+                }
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-sm font-semibold text-emerald-700 lg:w-fit lg:px-4 hover:bg-emerald-50 active:bg-emerald-100 dark:border-gray-700 dark:bg-gray-900 dark:text-emerald-400 dark:hover:bg-emerald-900/30"
+              >
+                <Icons.Navigation size={16} /> {t("Navigate to Customer")}
+              </button>
             )}
           </Card>
-        )}
 
-        {/* Payment */}
-        <Card className="p-4">
-          <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Payment")}</h3>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Method")}</span>
+          {/* Location sharing status */}
+          {booking.status === 'on_the_way' && (
+            <Card className="p-4 sm:p-6">
+              <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Location Sharing")}</h3>
+              {share.state === 'active' && (
+                <div className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+                  <Icons.MapPin size={14} className="mt-0.5" />
+                  <span>
+                    Live location is streaming to the customer. If the map doesn't show you, switch to high-accuracy GPS and disable battery-saving mode for this app.
+                  </span>
+                </div>
+              )}
+              {share.state === 'denied' && (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                    <Icons.AlertCircle size={14} className="mt-0.5" />
+                    <span>
+                      {share.detail || 'Location permission is blocked, so the customer cannot see your position. Allow access in device settings and retry.'}
+                    </span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full lg:w-auto">
+                    <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
+                  </Button>
+                </div>
+              )}
+              {(share.state === 'unavailable' || share.state === 'idle') && share.detail && (
+                <div className="space-y-2">
+                  <div className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">
+                    <Icons.AlertTriangle size={14} className="mt-0.5" />
+                    <span>{share.detail}</span>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={retrySharing} disabled={updating} className="w-full lg:w-auto">
+                    <Icons.RefreshCw size={14} /> {t("Retry Sharing")}
+                  </Button>
+                </div>
+              )}
+              {share.state === 'idle' && !share.detail && (
+                <div className="flex items-start gap-2 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                  <Icons.MapPin size={14} className="mt-0.5" />
+                  <span>{t("Waiting for a GPS fix to share with the customer.")}</span>
+                </div>
+              )}
+            </Card>
+          )}
+        </div>
+
+        <Card className="min-w-0 p-4 sm:p-6">
+          <h3 className="font-partner-display mb-4 flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Icons.Wallet size={20} className="text-[var(--ls-primary)]" aria-hidden="true" />{t("Payment")}
+          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-[var(--ls-muted)]">{t("Method")}</span>
             <Badge tone="info">{booking.payment_method.toUpperCase()}</Badge>
           </div>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Status")}</span>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="text-sm text-[var(--ls-muted)]">{t("Status")}</span>
             <Badge tone={booking.payment_status === 'paid' ? 'success' : 'warning'}>
-              {paymentStatusLabel(booking)}
+              {t(paymentStatusLabel(booking))}
             </Badge>
           </div>
           <JobOfferAmounts booking={booking} />
@@ -342,33 +353,33 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
       {/* Actions */}
       {!isCancelled && !isCompleted && (
-        <div className="shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+        <div className="shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 lg:col-start-2 lg:row-start-1 lg:max-w-[55vw] lg:border-t-0 lg:border-b lg:px-6">
           {actionError && (
             <div className="mb-2.5 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700 dark:bg-red-950/50 dark:text-red-300">
               <Icons.AlertCircle size={14} className="mt-0.5 shrink-0" />
               <span>{actionError}</span>
             </div>
           )}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 lg:justify-end">
             {booking.status === 'confirmed' && (
               <Button variant="outline" onClick={() => { setDeclineError(''); setShowReject(true); }} disabled={updating} className="text-red-500">
                 {t("Reject")}
               </Button>
             )}
-            <Button onClick={advance} disabled={updating} className="flex-1">
+            <Button onClick={advance} disabled={updating} className="flex-1 lg:min-w-48 lg:flex-none">
               {t(updating ? 'Updating...' : nextStatus === 'assigned' ? 'Accept Request' : nextStatus === 'on_the_way' ? 'Start Journey' : nextStatus === 'started' ? 'Start Service' : 'Mark Complete')}
             </Button>
           </div>
         </div>
       )}
       {isCompleted && (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 lg:justify-end border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 lg:col-start-2 lg:row-start-1 lg:max-w-[55vw] lg:border-t-0 lg:border-b lg:px-6">
           {booking.payment_method === 'cash' && booking.payment_status === 'cash' && (
             <Button variant="outline" onClick={() => { setActionError(null); setShowCashConfirmation(true); }}>
               {t("Record cash collected")}
             </Button>
           )}
-          <Button onClick={() => navigate({ name: 'invoice', bookingId })} className="flex-1">
+          <Button onClick={() => navigate({ name: 'invoice', bookingId })} className="flex-1 lg:min-w-48 lg:flex-none">
             <Icons.Receipt size={16} /> {t("Generate Invoice")}
           </Button>
         </div>
@@ -401,11 +412,11 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 };
 
 const Detail = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (
-  <div className="flex items-start gap-2">
-    <span className="mt-0.5 text-gray-400 dark:text-gray-500">{icon}</span>
+  <div className="flex items-start gap-3">
+    <span aria-hidden="true" className="mt-0.5 text-[var(--ls-primary)]">{icon}</span>
     <div className="min-w-0 flex-1">
-      <p className="text-xs text-gray-400 dark:text-gray-500">{label}</p>
-      <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{value}</p>
+      <p className="text-sm font-medium text-[var(--ls-muted)]">{label}</p>
+      <p className="mt-1 wrap-anywhere font-medium">{value}</p>
     </div>
   </div>
 );
