@@ -44,6 +44,82 @@ for (const role of ['customer', 'provider'] as const) {
 }
 
 test.describe('customer', () => {
+  test('nearby professionals distinguish a failed request from an empty list', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('luckyseva.coords', JSON.stringify({ latitude: 23.22, longitude: 72.64 }));
+    });
+    const fixture = screens.customer.find(({ screen }) => screen.name === 'professionals')!;
+    await openApp(page, 'customer', 'en', fixture);
+    await expect(page.getByText('Meera Sharma').first()).toBeVisible();
+
+    let recover = false;
+    let requests = 0;
+    let firstQuery = '';
+    let retryQuery = '';
+    await page.route(`**${apiBase}/catalog/professionals?*`, async (route) => {
+      requests++;
+      const query = new URL(route.request().url()).search;
+      if (!recover) {
+        firstQuery = query;
+        await route.fulfill({ status: 503, json: { error: 'Fixture failure' } });
+        return;
+      }
+      retryQuery = query;
+      await route.fulfill({ json: [] });
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toHaveText('Could not load professionals.');
+    await expect(page.getByText(/^0 professionals/)).toHaveCount(0);
+    await expect(page.getByText('No nearby professionals found')).toHaveCount(0);
+
+    recover = true;
+    await page.getByRole('button', { name: 'Retry' }).press('Enter');
+    await expect(page.getByText('No nearby professionals found')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    expect(requests).toBe(2);
+    expect(retryQuery).toBe(firstQuery);
+    const widen = page.getByText('Try widening your distance filter.');
+    await expect(widen).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle filters' }).click();
+    await page.locator('input[type="range"][max="50"]').press('End');
+    await expect(page.getByText('You’re searching the maximum distance. Please check again later.')).toBeVisible();
+    await expect(widen).toHaveCount(0);
+    await expectNoPageOverflow(page);
+  });
+
+  test('booking support opens with a named close control in Hindi', async ({ page }) => {
+    await openApp(page, 'customer', 'hi', { screen: { name: 'help', bookingId: booking.id } });
+    const close = page.getByRole('button', { name: 'चैट बंद करें' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'संदेश लिखें...' })).toBeVisible();
+    await close.press('Enter');
+    await expect(page.getByRole('button', { name: /चैट करें.*सहायता अनुरोध भेजें/ })).toBeFocused();
+  });
+
+  test('support chat keeps keyboard focus on visible controls', async ({ page }) => {
+    await openApp(page, 'customer', 'en', { screen: { name: 'help' } });
+    const chat = page.getByRole('button', { name: /Chat.*Send a support ticket/ });
+    await chat.press('Enter');
+
+    const close = page.getByRole('button', { name: 'Close chat' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('button', { name: 'How do I book a service?' })).toHaveCount(0);
+
+    await page.keyboard.press('Tab');
+    const message = page.getByRole('textbox', { name: 'Type a message...' });
+    await expect(message).toBeFocused();
+    await message.fill('Fixture support draft');
+    await page.keyboard.press('Escape');
+    await expect(chat).toBeFocused();
+
+    await chat.press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Type a message...' })).toHaveValue('Fixture support draft');
+    await close.press('Enter');
+    await expect(chat).toBeFocused();
+    await expectNoPageOverflow(page);
+  });
+
   for (const language of ['en', 'hi'] as const) {
     test(`${language} overdue bookings display complete service and action labels`, async ({ page }, testInfo) => {
       await openApp(page, 'customer', language);
