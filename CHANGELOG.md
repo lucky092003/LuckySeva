@@ -13,6 +13,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-21
 
 ### Fixed
+
+- Reduced excess side margins on laptop screens and aligned the customer landing page, home screen and navigation. (#330)
 - Keep keyboard focus on visible controls when opening or closing the support chat.
 
 ## 2026-12-20

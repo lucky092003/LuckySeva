@@ -93,7 +93,7 @@ export const WebTopNav = ({ role }: { role: Role }) => {
     <header className="relative z-40 hidden shrink-0 border-b border-[#dce5df] bg-white/95 lg:block dark:border-gray-800 dark:bg-gray-950">
       <nav
         aria-label={partner ? t("Partner navigation") : t("Customer navigation")}
-        className="web-app-frame web-app-navbar grid h-[72px] w-full grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr] items-center gap-4"
+        className={`web-app-frame web-app-navbar ${partner ? "" : "customer-navbar"} grid h-[72px] w-full grid-cols-[auto_1fr_auto] xl:grid-cols-[1fr_auto_1fr] items-center gap-4`}
       >
         <button
           type="button"
