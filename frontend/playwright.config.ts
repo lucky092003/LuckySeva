@@ -20,8 +20,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   use: { channel: process.env.PLAYWRIGHT_CHANNEL, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
-  projects: roles.flatMap(({ role, port }) => viewports.map(({ name, width, height }) => ({
+  projects: [...roles.flatMap(({ role, port }) => viewports.map(({ name, width, height }) => ({
     name: `${role}-${name}`,
+    testIgnore: '**/admin-provider-create.spec.ts',
     metadata: { role },
     grepInvert: [
       new RegExp('responsive.spec.ts ' + (role === 'customer' ? 'provider' : 'customer') + ' '),
@@ -29,8 +30,12 @@ export default defineConfig({
       ...(name === 'laptop' ? [] : [/primary navigation stays operable|large desktop dashboard/]),
     ],
     use: { baseURL: `http://127.0.0.1:${port}`, viewport: { width, height }, hasTouch: width < 1024 },
-  }))),
-  webServer: roles.map(({ role, port }) => ({
+  }))), ...viewports.filter(({ name }) => ['mobile', 'tablet', 'laptop'].includes(name)).map(({ name, width, height }) => ({
+    name: `admin-${name}`,
+    testMatch: '**/admin-provider-create.spec.ts',
+    use: { baseURL: 'http://127.0.0.1:4519', viewport: { width, height } },
+  }))],
+  webServer: [...roles, { role: 'admin', port: 4519 }].map(({ role, port }) => ({
     command: `node e2e/serve.mjs ${port}`,
     env: {
       VITE_APP_ROLE: role,

@@ -41,6 +41,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Respect the left and right display cutouts on Customer and Partner sign-in screens.
 - Keep unsaved admin profile edits available for retry and show which update failed.
 - Show a retryable error when marking all Customer or Partner notifications as read fails.
+- Keep the Admin Add Provider form open when creation fails so admins can retry without re-entering details.
 
 ## 2026-12-19
 

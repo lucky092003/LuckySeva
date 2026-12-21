@@ -282,6 +282,7 @@ export const AdminProviders = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', email: '', category: 'other', price: '149', experience: '1', serviceArea: '' });
   const [reviewing, setReviewing] = useState<Professional | null>(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -325,11 +326,12 @@ export const AdminProviders = () => {
   };
 
   const addProvider = async () => {
-    if (!form.name.trim()) return;
+    if (adding || !form.name.trim()) return;
     setAdding(true);
+    setAddError('');
     const cat = categories.find((c) => c.id === form.category);
-    await api.admin
-      .createProfessional({
+    try {
+      await api.admin.createProfessional({
         name: form.name.trim(),
         category_slug: cat?.slug || 'other',
         skills: [cat?.name || 'General'],
@@ -338,11 +340,14 @@ export const AdminProviders = () => {
         service_area: form.serviceArea.trim() || '',
         phone: form.phone || null,
         email: form.email.trim() || null,
-      })
-      .catch(() => {});
-    setAdding(false);
-    setShowAdd(false);
-    load();
+      });
+      setShowAdd(false);
+      load();
+    } catch {
+      setAddError('Could not add the provider. Check the provider list if the request timed out.');
+    } finally {
+      setAdding(false);
+    }
   };
 
   const available = pros.filter((p) => p.status === 'available').length;
@@ -393,7 +398,7 @@ export const AdminProviders = () => {
         title="Service Providers"
         subtitle={`${pros.length} professionals · ${available} available · ${pendingKyc} pending KYC`}
         right={
-          <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600">
+          <button onClick={() => { setAddError(''); setShowAdd(true); }} className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600">
             <Icons.Plus size={14} /> Add Provider
           </button>
         }
@@ -526,7 +531,7 @@ export const AdminProviders = () => {
       </div>
 
       {showAdd && (
-        <Modal title="Add Service Provider" onClose={() => setShowAdd(false)}>
+        <Modal title="Add Service Provider" onClose={() => { if (!adding) setShowAdd(false); }}>
           <div className="space-y-3">
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Full name</span>
@@ -562,6 +567,7 @@ export const AdminProviders = () => {
                 <input value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value.replace(/[^\d]/g, '') })} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
               </label>
             </div>
+            {addError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{addError}</p>}
             <Button onClick={addProvider} disabled={adding || !form.name.trim()} className="w-full">
               {adding ? 'Adding...' : 'Add Provider'}
             </Button>
