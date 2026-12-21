@@ -44,6 +44,44 @@ for (const role of ['customer', 'provider'] as const) {
 }
 
 test.describe('customer', () => {
+  test('nearby professionals distinguish a failed request from an empty list', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('luckyseva.coords', JSON.stringify({ latitude: 23.22, longitude: 72.64 }));
+    });
+    const fixture = screens.customer.find(({ screen }) => screen.name === 'professionals')!;
+    await openApp(page, 'customer', 'en', fixture);
+    await expect(page.getByText('Meera Sharma').first()).toBeVisible();
+
+    let recover = false;
+    let requests = 0;
+    let firstQuery = '';
+    let retryQuery = '';
+    await page.route(`**${apiBase}/catalog/professionals?*`, async (route) => {
+      requests++;
+      const query = new URL(route.request().url()).search;
+      if (!recover) {
+        firstQuery = query;
+        await route.fulfill({ status: 503, json: { error: 'Fixture failure' } });
+        return;
+      }
+      retryQuery = query;
+      await route.fulfill({ json: [] });
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toHaveText('Could not load professionals.');
+    await expect(page.getByText(/^0 professionals/)).toHaveCount(0);
+    await expect(page.getByText('No nearby professionals found')).toHaveCount(0);
+
+    recover = true;
+    await page.getByRole('button', { name: 'Retry' }).press('Enter');
+    await expect(page.getByText('No nearby professionals found')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    expect(requests).toBe(2);
+    expect(retryQuery).toBe(firstQuery);
+    await expectNoPageOverflow(page);
+  });
+
   for (const language of ['en', 'hi'] as const) {
     test(`${language} overdue bookings display complete service and action labels`, async ({ page }, testInfo) => {
       await openApp(page, 'customer', language);

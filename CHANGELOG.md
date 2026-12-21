@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-21
+
+### Fixed
+- Let customers retry failed nearby-professional searches and distinguish outages from empty results.
 
 ## 2026-12-20
 
