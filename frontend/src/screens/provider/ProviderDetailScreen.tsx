@@ -203,7 +203,9 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         {/* Status */}
         <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
           <p className="text-xs text-white/80">{t("Current Status")}</p>
-          <p className="text-lg font-bold">{bookingStage[booking.status]}</p>
+          <p className="text-lg font-bold">
+            {booking.status === 'confirmed' ? t("Awaiting your response") : bookingStage[booking.status]}
+          </p>
         </div>
 
         {/* Customer info */}
