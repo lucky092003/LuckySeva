@@ -229,22 +229,22 @@ export const ProviderHomeScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)]">
-        <div className="mx-auto w-full max-w-[74rem] px-4 pb-24 pt-4 sm:px-6 lg:py-7">
-          <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-tint)] p-4 sm:p-6">
+        <div className="mx-auto w-full px-4 pb-24 pt-4 sm:px-6 lg:py-6">
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-linear-to-br from-[#073f34] via-[#006747] to-[#14835e] p-4 text-white shadow-sm sm:p-6 lg:p-8">
             <div className="flex min-w-0 flex-[1_1_22rem] items-center gap-3">
-              <Avatar name={professional?.name || t("Partner")} className="size-11 rounded-full sm:size-14" />
+              <Avatar name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
               <div className="min-w-0">
-                <h1 className="break-words text-xl font-extrabold leading-tight text-[var(--ls-text)] sm:text-3xl">
+                <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl">
                   {professional?.name ? t("Hello, {name}", { name: professional.name }) : t("Requests and active jobs")}
                 </h1>
-                <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-[var(--ls-muted)] sm:text-sm">
+                <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-emerald-50 sm:text-sm">
                   <Icons.MapPin size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
                   <span>{feedScope}</span>
                 </p>
               </div>
             </div>
-            <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
-              <div className="flex max-w-full items-center gap-2 text-sm font-semibold">
+            <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-[var(--ls-surface)] p-2 text-[var(--ls-text)] sm:gap-4 sm:px-4 lg:w-auto">
+              <div className="flex w-full max-w-full items-center gap-2 text-sm font-semibold sm:w-auto">
                 {professional && verified && (
                   <AvailabilitySwitch providerId={professional.id} available={professional.accepting_jobs === true} confirmAvailability={confirmAvailability} />
                 )}
@@ -255,7 +255,7 @@ export const ProviderHomeScreen = () => {
                 <Icons.Bell size={16} aria-hidden="true" />
                 {unread > 0 && <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--ls-primary)]" />}
               </Button>
-              <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="min-h-11 gap-2">
+              <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="ml-auto min-h-11 gap-2">
                 <Icons.RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />
                 {t("Refresh")}
               </Button>
@@ -314,7 +314,7 @@ export const ProviderHomeScreen = () => {
                       type="button"
                       aria-pressed={sort === s.key}
                       onClick={() => setSort(s.key)}
-                      className={`min-h-11 min-w-0 flex-1 break-words rounded-[0.625rem] px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                      className={`min-h-11 min-w-0 flex-1 break-words rounded-[0.625rem] sm:flex-auto px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
                     >
                       {t(s.label)}
                     </button>
@@ -337,7 +337,7 @@ export const ProviderHomeScreen = () => {
                   </Button>
                 </Card>
               ) : (
-                <div className="space-y-3 pb-2 lg:space-y-4">
+                <div className={`grid gap-4 pb-2 ${orderedRequests.length > 1 ? "xl:grid-cols-2" : ""}`}>
                   {orderedRequests.map((b) => (
                     <RequestCard
                       key={b.id}
@@ -533,8 +533,8 @@ const RequestCard = ({
 }) => {
   const { language, t } = useTranslation();
   return (
-  <article className="overflow-hidden rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] shadow-sm">
-    <div className="px-4 pb-3.5 pt-4 lg:px-5">
+  <article className="flex min-w-0 flex-col @container overflow-hidden rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] shadow-sm">
+    <div className="flex-1 px-4 pb-3.5 pt-4 lg:px-5">
       <div className="flex items-start gap-3">
         {photo ? (
           <img src={photo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover sm:size-14" />
@@ -548,7 +548,7 @@ const RequestCard = ({
         <ExpiryBanner deadline={booking.accept_deadline} />
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,45%)] sm:items-start lg:gap-5">
+      <div className="mt-4 grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,45%)] @xl:items-start">
         <div className="min-w-0 space-y-2.5">
           <div className="flex flex-wrap gap-1.5">
             <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>

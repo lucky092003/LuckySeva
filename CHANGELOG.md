@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 
+- Align Partner pages with Customer laptop margins and improve request, booking and profile layouts.
 - Align customer laptop pages, headers and booking actions with the home page margins.
 - Show Hindi action and progress labels on Partner booking details when Hindi is selected.
 - Add a retry action when a temporary failure prevents an invoice from loading.

@@ -56,42 +56,20 @@
 }
 
 @media (min-width: 64rem) {
-  .web-app-shell {
-    --web-app-gutter: clamp(1.5rem, 3vw, 3rem);
-    --web-app-max: 82.5rem;
-  }
-
-  .web-app-shell .web-app-frame {
-    width: min(calc(100% - var(--web-app-gutter) * 2), var(--web-app-max));
-    margin-inline: auto;
-  }
-
-  .web-app-shell .web-app-frame-narrow {
-    --web-app-max: 58rem;
-  }
-
+  /* Both apps use a 1600px page with 24px gutters inside the frame. */
+  .web-app-shell .web-app-frame,
   .web-app-shell .web-app-navbar {
-    --web-app-max: 75rem;
-  }
-
-  .web-app-shell .customer-navbar {
-    --web-app-gutter: 1.5rem;
-    --web-app-max: 97rem;
-  }
-
-  /* Customer pages include their own gutters, just like Home. */
-  .web-app-shell .customer-frame {
     max-width: 100rem;
     margin-inline: auto;
   }
 
-  .web-app-shell .customer-frame .app-topbar {
+  .web-app-shell .web-app-navbar,
+  .web-app-shell .app-topbar {
     padding-inline: 1.5rem;
   }
 
   .web-app-shell .app-topbar {
     min-height: 4.25rem;
-    padding-inline: 1.25rem;
   }
 }
 

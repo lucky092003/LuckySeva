@@ -14,6 +14,11 @@ async function expectNoPageOverflow(page: Page) {
   })).toBeLessThanOrEqual(1);
 }
 
+const alignedScreens = new Set([
+  'services', 'search', 'profile', 'booking', 'payment', 'invoice', 'bookings',
+  'provider-bookings', 'provider-profile', 'provider-earnings', 'provider-detail',
+]);
+
 for (const role of ['customer', 'provider'] as const) {
   test.describe(role, () => {
     for (const language of ['en', 'hi'] as const) {
@@ -26,13 +31,18 @@ for (const role of ['customer', 'provider'] as const) {
           if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
           else await expect(page.locator('#root')).not.toBeEmpty();
           await expectNoPageOverflow(page);
-          if (role === 'customer' && (page.viewportSize()?.width ?? 0) >= 1024 &&
-              ['services', 'search', 'profile', 'booking', 'payment', 'invoice', 'bookings'].includes(fixture.screen.name)) {
-            const content = page.locator('.screen-enter .overflow-y-auto').first().locator(':scope > :first-child');
-            await expect.poll(() => content.evaluate(element => {
-              const bounds = element.getBoundingClientRect();
-              return [Math.round(bounds.left), Math.round(innerWidth - bounds.right)];
-            })).toEqual([24, 24]);
+          const width = page.viewportSize()?.width ?? 0;
+          if (width >= 1024 && alignedScreens.has(fixture.screen.name)) {
+            const margin = Math.max(24, (width - 1552) / 2);
+            const content = page.locator('.screen-enter .overflow-y-auto').first();
+            await expect.poll(() => content.evaluate(container => {
+              const items = Array.from(container.children)
+                .map(child => child.getBoundingClientRect())
+                .filter(rect => rect.width > 0);
+              const left = Math.min(...items.map(rect => rect.left));
+              const right = Math.max(...items.map(rect => rect.right));
+              return [Math.round(left), Math.round(innerWidth - right)];
+            })).toEqual([Math.round(margin), Math.round(margin)]);
           }
           if (fixture.screen.name === 'home' || fixture.screen.name === 'provider-home') {
             await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();

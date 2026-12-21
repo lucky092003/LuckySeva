@@ -199,9 +199,9 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950">
       <TopBar title={t("Booking Details")} />
-      <div className="no-scrollbar mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6">
+      <div className="no-scrollbar mx-auto flex w-full max-w-4xl lg:max-w-none lg:grid lg:grid-cols-2 lg:content-start lg:gap-x-5 flex-1 flex-col overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6">
         {/* Status */}
-        <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
+        <div className={`mb-4 rounded-2xl p-4 text-white lg:col-span-2 lg:p-6 ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
           <p className="text-xs text-white/80">{t("Current Status")}</p>
           <p className="text-lg font-bold">
             {booking.status === 'confirmed' ? t("Awaiting your response") : bookingStage[booking.status]}
@@ -209,7 +209,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
 
         {/* Customer info */}
-        <Card className="mb-3 p-4">
+        <Card className="mb-3 p-4 lg:p-6">
           <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Customer Details")}</h3>
           {booking.status === 'confirmed' && (
             <div className="mb-2 flex items-center justify-between">
@@ -253,7 +253,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         </Card>
 
         {/* Service & address */}
-        <Card className="mb-3 space-y-3 p-4">
+        <Card className="mb-3 space-y-3 p-4 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:p-6">
           <Detail icon={<Icons.Wrench size={15} />} label={t("Service")} value={booking.service_name} />
           <Detail icon={<Icons.Calendar size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
           <Detail icon={<Icons.Clock size={15} />} label={t("Time")} value={booking.scheduled_time} />
@@ -280,7 +280,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
         {/* Location sharing status */}
         {booking.status === 'on_the_way' && (
-          <Card className="mb-3 p-4">
+          <Card className="mb-3 p-4 lg:p-6">
             <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Location Sharing")}</h3>
             {share.state === 'active' && (
               <div className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
@@ -324,7 +324,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         )}
 
         {/* Payment */}
-        <Card className="p-4">
+        <Card className="p-4 lg:mb-3 lg:p-6">
           <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Payment")}</h3>
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500 dark:text-gray-400">{t("Method")}</span>
@@ -342,7 +342,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
       {/* Actions */}
       {!isCancelled && !isCompleted && (
-        <div className="shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+        <div className="shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 lg:px-6">
           {actionError && (
             <div className="mb-2.5 flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700 dark:bg-red-950/50 dark:text-red-300">
               <Icons.AlertCircle size={14} className="mt-0.5 shrink-0" />
@@ -362,7 +362,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         </div>
       )}
       {isCompleted && (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 lg:px-6">
           {booking.payment_method === 'cash' && booking.payment_status === 'cash' && (
             <Button variant="outline" onClick={() => { setActionError(null); setShowCashConfirmation(true); }}>
               {t("Record cash collected")}

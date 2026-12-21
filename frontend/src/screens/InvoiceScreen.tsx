@@ -85,8 +85,8 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50">
       <TopBar title="Invoice" />
-      <div className={`flex flex-1 flex-col overflow-y-auto no-scrollbar p-4 ${role === 'customer' ? 'lg:px-6' : ''}`}>
-        <div id="invoice-print" className={`${role === 'customer' ? 'lg:max-w-none' : ''} overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ${role === 'admin' ? '' : 'ls-card mx-auto w-full max-w-3xl shrink-0 wrap-anywhere tabular-nums [&_.text-gray-400]:text-(--ls-muted) [&_.text-emerald-600]:text-(--ls-primary)'}`}>
+      <div className={`flex flex-1 flex-col overflow-y-auto no-scrollbar p-4 ${role !== 'admin' ? 'lg:px-6' : ''}`}>
+        <div id="invoice-print" className={`${role !== 'admin' ? 'lg:max-w-none' : ''} overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm ${role === 'admin' ? '' : 'ls-card mx-auto w-full max-w-3xl shrink-0 wrap-anywhere tabular-nums [&_.text-gray-400]:text-(--ls-muted) [&_.text-emerald-600]:text-(--ls-primary)'}`}>
           {/* Header */}
           <div className={`flex items-start justify-between gap-4 p-5 ${role === 'admin' ? '' : 'flex-wrap'}`}>
             <div className="flex items-center gap-3">

@@ -16,7 +16,7 @@ export function ProviderBookingFilters({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="shrink-0 border-b border-gray-100 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:px-[25px]">
+    <div className="shrink-0 border-b border-gray-100 bg-white px-4 py-3 dark:border-gray-800 dark:bg-gray-900 lg:px-6">
       <div role="group" aria-label={t("Booking status")} className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-1 lg:inline-flex lg:rounded-xl lg:bg-gray-100 lg:p-1 dark:lg:bg-gray-800">
         {filters.map(({ key, label }) => (
           <button
