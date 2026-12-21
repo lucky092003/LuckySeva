@@ -74,6 +74,11 @@
     --web-app-max: 75rem;
   }
 
+  .web-app-shell .customer-navbar {
+    --web-app-gutter: 1.5rem;
+    --web-app-max: 97rem;
+  }
+
   .web-app-shell .app-topbar {
     min-height: 4.25rem;
     padding-inline: 1.25rem;
