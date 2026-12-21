@@ -44,6 +44,38 @@ for (const role of ['customer', 'provider'] as const) {
 }
 
 test.describe('customer', () => {
+  test('booking support opens with a named close control in Hindi', async ({ page }) => {
+    await openApp(page, 'customer', 'hi', { screen: { name: 'help', bookingId: booking.id } });
+    const close = page.getByRole('button', { name: 'चैट बंद करें' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'संदेश लिखें...' })).toBeVisible();
+    await close.press('Enter');
+    await expect(page.getByRole('button', { name: /चैट करें.*सहायता अनुरोध भेजें/ })).toBeFocused();
+  });
+
+  test('support chat keeps keyboard focus on visible controls', async ({ page }) => {
+    await openApp(page, 'customer', 'en', { screen: { name: 'help' } });
+    const chat = page.getByRole('button', { name: /Chat.*Send a support ticket/ });
+    await chat.press('Enter');
+
+    const close = page.getByRole('button', { name: 'Close chat' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('button', { name: 'How do I book a service?' })).toHaveCount(0);
+
+    await page.keyboard.press('Tab');
+    const message = page.getByRole('textbox', { name: 'Type a message...' });
+    await expect(message).toBeFocused();
+    await message.fill('Fixture support draft');
+    await page.keyboard.press('Escape');
+    await expect(chat).toBeFocused();
+
+    await chat.press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Type a message...' })).toHaveValue('Fixture support draft');
+    await close.press('Enter');
+    await expect(chat).toBeFocused();
+    await expectNoPageOverflow(page);
+  });
+
   for (const language of ['en', 'hi'] as const) {
     test(`${language} overdue bookings display complete service and action labels`, async ({ page }, testInfo) => {
       await openApp(page, 'customer', language);
