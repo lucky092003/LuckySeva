@@ -60,7 +60,7 @@ import {
 } from '@/screens/admin/AdminScreens';
 
 const fullWidthScreens = new Set<Screen['name']>([
-  'landing', 'provider-landing', 'auth', 'provider-auth', 'splash',
+  'home', 'landing', 'provider-landing', 'auth', 'provider-auth', 'splash',
 ]);
 
 const focusedScreens = new Set<Screen['name']>([
