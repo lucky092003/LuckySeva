@@ -340,7 +340,7 @@ export const LandingScreen = () => {
       className="scheme-light no-scrollbar min-h-0 flex-1 overflow-y-auto scroll-smooth bg-white font-[Plus_Jakarta_Sans,ui-sans-serif,system-ui] text-slate-900"
     >
       <header className="sticky top-0 z-50 border-b border-[#e2eae3] bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[76px] max-w-[1200px] items-center gap-3 px-4 sm:gap-6 sm:px-8">
+        <div className="mx-auto flex h-[76px] max-w-[1600px] items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:px-6">
           <button
             type="button"
             onClick={() => scrollToId('top')}
@@ -375,7 +375,7 @@ export const LandingScreen = () => {
           </button>
         </div>
         <nav id="customer-mobile-nav" aria-label={t("Customer navigation")} hidden={!menuOpen} className="max-h-[calc(100dvh-76px)] overflow-y-auto border-t border-slate-200 bg-white px-5 py-4 lg:hidden">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-1">
+          <div className="mx-auto flex max-w-[1600px] flex-col gap-1">
             {navItems.map((item) => (
               <button key={item.id} type="button" onClick={() => { setMenuOpen(false); scrollToId(item.id); }} className="rounded-lg px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50">
                 {t(item.label)}
@@ -390,7 +390,7 @@ export const LandingScreen = () => {
 
       <div id="top" className="scroll-mt-[76px]" />
       <section className="bg-[#f1f6f0]">
-        <div className="mx-auto grid max-w-[1200px] gap-4 px-4 py-5 sm:gap-6 sm:px-8 sm:py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-stretch lg:py-10">
+        <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-5 sm:gap-6 sm:px-8 lg:px-6 sm:py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-stretch lg:py-10">
           <div className="relative isolate flex min-w-0 flex-col justify-center overflow-hidden rounded-[28px] bg-[#102e24] px-6 py-10 text-white sm:px-9 sm:py-12 lg:min-h-[440px] xl:px-12">
             <img
               src={heroPhoto}
@@ -432,7 +432,7 @@ export const LandingScreen = () => {
       </section>
 
       <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-6">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
               <MapPin size={18} aria-hidden="true" />
@@ -468,7 +468,7 @@ export const LandingScreen = () => {
             backgroundSize: '26px 26px',
           }}
         />
-        <div className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8">
+        <div className="relative mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-6">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[640px]">
 
@@ -564,7 +564,7 @@ export const LandingScreen = () => {
       {/* The standard                                                     */}
       {/* ---------------------------------------------------------------- */}
       <section id="standard" className="scroll-mt-[76px] border-y border-[#E2E8F0] bg-[#F1F5F9] py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-8 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
+        <div className="mx-auto grid w-full max-w-[1600px] gap-12 px-4 sm:px-8 lg:px-6 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
 
             <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[46px]">
@@ -599,7 +599,7 @@ export const LandingScreen = () => {
       {/* How it works                                                     */}
       {/* ---------------------------------------------------------------- */}
       <section id="how-it-works" className="scroll-mt-[76px] bg-[#FFFFFF] py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-8">
+        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-6">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-[600px]">
 
@@ -636,7 +636,7 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {testimonials.length > 0 && (
       <section id="reviews" className="scroll-mt-[76px] border-t border-[#E2E8F0] bg-[#F1F5F9] py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-8">
+        <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-8 lg:px-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
 
@@ -719,7 +719,7 @@ export const LandingScreen = () => {
       {/* FAQ                                                              */}
       {/* ---------------------------------------------------------------- */}
       <section className="bg-[#FFFFFF] py-12 sm:py-16 lg:py-20">
-        <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+        <div className="mx-auto grid w-full max-w-[1600px] gap-12 px-4 sm:px-8 lg:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
 
             <h2 className="font-customer-display text-[38px] leading-[1.02] tracking-[-0.02em] text-[#0F172A] sm:text-[44px]">
@@ -789,8 +789,8 @@ export const LandingScreen = () => {
       {/* ---------------------------------------------------------------- */}
       {/* Final CTA                                                        */}
       {/* ---------------------------------------------------------------- */}
-      <section className="bg-[#FFFFFF] px-5 pb-20 sm:px-8">
-        <div className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[34px] bg-[#0F172A] px-6 py-14 text-center text-[#F1F5F9] sm:px-10 sm:py-20">
+      <section className="bg-[#FFFFFF] px-5 pb-20 sm:px-8 lg:px-6">
+        <div className="relative mx-auto max-w-[1552px] overflow-hidden rounded-[34px] bg-[#0F172A] px-6 py-14 text-center text-[#F1F5F9] sm:px-10 sm:py-20">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
@@ -848,7 +848,7 @@ export const LandingScreen = () => {
       {/* Footer                                                           */}
       {/* ---------------------------------------------------------------- */}
       <footer className="border-t border-[#F1F5F9]/10 bg-[#0F172A] text-[#94A3B8]">
-        <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-8">
+        <div className="mx-auto w-full max-w-[1600px] px-4 py-14 sm:px-8 lg:px-6">
           <div className="grid gap-10 lg:grid-cols-[1.5fr_0.9fr_0.9fr]">
             <div>
               <div className="flex items-center gap-3">
