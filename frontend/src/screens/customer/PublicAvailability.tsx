@@ -59,7 +59,7 @@ export function PublicAvailability({ category }: { category: string }) {
   const actionStyle = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-800 px-4 text-sm font-bold text-white transition hover:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50';
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-5 sm:px-8 sm:py-8">
+    <div className="mx-auto max-w-[1600px] px-4 py-5 sm:px-8 lg:px-6 sm:py-8">
       <section aria-labelledby="public-availability-title" className="rounded-[26px] border border-[#dce7dd] bg-[#f6f9f5] p-5 sm:p-7">
         <h2 id="public-availability-title" className="font-customer-display text-3xl leading-none text-[#153e2e]">{t("Service availability")}</h2>
         <form className="mt-4 grid items-end gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(8.5rem,1fr)_auto]" onSubmit={e => { e.preventDefault(); void check(); }}>
