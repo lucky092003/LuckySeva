@@ -33,7 +33,7 @@ export const sharedMessages: Record<string, string> = {
   "CASH": "नकद",
   "ONLINE": "ऑनलाइन",
   "Invoice not found": "चालान नहीं मिला",
-  "Could not load this invoice. It may not exist for your account.": "चालान लोड नहीं हुआ। हो सकता है कि यह आपके खाते से जुड़ा न हो।",
+  "Could not load this invoice. Please try again.": "चालान लोड नहीं हुआ। कृपया फिर कोशिश करें।",
   "Which service should I book for a leaking tap?": "टपकते नल के लिए कौन सी सेवा बुक करूँ?",
   "Show my bookings": "मेरी बुकिंग दिखाएँ",
   "How do I reschedule a booking?": "बुकिंग का समय कैसे बदलूँ?",

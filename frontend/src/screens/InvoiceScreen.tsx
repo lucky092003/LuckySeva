@@ -2,7 +2,7 @@ import { useTranslation } from '@/i18n/language';
 import { useEffect, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
-import { api } from '@/services/api';
+import { api, ApiError } from '@/services/api';
 import { TopBar } from '@/components/PhoneShell';
 import { Logo } from '@/components/Logo';
 import { Spinner, ErrorState, Button, Badge } from '@/components/ui';
@@ -15,12 +15,13 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
   const { role, back } = useApp();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     let mounted = true;
     setLoading(true);
-    setError('');
+    setLoadFailed(false);
     const load = async () => {
       try {
         let b: Booking | null = null;
@@ -33,8 +34,11 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
           b = (all || []).find((x) => x.id === bookingId) || null;
         }
         if (mounted) setBooking(b);
-      } catch {
-        if (mounted) setError('Could not load this invoice. It may not exist for your account.');
+      } catch (err) {
+        if (mounted) {
+          setBooking(null);
+          setLoadFailed(!(err instanceof ApiError && (err.status === 404 || err.status === 403)));
+        }
       } finally {
         if (mounted) setLoading(false);
       }
@@ -43,7 +47,7 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
     return () => {
       mounted = false;
     };
-  }, [bookingId, role]);
+  }, [bookingId, role, loadAttempt]);
 
   if (loading) {
     return (
@@ -58,7 +62,17 @@ export const InvoiceScreen = ({ bookingId }: { bookingId: string }) => {
     return (
       <div className="flex flex-1 flex-col">
         <TopBar title="Invoice" />
-        <ErrorState message={t(error || 'Invoice not found')} />
+        <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto pb-4">
+          <ErrorState message={t(loadFailed ? 'Could not load this invoice. Please try again.' : 'Invoice not found')} />
+          {loadFailed && (
+            <Button className="min-h-11" onClick={() => {
+              setLoading(true);
+              setLoadAttempt(attempt => attempt + 1);
+            }}>
+              {t('Retry')}
+            </Button>
+          )}
+        </div>
       </div>
     );
   }
