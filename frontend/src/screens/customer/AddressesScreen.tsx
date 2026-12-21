@@ -197,7 +197,7 @@ export const AddressesScreen = ({ detected }: { detected?: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Saved Addresses")} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4">
         {!adding && (
           <button
             type="button"

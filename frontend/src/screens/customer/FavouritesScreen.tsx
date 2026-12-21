@@ -34,7 +34,7 @@ export const FavouritesScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Favourite Professionals")} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-4">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 lg:px-6 py-4">
         {loading ? (
           <Spinner className="py-16" />
         ) : loadFailed ? (

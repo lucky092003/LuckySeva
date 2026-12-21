@@ -361,7 +361,7 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-slate-50">
         <TopBar title={t("Track Booking")} />
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          <div className="absolute inset-0 flex flex-col md:gap-4 md:overflow-y-auto md:p-5 lg:flex-row lg:gap-7 lg:p-8">
+          <div className="absolute inset-0 flex flex-col md:gap-4 md:overflow-y-auto md:p-5 lg:flex-row lg:gap-7 lg:px-6 lg:py-8">
             <section className="relative min-h-0 flex-1 overflow-hidden bg-slate-200 md:min-h-[clamp(20rem,43dvh,32rem)] lg:min-h-[28rem] md:rounded-[28px] md:border md:border-white md:shadow-xl md:shadow-slate-900/10">
               <LiveMap
                 className="absolute inset-0 z-0 md:static md:h-full md:min-h-[clamp(20rem,43dvh,32rem)] lg:min-h-[28rem]"
@@ -422,8 +422,8 @@ export const TrackingScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-slate-50">
       <TopBar title={t("Track Booking")} />
-      <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-5 py-5 md:px-8 md:py-8">
-        <div className="mx-auto w-full max-w-6xl">
+      <div className="no-scrollbar flex flex-1 flex-col overflow-y-auto px-5 py-5 md:px-8 md:py-8 lg:px-6">
+        <div className="mx-auto w-full max-w-6xl lg:max-w-none">
           <div className="mb-6 hidden md:block">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">LuckySeva · Booking #{booking.id.slice(0, 8)}</p>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-950">{t("Your service journey")}</h2>

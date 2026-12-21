@@ -26,6 +26,14 @@ for (const role of ['customer', 'provider'] as const) {
           if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
           else await expect(page.locator('#root')).not.toBeEmpty();
           await expectNoPageOverflow(page);
+          if (role === 'customer' && (page.viewportSize()?.width ?? 0) >= 1024 &&
+              ['services', 'search', 'profile', 'booking', 'payment', 'invoice', 'bookings'].includes(fixture.screen.name)) {
+            const content = page.locator('.screen-enter .overflow-y-auto').first().locator(':scope > :first-child');
+            await expect.poll(() => content.evaluate(element => {
+              const bounds = element.getBoundingClientRect();
+              return [Math.round(bounds.left), Math.round(innerWidth - bounds.right)];
+            })).toEqual([24, 24]);
+          }
           if (fixture.screen.name === 'home' || fixture.screen.name === 'provider-home') {
             await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
             const assistant = page.getByRole('button', { name: /Open LuckySeva AI assistant/i });

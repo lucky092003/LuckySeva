@@ -211,7 +211,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
 
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar pb-4">
         {/* Header */}
-        <div className="border-b border-gray-100 bg-white px-5 pb-5 pt-5">
+        <div className="border-b border-gray-100 bg-white px-5 lg:px-6 pb-5 pt-5">
           <div className="flex items-start gap-4">
             <div className="relative shrink-0">
               <Avatar
@@ -280,7 +280,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* Stats */}
-        <div className="px-5 pt-4">
+        <div className="px-5 lg:px-6 pt-4">
           <div className="grid grid-cols-3 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             <StatCell label={t("Experience")} value={`${professional.experience_years} yrs`} />
             <StatCell label="Jobs done" value={`${professional.completed_jobs}`} divider />
@@ -300,7 +300,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
 
         {/* Skills */}
         {professional.skills.length > 0 && (
-          <div className="px-5 pt-5">
+          <div className="px-5 lg:px-6 pt-5">
             <h3 className="mb-2 text-sm font-bold text-gray-900">Skills & Expertise</h3>
             <div className="flex flex-wrap gap-2">
               {professional.skills.map((s) => (
@@ -316,7 +316,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         )}
 
         {/* Services offered */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">
             {t("Services Offered")}{services.length > 0 ? ` (${services.length})` : ''}
           </h3>
@@ -352,7 +352,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* Service area */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Service Area")}</h3>
           <Card className="flex items-center gap-3 p-3.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
@@ -368,7 +368,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* Reviews */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">
             Reviews ({reviews.length})
           </h3>
@@ -434,7 +434,7 @@ export const ProfessionalProfileScreen = ({ id }: { id: string }) => {
       </div>
 
       {/* Sticky CTA */}
-      <div className="shrink-0 border-t border-gray-100 bg-white p-3">
+      <div className="shrink-0 border-t border-gray-100 bg-white p-3 lg:px-6">
         <Button
           onClick={() =>
             services.length > 0

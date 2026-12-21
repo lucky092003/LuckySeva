@@ -82,7 +82,7 @@ export const SearchScreen = () => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
-      <div className="mx-auto flex w-full max-w-3xl shrink-0 items-center gap-2 px-3 pt-4 sm:gap-3 sm:px-6 lg:pt-7">
+      <div className="mx-auto flex w-full max-w-3xl lg:max-w-none shrink-0 items-center gap-2 px-3 pt-4 sm:gap-3 sm:px-6 lg:pt-7">
         <button type="button" aria-label={t("Back")} onClick={back} className="grid size-11 shrink-0 place-items-center rounded-xl text-gray-700 hover:bg-gray-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 dark:text-gray-200 dark:hover:bg-gray-800">
           <Icons.ChevronLeft size={22} aria-hidden="true" />
         </button>
@@ -105,7 +105,7 @@ export const SearchScreen = () => {
         </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col overflow-y-auto wrap-anywhere px-4 py-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-3xl lg:max-w-none flex-1 flex-col overflow-y-auto wrap-anywhere px-4 py-4 sm:px-6">
         {loading && <Spinner className="py-12" />}
         {loadFailed && <SearchLoadError onRetry={retry} />}
 

@@ -6,7 +6,7 @@ const STEPS = ['Professional', 'Date & Time', 'Address', 'Review'];
 export function BookingProgress({ step }: { step: number }) {
   const { t } = useTranslation();
   return (
-    <ol aria-label={t("Booking progress")} className="grid shrink-0 grid-cols-4 gap-1 border-b border-gray-100 bg-white px-2 py-3 sm:gap-2 sm:px-5">
+    <ol aria-label={t("Booking progress")} className="grid shrink-0 grid-cols-4 gap-1 border-b border-gray-100 bg-white px-2 py-3 sm:gap-2 sm:px-5 lg:px-6">
       {STEPS.map((label, index) => {
         const number = index + 1;
         const completed = step > number;

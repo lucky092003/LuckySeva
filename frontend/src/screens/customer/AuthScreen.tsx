@@ -264,8 +264,8 @@ export const AuthScreen = ({ initialPhone, selection }: { initialPhone?: string;
 
   return (
     <div className={`scheme-light min-h-0 flex-1 overflow-y-auto bg-[#edf7ef] bg-[radial-gradient(ellipse_at_5%_90%,#d1fae5,transparent_58%),radial-gradient(ellipse_at_75%_0%,#ffedd5,transparent_65%)] text-slate-950 ${desktopWeb ? 'lg:bg-[#f1f6f3] lg:bg-none' : ''}`}>
-      <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
-        <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)]' : ''}`}>
+      <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-6 lg:py-8' : ''}`}>
+        <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[1552px] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)]' : ''}`}>
         <section
           aria-labelledby="customer-auth-title"
           className={`flex min-w-0 flex-col pb-[max(2rem,var(--safe-area-bottom))] pl-[max(1.25rem,var(--safe-area-left))] pr-[max(1.25rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:pl-[max(2.5rem,var(--safe-area-left))] sm:pr-[max(2.5rem,var(--safe-area-right))] ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}

@@ -193,7 +193,7 @@ export const MyBookingsScreen = () => {
           <Icons.Undo2 size={13} className="shrink-0" /> {t("Refunds")}
         </button>
       } />
-      <div className="shrink-0 border-b border-slate-200/70 bg-white px-5 py-3 lg:px-[25px]">
+      <div className="shrink-0 border-b border-slate-200/70 bg-white px-5 py-3 lg:px-6">
         <div className="mx-auto w-full">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {TABS.map((t) => (
@@ -203,7 +203,7 @@ export const MyBookingsScreen = () => {
         </div>
       </div>
 
-      <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-5 lg:px-[25px] lg:py-7">
+      <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-5 lg:px-6 lg:py-7">
         <div className="mx-auto w-full">
           {loading ? (
             <Spinner className="py-16" />

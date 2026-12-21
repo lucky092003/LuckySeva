@@ -48,7 +48,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
       <TopBar title={t(service.name)} />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar pb-4">
         {/* Hero */}
-        <div className="relative px-5 py-6" style={{ backgroundColor: color + '14' }}>
+        <div className="relative px-5 lg:px-6 py-6" style={{ backgroundColor: color + '14' }}>
           <div className="flex items-start gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm">
               <Icon size={32} />
@@ -71,7 +71,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* What's included */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">{t("What's included")}</h3>
           <Card className="p-4">
             <ul className="space-y-2.5">
@@ -86,7 +86,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* Available professionals */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-gray-900">
@@ -178,7 +178,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
         </div>
 
         {/* Reviews summary */}
-        <div className="px-5 pt-5">
+        <div className="px-5 lg:px-6 pt-5">
           <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Ratings & Reviews")}</h3>
           {pros.length > 0 ? (
             <>
@@ -209,7 +209,7 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
       </div>
 
       {/* Sticky CTA */}
-      <div className="shrink-0 border-t border-gray-100 bg-white p-3">
+      <div className="shrink-0 border-t border-gray-100 bg-white p-3 lg:px-6">
         <Button onClick={() => navigate({ name: 'booking', serviceId: id })} className="w-full">
           Book Now · {inr(service.starting_price)} onwards
         </Button>

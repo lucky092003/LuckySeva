@@ -141,7 +141,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t("Payment")} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
+      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4">
         {/* Amount */}
         <div className="mb-4 flex flex-col items-center rounded-2xl bg-gradient-to-br from-emerald-700 to-teal-800 p-6 text-white">
           <p className="text-sm text-white/80">{t("Amount Payable")}</p>
@@ -166,7 +166,7 @@ export const PaymentScreen = ({ bookingId }: { bookingId: string }) => {
         )}
       </div>
 
-      <div className="shrink-0 border-t border-gray-100 bg-white p-3">
+      <div className="shrink-0 border-t border-gray-100 bg-white p-3 lg:px-6">
         {feedback && (
           <div role={feedback.kind === 'pending' ? 'status' : 'alert'} className={`mb-3 rounded-xl p-3 text-sm ${feedback.kind === 'pending' ? 'bg-amber-50 text-amber-900' : 'bg-red-50 text-red-800'}`}>
             <p className="font-bold">
