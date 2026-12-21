@@ -38,6 +38,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Make admin booking status filters accessible by keyboard, screen reader and touch.
 - Remove duplicate search field outlines while retaining keyboard focus indicators.
 - Offer booking support when customer live tracking is unavailable.
+- Respect the left and right display cutouts on Customer and Partner sign-in screens.
 
 ## 2026-12-19
 
