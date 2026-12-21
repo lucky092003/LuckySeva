@@ -55,25 +55,43 @@ export const useProfessionalsByCategory = (
 ) => {
   const [data, setData] = useState<Professional[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const latitude = coords?.latitude ?? null;
+  const longitude = coords?.longitude ?? null;
+
   useEffect(() => {
+    setLoadFailed(false);
     if (!slug) {
       setData([]);
       setLoading(false);
       return;
     }
+    let active = true;
     setLoading(true);
     api.catalog
       .professionals({
         category_slug: slug,
-        latitude: coords?.latitude ?? null,
-        longitude: coords?.longitude ?? null,
+        latitude,
+        longitude,
         radius_km: radiusKm,
       })
-      .then((d) => setData(d))
-      .catch(() => setData([]))
-      .finally(() => setLoading(false));
-  }, [slug, coords, radiusKm]);
-  return { professionals: data, loading };
+      .then((d) => { if (active) setData(d); })
+      .catch(() => {
+        if (!active) return;
+        setData([]);
+        setLoadFailed(true);
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [slug, latitude, longitude, radiusKm, attempt]);
+
+  const retry = () => {
+    setLoading(true);
+    setAttempt((value) => value + 1);
+  };
+
+  return { professionals: data, loading, loadFailed, retry };
 };
 
 export const useProfessionalsByService = (serviceId: string | null) => {

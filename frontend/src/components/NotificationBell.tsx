@@ -13,7 +13,7 @@ import type { Notification } from '@/types';
 export const NotificationBell = () => {
   const { t } = useTranslation();
   const { screen, navigate, customer, role } = useApp();
-  const { notifications, unread, loading, loadFailed, marking, markAllRead, reload } = useNotifications(
+  const { notifications, unread, loading, loadFailed, marking, markAllFailed, markAllRead, reload } = useNotifications(
     customer?.phone || null
   );
   const [open, setOpen] = useState(false);
@@ -95,6 +95,11 @@ export const NotificationBell = () => {
             )}
           </div>
 
+          {markAllFailed && (
+            <p role="alert" className="px-4 py-2 text-sm text-red-700 dark:text-red-300">
+              {t('Could not mark notifications as read. Try again.')}
+            </p>
+          )}
           <div className="max-h-[380px] overflow-y-auto">
             {loading ? (
               <Spinner className="py-10" />
