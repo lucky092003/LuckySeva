@@ -15,6 +15,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 
 - Reduced excess side margins on laptop screens and aligned the customer landing page, home screen and navigation. (#330)
+- Let customers retry failed nearby-professional searches and distinguish outages from empty results.
 - Keep keyboard focus on visible controls when opening or closing the support chat.
 
 ## 2026-12-20
