@@ -14,6 +14,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Fixed
 
+- Show Hindi action and progress labels on Partner booking details when Hindi is selected.
 - Reduced excess side margins on laptop screens and aligned the customer landing page, home screen and navigation. (#330)
 
 ## 2026-12-20

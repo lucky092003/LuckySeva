@@ -122,6 +122,64 @@ test.describe('customer', () => {
   }
 });
 
+test.describe('provider', () => {
+  const jobActions = [
+    { status: 'confirmed', en: 'Accept Request', hi: 'अनुरोध स्वीकार करें' },
+    { status: 'assigned', en: 'Start Journey', hi: 'यात्रा शुरू करें' },
+    { status: 'on_the_way', en: 'Start Service', hi: 'सेवा शुरू करें' },
+    { status: 'started', en: 'Mark Complete', hi: 'काम पूरा दर्ज करें' },
+  ] as const;
+
+  for (const language of ['en', 'hi'] as const) {
+    test(`${language} booking details label each job action in the selected language`, async ({ page }, testInfo) => {
+      await openApp(page, 'provider', language, { screen: { name: 'provider-detail', bookingId: booking.id } });
+      let status: (typeof jobActions)[number]['status'] = 'confirmed';
+      await page.route(`**${apiBase}/provider/bookings/${booking.id}`, route => route.fulfill({
+        json: { ...booking, status, professional_id: status === 'confirmed' ? null : booking.professional_id },
+      }));
+
+      for (const jobAction of jobActions) {
+        status = jobAction.status;
+        await page.reload();
+        await expect(page.getByText(booking.service_name).first()).toBeVisible();
+        if (status === 'confirmed' && language === 'hi' && process.env.QA_CAPTURE_BOOKING_LABELS === '1' && testInfo.project.name === 'provider-mobile') {
+          await page.screenshot({ path: testInfo.outputPath('partner-booking-hindi.png'), animations: 'disabled' });
+        }
+        const action = page.getByRole('button', { name: jobAction[language], exact: true });
+        await expect(action).toBeEnabled();
+        await expect(action).toBeInViewport();
+        await expectNoPageOverflow(page);
+      }
+    });
+  }
+
+  test('Hindi acceptance shows a disabled progress label until the booking is assigned', async ({ page }) => {
+    await openApp(page, 'provider', 'hi', { screen: { name: 'provider-detail', bookingId: booking.id } });
+    let accepted = false;
+    await page.route(`**${apiBase}/provider/bookings/${booking.id}`, route => route.fulfill({
+      json: { ...booking, status: accepted ? 'assigned' : 'confirmed', professional_id: accepted ? booking.professional_id : null },
+    }));
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route(`**${apiBase}/provider/bookings/${booking.id}/accept`, async route => {
+      await promise;
+      accepted = true;
+      await route.fulfill({ json: booking });
+    });
+    await page.reload();
+
+    const accept = page.getByRole('button', { name: 'अनुरोध स्वीकार करें', exact: true });
+    await accept.focus();
+    await expect(accept).toBeFocused();
+    await page.keyboard.press('Enter');
+    try {
+      await expect(page.getByRole('button', { name: 'अपडेट हो रहा है…', exact: true })).toBeDisabled();
+    } finally {
+      resolve();
+    }
+    await expect(page.getByRole('button', { name: 'यात्रा शुरू करें', exact: true })).toBeEnabled();
+  });
+});
+
 test('primary navigation stays operable across the laptop handoff', async ({ page }, testInfo) => {
   const role = testInfo.project.metadata.role as AppRole;
   await openApp(page, role, 'en');
