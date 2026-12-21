@@ -7,6 +7,8 @@ const screen = { name: 'invoice', bookingId: booking.id } as const;
 test('a temporary invoice failure can be retried from the same screen', async ({ page }, testInfo) => {
   const role = testInfo.project.metadata.role;
   await openApp(page, role, 'en', { screen });
+  // Let the initial invoice finish before intercepting the reload.
+  await expect(page.getByText(booking.service_name, { exact: true })).toBeVisible();
 
   let reads = 0;
   await page.route(`**${apiBase}/${role}/bookings/${booking.id}`, route => ++reads === 1

@@ -234,7 +234,7 @@ export const ProviderAuthScreen = ({ initialPhone, initialSignup = false }: { in
     <div className={`no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)] dark:bg-slate-950 dark:bg-none ${desktopWeb ? 'lg:bg-[var(--ls-canvas)] lg:bg-none dark:lg:bg-slate-950' : ''}`}>
       <div className={`mx-auto grid min-h-full ${desktopWeb ? 'lg:place-items-center lg:px-8 lg:py-8' : ''}`}>
         <div className={`grid w-full ${desktopWeb ? 'lg:max-w-[70rem] lg:grid-cols-[minmax(0,1.07fr)_minmax(0,1fr)] lg:overflow-hidden lg:rounded-[2rem] lg:border lg:border-emerald-950/10 lg:bg-white lg:shadow-[0_24px_80px_-44px_rgba(4,46,36,0.34)] dark:lg:border-slate-700 dark:lg:bg-slate-900' : ''}`}>
-        <section aria-labelledby="provider-auth-title" className={`flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:px-10 ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>
+        <section aria-labelledby="provider-auth-title" className={`flex min-w-0 flex-col pb-[max(1rem,var(--safe-area-bottom))] pl-[max(1rem,var(--safe-area-left))] pr-[max(1rem,var(--safe-area-right))] pt-[max(1rem,var(--safe-area-top))] sm:pl-[max(2.5rem,var(--safe-area-left))] sm:pr-[max(2.5rem,var(--safe-area-right))] ${desktopWeb ? 'lg:px-8 lg:py-8 xl:px-11' : ''}`}>
           <header className={`mx-auto flex w-full max-w-[420px] flex-wrap items-center justify-between gap-2 ${desktopWeb ? 'lg:max-w-none' : ''}`}>
             <div className="flex items-center gap-2.5">
               <Logo size={38} />

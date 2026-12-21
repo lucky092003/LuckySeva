@@ -17,6 +17,7 @@ export const customerMessages: Record<string, string> = {
   'Search for a service': 'सेवा खोजें',
   'Could not load your bookings.': 'आपकी बुकिंग लोड नहीं हो सकीं।',
   'Could not load notifications.': 'सूचनाएँ लोड नहीं हो सकीं।',
+  'Could not mark notifications as read. Try again.': 'सूचनाओं को पढ़ा हुआ चिह्नित नहीं कर सके। फिर से कोशिश करें।',
   'Loading…': 'लोड हो रहा है…',
   'Something went wrong': 'कुछ गड़बड़ हो गई',
   'Working...': 'काम जारी है…',

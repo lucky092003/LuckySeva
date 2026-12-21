@@ -203,7 +203,9 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
         {/* Status */}
         <div className={`mb-4 rounded-2xl p-4 text-white ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
           <p className="text-xs text-white/80">{t("Current Status")}</p>
-          <p className="text-lg font-bold">{bookingStage[booking.status]}</p>
+          <p className="text-lg font-bold">
+            {booking.status === 'confirmed' ? t("Awaiting your response") : bookingStage[booking.status]}
+          </p>
         </div>
 
         {/* Customer info */}
@@ -354,7 +356,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
               </Button>
             )}
             <Button onClick={advance} disabled={updating} className="flex-1">
-              {updating ? 'Updating...' : nextStatus === 'assigned' ? 'Accept Request' : nextStatus === 'on_the_way' ? 'Start Journey' : nextStatus === 'started' ? 'Start Service' : 'Mark Complete'}
+              {t(updating ? 'Updating...' : nextStatus === 'assigned' ? 'Accept Request' : nextStatus === 'on_the_way' ? 'Start Journey' : nextStatus === 'started' ? 'Start Service' : 'Mark Complete')}
             </Button>
           </div>
         </div>

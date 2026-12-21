@@ -7,6 +7,7 @@ import { AdminBookingFilters, type AdminBookingFilter } from './AdminBookingFilt
 import { RefundQueueNotice } from './RefundQueueNotice';
 import { paidBookingValue } from './paidBookingValue';
 import { canRejectRefund } from './refundQueueActions';
+import { saveAdminProfile } from './saveAdminProfile';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { api, setApiToken } from '@/services/api';
 import { useApp } from '@/context/app-context';
@@ -281,6 +282,7 @@ export const AdminProviders = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [showAdd, setShowAdd] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState('');
   const [form, setForm] = useState({ name: '', phone: '', email: '', category: 'other', price: '149', experience: '1', serviceArea: '' });
   const [reviewing, setReviewing] = useState<Professional | null>(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -324,11 +326,12 @@ export const AdminProviders = () => {
   };
 
   const addProvider = async () => {
-    if (!form.name.trim()) return;
+    if (adding || !form.name.trim()) return;
     setAdding(true);
+    setAddError('');
     const cat = categories.find((c) => c.id === form.category);
-    await api.admin
-      .createProfessional({
+    try {
+      await api.admin.createProfessional({
         name: form.name.trim(),
         category_slug: cat?.slug || 'other',
         skills: [cat?.name || 'General'],
@@ -337,11 +340,14 @@ export const AdminProviders = () => {
         service_area: form.serviceArea.trim() || '',
         phone: form.phone || null,
         email: form.email.trim() || null,
-      })
-      .catch(() => {});
-    setAdding(false);
-    setShowAdd(false);
-    load();
+      });
+      setShowAdd(false);
+      load();
+    } catch {
+      setAddError('Could not add the provider. Check the provider list if the request timed out.');
+    } finally {
+      setAdding(false);
+    }
   };
 
   const available = pros.filter((p) => p.status === 'available').length;
@@ -392,7 +398,7 @@ export const AdminProviders = () => {
         title="Service Providers"
         subtitle={`${pros.length} professionals · ${available} available · ${pendingKyc} pending KYC`}
         right={
-          <button onClick={() => setShowAdd(true)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600">
+          <button onClick={() => { setAddError(''); setShowAdd(true); }} className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600">
             <Icons.Plus size={14} /> Add Provider
           </button>
         }
@@ -525,7 +531,7 @@ export const AdminProviders = () => {
       </div>
 
       {showAdd && (
-        <Modal title="Add Service Provider" onClose={() => setShowAdd(false)}>
+        <Modal title="Add Service Provider" onClose={() => { if (!adding) setShowAdd(false); }}>
           <div className="space-y-3">
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Full name</span>
@@ -561,6 +567,7 @@ export const AdminProviders = () => {
                 <input value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value.replace(/[^\d]/g, '') })} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
               </label>
             </div>
+            {addError && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{addError}</p>}
             <Button onClick={addProvider} disabled={adding || !form.name.trim()} className="w-full">
               {adding ? 'Adding...' : 'Add Provider'}
             </Button>
@@ -1041,6 +1048,7 @@ export const AdminProfile = () => {
   const [pw, setPw] = useState('');
   const [commissionError, setCommissionError] = useState('');
   const [notificationError, setNotificationError] = useState('');
+  const [profileError, setProfileError] = useState('');
   const [commission, setCommission] = useState('10');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -1053,8 +1061,6 @@ export const AdminProfile = () => {
         setBookings(b || []);
         setPros(p || []);
         setSettings(s || {});
-        setName((s && s.admin_name) || '');
-        setEmail((s && s.admin_email) || '');
         setAudit((a as typeof audit) || []);
         setHasLoaded(true);
       })
@@ -1081,14 +1087,6 @@ export const AdminProfile = () => {
     { label: 'Providers', value: `${pros.length}`, icon: Icons.Wrench, grad: 'from-violet-500 to-purple-600' },
     { label: 'Customers', value: `${new Set(bookings.map((b) => b.customer_phone)).size}`, icon: Icons.Users, grad: 'from-rose-500 to-pink-600' },
   ];
-
-  const saveSetting = async (key: string, value: string, action: string, detail: string) => {
-    setSaving(true);
-    await api.admin.setSetting(key, value).catch(() => {});
-    await api.admin.addAuditLog(action, detail).catch(() => {});
-    setSaving(false);
-    load();
-  };
 
   const closePassword = () => {
     setPw('');
@@ -1133,9 +1131,24 @@ export const AdminProfile = () => {
     }
   };
   const changeProfile = async () => {
-    await saveSetting('admin_name', name.trim(), 'profile_update', `Admin profile updated to ${name.trim()}`);
-    await api.admin.setSetting('admin_email', email.trim()).catch(() => {});
-    load();
+    if (saving || !name.trim()) return;
+    setSaving(true);
+    setProfileError('');
+    try {
+      // The settings endpoint audits confirmed writes.
+      const { saved, failed } = await saveAdminProfile(settings, { admin_name: name, admin_email: email }, api.admin.setSetting);
+      setSettings(previous => ({ ...previous, ...saved }));
+      if (Object.keys(saved).length) api.admin.auditLogs().then(setAudit).catch(() => {});
+      if (failed) {
+        setProfileError(failed === 'admin_name'
+          ? 'Could not save admin name. Try saving again.'
+          : 'Could not save admin email. Try saving again.');
+        return;
+      }
+      setModal(null);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggleNotify = async (key: NotificationPreference) => {
@@ -1160,7 +1173,7 @@ export const AdminProfile = () => {
     { icon: Icons.Bell, label: 'Notifications', value: settings.notify_email === 'on' && settings.notify_push === 'on' ? 'Email + Push' : 'Custom', desc: 'Choose how the platform alerts you', onClick: () => { setNotificationError(''); setModal({ type: 'notifications' }); } },
     { icon: Icons.ScrollText, label: 'Audit Log', value: `${audit.length} events`, desc: 'Track admin actions on the platform', onClick: () => setModal({ type: 'audit' }) },
     { icon: Icons.Percent, label: 'Commission & Pricing', value: `${settings.admin_commission_pct || '10'}%`, desc: 'Configure platform commission tiers', onClick: () => { setCommissionError(''); setCommission(settings.admin_commission_pct || '10'); setModal({ type: 'commission' }); } },
-    { icon: Icons.Users, label: 'Team & Roles', value: settings.admin_name || 'Not set', desc: 'Manage admin team members', onClick: () => setModal({ type: 'team' }) },
+    { icon: Icons.Users, label: 'Team & Roles', value: settings.admin_name || 'Not set', desc: 'Manage admin team members', onClick: () => { setName(settings.admin_name || ''); setEmail(settings.admin_email || ''); setProfileError(''); setModal({ type: 'team' }); } },
     { icon: Icons.HeadphonesIcon, label: 'Help & Support', value: '', desc: 'Get help with the admin console', onClick: () => { window.location.href = 'mailto:support@luckyseva.com'; } },
   ];
 
@@ -1294,16 +1307,17 @@ export const AdminProfile = () => {
         </Modal>
       )}
       {modal?.type === 'team' && (
-        <Modal title="Team & Roles" onClose={() => setModal(null)}>
+        <Modal title="Team & Roles" onClose={() => { if (!saving) setModal(null); }}>
           <div className="space-y-3">
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Admin name</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              <input value={name} disabled={saving} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
             </label>
             <label className="block">
               <span className="mb-1 block text-xs font-semibold text-gray-700">Admin email</span>
-              <input value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              <input value={email} disabled={saving} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
             </label>
+            {profileError && <p role="alert" className="text-sm text-red-600">{profileError}</p>}
             <Button onClick={changeProfile} disabled={saving || !name.trim()} className="w-full">{saving ? 'Saving...' : 'Save Profile'}</Button>
             <p className="text-center text-[11px] text-gray-400">Only super admin @admin has access.</p>
           </div>
