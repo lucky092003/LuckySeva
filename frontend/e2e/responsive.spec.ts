@@ -232,12 +232,19 @@ test.describe('provider', () => {
         json: { ...booking, status, professional_id: status === 'confirmed' ? null : booking.professional_id },
       }));
 
-      for (const jobAction of jobActions) {
+      for (const [index, jobAction] of jobActions.entries()) {
         status = jobAction.status;
         await page.reload();
         await expect(page.getByText(booking.service_name).first()).toBeVisible();
         if (status === 'confirmed' && language === 'hi' && process.env.QA_CAPTURE_BOOKING_LABELS === '1' && testInfo.project.name === 'provider-mobile') {
           await page.screenshot({ path: testInfo.outputPath('partner-booking-hindi.png'), animations: 'disabled' });
+        }
+        const progress = page.getByRole('list', { name: language === 'hi' ? 'बुकिंग की प्रगति' : 'Booking progress' });
+        if (status === 'confirmed') {
+          await expect(progress).toHaveCount(0);
+        } else {
+          await expect(progress.locator('[aria-current="step"]')).toHaveCount(1);
+          await expect(progress.getByRole('listitem').nth(index - 1)).toHaveAttribute('aria-current', 'step');
         }
         const action = page.getByRole('button', { name: jobAction[language], exact: true });
         await expect(action).toBeEnabled();

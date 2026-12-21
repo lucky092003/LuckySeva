@@ -232,11 +232,11 @@ export const ProviderHomeScreen = () => {
         <div className="mx-auto flex w-full flex-col gap-5 px-4 pb-24 pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_38%] lg:items-start lg:gap-6 lg:py-6">
           <div className="contents lg:block lg:min-w-0">
             <div>
-              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl bg-linear-to-br from-[#073f34] via-[#006747] to-[#14835e] p-4 text-white shadow-sm sm:p-6 lg:gap-x-3 lg:p-5 xl:p-6">
+              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl partner-cover p-4 text-white shadow-sm sm:p-6 lg:gap-x-3 lg:p-5 xl:p-6">
                 <div className="flex min-w-0 flex-[1_1_18rem] items-center gap-3">
-                  <Avatar name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
+                  <Avatar src={professional?.avatar_url} name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
                   <div className="min-w-0">
-                    <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-white sm:text-2xl 2xl:text-3xl">
+                    <h1 className="font-partner-display break-words text-xl font-bold leading-tight tracking-tight text-white sm:text-2xl xl:text-3xl">
                       {professional?.name ? t("Hello, {name}", { name: professional.name }) : t("Requests and active jobs")}
                     </h1>
                     <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-emerald-50 sm:text-sm">
@@ -284,7 +284,7 @@ export const ProviderHomeScreen = () => {
             </div>
             <section className="order-1 min-w-0 lg:mt-5">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
-                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} hint={feedScope} />
+                <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} />
                 <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
                   {SORTS.map((s) => (
                     <button
@@ -292,7 +292,7 @@ export const ProviderHomeScreen = () => {
                       type="button"
                       aria-pressed={sort === s.key}
                       onClick={() => setSort(s.key)}
-                      className={`min-h-11 min-w-0 flex-1 break-words rounded-[0.625rem] sm:flex-auto px-3 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
+                      className={`min-h-11 min-w-0 flex-1 break-words rounded-[0.625rem] sm:flex-auto px-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:focus-visible:outline-emerald-400 ${sort === s.key ? 'bg-white text-emerald-800 shadow-sm dark:bg-gray-950 dark:text-emerald-300' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'}`}
                     >
                       {t(s.label)}
                     </button>
@@ -370,8 +370,8 @@ export const ProviderHomeScreen = () => {
                     { label: 'Jobs this week', value: weekCompletedCount },
                   ].map(({ label, value }) => (
                     <div key={label} className="flex items-baseline justify-between gap-3 rounded-xl bg-[var(--ls-tint)] px-3 py-2 lg:flex-col lg:gap-1 lg:py-3">
-                      <dt className="min-w-0 text-sm text-[var(--ls-muted)] lg:text-xs">{t(label)}</dt>
-                      <dd className="break-words text-right text-sm font-bold tabular-nums text-[var(--ls-text)] lg:text-lg">{value}</dd>
+                      <dt className="min-w-0 text-sm text-[var(--ls-muted)]">{t(label)}</dt>
+                      <dd className="break-words text-right text-base font-bold tabular-nums text-[var(--ls-text)] lg:text-xl">{value}</dd>
                     </div>
                   ))}
                 </dl>}
@@ -420,17 +420,16 @@ export const ProviderHomeScreen = () => {
   );
 };
 
-const SectionHeading = ({ title, count, hint }: { title: string; count?: number; hint?: string }) => (
+const SectionHeading = ({ title, count }: { title: string; count?: number }) => (
   <div className="min-w-0">
     <div className="flex items-center gap-2">
-      <h2 className="text-base font-bold tracking-tight text-gray-900 dark:text-gray-100 lg:text-lg">{title}</h2>
+      <h2 className="font-partner-display text-lg font-bold tracking-tight text-[var(--ls-text)] lg:text-xl">{title}</h2>
       {count !== undefined && (
         <span className="rounded-full bg-emerald-100/85 px-2 py-0.5 text-xs font-bold text-emerald-800 tabular-nums dark:bg-emerald-950 dark:text-emerald-300">
           {count}
         </span>
       )}
     </div>
-    {hint && <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400 lg:hidden">{hint}</p>}
   </div>
 );
 
@@ -456,7 +455,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const PILL = 'inline-flex items-center gap-1.5 rounded-lg bg-[#f0f4f1] px-2 py-1.5 text-xs font-medium text-slate-700 dark:bg-gray-800 dark:text-gray-300';
+const PILL = 'inline-flex items-center gap-1.5 rounded-lg bg-[#f0f4f1] px-2 py-1.5 text-xs @lg:text-sm font-medium text-slate-700 dark:bg-gray-800 dark:text-gray-300';
 
 const ACTIVE_STATUS: Record<string, { label: string; chip: string; icon: 'check' | 'nav' | 'tool' }> = {
   assigned: { label: 'Accepted', chip: 'bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400', icon: 'check' },
@@ -494,21 +493,21 @@ const ActiveJobCard = ({ booking, onClick }: { booking: Booking; onClick: () => 
   const { language, t } = useTranslation();
   const meta = ACTIVE_STATUS[booking.status] ?? ACTIVE_STATUS.assigned;
   return (
-    <article className="rounded-xl border border-[var(--ls-border)] bg-[var(--ls-canvas)] p-3">
+    <article className="border-t border-[var(--ls-border)] pt-4">
       <div className="flex items-start gap-2.5">
-        <div className={`grid size-9 shrink-0 place-items-center rounded-lg ${meta.chip}`}>
+        <div className={`grid size-11 shrink-0 place-items-center rounded-xl ${meta.chip}`}>
           {meta.icon === 'nav' ? <Icons.Navigation size={16} aria-hidden="true" /> : meta.icon === 'tool' ? <Icons.Wrench size={16} aria-hidden="true" /> : <Icons.ClipboardCheck size={16} aria-hidden="true" />}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-sm font-bold text-[var(--ls-text)]">{t(booking.service_name)}</h3>
-          <p className="mt-0.5 break-words text-xs leading-5 text-[var(--ls-muted)]">
+          <h3 className="break-words text-base font-bold text-[var(--ls-text)]">{t(booking.service_name)}</h3>
+          <p className="mt-0.5 break-words text-sm leading-5 text-[var(--ls-muted)]">
             {booking.customer_name} · {formatRelativeDay(booking.scheduled_date, language)}, {booking.scheduled_time}
           </p>
         </div>
       </div>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <span className={`rounded-full px-2 py-1 text-xs font-bold ${meta.chip}`}>{t(meta.label)}</span>
-        <span className="text-sm font-bold tabular-nums text-[var(--ls-text)]">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
+        <span className="text-lg font-bold tabular-nums text-[var(--ls-text)]">{inr(booking.provider_earnings ?? booking.total_amount)}</span>
       </p>
       <Button onClick={onClick} className="mt-3 min-h-11 w-full lg:w-auto">
         {t(booking.status === 'assigned' ? "Open job to start journey" : "View active job")}
@@ -535,66 +534,59 @@ const RequestCard = ({
 }) => {
   const { language, t } = useTranslation();
   return (
-  <article className="flex min-w-0 flex-col @container overflow-hidden rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] shadow-sm">
-    <div className="flex-1 px-4 pb-3.5 pt-4 lg:px-5">
-      <div className="flex items-start gap-3">
+    <article className="@container flex min-w-0 flex-col rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4 shadow-sm xl:p-5">
+      <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] content-start gap-3 @xl:gap-x-5">
         {photo ? (
-          <img src={photo} alt="" loading="lazy" className="size-12 shrink-0 rounded-xl object-cover sm:size-14" />
+          <img src={photo} alt="" loading="lazy" className="size-14 rounded-xl object-cover @xl:row-span-2 @xl:size-36" />
         ) : (
-          <Avatar name={booking.service_name} className="size-12 rounded-xl sm:size-14" />
+          <Avatar name={booking.service_name} className="size-14 rounded-xl" />
         )}
-        <div className="min-w-0 flex-1">
-          <h3 className="break-words text-base font-bold leading-5 text-gray-900 dark:text-gray-100">{t(booking.service_name)}</h3>
-          <p className="mt-1 break-words text-xs text-slate-600 dark:text-slate-400">{booking.customer_name}</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="font-partner-display break-words text-lg font-bold leading-tight tracking-tight text-[var(--ls-text)] @lg:text-2xl">{t(booking.service_name)}</h3>
+            <p className="mt-1 break-words text-sm text-[var(--ls-muted)]">{booking.customer_name}</p>
+          </div>
+          <ExpiryBanner deadline={booking.accept_deadline} />
         </div>
-        <ExpiryBanner deadline={booking.accept_deadline} />
-      </div>
-
-      <div className="mt-4 grid gap-3 @xl:grid-cols-[minmax(0,1fr)_minmax(0,16rem)] @xl:items-start">
-        <div className="min-w-0 space-y-2.5">
+        <div className={`min-w-0 space-y-2.5 text-sm text-[var(--ls-muted)] col-span-full ${photo ? '@xl:col-start-2' : ''}`}>
           <div className="flex flex-wrap gap-1.5">
-            <span className={PILL}><Icons.Calendar size={13} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
-            <span className={PILL}><Icons.Clock size={13} aria-hidden="true" />{booking.scheduled_time}</span>
+            <span className={PILL}><Icons.Calendar size={15} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
+            <span className={PILL}><Icons.Clock size={15} aria-hidden="true" />{booking.scheduled_time}</span>
             {km !== null && (
-              <span className={PILL}><Icons.Navigation size={13} aria-hidden="true" />{Math.round(km)} {t("km away")}</span>
+              <span className={PILL}><Icons.Navigation size={15} aria-hidden="true" />{Math.round(km)} {t("km away")}</span>
             )}
           </div>
-          <p className="flex items-start gap-1.5 text-xs leading-5 text-slate-600 dark:text-slate-400">
-            <Icons.MapPin size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+          <p className="flex items-start gap-1.5">
+            <Icons.MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
             <span className="line-clamp-2 break-words">{booking.customer_address}</span>
           </p>
           {booking.notes && (
-            <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-xs leading-5 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
-              <Icons.StickyNote size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+            <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 p-2 text-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+              <Icons.StickyNote size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
               <span className="line-clamp-2 break-words">{booking.notes}</span>
             </p>
           )}
         </div>
-        <div className="min-w-0 rounded-xl bg-[#f2f7f3] px-3 py-2.5 text-slate-800 dark:bg-emerald-950/35 dark:text-slate-200 [&>dl]:mt-0 [&>dl]:border-0 [&>dl]:pt-0 [&>dl]:text-xs [&_dd]:text-right [&_dd]:tabular-nums">
-          <JobOfferAmounts booking={booking} />
+      </div>
+      <div className="my-4">
+        <JobOfferAmounts booking={booking} inline />
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--ls-muted)] @lg:text-sm">
+          <Icons.Lock size={14} aria-hidden="true" /> {t("Phone unlocks after you accept")}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 border-t border-[var(--ls-border)] pt-3">
+        <button type="button" onClick={onView} className="mr-auto inline-flex min-h-11 items-center gap-1 rounded-md text-sm font-bold text-[var(--ls-primary)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">
+          {t("View request")} <Icons.ChevronRight size={15} aria-hidden="true" />
+        </button>
+        <div className="flex w-full gap-2 @sm:w-auto">
+          <Button variant="outline" onClick={onReject} className="min-h-11 flex-1 @sm:min-w-24 @sm:flex-auto">{t("Decline")}</Button>
+          <Button onClick={onAccept} className="min-h-11 flex-1 gap-2 @sm:min-w-28 @sm:flex-auto">
+            {t("Accept")} <Icons.ArrowRight size={15} aria-hidden="true" />
+          </Button>
         </div>
       </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-0">
-        <p className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <Icons.Lock size={13} aria-hidden="true" /> {t("Phone unlocks after you accept")}
-        </p>
-        <button type="button" onClick={onView} className="inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-300">
-          {t("View request")} <Icons.ChevronRight size={14} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-
-    <div className="flex flex-wrap gap-2 border-t border-[var(--ls-border)] bg-[var(--ls-canvas)] px-4 py-3 lg:justify-end lg:px-5">
-      <Button variant="outline" onClick={onReject} className="min-h-11 flex-1 text-xs font-semibold lg:min-w-24 lg:flex-none">
-        {t("Decline")}
-      </Button>
-      <Button onClick={onAccept} className="min-h-11 flex-1 gap-2 text-xs lg:min-w-24 lg:flex-none">
-        {t("Accept")} <Icons.ArrowRight size={14} aria-hidden="true" />
-      </Button>
-    </div>
-  </article>
-);
+    </article>
+  );
 };
 
 function WeeklyEarnings({ completed }: { completed: Booking[] }) {
@@ -618,8 +610,8 @@ function WeeklyEarnings({ completed }: { completed: Booking[] }) {
       <ul className="mt-2 grid grid-cols-7 gap-1">
         {days.map(({ label, amount }) => (
           <li key={label} className="min-w-0 text-center text-xs text-[var(--ls-muted)]" title={inr(amount)}>
-            <div aria-hidden="true" className="mb-1 flex h-16 items-end justify-center">
-              <span className="w-4 rounded-t bg-[var(--ls-primary)]" style={{ height: (amount / peak) * 100 + '%' }} />
+            <div aria-hidden="true" className="mx-auto mb-1.5 flex h-14 w-5 items-end overflow-hidden rounded-md bg-[var(--ls-canvas)]">
+              <span className="w-full rounded-md bg-[var(--ls-primary)]" style={{ height: (amount / peak) * 100 + '%' }} />
             </div>
             {label}<span className="sr-only"> {inr(amount)}</span>
           </li>

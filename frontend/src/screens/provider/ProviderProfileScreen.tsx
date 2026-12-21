@@ -284,40 +284,36 @@ export const ProviderProfileScreen = () => {
       />
       <div className="no-scrollbar mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6 lg:grid lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="min-w-0">
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-2.5 dark:border-gray-800 dark:bg-gray-900">
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">{t("Language")}</span>
-            <LanguageSwitch className="text-emerald-800 dark:text-emerald-300" />
-          </div>
-          {/* Profile header */}
-          <Card className="flex items-center gap-4 border-gray-100 p-4 shadow-sm dark:border-gray-800">
-            <Avatar src={pro.avatar_url} name={pro.name} className="h-16 w-16 rounded-2xl text-lg ring-1 ring-black/5 dark:ring-white/10" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <p className="truncate text-base font-extrabold tracking-tight text-gray-900 dark:text-gray-100">{pro.name}</p>
-                {kycStatus(pro) === 'approved' && <VerifiedBadge />}
+          <Card className="overflow-hidden">
+            <header className="partner-cover flex items-center gap-4 p-4 text-white sm:p-6">
+              <Avatar src={pro.avatar_url} name={pro.name} className="size-14 shrink-0 rounded-2xl ring-2 ring-white/40 sm:size-20" textClassName="text-xl" />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <h2 className="font-partner-display wrap-anywhere text-xl font-bold tracking-tight sm:text-3xl">{pro.name}</h2>
+                  {kycStatus(pro) === 'approved' && <VerifiedBadge />}
+                </div>
+                <p className="mt-1 break-words text-sm text-emerald-50">{pro.skills.map(skill => t(skill)).join(', ')}</p>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <Stars rating={pro.rating} size={15} />
+                  <span className="font-bold">{pro.rating}</span>
+                  {pro.phone && <span className="border-l border-white/40 pl-2">{pro.phone}</span>}
+                </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{pro.skills.join(', ')}</p>
-              <div className="mt-1 flex items-center gap-1.5">
-                <Stars rating={pro.rating} size={12} />
-                <span className="text-xs font-semibold text-gray-700 dark:text-gray-200">{pro.rating}</span>
-                <span className="ml-2 text-xs text-slate-500 dark:text-slate-400">{pro.phone || 'No phone linked'}</span>
-              </div>
+            </header>
+            <div className="grid grid-cols-3 divide-x divide-[var(--ls-border)] py-4">
+              <StatBox icon={<Icons.Briefcase size={16} />} label={t("Experience")} value={t("{count} yrs", { count: pro.experience_years })} />
+              <StatBox icon={<Icons.CheckCircle2 size={16} />} label={t("Completed")} value={`${pro.completed_jobs}`} />
+              <StatBox icon={<Icons.Star size={16} />} label={t("Reviews")} value={`${pro.reviews_count}`} />
             </div>
           </Card>
 
-          {/* Stats */}
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            <StatBox icon={<Icons.Briefcase size={16} />} label={t("Experience")} value={`${pro.experience_years} yrs`} />
-            <StatBox icon={<Icons.CheckCircle2 size={16} />} label={t("Completed")} value={`${pro.completed_jobs}`} />
-            <StatBox icon={<Icons.Star size={16} />} label={t("Reviews")} value={`${pro.reviews_count}`} />
-          </div>
-
           {/* Availability toggle */}
-          <Card className="mt-3 p-4">
+          <Card className="mt-4 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-3">
-              <div>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[var(--ls-tint)] text-[var(--ls-primary)]"><Icons.CalendarCheck size={19} aria-hidden="true" /></span>
+              <div className="flex-1">
                 <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Availability")}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{t("Accept new booking requests")}</p>
+                <p className="mt-0.5 text-sm text-[var(--ls-muted)]">{t("Accept new booking requests")}</p>
               </div>
               <AvailabilitySwitch providerId={pro.id} available={pro.accepting_jobs === true} confirmAvailability={confirmAvailability} />
             </div>
@@ -327,7 +323,7 @@ export const ProviderProfileScreen = () => {
           <KycCard pro={pro} onComplete={reload} />
 
           {/* Service area = my location + radius */}
-          <Card className="mt-3 p-4">
+          <Card className="mt-4 p-4 sm:p-5">
             <div className="flex items-center gap-3">
               <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600">
                 <Icons.MapPin size={18} />
@@ -343,7 +339,7 @@ export const ProviderProfileScreen = () => {
               </div>
               <Button variant="outline" onClick={updateLocation} disabled={updatingLoc} className="min-h-11 shrink-0 py-1.5 text-xs">
                 <Icons.LocateFixed size={12} />
-                {updatingLoc ? t("Detecting...") : 'Update'}
+                {updatingLoc ? t("Detecting...") : t("Update")}
               </Button>
             </div>
 
@@ -404,16 +400,17 @@ export const ProviderProfileScreen = () => {
         </div>
         <div className="min-w-0">
           {/* Menu */}
-          <div className="mt-4 grid gap-2 lg:mt-0 xl:grid-cols-2 xl:gap-3">
+          <Card className="mt-4 divide-y divide-[var(--ls-border)] overflow-hidden lg:mt-0">
+            <h2 className="font-partner-display px-5 py-4 text-xl font-bold tracking-tight">{t("Your business")}</h2>
             <MenuRow
               icon={<Icons.Wrench size={18} />}
               label={t("Services Offered")}
               value={
                 loadingServices
-                  ? 'loading...'
+                  ? t("Loading…")
                   : servicesError
-                    ? 'unavailable'
-                    : `${picked.length} of ${catalog.length}`
+                    ? t("Unavailable")
+                    : t("{selected} of {total}", { selected: picked.length, total: catalog.length })
               }
               onClick={() => {
                 setServicesError('');
@@ -429,10 +426,22 @@ export const ProviderProfileScreen = () => {
                   setBankMsg('');
                   setSheet('bank');
                 }} />
+          </Card>
+          <Card className="mt-4 divide-y divide-[var(--ls-border)] overflow-hidden">
+            <h2 className="font-partner-display px-5 py-4 text-xl font-bold tracking-tight">{t("Preferences")}</h2>
+            <div className="flex items-center gap-3 px-4 py-2 sm:px-5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--ls-tint)] text-[var(--ls-primary)]"><Icons.Languages size={18} aria-hidden="true" /></span>
+              <span className="flex-1 text-sm font-semibold">{t("Language")}</span>
+              <LanguageSwitch className="text-[var(--ls-primary)]" />
+            </div>
             <MenuRow icon={<Icons.Settings size={18} />} label={t("Settings")} value="" onClick={() => setSheet('settings')} />
             <MenuRow icon={<Icons.Bell size={18} />} label={t("Notifications")} value={unread > 0 ? `${unread > 9 ? '9+' : unread} new` : ''} onClick={() => navigate({ name: 'notifications' })} />
             <MenuRow icon={<Icons.HeadphonesIcon size={18} />} label={t("Help & Support")} value="" onClick={() => navigate({ name: 'help' })} />
-          </div>
+            <button type="button" onClick={logout} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-inset dark:text-red-300 dark:hover:bg-red-950 sm:px-5">
+              <span className="grid size-9 place-items-center rounded-xl bg-red-50 dark:bg-red-950"><Icons.LogOut size={18} aria-hidden="true" /></span>
+              {t("Logout")}
+            </button>
+          </Card>
 
           {/* Recent reviews */}
           {reviews.length > 0 && (
@@ -454,15 +463,6 @@ export const ProviderProfileScreen = () => {
               </div>
             </div>
           )}
-
-          <Button
-            variant="outline"
-            onClick={logout}
-            className="mt-4 w-full text-red-600 dark:text-red-400 lg:mx-auto lg:flex lg:w-auto lg:min-w-40"
-          >
-            <Icons.LogOut size={16} /> {t("Logout")}
-          </Button>
-          <p className="mt-3 text-center text-xs text-gray-400 dark:text-gray-500">LuckySeva Provider v1.0.0</p>
         </div>
       </div>
 
@@ -762,7 +762,7 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
   };
 
   return (
-    <Card className="mt-3 p-4">
+    <Card className="mt-4 p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${statusTone.bg} ${statusTone.text}`}>
@@ -770,19 +770,20 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t("Verification (KYC)")}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{t("Build trust and get the Verified badge")}</p>
+            <p className="mt-0.5 text-sm text-[var(--ls-muted)]">
+              {t(status === 'approved' ? "Customers can see your verified badge." : "Build trust and get the Verified badge")}
+            </p>
           </div>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusTone.bg} ${statusTone.text}`}>
-          {KYC_STATUS_LABEL[status]}
+          {t(KYC_STATUS_LABEL[status])}
         </span>
       </div>
 
-      {status === 'approved' && (
-        <div className="mt-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-900/40 px-3 py-2.5 text-xs text-emerald-700 dark:text-emerald-400">
-          You're a verified provider. Customers see the Verified badge on your profile.
-          {pro.kyc_doc_number ? ` Document on file: ${kycDocLabel(pro)} (${pro.kyc_doc_number}).` : ''}
-        </div>
+      {status === 'approved' && pro.kyc_doc_number && (
+        <p className="mt-3 rounded-xl bg-[var(--ls-tint)] px-3 py-2.5 text-sm text-[var(--ls-primary)]">
+          {kycDocLabel(pro)} ({pro.kyc_doc_number})
+        </p>
       )}
 
       {status === 'pending' && (
@@ -845,18 +846,20 @@ const KycCard = ({ pro, onComplete }: { pro: Professional; onComplete: () => voi
 };
 
 const StatBox = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (
-  <Card className="flex flex-col items-center p-3 text-center shadow-sm">
-    <span className="text-emerald-600 dark:text-emerald-400">{icon}</span>
-    <p className="mt-1 text-sm font-bold text-gray-900 dark:text-gray-100">{value}</p>
-    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</p>
-  </Card>
+  <div className="px-1 text-center">
+    <div className="flex flex-wrap items-center justify-center gap-1.5 text-base font-bold sm:text-xl">
+      <span aria-hidden="true" className="hidden text-[var(--ls-primary)] sm:block">{icon}</span>
+      {value}
+    </div>
+    <p className="mt-1 text-xs font-medium text-[var(--ls-muted)] sm:text-sm">{label}</p>
+  </div>
 );
 
 const MenuRow = ({ icon, label, value, onClick }: { icon: React.ReactNode; label: string; value: string; onClick: () => void }) => (
-  <button onClick={onClick} className="flex w-full items-center gap-3 rounded-2xl border border-gray-100 bg-white p-4 text-left transition-all hover:border-emerald-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-gray-800 dark:bg-gray-900">
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-slate-600 dark:bg-gray-800 dark:text-slate-300">{icon}</div>
-    <span className="flex-1 text-sm font-medium text-gray-900 dark:text-gray-100">{label}</span>
-    {value && <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{value}</span>}
-    <Icons.ChevronRight size={16} className="text-gray-300 dark:text-gray-600" />
+  <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors hover:bg-[var(--ls-canvas)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ls-primary)] sm:px-5">
+    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--ls-tint)] text-[var(--ls-primary)]">{icon}</span>
+    <span className="flex-1 font-semibold">{label}</span>
+    {value && <span className="font-medium text-[var(--ls-muted)]">{value}</span>}
+    <Icons.ChevronRight size={16} aria-hidden="true" className="shrink-0 text-[var(--ls-muted)]" />
   </button>
 );

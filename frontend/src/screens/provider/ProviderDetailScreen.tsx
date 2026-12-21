@@ -31,6 +31,13 @@ const NEXT_STATUS: Record<BookingStatus, BookingStatus | null> = {
   cancelled: null,
 };
 
+const JOB_STEPS = [
+  { status: 'assigned', label: 'Accepted', icon: Icons.ClipboardCheck },
+  { status: 'on_the_way', label: 'On the way', icon: Icons.Navigation },
+  { status: 'started', label: 'Service started', icon: Icons.Wrench },
+  { status: 'completed', label: 'Completed', icon: Icons.CircleCheck },
+] as const;
+
 const ExpiryTimer = ({ deadline }: { deadline: string | null | undefined }) => {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
@@ -191,6 +198,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   }
 
   const nextStatus = NEXT_STATUS[booking.status];
+  const step = JOB_STEPS.findIndex(item => item.status === booking.status);
   const isCancelled = booking.status === 'cancelled';
   const isCompleted = booking.status === 'completed';
   // The number is released on accept, never on merely reading the request.
@@ -199,69 +207,67 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_minmax(0,1fr)] lg:[&>.app-topbar]:h-auto">
       <TopBar title={t("Booking Details")} />
-      <div className="no-scrollbar mx-auto flex w-full max-w-4xl flex-1 flex-col overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6 lg:col-span-2 lg:row-start-2 lg:grid lg:max-w-none lg:grid-cols-2 lg:content-start lg:items-start lg:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
-        <div className="contents lg:grid lg:gap-4">
-          {/* Status */}
-          <div className={`mb-4 rounded-2xl p-4 text-white lg:mb-0 lg:p-5 ${isCancelled ? 'bg-red-800' : isCompleted ? 'bg-emerald-900' : 'bg-[#006747]'}`}>
-            <p className="text-xs text-white/80">{t("Current Status")}</p>
-            <p className="text-lg font-bold">
-              {booking.status === 'confirmed' ? t("Awaiting your response") : bookingStage[booking.status]}
+      <div className="no-scrollbar mx-auto grid w-full max-w-4xl flex-1 content-start items-start gap-4 overflow-y-auto bg-[var(--ls-canvas)] p-4 sm:p-6 lg:col-span-2 lg:row-start-2 lg:max-w-none lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-5">
+        <header className={`col-span-full grid min-w-0 items-center gap-6 rounded-2xl p-4 text-white sm:p-7 lg:grid-cols-2 ${isCancelled ? 'bg-red-900' : 'partner-cover'}`}>
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-semibold">
+              <span className="size-2 shrink-0 rounded-full bg-emerald-50" aria-hidden="true" />
+              {booking.status === 'confirmed' ? t("Awaiting your response") : t(bookingStage[booking.status])}
             </p>
+            <h2 className="font-partner-display mt-3 wrap-anywhere text-2xl font-bold tracking-tight sm:text-3xl">{t(booking.service_name)}</h2>
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-emerald-50 sm:text-base">
+              <span className="flex items-center gap-2"><Icons.CalendarDays size={18} aria-hidden="true" />{formatRelativeDay(booking.scheduled_date, language)}</span>
+              <span className="flex items-center gap-2"><Icons.Clock size={18} aria-hidden="true" />{booking.scheduled_time}</span>
+            </div>
           </div>
+          {step >= 0 && (
+            <ol aria-label={t("Booking progress")} className="grid grid-cols-4">
+              {JOB_STEPS.map(({ status, label, icon: Icon }, index) => (
+                <li key={status} aria-current={index === step ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center gap-2 text-center text-xs max-[360px]:text-[11px] sm:text-sm">
+                  {index > 0 && <span aria-hidden="true" className={`absolute top-5 right-[calc(50%+1.5rem)] w-[calc(100%-3rem)] border-t ${index <= step ? 'border-white' : 'border-dashed border-white/50'}`} />}
+                  <span className={`grid size-10 place-items-center rounded-full border ${index <= step ? 'bg-emerald-50 text-emerald-900' : 'border-white/50 text-white'}`}>
+                    {index < step ? <Icons.Check size={18} aria-hidden="true" /> : <Icon size={18} aria-hidden="true" />}
+                  </span>
+                  <span className={index === step ? 'font-bold' : 'text-emerald-50'}>{t(label)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </header>
 
-          {/* Customer info */}
-          <Card className="mb-3 p-4 lg:mb-0 lg:p-5">
-            <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Customer Details")}</h3>
-            {booking.status === 'confirmed' && (
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs text-gray-500 dark:text-gray-400">{t("Accept window")}</span>
+        <div className="grid min-w-0 gap-4">
+          <Card className="min-w-0 space-y-4 p-4 sm:p-6">
+            <h3 className="font-partner-display text-xl font-bold tracking-tight">{t("Customer Details")}</h3>
+            {booking.status === 'confirmed' && booking.accept_deadline && (
+              <div className="flex items-center justify-between rounded-xl bg-[var(--ls-canvas)] p-3 text-sm">
+                <span>{t("Accept window")}</span>
                 <ExpiryTimer deadline={booking.accept_deadline} />
               </div>
             )}
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-sm font-bold text-gray-600 dark:text-gray-300">
+              <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-[var(--ls-tint)] text-lg font-bold text-[var(--ls-primary)]">
                 {booking.customer_name[0]}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-gray-900 dark:text-gray-100">{booking.customer_name}</p>
+              </span>
+              <div className="min-w-0 flex-1 wrap-anywhere">
+                <p className="font-bold">{booking.customer_name}</p>
                 {showPhone ? (
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{booking.customer_phone}</p>
+                  <p className="text-sm text-[var(--ls-muted)]">{booking.customer_phone}</p>
                 ) : (
-                  <p className="flex items-center gap-1 text-xs font-medium text-amber-600">
-                    <Icons.Lock size={11} /> {t("Number unlocks after you accept")}
+                  <p className="flex items-center gap-1 text-sm text-[var(--ls-muted)]">
+                    <Icons.Lock size={14} className="shrink-0" aria-hidden="true" /> {t("Number unlocks after you accept")}
                   </p>
                 )}
               </div>
-              {showPhone ? (
-                <a href={`tel:${booking.customer_phone}`} className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600">
-                  <Icons.Phone size={18} />
+              {showPhone && (
+                <a href={`tel:${booking.customer_phone}`} aria-label={t("Call customer")} className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--ls-tint)] text-[var(--ls-primary)] hover:ring-1">
+                  <Icons.Phone size={19} aria-hidden="true" />
                 </a>
-              ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-300 dark:text-gray-600">
-                  <Icons.Lock size={16} />
-                </span>
               )}
             </div>
-            {!showPhone && (
-              <p className="mt-3 flex items-start gap-2 rounded-xl border border-dashed border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/30 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-400">
-                <Icons.Lock size={13} className="mt-0.5 shrink-0" />
-                <span>
-                  The customer's number is hidden while this request is open. Accept the job to see
-                  it and get the call button.
-                </span>
-              </p>
-            )}
-          </Card>
-        </div>
-
-        <div className="contents lg:grid lg:gap-4 lg:row-span-2 xl:row-span-1">
-          {/* Service & address */}
-          <Card className="mb-3 min-w-0 space-y-3 p-4 lg:mb-0 lg:p-5">
-            <Detail icon={<Icons.Wrench size={15} />} label={t("Service")} value={booking.service_name} />
-            <Detail icon={<Icons.Calendar size={15} />} label={t("Date")} value={formatRelativeDay(booking.scheduled_date, language)} />
-            <Detail icon={<Icons.Clock size={15} />} label={t("Time")} value={booking.scheduled_time} />
-            <Detail icon={<Icons.MapPin size={15} />} label={t("Address")} value={booking.customer_address} />
-            {booking.notes && <Detail icon={<Icons.StickyNote size={15} />} label={t("Notes")} value={booking.notes} />}
+            <div className="space-y-3 border-t border-[var(--ls-border)] pt-4">
+              <Detail icon={<Icons.MapPin size={19} />} label={t("Address")} value={booking.customer_address} />
+              {booking.notes && <Detail icon={<Icons.StickyNote size={19} />} label={t("Notes")} value={booking.notes} />}
+            </div>
             {/* Real turn-by-turn directions live in the Google Maps app — Google's
                 terms don't allow embedded navigation inside a WebView. */}
             {booking.latitude != null && booking.longitude != null && (
@@ -283,7 +289,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 
           {/* Location sharing status */}
           {booking.status === 'on_the_way' && (
-            <Card className="mb-3 p-4 lg:mb-0 lg:p-5">
+            <Card className="p-4 sm:p-6">
               <h3 className="mb-3 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Location Sharing")}</h3>
               {share.state === 'active' && (
                 <div className="flex items-start gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
@@ -327,17 +333,18 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
           )}
         </div>
 
-        {/* Payment */}
-        <Card className="p-4 lg:p-5">
-          <h3 className="mb-2 text-sm font-bold text-gray-900 dark:text-gray-100">{t("Payment")}</h3>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Method")}</span>
+        <Card className="min-w-0 p-4 sm:p-6">
+          <h3 className="font-partner-display mb-4 flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Icons.Wallet size={20} className="text-[var(--ls-primary)]" aria-hidden="true" />{t("Payment")}
+          </h3>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm text-[var(--ls-muted)]">{t("Method")}</span>
             <Badge tone="info">{booking.payment_method.toUpperCase()}</Badge>
           </div>
-          <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-gray-500 dark:text-gray-400">{t("Status")}</span>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="text-sm text-[var(--ls-muted)]">{t("Status")}</span>
             <Badge tone={booking.payment_status === 'paid' ? 'success' : 'warning'}>
-              {paymentStatusLabel(booking)}
+              {t(paymentStatusLabel(booking))}
             </Badge>
           </div>
           <JobOfferAmounts booking={booking} />
@@ -405,11 +412,11 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
 };
 
 const Detail = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (
-  <div className="flex items-start gap-2">
-    <span className="mt-0.5 text-gray-400 dark:text-gray-500">{icon}</span>
+  <div className="flex items-start gap-3">
+    <span aria-hidden="true" className="mt-0.5 text-[var(--ls-primary)]">{icon}</span>
     <div className="min-w-0 flex-1">
-      <p className="text-xs text-gray-400 dark:text-gray-500">{label}</p>
-      <p className="wrap-anywhere text-sm font-medium text-gray-700 dark:text-gray-200">{value}</p>
+      <p className="text-sm font-medium text-[var(--ls-muted)]">{label}</p>
+      <p className="mt-1 wrap-anywhere font-medium">{value}</p>
     </div>
   </div>
 );

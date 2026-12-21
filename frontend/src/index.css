@@ -139,6 +139,13 @@
   font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   font-weight: 400;
 }
+/* Contour lines fade out behind the partner's name and booking information. */
+.partner-cover {
+  background:
+    linear-gradient(100deg, #063c35 8%, transparent 65%),
+    repeating-radial-gradient(ellipse 28% 165% at 95% 152%, transparent 0 13px, rgb(255 255 255 / 8%) 14px, transparent 15px),
+    linear-gradient(115deg, #063c35, #00674c 70%, #087859);
+}
 .font-partner-display {
   font-family: 'Space Grotesk', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
