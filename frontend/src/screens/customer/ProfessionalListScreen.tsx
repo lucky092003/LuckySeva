@@ -247,7 +247,9 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
           <EmptyState
             icon={<Icons.UserSearch size={28} />}
             title={t("No nearby professionals found")}
-            subtitle={t("Try widening your distance filter.")}
+            subtitle={maxDist < MAX_DIST_RANGE
+              ? t("Try widening your distance filter.")
+              : t("You’re searching the maximum distance. Please check again later.")}
           />
         ) : filtered.length === 0 ? (
           <EmptyState

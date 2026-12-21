@@ -585,6 +585,7 @@ export const hindiMessages: Record<string, string> = {
   "No professionals match": "कोई पेशेवर नहीं मिला",
   "Could not load professionals.": "पेशेवरों की सूची लोड नहीं हो सकी।",
   "No nearby professionals found": "आस-पास कोई पेशेवर नहीं मिला",
+  "You’re searching the maximum distance. Please check again later.": "आप अधिकतम दूरी तक खोज रहे हैं। कृपया कुछ देर बाद फिर देखें।",
   "Try widening your distance filter.": "दूरी की सीमा बढ़ाकर देखें।",
   "View Profile →": "प्रोफ़ाइल देखें →",
   "Book Now": "अभी बुक करें",

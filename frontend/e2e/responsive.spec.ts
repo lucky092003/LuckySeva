@@ -79,6 +79,12 @@ test.describe('customer', () => {
     await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
     expect(requests).toBe(2);
     expect(retryQuery).toBe(firstQuery);
+    const widen = page.getByText('Try widening your distance filter.');
+    await expect(widen).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle filters' }).click();
+    await page.locator('input[type="range"][max="50"]').press('End');
+    await expect(page.getByText('You’re searching the maximum distance. Please check again later.')).toBeVisible();
+    await expect(widen).toHaveCount(0);
     await expectNoPageOverflow(page);
   });
 
