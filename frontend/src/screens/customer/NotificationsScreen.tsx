@@ -13,7 +13,7 @@ import type { Notification } from '@/types';
 export const NotificationsScreen = () => {
   const { t, language } = useTranslation();
   const { navigate, role } = useApp();
-  const { notifications, unread: unreadCount, loading, loadFailed, marking, markAllRead, reload } = useNotifications(null);
+  const { notifications, unread: unreadCount, loading, loadFailed, marking, markAllFailed, markAllRead, reload } = useNotifications(null);
 
   const open = async (n: Notification) => {
     if (!n.read) {
@@ -53,6 +53,11 @@ export const NotificationsScreen = () => {
         }
       />
       <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 py-3">
+        {markAllFailed && (
+          <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">
+            {t('Could not mark notifications as read. Try again.')}
+          </p>
+        )}
         {loading ? (
           <Spinner className="py-16" />
         ) : loadFailed ? (
