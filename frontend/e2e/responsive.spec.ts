@@ -44,6 +44,82 @@ for (const role of ['customer', 'provider'] as const) {
 }
 
 test.describe('customer', () => {
+  test('nearby professionals distinguish a failed request from an empty list', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('luckyseva.coords', JSON.stringify({ latitude: 23.22, longitude: 72.64 }));
+    });
+    const fixture = screens.customer.find(({ screen }) => screen.name === 'professionals')!;
+    await openApp(page, 'customer', 'en', fixture);
+    await expect(page.getByText('Meera Sharma').first()).toBeVisible();
+
+    let recover = false;
+    let requests = 0;
+    let firstQuery = '';
+    let retryQuery = '';
+    await page.route(`**${apiBase}/catalog/professionals?*`, async (route) => {
+      requests++;
+      const query = new URL(route.request().url()).search;
+      if (!recover) {
+        firstQuery = query;
+        await route.fulfill({ status: 503, json: { error: 'Fixture failure' } });
+        return;
+      }
+      retryQuery = query;
+      await route.fulfill({ json: [] });
+    });
+    await page.reload();
+    await expect(page.getByRole('alert')).toHaveText('Could not load professionals.');
+    await expect(page.getByText(/^0 professionals/)).toHaveCount(0);
+    await expect(page.getByText('No nearby professionals found')).toHaveCount(0);
+
+    recover = true;
+    await page.getByRole('button', { name: 'Retry' }).press('Enter');
+    await expect(page.getByText('No nearby professionals found')).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Retry' })).toHaveCount(0);
+    expect(requests).toBe(2);
+    expect(retryQuery).toBe(firstQuery);
+    const widen = page.getByText('Try widening your distance filter.');
+    await expect(widen).toBeVisible();
+    await page.getByRole('button', { name: 'Toggle filters' }).click();
+    await page.locator('input[type="range"][max="50"]').press('End');
+    await expect(page.getByText('You’re searching the maximum distance. Please check again later.')).toBeVisible();
+    await expect(widen).toHaveCount(0);
+    await expectNoPageOverflow(page);
+  });
+
+  test('booking support opens with a named close control in Hindi', async ({ page }) => {
+    await openApp(page, 'customer', 'hi', { screen: { name: 'help', bookingId: booking.id } });
+    const close = page.getByRole('button', { name: 'चैट बंद करें' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('textbox', { name: 'संदेश लिखें...' })).toBeVisible();
+    await close.press('Enter');
+    await expect(page.getByRole('button', { name: /चैट करें.*सहायता अनुरोध भेजें/ })).toBeFocused();
+  });
+
+  test('support chat keeps keyboard focus on visible controls', async ({ page }) => {
+    await openApp(page, 'customer', 'en', { screen: { name: 'help' } });
+    const chat = page.getByRole('button', { name: /Chat.*Send a support ticket/ });
+    await chat.press('Enter');
+
+    const close = page.getByRole('button', { name: 'Close chat' });
+    await expect(close).toBeFocused();
+    await expect(page.getByRole('button', { name: 'How do I book a service?' })).toHaveCount(0);
+
+    await page.keyboard.press('Tab');
+    const message = page.getByRole('textbox', { name: 'Type a message...' });
+    await expect(message).toBeFocused();
+    await message.fill('Fixture support draft');
+    await page.keyboard.press('Escape');
+    await expect(chat).toBeFocused();
+
+    await chat.press('Enter');
+    await expect(page.getByRole('textbox', { name: 'Type a message...' })).toHaveValue('Fixture support draft');
+    await close.press('Enter');
+    await expect(chat).toBeFocused();
+    await expectNoPageOverflow(page);
+  });
+
   for (const language of ['en', 'hi'] as const) {
     test(`${language} overdue bookings display complete service and action labels`, async ({ page }, testInfo) => {
       await openApp(page, 'customer', language);
@@ -122,6 +198,64 @@ test.describe('customer', () => {
   }
 });
 
+test.describe('provider', () => {
+  const jobActions = [
+    { status: 'confirmed', en: 'Accept Request', hi: 'अनुरोध स्वीकार करें' },
+    { status: 'assigned', en: 'Start Journey', hi: 'यात्रा शुरू करें' },
+    { status: 'on_the_way', en: 'Start Service', hi: 'सेवा शुरू करें' },
+    { status: 'started', en: 'Mark Complete', hi: 'काम पूरा दर्ज करें' },
+  ] as const;
+
+  for (const language of ['en', 'hi'] as const) {
+    test(`${language} booking details label each job action in the selected language`, async ({ page }, testInfo) => {
+      await openApp(page, 'provider', language, { screen: { name: 'provider-detail', bookingId: booking.id } });
+      let status: (typeof jobActions)[number]['status'] = 'confirmed';
+      await page.route(`**${apiBase}/provider/bookings/${booking.id}`, route => route.fulfill({
+        json: { ...booking, status, professional_id: status === 'confirmed' ? null : booking.professional_id },
+      }));
+
+      for (const jobAction of jobActions) {
+        status = jobAction.status;
+        await page.reload();
+        await expect(page.getByText(booking.service_name).first()).toBeVisible();
+        if (status === 'confirmed' && language === 'hi' && process.env.QA_CAPTURE_BOOKING_LABELS === '1' && testInfo.project.name === 'provider-mobile') {
+          await page.screenshot({ path: testInfo.outputPath('partner-booking-hindi.png'), animations: 'disabled' });
+        }
+        const action = page.getByRole('button', { name: jobAction[language], exact: true });
+        await expect(action).toBeEnabled();
+        await expect(action).toBeInViewport();
+        await expectNoPageOverflow(page);
+      }
+    });
+  }
+
+  test('Hindi acceptance shows a disabled progress label until the booking is assigned', async ({ page }) => {
+    await openApp(page, 'provider', 'hi', { screen: { name: 'provider-detail', bookingId: booking.id } });
+    let accepted = false;
+    await page.route(`**${apiBase}/provider/bookings/${booking.id}`, route => route.fulfill({
+      json: { ...booking, status: accepted ? 'assigned' : 'confirmed', professional_id: accepted ? booking.professional_id : null },
+    }));
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route(`**${apiBase}/provider/bookings/${booking.id}/accept`, async route => {
+      await promise;
+      accepted = true;
+      await route.fulfill({ json: booking });
+    });
+    await page.reload();
+
+    const accept = page.getByRole('button', { name: 'अनुरोध स्वीकार करें', exact: true });
+    await accept.focus();
+    await expect(accept).toBeFocused();
+    await page.keyboard.press('Enter');
+    try {
+      await expect(page.getByRole('button', { name: 'अपडेट हो रहा है…', exact: true })).toBeDisabled();
+    } finally {
+      resolve();
+    }
+    await expect(page.getByRole('button', { name: 'यात्रा शुरू करें', exact: true })).toBeEnabled();
+  });
+});
+
 test('primary navigation stays operable across the laptop handoff', async ({ page }, testInfo) => {
   const role = testInfo.project.metadata.role as AppRole;
   await openApp(page, role, 'en');
@@ -140,6 +274,32 @@ test('primary navigation stays operable across the laptop handoff', async ({ pag
     await expect(bookings).toHaveAttribute('aria-current', 'page');
     await expect(page.getByText('Fixture deep cleaning', { exact: true }).first()).toBeVisible();
     await expectNoPageOverflow(page);
+  }
+});
+
+test('sign-in respects asymmetric safe areas at phone and tablet widths', async ({ page }, testInfo) => {
+  const role = testInfo.project.metadata.role as AppRole;
+  const screenName = role === 'provider' ? 'provider-auth' : 'auth';
+  const fixture = screens[role].find(({ screen }) => screen.name === screenName);
+  if (!fixture) throw new Error(`Missing sign-in fixture for ${role}`);
+  await openApp(page, role, 'en', fixture);
+  const formSection = page.locator(`section[aria-labelledby="${role}-auth-title"]`);
+
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 650 });
+    for (const [left, right] of [[24, 64], [64, 24]]) {
+      await page.locator('html').evaluate((element, [left, right]) => {
+        element.style.setProperty('--safe-area-inset-left', `${left}px`);
+        element.style.setProperty('--safe-area-inset-right', `${right}px`);
+      }, [left, right]);
+      const padding = await formSection.evaluate(element => {
+        const style = getComputedStyle(element);
+        return { left: parseFloat(style.paddingLeft), right: parseFloat(style.paddingRight) };
+      });
+      expect(padding.left).toBeGreaterThanOrEqual(left);
+      expect(padding.right).toBeGreaterThanOrEqual(right);
+      await expectNoPageOverflow(page);
+    }
   }
 });
 

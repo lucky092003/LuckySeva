@@ -356,7 +356,7 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
               </Button>
             )}
             <Button onClick={advance} disabled={updating} className="flex-1">
-              {updating ? 'Updating...' : nextStatus === 'assigned' ? 'Accept Request' : nextStatus === 'on_the_way' ? 'Start Journey' : nextStatus === 'started' ? 'Start Service' : 'Mark Complete'}
+              {t(updating ? 'Updating...' : nextStatus === 'assigned' ? 'Accept Request' : nextStatus === 'on_the_way' ? 'Start Journey' : nextStatus === 'started' ? 'Start Service' : 'Mark Complete')}
             </Button>
           </div>
         </div>
