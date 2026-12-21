@@ -91,7 +91,7 @@ export const HomeScreen = () => {
 
   return (
     <div className="no-scrollbar flex-1 overflow-y-auto bg-[var(--ls-canvas)] text-[var(--ls-text)] [&_button]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[var(--ls-primary)]">
-      <div className="mx-auto max-w-7xl space-y-5 px-4 pb-24 pt-4 sm:space-y-6 sm:px-6 sm:pt-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] space-y-5 px-4 pb-24 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
         <HomeHero locating={locating} onLocationClick={handleLocationTap} />
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)] lg:grid-rows-[auto_1fr] lg:gap-6">
           <section aria-labelledby="home-upcoming" className="min-w-0 lg:col-start-2 lg:row-start-1">

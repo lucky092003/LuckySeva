@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-21
+
+### Fixed
+
+- Reduced excess side margins on laptop screens and aligned the customer landing page, home screen and navigation. (#330)
 
 ## 2026-12-20
 
@@ -28,9 +34,9 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 - Keep long service names and booking actions readable by wrapping titles and arranging actions in two columns.
 - Prevent the assistant launcher from covering controls on small screens and keep Partner application forms within narrow viewports.
 - Make admin booking status filters accessible by keyboard, screen reader and touch.
-- Keep unsaved admin profile edits available for retry and show which update failed.
 - Remove duplicate search field outlines while retaining keyboard focus indicators.
 - Offer booking support when customer live tracking is unavailable.
+- Keep unsaved admin profile edits available for retry and show which update failed.
 
 ## 2026-12-19
 
