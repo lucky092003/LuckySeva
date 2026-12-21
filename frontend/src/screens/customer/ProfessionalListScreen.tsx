@@ -6,7 +6,7 @@ import { useProfessionalsByCategory, useCustomerCoords } from '@/hooks';
 import { api } from '@/services/api';
 import { haversineKm } from '@/services/location';
 import { TopBar } from '@/components/PhoneShell';
-import { Card, Spinner, EmptyState, Stars, Badge, VerifiedBadge, SearchBar, Avatar } from '@/components/ui';
+import { Card, Spinner, EmptyState, Stars, Badge, VerifiedBadge, SearchBar, Avatar, Button } from '@/components/ui';
 import { inr } from '@/utils/format';
 import { isVerified } from '@/utils/kyc';
 import type { Professional, Category } from '@/types';
@@ -38,7 +38,7 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
   const [maxPrice, setMaxPrice] = useState(MAX_PRICE);
   const [minExp, setMinExp] = useState(0);
   const [maxDist, setMaxDist] = useState(DEFAULT_MAX_DIST);
-  const { professionals, loading } = useProfessionalsByCategory(slug, coords, maxDist);
+  const { professionals, loading, loadFailed, retry } = useProfessionalsByCategory(slug, coords, maxDist);
 
   useEffect(() => {
     let active = true;
@@ -195,12 +195,16 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
       {/* Result count + active filter chips */}
       <div className="flex shrink-0 flex-col gap-2 bg-white px-5 pb-3 pt-2.5">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold text-gray-500">
-            {loading
-              ? 'Loading professionals…'
-              : `${filtered.length} professional${filtered.length === 1 ? '' : 's'}`}
-            {category ? ` in ${category.name}` : ''}
-          </p>
+          <div>
+            {(loading || (coords && !loadFailed)) && (
+              <p className="text-xs font-semibold text-gray-500">
+                {loading
+                  ? 'Loading professionals…'
+                  : `${filtered.length} professional${filtered.length === 1 ? '' : 's'}`}
+                {category ? ` in ${category.name}` : ''}
+              </p>
+            )}
+          </div>
           {(hasFilters || hasQuery) && (
             <button onClick={resetAll} className="text-xs font-semibold text-emerald-600">
               {t("Reset all")}
@@ -232,11 +236,20 @@ export const ProfessionalListScreen = ({ slug }: { slug: string }) => {
             title={t("Add your address to see nearby professionals")}
             subtitle="Save your address so we show professionals near you, not from other cities."
           />
+        ) : loadFailed ? (
+          <div className="space-y-3 px-6 py-12 text-center">
+            <p role="alert" className="font-semibold text-gray-900 dark:text-gray-100">
+              {t("Could not load professionals.")}
+            </p>
+            <Button className="min-h-11" onClick={retry}>{t("Retry")}</Button>
+          </div>
         ) : professionals.length === 0 ? (
           <EmptyState
-            icon={<Icons.WifiOff size={28} />}
-            title="Couldn't load professionals"
-            subtitle="Check your connection and try again"
+            icon={<Icons.UserSearch size={28} />}
+            title={t("No nearby professionals found")}
+            subtitle={maxDist < MAX_DIST_RANGE
+              ? t("Try widening your distance filter.")
+              : t("You’re searching the maximum distance. Please check again later.")}
           />
         ) : filtered.length === 0 ? (
           <EmptyState

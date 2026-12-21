@@ -1,6 +1,6 @@
 import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useApp } from '@/context/app-context';
 import { useSupportTickets } from '@/hooks';
 import { api } from '@/services/api';
@@ -22,6 +22,9 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const { customer } = useApp();
   const { tickets, loading, loadFailed, reload } = useSupportTickets(customer?.phone || null);
   const [chatOpen, setChatOpen] = useState(Boolean(bookingId));
+  const chatTrigger = useRef<HTMLButtonElement>(null);
+  const closeChat = useRef<HTMLButtonElement>(null);
+  const restoreChatFocus = useRef(false);
   const history = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -30,6 +33,21 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
   const [receipt, setReceipt] = useState('');
   const attempt = useRef<{ message: string; id: string } | null>(null);
   const inFlight = useRef(false);
+  const messageLabel = t(customer ? 'Type a message...' : 'Sign in to chat with support');
+
+  useLayoutEffect(() => {
+    if (chatOpen) {
+      closeChat.current?.focus();
+    } else if (restoreChatFocus.current) {
+      restoreChatFocus.current = false;
+      chatTrigger.current?.focus();
+    }
+  }, [chatOpen]);
+
+  const dismissChat = () => {
+    restoreChatFocus.current = true;
+    setChatOpen(false);
+  };
 
   const sendMessage = async () => {
     if (!customer || !draft.trim() || inFlight.current) return;
@@ -55,8 +73,8 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
-      <TopBar title={t("Help & Support")} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4">
+      {!chatOpen && <TopBar title={t("Help & Support")} />}
+      <div className={chatOpen ? 'hidden' : 'flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 py-4'}>
         {/* Contact card */}
         <div className="mb-4 grid grid-cols-2 gap-3">
           <a href="tel:18002009876">
@@ -68,7 +86,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               <p className="text-[11px] text-gray-500">1800-200-9876</p>
             </Card>
           </a>
-          <button onClick={() => setChatOpen(true)}>
+          <button ref={chatTrigger} type="button" onClick={() => setChatOpen(true)}>
             <Card className="flex flex-col items-center p-4">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
                 <Icons.MessageCircle size={20} />
@@ -115,9 +133,21 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
 
       {/* Chat sheet */}
       {chatOpen && (
-        <div className="absolute inset-0 z-40 flex flex-col bg-gray-50">
+        <section
+          aria-label={t("LuckySeva Support")}
+          className="absolute inset-0 z-40 flex flex-col bg-gray-50"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing) dismissChat();
+          }}
+        >
           <div className="flex items-center gap-3 border-b border-gray-100 bg-white p-3">
-            <button onClick={() => setChatOpen(false)} className="text-gray-400">
+            <button
+              ref={closeChat}
+              type="button"
+              aria-label={t("Close chat")}
+              onClick={dismissChat}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-gray-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+            >
               <Icons.X size={20} />
             </button>
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-50 text-sky-600">
@@ -162,7 +192,8 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder={customer ? 'Type a message...' : 'Sign in to chat with support'}
+              aria-label={messageLabel}
+              placeholder={messageLabel}
               disabled={!customer || sending}
               className="flex-1 rounded-xl border border-gray-200 px-4 py-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
             />
@@ -170,7 +201,7 @@ export const HelpScreen = ({ bookingId }: { bookingId?: string }) => {
               {failed ? t("Retry") : <Icons.Send size={18} />}
             </Button>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );
