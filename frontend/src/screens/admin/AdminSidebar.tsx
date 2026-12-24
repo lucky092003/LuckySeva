@@ -45,13 +45,8 @@ const AdminNavItem = ({ item, active }: { item: NavItem; active: boolean }) => {
 };
 
 export const AdminSidebar = () => {
-  const { screen, setAdminAuthed, navigate } = useApp();
+  const { screen, logout, navigate } = useApp();
   const { theme, toggleTheme } = useAdminTheme();
-
-  const logout = () => {
-    setAdminAuthed(false);
-    navigate({ name: 'admin-auth' });
-  };
 
   const isActive = (s: Screen) => screen.name === s.name;
 
