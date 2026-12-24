@@ -26,7 +26,7 @@ test('admin logout clears local credentials before a rejected push cleanup and s
   await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
   await page.getByRole('button', { name: 'Logout' }).click();
 
-  await expect(page.getByRole('heading', { name: /admin/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Admin Login' })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva_api_token'))).toBeNull();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva.adminAuthed'))).toBe('false');
 
