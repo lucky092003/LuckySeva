@@ -2,9 +2,14 @@ import { expect, test } from '@playwright/test';
 
 test('admin logout clears local credentials before a rejected push cleanup and survives reload', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('luckyseva.adminAuthed', 'true');
-    localStorage.setItem('luckyseva_api_token', 'e2e-fixture-session');
-    sessionStorage.setItem('luckyseva.e2e.screen-stack', JSON.stringify([{ name: 'admin-dashboard' }]));
+    // Seed the fixture once per tab. addInitScript runs on reload too; without
+    // this guard it would restore the test token after the logout being tested.
+    if (!sessionStorage.getItem('luckyseva.e2e.admin-logout-seeded')) {
+      localStorage.setItem('luckyseva.adminAuthed', 'true');
+      localStorage.setItem('luckyseva_api_token', 'e2e-fixture-session');
+      sessionStorage.setItem('luckyseva.e2e.screen-stack', JSON.stringify([{ name: 'admin-dashboard' }]));
+      sessionStorage.setItem('luckyseva.e2e.admin-logout-seeded', 'true');
+    }
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: { getRegistration: async () => { throw new Error('push cleanup unavailable'); } },
