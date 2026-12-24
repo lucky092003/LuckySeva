@@ -16,7 +16,7 @@ jobs:
   frontend:
     name: Frontend (React + Vite)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: frontend
@@ -45,6 +45,12 @@ jobs:
 
       - name: Unit tests
         run: npm run test:unit
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Admin logout browser regression
+        run: npm run test:e2e -- --project=admin-mobile e2e/admin-logout.spec.ts
 
       - name: Build
         run: npm run build
