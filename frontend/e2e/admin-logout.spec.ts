@@ -11,6 +11,7 @@ test('admin logout clears local credentials before a rejected push cleanup and s
   });
 
   const authorizationHeaders: string[] = [];
+  const postLogoutAuthorizationHeaders: string[] = [];
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== '127.0.0.1') return route.abort();
@@ -18,6 +19,10 @@ test('admin logout clears local credentials before a rejected push cleanup and s
     if (url.pathname.endsWith('/auth/me')) {
       authorizationHeaders.push(route.request().headers().authorization ?? '');
       return route.fulfill({ json: { role: 'admin', profile: null } });
+    }
+    if (url.pathname.endsWith('/admin/stats')) {
+      postLogoutAuthorizationHeaders.push(route.request().headers().authorization ?? '');
+      return route.fulfill({ json: { bookings: 0, customers: 0, providers: 0, reviews: 0, today_revenue: 0, recent_bookings: [] } });
     }
     return route.fulfill({ json: {} });
   });
@@ -33,6 +38,13 @@ test('admin logout clears local credentials before a rejected push cleanup and s
   await page.reload();
   await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
   expect(authorizationHeaders).toEqual(['Bearer e2e-fixture-session']);
+
+  await page.evaluate(async () => {
+    const { api } = await import('/src/services/api.ts');
+    await api.admin.stats();
+  });
+  expect(postLogoutAuthorizationHeaders).toEqual(['']);
+
   await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva_api_token'))).toBeNull();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva.adminAuthed'))).toBe('false');
 });
