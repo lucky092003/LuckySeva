@@ -4,6 +4,7 @@ test('admin logout clears local credentials before a rejected push cleanup and s
   await page.addInitScript(() => {
     localStorage.setItem('luckyseva.adminAuthed', 'true');
     localStorage.setItem('luckyseva_api_token', 'e2e-fixture-session');
+    sessionStorage.setItem('luckyseva.e2e.screen-stack', JSON.stringify([{ name: 'admin-dashboard' }]));
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: { getRegistration: async () => { throw new Error('push cleanup unavailable'); } },
@@ -23,6 +24,9 @@ test('admin logout clears local credentials before a rejected push cleanup and s
     if (url.pathname.endsWith('/admin/stats')) {
       postLogoutAuthorizationHeaders.push(route.request().headers().authorization ?? '');
       return route.fulfill({ json: { bookings: 0, customers: 0, providers: 0, reviews: 0, today_revenue: 0, recent_bookings: [] } });
+    }
+    if (url.pathname.endsWith('/admin/bookings') || url.pathname.endsWith('/admin/professionals')) {
+      return route.fulfill({ json: [] });
     }
     return route.fulfill({ json: {} });
   });
