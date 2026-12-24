@@ -1,0 +1,38 @@
+import { expect, test } from '@playwright/test';
+
+test('admin logout clears local credentials before a rejected push cleanup and survives reload', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('luckyseva.adminAuthed', 'true');
+    localStorage.setItem('luckyseva_api_token', 'e2e-fixture-session');
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { getRegistration: async () => { throw new Error('push cleanup unavailable'); } },
+    });
+  });
+
+  const authorizationHeaders: string[] = [];
+  await page.route('**/*', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.hostname !== '127.0.0.1') return route.abort();
+    if (!url.pathname.startsWith('/__fixture_api__/')) return route.continue();
+    if (url.pathname.endsWith('/auth/me')) {
+      authorizationHeaders.push(route.request().headers().authorization ?? '');
+      return route.fulfill({ json: { role: 'admin', profile: null } });
+    }
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
+  await page.getByRole('button', { name: 'Logout' }).click();
+
+  await expect(page.getByRole('heading', { name: /admin/i })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva_api_token'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva.adminAuthed'))).toBe('false');
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Logout' })).toHaveCount(0);
+  expect(authorizationHeaders).toEqual(['Bearer e2e-fixture-session']);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva_api_token'))).toBeNull();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('luckyseva.adminAuthed'))).toBe('false');
+});
