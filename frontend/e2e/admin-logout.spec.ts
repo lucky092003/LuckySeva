@@ -38,6 +38,13 @@ test('admin logout clears local credentials before a rejected push cleanup and s
 
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Logout' })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await page.getByRole('button', { name: 'Open navigation' }).click();
+    const drawer = page.getByRole('dialog', { name: 'Admin menu' });
+    await expect(drawer.getByRole('button', { name: 'Providers', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer).not.toBeVisible();
+  }
   await page.getByRole('button', { name: 'Logout' }).click();
 
   await expect(page.getByRole('heading', { name: 'Admin Login' })).toBeVisible();

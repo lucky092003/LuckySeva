@@ -1,4 +1,13 @@
 export const customerMessages: Record<string, string> = {
+  "Review the final price before confirming. We’ll match you with a professional after you book.": "पुष्टि करने से पहले अंतिम कीमत जाँच लें। बुकिंग के बाद हम आपके लिए प्रोफ़ेशनल ढूँढेंगे।",
+  "Top rated": "सर्वोत्तम रेटिंग",
+  "Nearby": "आस-पास",
+  "Match me with a professional": "मेरे लिए प्रोफ़ेशनल चुनें",
+  "Review your professional and final price before confirming.": "पुष्टि करने से पहले प्रोफ़ेशनल और अंतिम कीमत जाँच लें।",
+  "{count} jobs": "{count} काम",
+  "{years} yrs experience": "{years} साल का अनुभव",
+  "Estimated total": "अनुमानित कुल",
+  "Booking summary": "बुकिंग का विवरण",
   "Packer & Mover": "पैकिंग और शिफ़्टिंग",
   "Other Services": "अन्य सेवाएँ",
   "Could not load favourites": "पसंदीदा प्रोफ़ेशनल लोड नहीं हो सके",

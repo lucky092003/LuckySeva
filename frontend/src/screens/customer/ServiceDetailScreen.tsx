@@ -1,3 +1,5 @@
+import { serviceImage } from '@/utils/service-images';
+import { DetailLayout } from './DetailLayout';
 import { useTranslation } from '@/i18n/language';
 import * as Icons from 'lucide-react';
 import { useApp } from '@/context/app-context';
@@ -30,8 +32,8 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
   const roundedAvg = Math.round(avgRating * 10) / 10;
 
   const cat = (service as unknown as { category: { color: string; icon: string; name: string; slug: string } }).category;
-  const color = cat?.color || '#10b981';
-  const Icon = cat ? (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[cat.icon] || Icons.Circle : Icons.Circle;
+  const photo = serviceImage(cat?.slug || '') ?? serviceImage('other');
+  const Icon = cat ? (Icons as unknown as Record<string, React.ComponentType<{ size?: number }>>)[cat.icon] || Icons.Wrench : Icons.Wrench;
 
   const trade = (cat?.name || 'Professional').toLowerCase();
   const trades = trade.endsWith('s') ? trade : `${trade}s`;
@@ -46,53 +48,47 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <TopBar title={t(service.name)} />
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar pb-4">
-        {/* Hero */}
-        <div className="relative px-5 lg:px-6 py-6" style={{ backgroundColor: color + '14' }}>
-          <div className="flex items-start gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-sm">
-              <Icon size={32} />
-            </div>
-            <div className="flex-1">
-              <h2 className="text-lg font-bold text-gray-900">{t(service.name)}</h2>
-              <p className="mt-1 text-sm text-gray-600">{service.description}</p>
+      <DetailLayout
+        summary={(
+          <div className="overflow-hidden bg-[var(--ls-tint)]">
+            {photo && <img className="h-36 w-full object-cover sm:h-52 lg:h-44" src={photo} alt="" />}
+            <div className="p-5">
+              <div className="flex items-start gap-4">
+                {!photo && <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[var(--ls-surface)] text-[var(--ls-primary)]">
+                  <Icon size={24} />
+                </div>}
+                <div className="min-w-0 flex-1 wrap-anywhere">
+                  <h2 className="text-xl font-bold text-gray-900">{t(service.name)}</h2>
+                  <p className="mt-1 text-sm text-gray-600">{service.description}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
+                  <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Starting price")}</p>
+                  <p className="text-lg font-bold text-[var(--ls-primary)]">{inr(service.starting_price)}</p>
+                </div>
+                <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
+                  <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Duration")}</p>
+                  <p className="text-base font-bold text-gray-900">{service.estimated_duration}</p>
+                </div>
+              </div>
             </div>
           </div>
-          <div className="mt-4 flex items-center gap-4">
-            <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
-              <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Starting price")}</p>
-              <p className="text-base font-bold" style={{ color }}>{inr(service.starting_price)}</p>
-            </div>
-            <div className="rounded-xl bg-white px-3 py-2 shadow-sm">
-              <p className="text-xs font-medium text-[var(--ls-muted)]">{t("Duration")}</p>
-              <p className="text-base font-bold text-gray-900">{service.estimated_duration}</p>
-            </div>
-          </div>
-        </div>
-
-        {/* What's included */}
-        <div className="px-5 lg:px-6 pt-5">
-          <h3 className="mb-2 text-sm font-bold text-gray-900">{t("What's included")}</h3>
-          <Card className="p-4">
-            <ul className="space-y-2.5">
-              {['Professional inspection & diagnosis', 'Quality spare parts if needed', 'Workmanship guaranteed', 'Service warranty up to 30 days'].map((item) => (
-                <li key={item} className="flex items-start gap-2 text-xs text-gray-600">
-                  <Icons.Check size={15} className="mt-0.5 shrink-0 text-emerald-500" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </div>
-
+        )}
+        action={(
+          <Button onClick={() => navigate({ name: 'booking', serviceId: id })} className="w-full">
+            {t("Book Now")} · {inr(service.starting_price)}+
+          </Button>
+        )}
+      >
         {/* Available professionals */}
         <div className="px-5 lg:px-6 pt-5">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-gray-900">
+              <h3 className="text-base font-bold text-gray-900">
                 {located ? `Top ${cat?.name || 'Professionals'} Near You` : `Recommended ${trades}`}
               </h3>
-              <p className="mt-0.5 text-[11px] text-gray-500">
+              <p className="mt-0.5 text-[13px] text-gray-500">
                 {geoSorted
                   ? `Closest ${trades} within ${radiusKm} km`
                   : `Top rated ${trades} for this service`}
@@ -142,18 +138,18 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <p className="truncate text-sm font-bold text-gray-900">{pro.name}</p>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <p className="wrap-anywhere text-base font-bold text-gray-900">{pro.name}</p>
                         {isVerified(pro) && <VerifiedBadge />}
                       </div>
-                      <div className="mt-0.5 flex items-center gap-1.5">
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                         <Stars rating={pro.rating} />
-                        <span className="text-[11px] font-semibold text-gray-700">{pro.rating}</span>
-                        <span className="text-[11px] text-gray-400">
+                        <span className="text-[13px] font-semibold text-gray-700">{pro.rating}</span>
+                        <span className="text-[13px] text-gray-600">
                           {pro.reviews_count > 0 ? `(${pro.reviews_count})` : '· no reviews yet'}
                         </span>
                       </div>
-                      <p className="mt-0.5 truncate text-[11px] text-gray-400">
+                      <p className="mt-0.5 wrap-anywhere text-[13px] text-gray-600">
                         {[
                           `${pro.experience_years} yrs exp`,
                           `${pro.completed_jobs} ${pro.completed_jobs === 1 ? 'job' : 'jobs'}`,
@@ -165,8 +161,8 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
                     </div>
 
                     <div className="shrink-0 text-right">
-                      <span className="block text-[10px] leading-none text-gray-400">{t("from")}</span>
-                      <span className="mt-1 block text-sm font-bold leading-none" style={{ color }}>
+                      <span className="block text-xs leading-none text-gray-600">{t("from")}</span>
+                      <span className="mt-1 block text-sm font-bold leading-none text-[var(--ls-primary)]">
                         {inr(pro.starting_price)}
                       </span>
                     </div>
@@ -186,34 +182,27 @@ export const ServiceDetailScreen = ({ id }: { id: string }) => {
                 <div className="text-center">
                   <p className="text-3xl font-bold text-gray-900">{roundedAvg}</p>
                   <Stars rating={avgRating} />
-                  <p className="mt-1 text-[10px] text-gray-400">Based on {totalReviews}+ reviews</p>
+                  <p className="mt-1 text-xs text-gray-600">Based on {totalReviews}+ reviews</p>
                 </div>
                 <div className="flex-1 space-y-1">
                   {pros.map((p) => (
                     <div key={p.id} className="flex items-center gap-2">
-                      <span className="w-3 text-[10px] text-gray-500">{p.rating}</span>
+                      <span className="w-3 text-xs text-gray-500">{p.rating}</span>
                       <div className="h-1.5 flex-1 rounded-full bg-gray-100">
                         <div className="h-full rounded-full bg-amber-400" style={{ width: `${Math.round(p.rating * 20)}%` }} />
                       </div>
-                      <span className="w-10 text-right text-[10px] text-gray-400">{p.reviews_count} rev</span>
+                      <span className="w-10 text-right text-xs text-gray-600">{p.reviews_count} rev</span>
                     </div>
                   ))}
                 </div>
               </Card>
-              <p className="mt-1.5 text-[10px] text-gray-400">Aggregated from {pros.length} professionals offering this service.</p>
+              <p className="mt-1.5 text-xs text-gray-600">Aggregated from {pros.length} professionals offering this service.</p>
             </>
           ) : (
             <Card className="p-4 text-center text-sm text-gray-500">No reviews yet.</Card>
           )}
         </div>
-      </div>
-
-      {/* Sticky CTA */}
-      <div className="shrink-0 border-t border-gray-100 bg-white p-3 lg:px-6">
-        <Button onClick={() => navigate({ name: 'booking', serviceId: id })} className="w-full">
-          Book Now · {inr(service.starting_price)} onwards
-        </Button>
-      </div>
+      </DetailLayout>
     </div>
   );
 };

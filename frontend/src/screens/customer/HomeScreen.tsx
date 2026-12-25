@@ -27,7 +27,7 @@ function BookingRow({ booking, upcoming = false }: { booking: Booking; upcoming?
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[var(--ls-surface)] text-[var(--ls-primary)]">
         <CalendarDays size={19} aria-hidden="true" />
       </span>
-      <span className="min-w-0 flex-1 space-y-1.5">
+      <span className="min-w-0 flex-1 space-y-1 lg:space-y-1.5">
         <span className="block wrap-anywhere text-sm font-bold">{t(booking.service_name)}</span>
         <span className="block wrap-anywhere text-xs text-[var(--ls-muted)]">
           {[formatRelativeDay(booking.scheduled_date, language), booking.scheduled_time, booking.professional_name].filter(Boolean).join(' · ')}
@@ -91,12 +91,12 @@ export const HomeScreen = () => {
 
   return (
     <div className="no-scrollbar flex-1 overflow-y-auto bg-[var(--ls-canvas)] text-[var(--ls-text)] [&_button]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-[var(--ls-primary)]">
-      <div className="mx-auto max-w-[1600px] space-y-5 px-4 pb-24 pt-4 sm:space-y-6 sm:px-6 sm:pt-6">
+      <div className="mx-auto max-w-[1600px] space-y-3 px-4 pb-24 pt-2 sm:space-y-6 sm:px-6 sm:pt-6">
         <HomeHero locating={locating} onLocationClick={handleLocationTap} />
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)] lg:grid-rows-[auto_1fr] lg:gap-6">
-          <section aria-labelledby="home-upcoming" className="min-w-0 lg:col-start-2 lg:row-start-1">
-            <Card className="space-y-3 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-x-3">
+        <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,30%)] lg:grid-rows-[auto_1fr] lg:gap-6">
+          <section aria-labelledby="home-upcoming" className={`min-w-0 lg:col-start-2 lg:row-start-1 ${status === "ready" && !active ? "hidden lg:block" : ""}`}>
+            <div className="lg:space-y-3 lg:rounded-2xl lg:border lg:border-[var(--ls-border)] lg:bg-[var(--ls-surface)] lg:p-4">
+              <div className="hidden flex-wrap items-center justify-between gap-x-3 lg:flex">
                 <h2 id="home-upcoming" className="text-base font-bold">{t('Upcoming booking')}</h2>
                 <button type="button" className={railLink} onClick={() => navigate({ name: 'bookings' })}>
                   {t('My bookings')} <ChevronRight size={16} aria-hidden="true" />
@@ -113,7 +113,7 @@ export const HomeScreen = () => {
               )}
               {active && <BookingRow upcoming booking={active} />}
               {status === 'ready' && !active && <p className="text-sm text-[var(--ls-muted)]">{t('No upcoming bookings')}</p>}
-            </Card>
+            </div>
           </section>
 
           <div className="min-w-0 space-y-5 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:space-y-6">

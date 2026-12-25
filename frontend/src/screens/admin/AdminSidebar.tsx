@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import * as Icons from 'lucide-react';
 import { useApp, Screen } from '@/context/app-context';
 import { Logo } from '@/components/Logo';
@@ -46,6 +47,7 @@ const AdminNavItem = ({ item, active }: { item: NavItem; active: boolean }) => {
 
 export const AdminSidebar = () => {
   const { screen, logout } = useApp();
+  const drawer = useRef<HTMLDialogElement>(null);
   const { theme, toggleTheme } = useAdminTheme();
 
   const isActive = (s: Screen) => screen.name === s.name;
@@ -53,7 +55,24 @@ export const AdminSidebar = () => {
   return (
     <div style={{ backgroundColor: 'var(--admin-nav-bg)', color: 'var(--admin-nav-text)' }} className="flex w-full shrink-0 flex-col border-b border-white/10 md:w-16 md:border-b-0 md:border-r xl:w-64">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2 md:flex-col xl:flex-row xl:px-5 xl:py-5">
-        <div className="flex items-center gap-3">
+        <button type="button" aria-label="Open navigation" aria-haspopup="dialog"
+          className="grid size-11 place-items-center rounded-lg text-white md:hidden"
+          onClick={() => drawer.current?.showModal()}>
+          <Icons.Menu size={21} />
+        </button>
+        <dialog ref={drawer} aria-label="Admin menu" className="m-0 h-dvh max-h-dvh w-72 max-w-[90vw] overflow-y-auto p-3 backdrop:bg-slate-950/55"
+          style={{ backgroundColor: 'var(--admin-nav-bg)' }}>
+          <div className="mb-3 flex items-center justify-between pl-3 font-bold text-white">
+            LuckySeva Admin
+            <button type="button" aria-label="Close navigation" className="grid size-11 place-items-center" onClick={() => drawer.current?.close()}>
+              <Icons.X size={19} />
+            </button>
+          </div>
+          <nav aria-label="Admin navigation" className="grid gap-1" onClick={() => drawer.current?.close()}>
+            {[...MAIN, ...ACCOUNT].map(item => <AdminNavItem key={item.label} item={item} active={isActive(item.screen)} />)}
+          </nav>
+        </dialog>
+        <div className="mr-auto flex items-center gap-2 md:mr-0">
           <Logo size={38} />
           <div className="md:sr-only xl:not-sr-only">
             <p className="text-base font-bold text-white">LuckySeva</p>
@@ -70,9 +89,12 @@ export const AdminSidebar = () => {
         >
           {theme === 'dark' ? <Icons.Sun size={16} /> : <Icons.Moon size={16} />}
         </button>
+        <button type="button" aria-label="Logout" onClick={logout} className="grid size-11 place-items-center rounded-lg md:hidden">
+          <Icons.LogOut size={18} />
+        </button>
       </div>
 
-      <nav aria-label="Admin navigation" className="flex gap-2 overflow-x-auto px-2 py-2 md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto xl:gap-6 xl:px-3 xl:py-5">
+      <nav aria-label="Admin navigation" className="hidden gap-2 overflow-x-auto px-2 py-2 md:flex md:flex-1 md:flex-col md:overflow-x-hidden md:overflow-y-auto xl:gap-6 xl:px-3 xl:py-5">
         <div className="flex gap-1 md:block">
           <p className="hidden xl:block mb-2 px-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: 'var(--admin-nav-text)', opacity: 0.6 }}>
             Main
@@ -91,7 +113,7 @@ export const AdminSidebar = () => {
         </div>
       </nav>
 
-      <div className="border-t border-white/10 p-2 xl:p-4">
+      <div className="hidden border-t border-white/10 p-2 md:block xl:p-4">
         <div className="mb-3 hidden items-center gap-3 rounded-xl p-3 xl:flex" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-teal-600 text-xs font-bold text-white">
             @

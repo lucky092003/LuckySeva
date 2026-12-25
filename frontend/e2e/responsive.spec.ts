@@ -28,9 +28,21 @@ for (const role of ['customer', 'provider'] as const) {
           page.on('pageerror', (error) => errors.push(error.message));
           const missingRequests = await openApp(page, role, language, fixture);
           await expect(page.locator('html')).toHaveAttribute('lang', language);
-          if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
+          if (fixture.see) await expect(page.getByText(fixture.see).filter({ visible: true }).first()).toBeVisible();
           else await expect(page.locator('#root')).not.toBeEmpty();
           await expectNoPageOverflow(page);
+          if (fixture.screen.name === 'booking') {
+            const choice = page.getByRole('button', { name: /Meera Sharma/ });
+            const name = choice.getByText('Meera Sharma', { exact: true });
+            await expect(name).toBeVisible();
+            expect(await name.evaluate(el => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth)).toBe(true);
+            await choice.click();
+            await expect(choice).toHaveAttribute('aria-pressed', 'true');
+            await expect(choice.getByText('₹647', { exact: true })).toBeVisible();
+            if ((page.viewportSize()?.width ?? 0) >= 1024) {
+              await expect(page.getByRole('complementary').getByText('₹647', { exact: true })).toBeVisible();
+            }
+          }
           const width = page.viewportSize()?.width ?? 0;
           if (width >= 1024 && alignedScreens.has(fixture.screen.name)) {
             const margin = Math.max(24, (width - 1552) / 2);
@@ -372,4 +384,25 @@ test('landscape navigation leaves the dashboard usable', async ({ page }, testIn
   const tabs = page.locator('.ls-tabs');
   await expect(tabs).toBeVisible();
   expect(await tabs.evaluate(element => element.clientHeight)).toBeLessThan(80);
+});
+
+test.describe('customer', () => {
+  test('profile selection can switch to automatic matching with no nearby professionals', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('luckyseva.coords', JSON.stringify({ latitude: 23.21, longitude: 72.63 }));
+    });
+    await openApp(page, 'customer', 'en', {
+      screen: { name: 'booking', serviceId: 'service-1', professionalId: 'partner-1' },
+      noNearby: true,
+    });
+    const next = page.getByRole('button', { name: 'Continue' });
+    const auto = page.getByRole('button', { name: /Match me with a professional/ });
+    await expect(page.getByText(/Review your professional and final price/)).toBeVisible();
+    await expect(next).toBeDisabled();
+    await auto.click();
+    await expect(auto).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(/Review the final price before confirming/)).toBeVisible();
+    await next.click();
+    await expect(page.getByRole('group', { name: 'Select a date' })).toBeVisible();
+  });
 });

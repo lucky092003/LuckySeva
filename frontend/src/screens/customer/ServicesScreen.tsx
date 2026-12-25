@@ -1,3 +1,4 @@
+import { serviceImage } from '@/utils/service-images';
 import { useTranslation } from '@/i18n/language';
 import { useEffect, useMemo, useState } from 'react';
 import * as Icons from 'lucide-react';
@@ -138,31 +139,25 @@ export const ServicesScreen = () => {
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
                   {visibleServices.map((svc) => {
                     const cat = categories.find((c) => c.id === svc.category_id);
-                    const color = cat?.color || '#10b981';
-                    const Icon = cat ? iconFor(cat.icon) : Icons.Circle;
+                    const photo = serviceImage(cat?.slug || '') ?? serviceImage('other');
                     return (
                       <button
                         key={svc.id}
                         onClick={() => navigate({ name: 'service', id: svc.id })}
-                        className="group flex min-h-[158px] h-full flex-col items-start rounded-[20px] border border-slate-200/80 bg-white p-3.5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:min-h-[170px] sm:p-4"
+                        className="group flex min-w-0 min-h-[158px] h-full flex-col items-start rounded-[20px] border border-slate-200/80 bg-white p-2.5 text-left shadow-[0_2px_10px_rgba(15,23,42,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 sm:min-h-[170px] sm:p-4"
                       >
-                        <div className="mb-3 flex w-full items-center justify-between">
-                          <span
-                            className="flex h-10 w-10 items-center justify-center rounded-[14px] sm:h-11 sm:w-11"
-                            style={{ backgroundColor: `${color}18`, color }}
-                          >
-                            <Icon size={20} />
-                          </span>
-                          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition group-hover:bg-emerald-50 group-hover:text-emerald-700">
+                        <div className="relative mb-3 aspect-[3/2] w-full overflow-hidden rounded-xl bg-[var(--ls-tint)]">
+                          <img src={photo} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" />
+                          <span className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white text-emerald-800">
                             <Icons.ArrowUpRight size={15} />
                           </span>
                         </div>
-                        <p className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 sm:text-sm">{t(svc.name)}</p>
-                        <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                        <p className="wrap-anywhere text-sm font-bold leading-snug text-slate-900 sm:text-sm">{t(svc.name)}</p>
+                        <p className="mb-3 mt-1 flex max-w-full items-center gap-1 text-xs text-slate-500">
                           <Icons.Clock3 size={12} className="shrink-0 text-slate-400" />
                           <span className="truncate">{t(svc.estimated_duration)}</span>
                         </p>
-                        <div className="mt-auto flex w-full items-end justify-between border-t border-slate-100 pt-2.5">
+                        <div className="mt-auto flex w-full flex-wrap items-end justify-between gap-1 border-t border-slate-100 pt-2.5">
                           <span className="text-xs font-medium text-[var(--ls-muted)]">{t("Starting at")}</span>
                           <span className="text-sm font-extrabold tracking-tight text-emerald-700">{inr(svc.starting_price)}</span>
                         </div>

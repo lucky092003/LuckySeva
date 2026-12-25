@@ -229,10 +229,10 @@ export const ProviderHomeScreen = () => {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto bg-[var(--ls-canvas)]">
-        <div className="mx-auto flex w-full flex-col gap-5 px-4 pb-24 pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_38%] lg:items-start lg:gap-6 lg:py-6">
+        <div className="mx-auto flex w-full flex-col gap-3 px-3 pb-24 pt-2 sm:gap-5 sm:pt-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_38%] lg:items-start lg:gap-6 lg:py-6">
           <div className="contents lg:block lg:min-w-0">
             <div>
-              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-3xl partner-cover p-4 text-white shadow-sm sm:p-6 lg:gap-x-3 lg:p-5 xl:p-6">
+              <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 sm:gap-y-4 rounded-3xl partner-cover p-3 text-white shadow-sm sm:p-6 lg:gap-x-3 lg:p-5 xl:p-6">
                 <div className="flex min-w-0 flex-[1_1_18rem] items-center gap-3">
                   <Avatar src={professional?.avatar_url} name={professional?.name || t("Partner")} className="size-11 shrink-0 rounded-full ring-2 ring-white/40 sm:size-14" />
                   <div className="min-w-0">
@@ -245,21 +245,21 @@ export const ProviderHomeScreen = () => {
                     </p>
                   </div>
                 </div>
-                <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-[var(--ls-surface)] p-2 text-[var(--ls-text)] sm:gap-3 sm:px-3 xl:w-auto">
-                  <div className="flex w-full max-w-full items-center gap-2 text-sm font-semibold sm:w-auto">
+                <div className="flex w-full flex-wrap items-center gap-1 rounded-2xl bg-[var(--ls-surface)] p-2 text-[var(--ls-text)] sm:gap-3 sm:px-3 xl:w-auto">
+                  <div className="flex min-w-0 basis-full items-center gap-2 text-[13px] font-semibold min-[380px]:flex-1 sm:flex-auto sm:text-sm">
                     {professional && verified && (
                       <AvailabilitySwitch providerId={professional.id} available={professional.accepting_jobs === true} confirmAvailability={confirmAvailability} />
                     )}
-                    <span>{proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}</span>
+                    <span className="min-w-0 wrap-anywhere">{proLoading ? t("Loading profile…") : verified ? (professional?.accepting_jobs === true ? t("Available for work") : t("Not accepting new requests")) : t("Verification required")}</span>
                   </div>
                   <div className={isNative ? "contents" : "contents lg:hidden"}><AssistantLauncher /></div>
                   <Button variant="outline" type="button" onClick={() => navigate({ name: 'notifications' })} ariaLabel={unread > 0 ? t("Notifications, {count} unread", { count: unread }) : t("Notifications")} className={`relative min-h-11 min-w-11 px-2.5 ${isNative ? "" : "lg:hidden"}`}>
                     <Icons.Bell size={16} aria-hidden="true" />
                     {unread > 0 && <span aria-hidden="true" className="absolute right-2 top-2 size-1.5 rounded-full bg-[var(--ls-primary)]" />}
                   </Button>
-                  <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="ml-auto min-h-11 gap-2">
+                  <Button variant="outline" type="button" onClick={() => setTick((n) => n + 1)} ariaLabel={t("Refresh request feed")} className="ml-auto min-h-11 min-w-11 gap-2 px-2.5 sm:px-4">
                     <Icons.RefreshCw size={15} aria-hidden="true" className={loading ? 'animate-spin motion-reduce:animate-none' : ''} />
-                    {t("Refresh")}
+                    <span className="hidden sm:inline">{t("Refresh")}</span>
                   </Button>
                 </div>
               </header>
@@ -283,7 +283,7 @@ export const ProviderHomeScreen = () => {
               )}
             </div>
             <section className="min-w-0 lg:mt-5">
-              <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
+              <div className="mb-2 flex flex-wrap items-start justify-between gap-1.5 sm:items-center">
                 <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} />
                 <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
                   {SORTS.map((s) => (
@@ -534,7 +534,7 @@ const RequestCard = ({
 }) => {
   const { language, t } = useTranslation();
   return (
-    <article className="@container flex min-w-0 flex-col rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4 shadow-sm xl:p-5">
+    <article className="@container flex min-w-0 flex-col rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-3 shadow-sm sm:p-4 xl:p-5">
       <div className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] content-start gap-3 @xl:gap-x-5">
         {photo ? (
           <img src={photo} alt="" loading="lazy" className="size-14 rounded-xl object-cover @xl:row-span-2 @xl:size-36" />
@@ -568,9 +568,9 @@ const RequestCard = ({
           )}
         </div>
       </div>
-      <div className="my-4">
+      <div className="my-2 sm:my-4">
         <JobOfferAmounts booking={booking} inline />
-        <p className="mt-3 flex items-center gap-1.5 text-xs text-[var(--ls-muted)] @lg:text-sm">
+        <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--ls-muted)] @lg:text-sm">
           <Icons.Lock size={14} aria-hidden="true" /> {t("Phone unlocks after you accept")}
         </p>
       </div>

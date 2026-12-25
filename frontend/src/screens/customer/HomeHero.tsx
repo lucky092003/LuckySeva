@@ -35,7 +35,7 @@ export function HomeHero({ locating, onLocationClick }: Props) {
           <Bell size={18} aria-hidden="true" />
         </button>
       </div>
-    <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-[var(--ls-tint)] px-4 py-5 text-[var(--ls-text)] sm:rounded-[2rem] sm:px-7 sm:py-7 lg:px-9 lg:py-8">
+    <section className="relative isolate overflow-hidden rounded-[1.5rem] bg-[var(--ls-tint)] px-4 py-3 text-[var(--ls-text)] sm:rounded-[2rem] sm:px-7 sm:py-7 lg:px-9 lg:py-8">
       <img
         src={homePhoto}
         alt=""
@@ -55,15 +55,15 @@ export function HomeHero({ locating, onLocationClick }: Props) {
           <ChevronDown size={15} className="shrink-0" aria-hidden="true" />
         </button>
       </div>
-      <div className="mt-5 sm:w-[53%] lg:mt-7">
-        {name && <p className="w-[48%] sm:w-full wrap-anywhere text-sm font-semibold text-[var(--ls-primary)]">{t('Welcome back,')} {name}</p>}
-        <h1 className="ls-home-title mt-1 w-[51%] sm:w-full text-[clamp(1.8rem,3.8vw,3.5rem)] [font-family:var(--ls-display)] font-normal leading-[1.16] tracking-tight">
+      <div className="mt-2 sm:mt-5 sm:w-[53%] lg:mt-7">
+        {name && <p className="w-[55%] sm:w-full wrap-anywhere text-sm font-semibold text-[var(--ls-primary)]">{t('Welcome back,')} {name}</p>}
+        <h1 className="ls-home-title mt-1 w-[55%] sm:w-full text-[clamp(1.4rem,6.5vw,1.75rem)] sm:text-[clamp(1.8rem,3.8vw,3.5rem)] [font-family:var(--ls-display)] font-normal leading-[1.16] tracking-tight">
           {t('How can we help today?')}
         </h1>
         <button
           type="button"
           onClick={() => navigate({ name: 'search' })}
-          className="mt-5 flex min-h-12 w-full max-w-lg items-center gap-3 rounded-full border border-[var(--ls-border)] bg-[var(--ls-surface)] px-4 py-2 text-start text-sm font-semibold text-[var(--ls-muted)] hover:border-[var(--ls-primary)] lg:min-h-14"
+          className="mt-3 sm:mt-5 flex min-h-12 w-full max-w-lg items-center gap-3 rounded-full border border-[var(--ls-border)] bg-[var(--ls-surface)] px-4 py-2 text-start text-sm font-semibold text-[var(--ls-muted)] hover:border-[var(--ls-primary)] lg:min-h-14"
         >
           <Search size={19} className="shrink-0 text-[var(--ls-primary)]" aria-hidden="true" />
           <span className="min-w-0 flex-1">{t('Search for a service')}</span>
