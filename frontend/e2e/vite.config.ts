@@ -11,7 +11,18 @@ export default mergeConfig(applicationConfig, defineConfig({
     apply: 'build',
     enforce: 'pre',
     transform(source, id) {
-      if (!id.replaceAll('\\', '/').endsWith('/src/context/app-context.tsx')) return;
+      const normalizedId = id.replaceAll('\\', '/');
+      if (normalizedId.endsWith('/src/services/api.ts')) {
+        // Expose the real bundled API client only in the isolated E2E build.
+        // Production Vite builds use the normal application config and never
+        // install this browser test bridge.
+        return `${source}
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, '__luckysevaE2EApi', { configurable: true, value: api });
+}
+`;
+      }
+      if (!normalizedId.endsWith('/src/context/app-context.tsx')) return;
       const initializer = 'useState<Screen[]>(() => {';
       if (!source.includes(initializer)) throw new Error('Update the E2E screen fixture for the new app stack.');
       return source.replace(initializer, `${initializer}
