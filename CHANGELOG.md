@@ -1,6 +1,6 @@
 # Changelog
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-25
 
 All notable changes to **LuckySeva** are documented in this file.
 
@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Sections are headed by the date they were written (`## YYYY-MM-DD`), newest first. The
 `Last updated` line is bumped by hand when a new dated section is added.
+
+## 2026-12-25
+
+### Fixed
+
+- Block booking acceptance and rescheduling when the Partner already has an active job at the same date and time. Treat equivalent 12-hour and 24-hour times as the same slot.
+- Prevent declines from reopening a booking once the Partner is on the way or has started work.
+- Hide customer phone numbers until the Partner accepts a request, including direct invitations. Keep numbers hidden on cancelled bookings.
+- Renew the acceptance window when a customer reschedules an expired request, even before the system marks it as expired.
+- Clear the old map pin when a customer changes a saved address without providing new coordinates.
+
+### Deployment
+
+- Resolve existing [appointment conflicts](docs/DATABASE.md#provider-appointment-conflicts) and apply `20261225120000_booking_slot_and_decline.sql` before deploying the API.
 
 ## 2026-12-21
 
