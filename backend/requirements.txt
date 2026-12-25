@@ -1,11 +1,11 @@
-fastapi==0.168.1
+fastapi==0.168.4
 # FastAPI 0.168 uses the keyword logger API supported by OpenTelemetry 1.46.
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
 uvicorn[standard]
 pydantic
-supabase==2.34.2
+supabase==2.34.3
 PyJWT
 python-dotenv
 firebase-admin
 # Supabase 2.34 requires httpx<0.29.
-httpx==0.28.1
+httpx==0.29.0
