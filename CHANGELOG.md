@@ -13,6 +13,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ## 2026-12-25
 
 ### Changed
+- Keep backend runtime and development HTTPX pins compatible with Supabase 2.34's required `<0.29` range.
 
 - Give service and professional details a two-column laptop layout and keep booking actions within reach on phones.
 - Show full professional names, fee breakdowns and a selectable automatic match during booking.
