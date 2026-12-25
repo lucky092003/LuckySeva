@@ -49,7 +49,11 @@ test('admin logout clears local credentials before a rejected push cleanup and s
   expect(authorizationHeaders).toEqual(['Bearer e2e-fixture-session']);
 
   await page.evaluate(async () => {
-    const { api } = await import('/src/services/api.ts');
+    const testWindow = window as Window & {
+      __luckysevaE2EApi?: { admin: { stats: () => Promise<unknown> } };
+    };
+    const api = testWindow.__luckysevaE2EApi;
+    if (!api) throw new Error('The E2E API bridge was not installed.');
     await api.admin.stats();
   });
   expect(postLogoutAuthorizationHeaders).toEqual(['']);
