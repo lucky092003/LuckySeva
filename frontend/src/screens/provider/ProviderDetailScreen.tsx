@@ -202,7 +202,8 @@ export const ProviderDetailScreen = ({ bookingId }: { bookingId: string }) => {
   const isCancelled = booking.status === 'cancelled';
   const isCompleted = booking.status === 'completed';
   // The number is released on accept, never on merely reading the request.
-  const showPhone = Boolean(booking.customer_phone) && (booking.status !== 'confirmed' || booking.professional_id === providerId);
+  const showPhone = Boolean(booking.customer_phone && providerId) && booking.professional_id === providerId
+    && ['assigned', 'on_the_way', 'started', 'completed'].includes(booking.status);
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-gray-50 dark:bg-gray-950 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_minmax(0,1fr)] lg:[&>.app-topbar]:h-auto">

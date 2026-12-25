@@ -251,7 +251,7 @@ export const api = {
     addresses: () => request<Address[]>('customer', '/addresses'),
     addAddress: (a: { label: string; full_address: string; latitude?: number | null; longitude?: number | null }) =>
       request<Address>('customer', '/addresses', 'POST', a),
-    updateAddress: (id: string, patch: { label?: string; full_address?: string; is_default?: boolean }) =>
+    updateAddress: (id: string, patch: { label?: string; full_address?: string; is_default?: boolean; latitude?: number; longitude?: number }) =>
       request<Address>('customer', `/addresses/${id}`, 'PUT', patch),
     deleteAddress: (id: string) => request<{ ok: boolean }>('customer', `/addresses/${id}`, 'DELETE'),
     bookings: () => request<Booking[]>('customer', '/bookings'),

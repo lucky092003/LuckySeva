@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 
 from .. import ledger
-from ..db import db, one
+from ..db import db, one, execute_booking_update
 from ..dependencies import require_provider
 from ..events import insert_notification, now_iso, sweep_expired_requests
 from ..exceptions import ApiError
@@ -35,7 +35,10 @@ def _phone_visible(row: dict, claims: dict) -> bool:
     The `confirmed` feed is shared by every provider in the radius, so handing
     out the number there lets any provider farm leads instead of taking jobs.
     """
-    return row.get("professional_id") == provider_id(claims)
+    return (
+        row.get("professional_id") == provider_id(claims)
+        and row.get("status") in {"assigned", "on_the_way", "started", "completed"}
+    )
 
 
 def _hide_phone(row: dict, claims: dict) -> dict:
@@ -532,7 +535,7 @@ def my_bookings(claims: dict = Depends(require_provider)):
         .order("created_at", desc=True)
         .execute()
     )
-    return res.data or []
+    return [_hide_phone(row, claims) for row in res.data or []]
 
 
 @router.get("/bookings/{booking_id}")
@@ -600,16 +603,6 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
             or not covers_location(pro, _booking_location(client, row))
         ):
             raise ApiError(404, "Booking not found")
-        declined = (
-            client.table("booking_declines")
-            .select("booking_id")
-            .eq("booking_id", booking_id)
-            .eq("professional_id", pid)
-            .limit(1)
-            .execute()
-        )
-        if declined.data:
-            raise ApiError(404, "Booking not found")
 
     # Already gone by the time the button was pressed: tell the truth rather than
     # handing out work the customer has been told has lapsed.
@@ -618,38 +611,25 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
     if row.get("status") != "confirmed":
         raise ApiError(400, f"Booking is already {row.get('status')}")
 
-    pro_name = pro.get("name")
-    next_values = {"status": "assigned"}
-    if row.get("professional_id") != pid:
-        next_values["professional_id"] = pid
-        next_values["professional_name"] = pro_name or "Professional"
-    update = (
-        client.table("bookings")
-        .update(next_values)
-        .eq("id", booking_id)
-        .eq("status", "confirmed")
-        .is_("accept_expired_at", "null")
-        .or_(f"accept_deadline.is.null,accept_deadline.gte.{now_iso()}")
-    )
-    if assigned_to is None:
-        update = update.is_("professional_id", "null")
-        service_id = row.get("service_id")
-        update = update.eq("service_id", service_id) if service_id else update.is_("service_id", "null")
-    else:
-        update = update.eq("professional_id", pid)
-    res = update.select("*").execute()
+    # Recheck ownership, service and declines under the same lock as decline.
+    res = execute_booking_update(client.rpc("accept_provider_booking", {
+        "p_booking_id": booking_id,
+        "p_professional_id": pid,
+        "p_expected_owner": assigned_to,
+        "p_service_id": row.get("service_id"),
+    }))
     if not res.data:
-        # Lost the race: another provider accepted between our read and write.
         raise ApiError(409, "This booking is no longer available to accept", "already_taken")
+    assigned = res.data
     client.table("professionals").update({"last_seen_at": now_iso()}).eq("id", pid).execute()
     insert_notification(
-        row.get("customer_phone"),
+        assigned.get("customer_phone"),
         "provider",
         "Provider Assigned",
-        f"{pro_name or 'A professional'} has accepted your {row.get('service_name')} booking.",
+        f"{pro.get('name') or 'A professional'} has accepted your {assigned.get('service_name')} booking.",
         booking_id,
     )
-    return res.data[0]
+    return assigned
 
 
 @router.post("/bookings/{booking_id}/decline")
@@ -681,7 +661,7 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
         raise ApiError(404, "Booking not found")
     if result.get("invalid_transition"):
         raise ApiError(409, "This booking can no longer move to that status", "invalid_booking_transition")
-    return result
+    return _hide_phone(result, claims)
 
 
 @router.post("/bookings/{booking_id}/collect-cash")

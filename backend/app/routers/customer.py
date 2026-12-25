@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends
 
 from .. import events, ledger
 from .. import payments as gateway
-from ..db import db, one
+from ..db import db, one, execute_booking_update
 from ..dependencies import require_customer
 from ..events import (
     insert_notification,
@@ -342,10 +342,22 @@ def update_address(address_id: str, body: dict, claims: dict = Depends(require_c
         patch["label"] = body["label"].strip()
     if isinstance(body.get("full_address"), str) and body["full_address"].strip():
         patch["full_address"] = body["full_address"].strip()
+        if patch["full_address"] != existing["full_address"]:
+            patch.update(latitude=None, longitude=None)
+    if "latitude" in body or "longitude" in body:
+        pin = coordinates(body)
+        if pin is None:
+            raise ApiError(400, "Provide a valid latitude and longitude together", "invalid_coordinates")
+        patch.update(latitude=pin[0], longitude=pin[1])
     if body.get("is_default") is True:
         client.table("addresses").update({"is_default": False}).eq("customer_phone", customer_phone(claims)).execute()
         patch["is_default"] = True
-    res = client.table("addresses").update(patch).eq("id", address_id).select("*").execute()
+    res = (
+        client.table("addresses").update(patch).eq("id", address_id)
+        .eq("customer_phone", customer_phone(claims)).select("*").execute()
+    )
+    if not res.data:
+        raise ApiError(404, "Address not found")
     return res.data[0]
 
 
@@ -469,14 +481,20 @@ def _previous_booking(client, phone: str, request_id: str, intent: str) -> dict 
     return row
 
 
-def _future_slot(scheduled_date: date, scheduled_time: str) -> bool:
-    for time_format in ("%I:%M %p", "%H:%M"):
+def _slot_time(label: str):
+    for fmt in ("%I:%M %p", "%H:%M"):
         try:
-            slot = datetime.strptime(scheduled_time.upper(), time_format).time()
-            return datetime.combine(scheduled_date, slot, SERVICE_TIMEZONE) > datetime.now(SERVICE_TIMEZONE)
+            return datetime.strptime(label.strip().upper(), fmt).time()
         except ValueError:
             continue
-    return False
+    return None
+
+
+def _future_slot(day: date, label: str) -> str | None:
+    slot = _slot_time(label)
+    if slot is None or datetime.combine(day, slot, SERVICE_TIMEZONE) <= datetime.now(SERVICE_TIMEZONE):
+        return None
+    return slot.isoformat(timespec="minutes")
 
 
 @router.post("/bookings", status_code=201)
@@ -506,7 +524,8 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     scheduled_time = _as_str(body.get("scheduled_time"))
     if not scheduled_time:
         raise ApiError(400, "scheduled_time is required")
-    if not _future_slot(scheduled_date, scheduled_time):
+    scheduled_time = _future_slot(scheduled_date, scheduled_time)
+    if scheduled_time is None:
         raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
 
     profile = one(client.table("profiles").select("*").eq("phone", phone).maybe_single().execute())
@@ -1059,21 +1078,22 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
     raw_time = body.get("scheduled_time")
     if not isinstance(raw_time, str) or not raw_time.strip():
         raise ApiError(400, "scheduled_time is required")
-    new_time = raw_time.strip()
-
-    if not _future_slot(new_date, new_time):
+    new_time = _future_slot(new_date, raw_time)
+    if new_time is None:
         raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
 
-    if new_date == current_date and new_time == existing.get("scheduled_time"):
+    if new_date == current_date and _slot_time(new_time) == _slot_time(existing["scheduled_time"]):
         raise ApiError(400, "The booking is already scheduled for this date and time")
 
     patch = {"scheduled_date": new_date.isoformat(), "scheduled_time": new_time}
+    deadline = existing.get("accept_deadline")
     if existing["status"] == "confirmed" and (
         existing.get("accept_expired_at")
+        or (deadline and datetime.fromisoformat(deadline.replace("Z", "+00:00")) <= datetime.now(timezone.utc))
         or (current_date and not _future_slot(current_date, existing["scheduled_time"]))
     ):
         patch.update(accept_expired_at=None, accept_deadline=new_accept_deadline(client))
-    res = (
+    res = execute_booking_update(
         client.table("bookings")
         .update(patch)
         .eq("id", booking_id)
@@ -1081,7 +1101,6 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
         .eq("scheduled_date", existing["scheduled_date"])
         .eq("scheduled_time", existing["scheduled_time"])
         .select("*")
-        .execute()
     )
     if not res.data:
         raise ApiError(400, "Could not reschedule booking", "status_changed")

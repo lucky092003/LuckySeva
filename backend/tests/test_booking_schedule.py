@@ -100,7 +100,7 @@ def base_body(**overrides) -> dict:
 def test_valid_schedule_is_stored(booking_client) -> None:
     row = booking_client(base_body())
     assert row["scheduled_date"] == FUTURE_DATE
-    assert row["scheduled_time"] == "10:00 AM"
+    assert row["scheduled_time"] == "10:00"
 
 
 def test_missing_date_is_rejected(booking_client) -> None:
@@ -131,7 +131,7 @@ def test_missing_or_blank_time_is_rejected(booking_client, bad) -> None:
 
 
 def test_time_is_trimmed_before_storage(booking_client) -> None:
-    assert booking_client(base_body(scheduled_time="  10:00 AM "))["scheduled_time"] == "10:00 AM"
+    assert booking_client(base_body(scheduled_time="  10:00 AM "))["scheduled_time"] == "10:00"
 
 
 def test_price_is_still_recomputed_not_taken_from_the_body(booking_client) -> None:
@@ -151,3 +151,8 @@ def test_invalid_slot_does_not_create_booking(booking_client) -> None:
     with pytest.raises(ApiError) as err:
         booking_client(base_body(scheduled_time="anytime"))
     assert err.value.code == "invalid_booking_slot"
+
+
+@pytest.mark.parametrize("label", ["10:00", "1\u0660:00"])
+def test_create_normalizes_slot(booking_client, label):
+    assert booking_client(base_body(scheduled_time=label))["scheduled_time"] == "10:00"
