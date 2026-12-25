@@ -210,11 +210,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     setApiToken(null);
     setCustomer(null);
     setProviderId(null);
+    setAdminAuthed(false);
     setStack([signedOutScreen()]);
     void unregisterPush().catch(() => {
       console.warn('Could not disconnect push notifications after logout.');
     });
-  }, [setCustomer, setProviderId]);
+  }, [setCustomer, setProviderId, setAdminAuthed]);
 
   const screen = stack[stack.length - 1];
 
