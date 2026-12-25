@@ -662,6 +662,11 @@ Migrations live in `backend/supabase/migrations/` and are applied in **filename 
 ## Provider appointment conflicts
 
 Apply `20261225120000_booking_slot_and_decline.sql` before deploying the API.
+Then apply `20261225143000_atomic_provider_accept.sql`. First correct any active
+rows where `public.booking_slot_minute(scheduled_time) IS NULL`. The new constraint
+rejects such rows. Acceptance and decline lock the same booking before checking
+the Partner?s decline record.
+
 The unique index normalizes 12-hour and 24-hour start times to minutes.
 Different start times can overlap in duration. Before rollout, resolve any
 active duplicates with the affected partners. The migration fails on conflicts

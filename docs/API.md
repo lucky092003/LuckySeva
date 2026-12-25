@@ -838,6 +838,10 @@ Accept a booking request as a verified partner who is accepting jobs.
 The feed, booking detail and personal job list hide the customer phone even for
 a directly invited partner until acceptance. Cancelled jobs hide it too.
 
+Creation and rescheduling store appointment times in 24-hour `HH:MM` format.
+If a Partner declines an open job before their concurrent acceptance obtains
+the booking lock, acceptance returns HTTP 409 with `already_taken`.
+
 Acceptance and `PUT /customer/bookings/{booking_id}/reschedule` return HTTP 409
 with `provider_slot_conflict` when the partner already has an assigned, travelling
 or started job at the same date and start minute. Pending invitations do not

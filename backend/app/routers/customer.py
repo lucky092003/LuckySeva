@@ -481,14 +481,20 @@ def _previous_booking(client, phone: str, request_id: str, intent: str) -> dict 
     return row
 
 
-def _future_slot(scheduled_date: date, scheduled_time: str) -> bool:
-    for time_format in ("%I:%M %p", "%H:%M"):
+def _slot_time(label: str):
+    for fmt in ("%I:%M %p", "%H:%M"):
         try:
-            slot = datetime.strptime(scheduled_time.upper(), time_format).time()
-            return datetime.combine(scheduled_date, slot, SERVICE_TIMEZONE) > datetime.now(SERVICE_TIMEZONE)
+            return datetime.strptime(label.strip().upper(), fmt).time()
         except ValueError:
             continue
-    return False
+    return None
+
+
+def _future_slot(day: date, label: str) -> str | None:
+    slot = _slot_time(label)
+    if slot is None or datetime.combine(day, slot, SERVICE_TIMEZONE) <= datetime.now(SERVICE_TIMEZONE):
+        return None
+    return slot.isoformat(timespec="minutes")
 
 
 @router.post("/bookings", status_code=201)
@@ -518,7 +524,8 @@ def create_booking(body: dict, claims: dict = Depends(require_customer)):
     scheduled_time = _as_str(body.get("scheduled_time"))
     if not scheduled_time:
         raise ApiError(400, "scheduled_time is required")
-    if not _future_slot(scheduled_date, scheduled_time):
+    scheduled_time = _future_slot(scheduled_date, scheduled_time)
+    if scheduled_time is None:
         raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
 
     profile = one(client.table("profiles").select("*").eq("phone", phone).maybe_single().execute())
@@ -1071,12 +1078,11 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
     raw_time = body.get("scheduled_time")
     if not isinstance(raw_time, str) or not raw_time.strip():
         raise ApiError(400, "scheduled_time is required")
-    new_time = raw_time.strip()
-
-    if not _future_slot(new_date, new_time):
+    new_time = _future_slot(new_date, raw_time)
+    if new_time is None:
         raise ApiError(400, "Choose a valid appointment time in the future", "invalid_booking_slot")
 
-    if new_date == current_date and new_time == existing.get("scheduled_time"):
+    if new_date == current_date and _slot_time(new_time) == _slot_time(existing["scheduled_time"]):
         raise ApiError(400, "The booking is already scheduled for this date and time")
 
     patch = {"scheduled_date": new_date.isoformat(), "scheduled_time": new_time}

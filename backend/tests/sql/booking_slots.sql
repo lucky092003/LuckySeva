@@ -24,6 +24,12 @@ BEGIN
     RAISE EXCEPTION 'accepted conflicting invitation';
   EXCEPTION WHEN unique_violation THEN NULL;
   END;
+  BEGIN
+    UPDATE public.bookings SET scheduled_time = U&'1\0660:00', status = 'assigned' WHERE id = invitation;
+    RAISE EXCEPTION 'accepted invalid slot key';
+  EXCEPTION WHEN check_violation THEN
+    IF SQLERRM NOT LIKE '%bookings_active_slot_valid%' THEN RAISE; END IF;
+  END;
   UPDATE public.bookings SET scheduled_time = '10:00 PM', status = 'assigned' WHERE id = invitation;
   BEGIN
     UPDATE public.bookings SET scheduled_time = '10:00' WHERE id = invitation;

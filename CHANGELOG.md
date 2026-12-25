@@ -15,6 +15,8 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 ### Fixed
 
 - Block booking acceptance and rescheduling when the Partner already has an active job at the same date and time. Treat equivalent 12-hour and 24-hour times as the same slot.
+- Keep a declined request unassigned if the same Partner tries to accept it concurrently.
+- Normalize appointment times on booking and rescheduling so equivalent time labels cannot bypass slot conflicts.
 - Prevent declines from reopening a booking once the Partner is on the way or has started work.
 - Hide customer phone numbers until the Partner accepts a request, including direct invitations. Keep numbers hidden on cancelled bookings.
 - Renew the acceptance window when a customer reschedules an expired request, even before the system marks it as expired.
@@ -22,7 +24,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ### Deployment
 
-- Resolve existing [appointment conflicts](docs/DATABASE.md#provider-appointment-conflicts) and apply `20261225120000_booking_slot_and_decline.sql` before deploying the API.
+- Resolve existing [appointment conflicts](docs/DATABASE.md#provider-appointment-conflicts) and apply `20261225120000_booking_slot_and_decline.sql` followed by `20261225143000_atomic_provider_accept.sql` before deploying the API.
 
 ## 2026-12-21
 

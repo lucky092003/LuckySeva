@@ -298,6 +298,14 @@ jobs:
             psql -h localhost -U postgres -d luckyseva -v ON_ERROR_STOP=1 -q -f "$test"
           done
 
+      - name: Verify concurrent provider decline and acceptance
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+          PGPASSWORD: postgres
+          PGDATABASE: luckyseva
+        run: python3 tests/sql/accept_race.py
+
       - name: Show resulting schema
         run: |
           export PGPASSWORD=postgres

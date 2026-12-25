@@ -16,6 +16,7 @@ def test_missing_schema_blocks_startup():
 def test_probe_does_not_target_a_booking():
     def rpc(name, args):
         if name in {
+            "accept_provider_booking",
             "commit_customer_checkout",
             "complete_booking_refund",
             "ensure_razorpay_checkout_order",

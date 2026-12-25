@@ -1,0 +1,10 @@
+{
+  "rpc": "accept_provider_booking",
+  "args": {
+    "p_booking_id": null,
+    "p_professional_id": null,
+    "p_expected_owner": null,
+    "p_service_id": null
+  },
+  "expected": null
+}

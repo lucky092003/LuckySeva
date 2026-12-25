@@ -80,7 +80,7 @@ def test_happy_path_moves_the_booking(env) -> None:
     future = (date.today() + timedelta(days=5)).isoformat()
     updated = reschedule({"scheduled_date": future, "scheduled_time": "2:00 PM"})
     assert updated["scheduled_date"] == future
-    assert updated["scheduled_time"] == "2:00 PM"
+    assert updated["scheduled_time"] == "14:00"
 
 
 def test_past_date_is_rejected(env) -> None:
@@ -138,3 +138,12 @@ def test_move_before_expiry_sweep(env, expired):
     updated = move({"scheduled_date": row["scheduled_date"], "scheduled_time": "14:00"})
     assert (updated["accept_deadline"] != deadline) == expired
     assert updated["accept_expired_at"] is None
+
+
+@pytest.mark.parametrize("label", ["10:00", "1\u0660:00"])
+def test_move_normalizes_slot(env, label):
+    row, move = env
+    with pytest.raises(ApiError, match="already scheduled"):
+        move({"scheduled_date": row["scheduled_date"], "scheduled_time": label})
+    updated = move({"scheduled_date": (date.today() + timedelta(days=7)).isoformat(), "scheduled_time": label})
+    assert updated["scheduled_time"] == "10:00"
