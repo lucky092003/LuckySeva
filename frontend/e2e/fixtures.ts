@@ -104,7 +104,7 @@ function responses(role: AppRole): Record<string, unknown> {
     [`/catalog/categories/${category.slug}`]: { category, services: [service] },
     '/catalog/services': [service],
     [`/catalog/services/${service.id}`]: {
-      service, providers: [professional], nearby: [professional], nearby_radius_km: 10, nearby_category_slug: category.slug,
+      service: { ...service, category }, providers: [professional], nearby: [professional], nearby_radius_km: 10, nearby_category_slug: category.slug,
     },
     '/catalog/professionals': [professional],
     [`/catalog/professionals/${professional.id}`]: { professional, services: [{ service }], reviews: [] },

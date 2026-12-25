@@ -42,3 +42,15 @@ the toolbar. Run `npm run build-storybook` to verify the static documentation.
 Install Chromium with `npx playwright install chromium` and run `npm run test:e2e`
 for the isolated fixture builds. Review the dashboard captures under
 `test-results/`. Check device safe areas and software keyboards separately.
+
+## Service discovery and booking
+
+Keep professional names and trust badges on wrapping lines. Show estimates
+below identity details and keep each charge with its price. The booking summary
+follows the selected option. The server quote remains authoritative on review.
+At desktop widths, keep booking actions beside the form and use the shared
+`DetailLayout` for service and professional profiles. At phone widths, keep
+actions above the bottom tabs and allow the content to scroll independently.
+
+For the admin console, test the menu drawer and Escape at phone widths, then
+verify the persistent sidebar at tablet and laptop widths.

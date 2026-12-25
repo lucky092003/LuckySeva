@@ -161,18 +161,18 @@ export const AdminDashboard = () => {
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar p-6">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="flex-1 overflow-y-auto no-scrollbar p-3 sm:p-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {stats.map((s) => {
             const Icon = s.icon;
             return (
-              <Card key={s.label} className="p-4">
+              <Card key={s.label} className="min-w-0 p-3 sm:p-4">
                 <div className="flex items-start justify-between">
-                  <div className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
+                  <div className={`flex size-9 sm:size-11 items-center justify-center rounded-xl bg-gradient-to-br ${s.grad} text-white shadow-md`}>
                     <Icon size={20} />
                   </div>
                 </div>
-                <p className="mt-3 text-2xl font-extrabold text-gray-900">{s.value}</p>
+                <p className="mt-2 wrap-anywhere text-xl sm:text-2xl font-extrabold text-gray-900">{s.value}</p>
                 <p className="text-xs text-gray-500">{s.label}</p>
               </Card>
             );
@@ -188,17 +188,22 @@ export const AdminDashboard = () => {
               </div>
               <div className="text-right">
                 <p className="text-lg font-extrabold text-gray-900">{inr(thisWeekTotal)}</p>
-                <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600">
+                <p className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600">
                   <Icons.TrendingUp size={11} /> {weekDeltaLabel}
                 </p>
               </div>
             </div>
-            <div className="flex h-48 items-end justify-between gap-3">
+            {thisWeekTotal === 0 ? (
+              <p className="grid min-h-28 place-items-center rounded-xl bg-gray-50 px-4 text-center text-sm text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+                No paid bookings scheduled this week.
+              </p>
+            ) : (
+            <div className="flex h-48 items-end justify-between gap-1 sm:gap-3">
               {WEEK.map((day, i) => {
                 const value = weekly[i];
                 const h = maxDay > 0 ? (value / maxDay) * 100 : 0;
                 return (
-                  <div key={day} className="group flex flex-1 flex-col items-center gap-2">
+                  <div key={day} className="group flex min-w-0 flex-1 flex-col items-center gap-2">
                     <span className="rounded-md bg-gray-900 px-1.5 py-0.5 text-[9px] font-bold text-white opacity-0 transition-opacity group-hover:opacity-100">
                       {inr(value)}
                     </span>
@@ -208,11 +213,12 @@ export const AdminDashboard = () => {
                         style={{ height: `${h}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-medium text-gray-500">{day}</span>
+                    <span className="text-xs font-medium text-gray-500">{day}</span>
                   </div>
                 );
               })}
             </div>
+            )}
           </Card>
 
           <Card className="p-5">
@@ -222,7 +228,7 @@ export const AdminDashboard = () => {
               {statusCounts.map((s) => (
                 <div key={s.status}>
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium capitalize text-gray-700">{s.status.replace('_', ' ')}</span>
+                    <span className="font-medium capitalize text-gray-700">{s.status.replace(/_/g, ' ')}</span>
                     <span className="font-bold text-gray-900">{s.count}</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-gray-100">
@@ -245,11 +251,11 @@ export const AdminDashboard = () => {
             <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-gray-50 p-3">
               <div>
                 <p className="text-xs font-bold text-gray-900">{completed}</p>
-                <p className="text-[10px] text-gray-500">Completed</p>
+                <p className="text-xs text-gray-500">Completed</p>
               </div>
               <div>
                 <p className="text-xs font-bold text-gray-900">{bookings.length - completed}</p>
-                <p className="text-[10px] text-gray-500">Not completed</p>
+                <p className="text-xs text-gray-500">Not completed</p>
               </div>
             </div>
           </Card>
@@ -269,7 +275,7 @@ export const AdminDashboard = () => {
             <div className="overflow-x-auto no-scrollbar">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 text-[10px] uppercase tracking-wider text-gray-400">
+                  <tr className="border-b border-gray-100 text-xs uppercase tracking-wider text-gray-400">
                     <th className="px-5 py-3 font-semibold">Service</th>
                     <th className="px-5 py-3 font-semibold">Customer</th>
                     <th className="px-5 py-3 font-semibold">Date</th>
@@ -288,7 +294,7 @@ export const AdminDashboard = () => {
                       <td className="px-5 py-3 text-gray-500">{formatDate(b.scheduled_date)}</td>
                       <td className="px-5 py-3 font-semibold text-gray-900">{inr(b.total_amount)}</td>
                       <td className="px-5 py-3">
-                        <Badge tone={STATUS_TONE[b.status]}>{b.status.replace('_', ' ')}</Badge>
+                        <Badge tone={STATUS_TONE[b.status]}>{b.status.replace(/_/g, ' ')}</Badge>
                       </td>
                     </tr>
                   ))}
@@ -314,7 +320,7 @@ export const AdminDashboard = () => {
                   <Avatar src={p.avatar_url} name={p.name} className="h-9 w-9 rounded-lg text-[11px]" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-semibold text-gray-900">{p.name}</p>
-                    <p className="text-[10px] text-gray-400 capitalize">{p.category_slug.replace('-', ' ')}</p>
+                    <p className="text-xs text-gray-400 capitalize">{p.category_slug.replace('-', ' ')}</p>
                   </div>
                   <div className="flex items-center gap-1">
                     <Icons.Star size={12} className="fill-amber-400 text-amber-400" />

@@ -91,6 +91,8 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
   const { service, providers, nearby, loading, unavailable, retry, located } = useServiceDetail(serviceId, coords);
 
   const [step, setStep] = useState(1);
+  const viewport = useRef<HTMLDivElement>(null);
+  useEffect(() => { viewport.current?.scrollTo?.(0, 0); }, [step]);
   /** Which professional the customer picked in step 1, if any. */
   const [pickedId, setPickedId] = useState<string | null>(professionalId || null);
   /** Bookable day as `YYYY-MM-DD`, so the choice survives the window moving. */
@@ -528,451 +530,14 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
       : step === ADDR_STEP ? addrValid
       : true;
 
-  return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
-      <TopBar title={t("Book Service")} />
-      <BookingProgress step={step} />
-
-      <div className="flex flex-1 flex-col overflow-y-auto no-scrollbar px-5 lg:px-6 py-4">
-        {/* Service summary */}
-        <Card className="mb-4 flex items-center gap-3 p-3">
-          {picked && (
-            <Avatar
-              src={picked.avatar_url}
-              name={picked.name}
-              className="h-11 w-11 rounded-xl text-xs"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-gray-900">{service.name}</p>
-            {picked ? (
-              <p className="text-xs text-gray-500">
-                {picked.name} · {inr(base)} + {inr(visitFee + priorityFee)} estimated charges
-              </p>
-            ) : (
-              <p className="text-xs text-gray-500">
-                {inr(service.starting_price)} onwards · pick a professional
-              </p>
-            )}
-          </div>
-          {picked && (
-            <div className="flex shrink-0 items-center gap-1">
-              <Stars rating={picked.rating} size={11} />
-              <span className="text-xs font-semibold">{picked.rating}</span>
-            </div>
-          )}
-        </Card>
-
-        {step === PRO_STEP && (
-          <div>
-            <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-bold text-gray-900">{t("Choose a Professional")}</h3>
-              <span className="text-xs text-gray-600">
-                {located ? `Top ${candidates.length} within range` : `Top ${candidates.length} rated`}
-              </span>
-            </div>
-
-            {candidates.length === 0 ? (
-              <Card className="p-4 text-center text-sm text-gray-500">
-                {t("Add your service address to check whether a verified professional can take this booking.")}
-              </Card>
-            ) : (
-              <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-                {candidates.map((pro, i) => {
-                  const selected = pro.id === pickedId;
-                  const proPrice = priceFor(pro.id, Number(pro.starting_price) || service.starting_price);
-                  return (
-                    <button
-                      key={pro.id}
-                      onClick={() => setPickedId(pro.id)}
-                      aria-pressed={selected}
-                      className={`flex w-full items-center gap-3 px-3.5 py-3 text-left transition-colors ${
-                        i > 0 ? 'border-t border-gray-100' : ''
-                      } ${selected ? 'bg-emerald-50/60' : 'hover:bg-gray-50 active:bg-gray-100/70'}`}
-                    >
-                      <Avatar
-                        src={pro.avatar_url}
-                        name={pro.name}
-                        className="h-11 w-11 rounded-full text-xs"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <p className="truncate text-sm font-bold text-gray-900">{pro.name}</p>
-                          {isVerified(pro) && <VerifiedBadge />}
-                        </div>
-                        <div className="mt-0.5 flex items-center gap-1.5">
-                          <Stars rating={pro.rating} size={11} />
-                          <span className="text-xs font-semibold text-gray-700">{pro.rating}</span>
-                          <span className="text-xs text-gray-600">
-                            ({pro.reviews_count} {pro.reviews_count === 1 ? 'review' : 'reviews'})
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-gray-600">
-                          {[
-                            `${pro.experience_years} yrs exp`,
-                            `${pro.completed_jobs} ${pro.completed_jobs === 1 ? 'job' : 'jobs'}`,
-                            located ? `${pro.distance_km} km away` : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 text-right">
-                        <span className="block text-xs leading-none text-gray-600">
-                          {inr(VISIT_FEE + PRIORITY_FEE)} estimated charges
-                        </span>
-                        <span className="mt-1 block text-sm font-bold leading-none text-emerald-600">
-                          {inr(proPrice)}
-                        </span>
-                        <span className="mt-1 block text-xs leading-none text-gray-600">
-                          = {inr(proPrice + VISIT_FEE + PRIORITY_FEE)}
-                        </span>
-                      </div>
-
-                      <span
-                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                          selected ? 'border-emerald-500 bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'border-gray-300'
-                        }`}
-                      >
-                        {selected && <Icons.Check size={12} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <p className="mt-2 text-xs leading-relaxed text-gray-600">
-              Every booking adds a {inr(VISIT_FEE)} visitation fee for travel and
-              tools. Choosing one of these top {candidates.length} recommended
-              professionals may add a priority charge. You
-              can change your choice on the review step.
-            </p>
-          </div>
-        )}
-
-        {step === WHEN_STEP && (
-          <div className="space-y-4">
-            <div>
-              <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">{t("Select Date")}</h3>
-                <span className="text-xs text-gray-600">{t("Next")} {BOOKING_DAYS} {t("days")}</span>
-              </div>
-              <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label={t("Select a date")}>
-                {dates.map((d) => {
-                  const iso = toISODate(d);
-                  const active = date === iso;
-                  return (
-                    <button
-                      key={iso}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setDate(iso);
-                        // A slot that was bookable on the old day can be inside
-                        // the lead time on the new one, so drop a pick that no
-                        // longer holds rather than letting `whenValid` silently
-                        // fail with Continue greyed out and no explanation.
-                        setSlot((prev) => {
-                          const chosen = TIME_SLOTS.find((s) => s.label === prev);
-                          if (!chosen) return prev;
-                          return slotPastOn(iso, chosen.minutes) ? '' : prev;
-                        });
-                      }}
-                      className={`flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
-                    >
-                      <span className={`text-xs font-medium ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
-                        {iso === todayISO
-                          ? t("Today")
-                          : d.toLocaleDateString('en-IN', { weekday: 'short' })}
-                      </span>
-                      <span className={`text-base font-bold ${active ? 'text-emerald-600' : 'text-gray-900'}`}>{d.getDate()}</span>
-                      <span className={`text-xs ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
-                        {d.toLocaleDateString('en-IN', { month: 'short' })}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-            <div>
-              <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">{t("Select Time Slot")}</h3>
-                {isToday && availableSlots.length > 0 && availableSlots.length < TIME_SLOTS.length && (
-                  <span className="text-xs text-amber-800">{t("Same-day from")} {nextFreeSlot}</span>
-                )}
-              </div>
-              {availableSlots.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-4 text-center text-xs text-gray-500">
-                  No slots left today — same-day bookings need {MIN_LEAD_MINUTES / 60} hours' notice.
-                  Please pick another day.
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t("Select a time slot")}>
-                  {availableSlots.map((s) => (
-                    <button
-                      key={s.label}
-                      type="button"
-                      aria-pressed={slot === s.label}
-                      onClick={() => setSlot(s.label)}
-                      className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${slot === s.label ? 'border-emerald-500 bg-emerald-50 text-emerald-600' : 'border-gray-200 bg-white text-gray-600'}`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {step === ADDR_STEP && (
-          <div className="space-y-5">
-            <div>
-              <div className="mb-2 flex items-baseline justify-between">
-                <h3 className="text-sm font-bold text-gray-900">{t("Service Address")}</h3>
-                <span className="text-xs text-gray-600">
-                  {selectedAddressId ? 'Editing deselects the saved address' : 'Tap a saved one or add new'}
-                </span>
-              </div>
-
-              {savedAddressStatus === 'loading' && <p role="status" className="mb-2 text-sm">{t("Loading saved addresses…")}</p>}
-              {savedAddressStatus === 'failed' && (
-                <div className="mb-3">
-                  <p role="alert" className="text-sm">{t("Could not load saved addresses. You can still enter an address below.")}</p>
-                  <button type="button" className="min-h-11 rounded px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
-                    onClick={() => {
-                      setSavedAddressStatus('loading');
-                      setSavedAddressAttempt((attempt) => attempt + 1);
-                    }}>{t("Retry saved addresses")}</button>
-                </div>
-              )}
-              {savedAddrs.length > 0 && (
-                <div className="space-y-2">
-                  {savedAddrs.map((a) => {
-                    const selected = selectedAddressId === a.id;
-                    const icon = a.label.toLowerCase().includes('work')
-                      ? Icons.Building2
-                      : a.label.toLowerCase().includes('home')
-                        ? Icons.Home
-                        : Icons.MapPin;
-                    const Icon = icon;
-                    return (
-                      <button
-                        key={a.id}
-                        type="button"
-                        onClick={() => applySavedAddress(a)}
-                        aria-pressed={selected}
-                        className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${
-                          selected
-                            ? 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500'
-                            : 'border-gray-200 bg-white hover:border-gray-300'
-                        }`}
-                      >
-                        <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-                            selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'
-                          }`}
-                        >
-                          <Icon size={16} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <p className={`text-xs font-bold ${selected ? 'text-emerald-800' : 'text-gray-900'}`}>{a.label}</p>
-                            {a.is_default && (
-                              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
-                                {t("Default")}
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-gray-600">{a.full_address}</p>
-                        </div>
-                        <span
-                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                            selected ? 'border-emerald-500 bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'border-gray-300'
-                          }`}
-                        >
-                          {selected && <Icons.Check size={12} strokeWidth={3} />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {savedAddrs.length > 0 && (
-                <div className="my-3 flex items-center gap-3">
-                  <span className="h-px flex-1 bg-gray-200" />
-                  <span className="text-xs font-bold uppercase tracking-wide text-gray-600">{t("Or add a new address")}</span>
-                  <span className="h-px flex-1 bg-gray-200" />
-                </div>
-              )}
-
-              <AddressForm
-                value={addr}
-                onChange={updateAddr}
-                errors={addrErrors}
-                showErrors={showAddrErrors}
-                onLocate={fetchLocation}
-                locating={locating}
-                locateError={locError}
-              />
-              {showAddrErrors && !addrValid && (
-                <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700">
-                  {t("Please complete:")} {missing.join(', ')}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Add Notes / Instructions")}</h3>
-              <textarea
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={3}
-                placeholder={t("Any specific requirements or instructions for the professional")}
-                className="w-full rounded-xl border border-gray-200 p-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-              />
-            </div>
-          </div>
-        )}
-
-        {step === REVIEW_STEP && (
-          <div className="space-y-4">
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Choose Payment Method")}</h3>
-              <div className="space-y-2">
-                {PAYMENT_METHODS.map((pm) => {
-                  const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[pm.icon] || Icons.Wallet;
-                  const selected = method === pm.key;
-                  return (
-                    <button
-                      key={pm.key}
-                      onClick={() => setMethod(pm.key)}
-                      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${selected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
-                    >
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'}`}>
-                        <Icon size={18} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className={`text-sm font-bold ${selected ? 'text-emerald-700' : 'text-gray-900'}`}>{pm.label}</p>
-                        <p className="text-xs text-gray-500">{pm.desc}</p>
-                      </div>
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-emerald-500' : 'border-gray-300'}`}>
-                        {selected && <span className="h-3 w-3 rounded-full bg-emerald-500" />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Booking Summary")}</h3>
-              <Card className="space-y-3 p-4">
-                <Row label={t("Service")} value={service.name} />
-                <Row label={t("Professional")} value={picked?.name || 'Auto-assigned'} />
-                <Row label={t("Date")} value={dateLabel} />
-                <Row label={t("Time")} value={slot} />
-                <Row label={t("Address")} value={address} />
-                <Row label={t("Payment")} value={PAYMENT_METHODS.find((pm) => pm.key === method)?.label || method} />
-                {notes && <Row label={t("Notes")} value={notes} />}
-              </Card>
-            </div>
-
-            {/* Coupon */}
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Apply Coupon")}</h3>
-              {appliedCoupon ? (
-                <Card className="flex items-center gap-3 border-emerald-200 bg-emerald-50/40 p-3.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
-                    <Icons.TicketPercent size={18} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
-                    {serverQuote && <p className="text-xs text-gray-500">{t("You saved")} {inr(shownDiscount)}</p>}
-                  </div>
-                  <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">{t("Remove")}</button>
-                </Card>
-              ) : (
-                <>
-                  <div className="flex gap-2">
-                    <input
-                      value={couponCode}
-                      onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
-                      placeholder={t("Enter coupon code")}
-                      className="flex-1 rounded-xl border border-gray-200 px-3.5 py-3 text-sm uppercase placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                    />
-                    <Button variant="outline" onClick={applyCoupon} disabled={!couponCode.trim()} className="px-5">
-                      {t("Apply")}
-                    </Button>
-                  </div>
-                  {couponError && <p className="mt-1.5 text-xs text-red-500">{couponError}</p>}
-                  <div className="mt-2 space-y-1.5">
-                    {coupons.map((c) => (
-                      <button
-                        key={c.code}
-                        onClick={() => { setCouponCode(c.code); setCouponError(''); }}
-                        className="flex w-full items-center gap-2 rounded-lg border border-dashed border-gray-200 p-2.5 text-left"
-                      >
-                        <Icons.TicketPercent size={15} className="text-emerald-500" />
-                        <div className="min-w-0 flex-1">
-                          <span className="text-xs font-bold text-gray-900">{c.code}</span>
-                          {c.note && <span className="ml-1.5 text-xs text-gray-600">· {c.note}</span>}
-                          <span className="ml-1.5 text-xs text-gray-500">· {c.description || couponLabel(c)}</span>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Price breakdown */}
-            <div>
-              <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Price Breakdown")}</h3>
-              <Card className="space-y-2.5 p-4">
-                <Row
-                  label={service.name}
-                  value={serverQuote ? inr(serverQuote.basePrice) : '—'}
-                />
-                <Row
-                  label={t("Visitation fee")}
-                  value={`${inr(visitFee)}${picked ? '' : ' (added at checkout)'}`}
-                />
-                {serverQuote && serverQuote.priorityFee > 0 && (
-                  <Row label={t("Priority charge")} value={inr(serverQuote.priorityFee)} />
-                )}
-                {shownDiscount > 0 && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-emerald-600">Discount ({appliedCoupon?.code})</span>
-                    <span className="text-xs font-bold text-emerald-600">- {inr(shownDiscount)}</span>
-                  </div>
-                )}
-                <div className="border-t border-gray-100 pt-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-gray-900">{t("Total Amount")}</span>
-                    <span className="text-lg font-bold text-emerald-600">{serverQuote ? inr(serverQuote.total) : '—'}</span>
-                  </div>
-                  {!serverQuote && <CheckoutQuoteStatus failed={currentQuote !== null} onRetry={() => setQuoteAttempt((value) => value + 1)} />}
-                  <p className="mt-1 text-xs text-gray-600">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
-                </div>
-              </Card>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Footer */}
-      <div className="shrink-0 border-t border-gray-100 bg-white">
+  const actions = (
+      <div className="shrink-0 border-t border-[var(--ls-border)] bg-[var(--ls-surface)] lg:border-0">
         {submitError && (
           <p role="alert" className="mx-3 lg:mx-6 mb-2 mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">
             {submitError}
           </p>
         )}
-        <div className="flex items-center gap-3 p-3 lg:px-6">
+        <div className="flex items-center gap-3 p-3 lg:p-5">
           {step > PRO_STEP && (
             <Button
             variant="outline"
@@ -995,13 +560,442 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
           )}
         </div>
       </div>
+  );
+
+  return (
+    <div className="flex flex-1 flex-col overflow-hidden bg-[var(--ls-canvas)]">
+      <TopBar title={t("Book Service")} />
+      <BookingProgress step={step} />
+
+      <div ref={viewport} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 lg:py-6">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,32%)] lg:gap-8">
+          <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-3 lg:hidden">
+            {picked && <Avatar src={picked.avatar_url} name={picked.name} className="size-11 rounded-xl" />}
+            <div className="min-w-0 wrap-anywhere">
+              <p className="font-bold">{t(service.name)}</p>
+              <p className="text-sm text-[var(--ls-muted)]">{picked?.name ?? t("Starting price")} · {inr(base)}</p>
+            </div>
+          </div>
+          <div className="min-w-0">
+            {step === PRO_STEP && (
+              <div>
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-lg font-bold text-gray-900">{t("Choose a Professional")}</h3>
+                  <span className="text-xs text-gray-600">
+                    {located ? t("Nearby") : t("Top rated")} · {candidates.length}
+                  </span>
+                </div>
+
+                {candidates.length === 0 ? (
+                  <Card className="p-4 text-center text-sm text-gray-500">
+                    {t("Add your service address to check whether a verified professional can take this booking.")}
+                  </Card>
+                ) : (
+                  <div className="grid min-w-0 grid-cols-1 gap-3">
+                    <button type="button" onClick={() => setPickedId(null)} aria-pressed={!picked}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4 text-start aria-pressed:border-[var(--ls-primary)] aria-pressed:bg-[var(--ls-tint)]">
+                      <span className="flex items-center gap-2 text-sm font-semibold">
+                        <Icons.UsersRound size={18} />{t("Match me with a professional")}
+                      </span>
+                      <span className="flex items-center gap-2 text-sm text-[var(--ls-primary)]">
+                        {t("Estimated total")} <strong>{inr(service.starting_price + visitFee)}</strong>
+                        {!picked && <Icons.Check size={17} />}
+                      </span>
+                    </button>
+                    {candidates.map((pro) => {
+                      const selected = pro.id === pickedId;
+                      const price = priceFor(pro.id, Number(pro.starting_price) || service.starting_price);
+                      return (
+                        <button key={pro.id} onClick={() => setPickedId(pro.id)} aria-pressed={selected}
+                          className={`min-w-0 rounded-2xl border p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${selected
+                            ? 'border-[var(--ls-primary)] bg-[var(--ls-tint)] ring-1 ring-[var(--ls-primary)]'
+                            : 'border-[var(--ls-border)] bg-[var(--ls-surface)] hover:border-[var(--ls-primary)]'}`}>
+                          <div className="flex items-start gap-3">
+                            <Avatar src={pro.avatar_url} name={pro.name} className="size-12 shrink-0 rounded-2xl text-sm" />
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <p className="wrap-anywhere text-base font-bold">{pro.name}</p>
+                                {isVerified(pro) && <VerifiedBadge />}
+                              </div>
+                              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
+                                <Stars rating={pro.rating} size={12} />
+                                <strong>{pro.rating}</strong>
+                                <span className="text-[var(--ls-muted)]">({pro.reviews_count})</span>
+                              </div>
+                            </div>
+                            <span className={`grid size-6 shrink-0 place-items-center rounded-full border ${selected
+                              ? 'border-transparent bg-[var(--ls-primary)] text-[var(--ls-on-primary)]'
+                              : 'border-[var(--ls-muted)]'}`}>
+                              {selected && <Icons.Check size={16} />}
+                            </span>
+                          </div>
+                          <p className="mt-3 text-sm text-[var(--ls-muted)]">
+                            {t("{years} yrs experience", { years: pro.experience_years })} · {t("{count} jobs", { count: pro.completed_jobs })}
+                            {located && pro.distance_km != null && ` · ${pro.distance_km} km`}
+                          </p>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ls-border)] pt-3">
+                            <span className="text-sm">{t("Estimated total")}</span>
+                            <strong className="text-xl text-[var(--ls-primary)]">{inr(price + VISIT_FEE + PRIORITY_FEE)}</strong>
+                          </div>
+                          <p className="mt-1 text-[13px] text-[var(--ls-muted)]">
+                            <span className="inline-block">{t("Service")} {inr(price)}</span> ·{' '}
+                          <span className="inline-block">{t("Visit fee")} {inr(VISIT_FEE)}</span> ·{' '}
+                          <span className="inline-block">{t("Priority charge")} {inr(PRIORITY_FEE)}</span>
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ls-muted)]">
+                  {t("Review your professional and final price before confirming.")}
+                </p>
+              </div>
+            )}
+
+            {step === WHEN_STEP && (
+              <div className="space-y-4">
+                <div>
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <h3 className="text-sm font-bold text-gray-900">{t("Select Date")}</h3>
+                    <span className="text-xs text-gray-600">{t("Next")} {BOOKING_DAYS} {t("days")}</span>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="group" aria-label={t("Select a date")}>
+                    {dates.map((d) => {
+                      const iso = toISODate(d);
+                      const active = date === iso;
+                      return (
+                        <button
+                          key={iso}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setDate(iso);
+                            // A slot that was bookable on the old day can be inside
+                            // the lead time on the new one, so drop a pick that no
+                            // longer holds rather than letting `whenValid` silently
+                            // fail with Continue greyed out and no explanation.
+                            setSlot((prev) => {
+                              const chosen = TIME_SLOTS.find((s) => s.label === prev);
+                              if (!chosen) return prev;
+                              return slotPastOn(iso, chosen.minutes) ? '' : prev;
+                            });
+                          }}
+                          className={`flex min-w-16 shrink-0 flex-col items-center rounded-xl border px-3 py-2.5 transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+                        >
+                          <span className={`text-xs font-medium ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
+                            {iso === todayISO
+                              ? t("Today")
+                              : d.toLocaleDateString('en-IN', { weekday: 'short' })}
+                          </span>
+                          <span className={`text-base font-bold ${active ? 'text-emerald-600' : 'text-gray-900'}`}>{d.getDate()}</span>
+                          <span className={`text-xs ${active ? 'text-emerald-600' : 'text-gray-600'}`}>
+                            {d.toLocaleDateString('en-IN', { month: 'short' })}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <h3 className="text-sm font-bold text-gray-900">{t("Select Time Slot")}</h3>
+                    {isToday && availableSlots.length > 0 && availableSlots.length < TIME_SLOTS.length && (
+                      <span className="text-xs text-amber-800">{t("Same-day from")} {nextFreeSlot}</span>
+                    )}
+                  </div>
+                  {availableSlots.length === 0 ? (
+                    <p className="rounded-xl border border-dashed border-gray-300 bg-gray-50 px-4 py-4 text-center text-xs text-gray-500">
+                      No slots left today — same-day bookings need {MIN_LEAD_MINUTES / 60} hours' notice.
+                      Please pick another day.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label={t("Select a time slot")}>
+                      {availableSlots.map((s) => (
+                        <button
+                          key={s.label}
+                          type="button"
+                          aria-pressed={slot === s.label}
+                          onClick={() => setSlot(s.label)}
+                          className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${slot === s.label ? 'border-emerald-500 bg-emerald-50 text-emerald-600' : 'border-gray-200 bg-white text-gray-600'}`}
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {step === ADDR_STEP && (
+              <div className="space-y-5">
+                <div>
+                  <div className="mb-2 flex items-baseline justify-between">
+                    <h3 className="text-sm font-bold text-gray-900">{t("Service Address")}</h3>
+                    <span className="text-xs text-gray-600">
+                      {selectedAddressId ? 'Editing deselects the saved address' : 'Tap a saved one or add new'}
+                    </span>
+                  </div>
+
+                  {savedAddressStatus === 'loading' && <p role="status" className="mb-2 text-sm">{t("Loading saved addresses…")}</p>}
+                  {savedAddressStatus === 'failed' && (
+                    <div className="mb-3">
+                      <p role="alert" className="text-sm">{t("Could not load saved addresses. You can still enter an address below.")}</p>
+                      <button type="button" className="min-h-11 rounded px-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"
+                        onClick={() => {
+                          setSavedAddressStatus('loading');
+                          setSavedAddressAttempt((attempt) => attempt + 1);
+                        }}>{t("Retry saved addresses")}</button>
+                    </div>
+                  )}
+                  {savedAddrs.length > 0 && (
+                    <div className="space-y-2">
+                      {savedAddrs.map((a) => {
+                        const selected = selectedAddressId === a.id;
+                        const icon = a.label.toLowerCase().includes('work')
+                          ? Icons.Building2
+                          : a.label.toLowerCase().includes('home')
+                            ? Icons.Home
+                            : Icons.MapPin;
+                        const Icon = icon;
+                        return (
+                          <button
+                            key={a.id}
+                            type="button"
+                            onClick={() => applySavedAddress(a)}
+                            aria-pressed={selected}
+                            className={`flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                              selected
+                                ? 'border-emerald-500 bg-emerald-50/70 ring-1 ring-emerald-500'
+                                : 'border-gray-200 bg-white hover:border-gray-300'
+                            }`}
+                          >
+                            <div
+                              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                                selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'
+                              }`}
+                            >
+                              <Icon size={16} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <p className={`text-xs font-bold ${selected ? 'text-emerald-800' : 'text-gray-900'}`}>{a.label}</p>
+                                {a.is_default && (
+                                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-emerald-700">
+                                    {t("Default")}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-1 text-xs leading-relaxed text-gray-600">{a.full_address}</p>
+                            </div>
+                            <span
+                              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
+                                selected ? 'border-emerald-500 bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'border-gray-300'
+                              }`}
+                            >
+                              {selected && <Icons.Check size={12} strokeWidth={3} />}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {savedAddrs.length > 0 && (
+                    <div className="my-3 flex items-center gap-3">
+                      <span className="h-px flex-1 bg-gray-200" />
+                      <span className="text-xs font-bold uppercase tracking-wide text-gray-600">{t("Or add a new address")}</span>
+                      <span className="h-px flex-1 bg-gray-200" />
+                    </div>
+                  )}
+
+                  <AddressForm
+                    value={addr}
+                    onChange={updateAddr}
+                    errors={addrErrors}
+                    showErrors={showAddrErrors}
+                    onLocate={fetchLocation}
+                    locating={locating}
+                    locateError={locError}
+                  />
+                  {showAddrErrors && !addrValid && (
+                    <p className="mt-2.5 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-700">
+                      {t("Please complete:")} {missing.join(', ')}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Add Notes / Instructions")}</h3>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    rows={3}
+                    placeholder={t("Any specific requirements or instructions for the professional")}
+                    className="w-full rounded-xl border border-gray-200 p-3.5 text-sm text-gray-900 placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                  />
+                </div>
+              </div>
+            )}
+
+            {step === REVIEW_STEP && (
+              <div className="space-y-4">
+                <div>
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Choose Payment Method")}</h3>
+                  <div className="space-y-2">
+                    {PAYMENT_METHODS.map((pm) => {
+                      const Icon = (Icons as unknown as Record<string, React.ComponentType<{ size?: number; className?: string }>>)[pm.icon] || Icons.Wallet;
+                      const selected = method === pm.key;
+                      return (
+                        <button
+                          key={pm.key}
+                          onClick={() => setMethod(pm.key)}
+                          className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-all ${selected ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+                        >
+                          <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${selected ? 'bg-[var(--ls-primary)] text-[var(--ls-on-primary)]' : 'bg-gray-100 text-gray-500'}`}>
+                            <Icon size={18} />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className={`text-sm font-bold ${selected ? 'text-emerald-700' : 'text-gray-900'}`}>{pm.label}</p>
+                            <p className="text-xs text-gray-500">{pm.desc}</p>
+                          </div>
+                          <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selected ? 'border-emerald-500' : 'border-gray-300'}`}>
+                            {selected && <span className="h-3 w-3 rounded-full bg-emerald-500" />}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Booking Summary")}</h3>
+                  <Card className="space-y-3 p-4">
+                    <Row label={t("Service")} value={service.name} />
+                    <Row label={t("Professional")} value={picked?.name || 'Auto-assigned'} />
+                    <Row label={t("Date")} value={dateLabel} />
+                    <Row label={t("Time")} value={slot} />
+                    <Row label={t("Address")} value={address} />
+                    <Row label={t("Payment")} value={PAYMENT_METHODS.find((pm) => pm.key === method)?.label || method} />
+                    {notes && <Row label={t("Notes")} value={notes} />}
+                  </Card>
+                </div>
+
+                {/* Coupon */}
+                <div>
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Apply Coupon")}</h3>
+                  {appliedCoupon ? (
+                    <Card className="flex items-center gap-3 border-emerald-200 bg-emerald-50/40 p-3.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">
+                        <Icons.TicketPercent size={18} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold text-emerald-700">{appliedCoupon.code} · {couponLabel(appliedCoupon)}</p>
+                        {serverQuote && <p className="text-xs text-gray-500">{t("You saved")} {inr(shownDiscount)}</p>}
+                      </div>
+                      <button onClick={removeCoupon} className="text-xs font-semibold text-red-400">{t("Remove")}</button>
+                    </Card>
+                  ) : (
+                    <>
+                      <div className="flex gap-2">
+                        <input
+                          value={couponCode}
+                          onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
+                          placeholder={t("Enter coupon code")}
+                          className="flex-1 rounded-xl border border-gray-200 px-3.5 py-3 text-sm uppercase placeholder:text-gray-600 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                        />
+                        <Button variant="outline" onClick={applyCoupon} disabled={!couponCode.trim()} className="px-5">
+                          {t("Apply")}
+                        </Button>
+                      </div>
+                      {couponError && <p className="mt-1.5 text-xs text-red-500">{couponError}</p>}
+                      <div className="mt-2 space-y-1.5">
+                        {coupons.map((c) => (
+                          <button
+                            key={c.code}
+                            onClick={() => { setCouponCode(c.code); setCouponError(''); }}
+                            className="flex w-full items-center gap-2 rounded-lg border border-dashed border-gray-200 p-2.5 text-left"
+                          >
+                            <Icons.TicketPercent size={15} className="text-emerald-500" />
+                            <div className="min-w-0 flex-1">
+                              <span className="text-xs font-bold text-gray-900">{c.code}</span>
+                              {c.note && <span className="ml-1.5 text-xs text-gray-600">· {c.note}</span>}
+                              <span className="ml-1.5 text-xs text-gray-500">· {c.description || couponLabel(c)}</span>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Price breakdown */}
+                <div>
+                  <h3 className="mb-2 text-sm font-bold text-gray-900">{t("Price Breakdown")}</h3>
+                  <Card className="space-y-2.5 p-4">
+                    <Row
+                      label={service.name}
+                      value={serverQuote ? inr(serverQuote.basePrice) : '—'}
+                    />
+                    <Row
+                      label={t("Visitation fee")}
+                      value={`${inr(visitFee)}${picked ? '' : ' (added at checkout)'}`}
+                    />
+                    {serverQuote && serverQuote.priorityFee > 0 && (
+                      <Row label={t("Priority charge")} value={inr(serverQuote.priorityFee)} />
+                    )}
+                    {shownDiscount > 0 && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-emerald-600">Discount ({appliedCoupon?.code})</span>
+                        <span className="text-xs font-bold text-emerald-600">- {inr(shownDiscount)}</span>
+                      </div>
+                    )}
+                    <div className="border-t border-gray-100 pt-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-bold text-gray-900">{t("Total Amount")}</span>
+                        <span className="text-lg font-bold text-emerald-600">{serverQuote ? inr(serverQuote.total) : '—'}</span>
+                      </div>
+                      {!serverQuote && <CheckoutQuoteStatus failed={currentQuote !== null} onRetry={() => setQuoteAttempt((value) => value + 1)} />}
+                      <p className="mt-1 text-xs text-gray-600">{method === 'cash' ? 'Pay the professional in cash after service' : `You will be redirected to pay securely via ${method === 'upi' ? 'UPI' : method === 'card' ? 'Card' : 'Net Banking'}`}</p>
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            )}
+          </div>
+          <aside className="sticky top-0 hidden max-h-[calc(100dvh-14rem)] overflow-auto rounded-3xl border border-[var(--ls-border)] bg-[var(--ls-surface)] shadow-sm lg:block">
+            <div className="space-y-4 px-5 pt-5">
+              <h2 className="text-lg font-bold">{t("Booking summary")}</h2>
+              <div className="rounded-2xl bg-[var(--ls-tint)] p-4 wrap-anywhere">
+                <p className="font-bold">{t(service.name)}</p>
+                <p className="mt-1 text-sm">{picked?.name ?? t("Match me with a professional")}</p>
+              </div>
+              {step > WHEN_STEP && <p className="flex items-center gap-2 text-sm"><Icons.Calendar size={17} />{dateLabel} · {slot}</p>}
+              {step !== REVIEW_STEP && (
+                <div className="space-y-3">
+                  <Row label={t("Service")} value={inr(base)} />
+                  <Row label={t("Visit fee")} value={inr(visitFee)} />
+                  {priorityFee > 0 && <Row label={t("Priority charge")} value={inr(priorityFee)} />}
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--ls-border)] pt-4 font-bold">
+                    {t("Estimated total")} <span className="text-xl text-[var(--ls-primary)]">{inr(base + visitFee + priorityFee)}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+            {actions}
+          </aside>
+        </div>
+      </div>
+
+      <div className="lg:hidden">{actions}</div>
     </div>
   );
 };
 
 const Row = ({ label, value }: { label: string; value: string }) => (
   <div className="flex justify-between gap-3">
-    <span className="text-xs text-gray-500">{label}</span>
-    <span className="max-w-[60%] text-right text-xs font-semibold text-gray-900">{value}</span>
+    <span className="text-sm text-gray-500">{label}</span>
+    <span className="max-w-[60%] text-right text-sm font-semibold text-gray-900">{value}</span>
   </div>
 );

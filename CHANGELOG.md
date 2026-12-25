@@ -12,6 +12,12 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 ## 2026-12-25
 
+### Changed
+
+- Give service and professional details a two-column laptop layout and keep booking actions within reach on phones.
+- Show full professional names, fee breakdowns and a selectable automatic match during booking.
+- Compact the Customer and Partner home screens and move mobile Admin navigation into a menu.
+
 ### Fixed
 
 - Block booking acceptance and rescheduling when the Partner already has an active job at the same date and time. Treat equivalent 12-hour and 24-hour times as the same slot.

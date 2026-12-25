@@ -391,24 +391,24 @@ export const LandingScreen = () => {
       <div id="top" className="scroll-mt-[76px]" />
       <section className="bg-[#f1f6f0]">
         <div className="mx-auto grid max-w-[1600px] gap-4 px-4 py-5 sm:gap-6 sm:px-8 lg:px-6 sm:py-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-stretch lg:py-10">
-          <div className="relative isolate flex min-w-0 flex-col justify-center overflow-hidden rounded-[28px] bg-[#102e24] px-6 py-10 text-white sm:px-9 sm:py-12 lg:min-h-[440px] xl:px-12">
+          <div className="relative isolate flex min-w-0 flex-col justify-center overflow-hidden rounded-[28px] bg-[#102e24] px-5 py-6 text-white sm:px-9 sm:py-12 lg:min-h-[440px] xl:px-12">
             <img
               src={heroPhoto}
               alt=""
               fetchPriority="high"
-              className="pointer-events-none absolute inset-y-0 right-0 -z-20 hidden h-full w-[72%] object-cover object-[58%_center] sm:block"
+              className="pointer-events-none absolute inset-y-0 right-0 -z-20 h-full w-[72%] object-cover object-[58%_center]"
             />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,#102e24_0%,rgba(16,46,36,0.96)_35%,rgba(16,46,36,0.54)_100%)]"
             />
-            <h1 className="max-w-[11ch] font-customer-display text-[clamp(3.2rem,6vw,5.2rem)] leading-[0.94] tracking-[-0.035em]">
+            <h1 className="max-w-[11ch] font-customer-display text-[clamp(2.35rem,10vw,3.2rem)] sm:text-[clamp(3.2rem,6vw,5.2rem)] leading-[0.94] tracking-[-0.035em]">
               {t("Book trusted help")} <span className="italic text-[#c2eccf]">{t("for your home.")}</span>
             </h1>
-            <p className="mt-5 max-w-[39ch] text-[15px] leading-7 text-emerald-50 sm:text-base">
+            <p className="mt-3 sm:mt-5 max-w-[39ch] text-sm leading-6 text-emerald-50 sm:text-base">
               {t("Find local professionals for repairs, cleaning and everyday home services. Compare starting prices and track your booking in one place.")}
             </p>
-            <div className="mt-7 flex flex-wrap gap-2.5 sm:gap-3">
+            <div className="mt-4 sm:mt-7 flex flex-wrap gap-2.5 sm:gap-3">
               <button type="button" onClick={goToLogin} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d9f3df] px-5 text-sm font-bold text-[#103d2a] transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-200 sm:px-6">
                 {t("Book a service")} <ArrowRight size={17} aria-hidden="true" />
               </button>
@@ -417,7 +417,7 @@ export const LandingScreen = () => {
               </button>
             </div>
             {hasRating && (
-              <div className="mt-6 flex flex-wrap items-center gap-2 text-sm text-emerald-50">
+              <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-2 text-sm text-emerald-50">
                 <Stars value={stats!.rating_avg!} />
                 <span>{t(stats!.reviews === 1 ? '{rating} out of 5 from {count} review' : '{rating} out of 5 from {count} reviews', { rating: stats!.rating_avg!.toFixed(1), count: stats!.reviews.toLocaleString('en-IN') })}</span>
               </div>

@@ -28,9 +28,21 @@ for (const role of ['customer', 'provider'] as const) {
           page.on('pageerror', (error) => errors.push(error.message));
           const missingRequests = await openApp(page, role, language, fixture);
           await expect(page.locator('html')).toHaveAttribute('lang', language);
-          if (fixture.see) await expect(page.getByText(fixture.see).first()).toBeVisible();
+          if (fixture.see) await expect(page.getByText(fixture.see).filter({ visible: true }).first()).toBeVisible();
           else await expect(page.locator('#root')).not.toBeEmpty();
           await expectNoPageOverflow(page);
+          if (fixture.screen.name === 'booking') {
+            const choice = page.getByRole('button', { name: /Meera Sharma/ });
+            const name = choice.getByText('Meera Sharma', { exact: true });
+            await expect(name).toBeVisible();
+            expect(await name.evaluate(el => el.clientWidth > 0 && el.scrollWidth <= el.clientWidth)).toBe(true);
+            await choice.click();
+            await expect(choice).toHaveAttribute('aria-pressed', 'true');
+            await expect(choice.getByText('₹647', { exact: true })).toBeVisible();
+            if ((page.viewportSize()?.width ?? 0) >= 1024) {
+              await expect(page.getByRole('complementary').getByText('₹647', { exact: true })).toBeVisible();
+            }
+          }
           const width = page.viewportSize()?.width ?? 0;
           if (width >= 1024 && alignedScreens.has(fixture.screen.name)) {
             const margin = Math.max(24, (width - 1552) / 2);
