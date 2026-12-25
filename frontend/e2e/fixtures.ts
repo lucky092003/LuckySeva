@@ -4,7 +4,7 @@ import type { Booking, Category, Professional, Profile, Service } from '../src/t
 
 export type AppRole = 'customer' | 'provider';
 export type Language = 'en' | 'hi';
-export type ScreenFixture = { screen: Screen; public?: boolean; see?: RegExp };
+export type ScreenFixture = { screen: Screen; public?: boolean; noNearby?: boolean; see?: RegExp };
 
 const category: Category = {
   id: 'category-1', slug: 'cleaning', name: 'Fixture Cleaning', description: 'Cleaning for your home',
@@ -91,7 +91,7 @@ export const screens: Record<AppRole, ScreenFixture[]> = {
 
 export const apiBase = '/__fixture_api__';
 
-function responses(role: AppRole): Record<string, unknown> {
+function responses(role: AppRole, noNearby = false): Record<string, unknown> {
   return {
     '/auth/me': role === 'provider' ? { role, profile: null, professional } : { role, profile },
     '/catalog': { categories, professionals: [professional], popular: [service] },
@@ -104,7 +104,7 @@ function responses(role: AppRole): Record<string, unknown> {
     [`/catalog/categories/${category.slug}`]: { category, services: [service] },
     '/catalog/services': [service],
     [`/catalog/services/${service.id}`]: {
-      service: { ...service, category }, providers: [professional], nearby: [professional], nearby_radius_km: 10, nearby_category_slug: category.slug,
+      service: { ...service, category }, providers: [professional], nearby: noNearby ? [] : [professional], nearby_radius_km: 10, nearby_category_slug: category.slug,
     },
     '/catalog/professionals': [professional],
     [`/catalog/professionals/${professional.id}`]: { professional, services: [{ service }], reviews: [] },
@@ -143,7 +143,7 @@ function responses(role: AppRole): Record<string, unknown> {
 export async function openApp(page: Page, role: AppRole, language: Language, fixture?: ScreenFixture) {
   // Keep the assigned job and the weekly chart in the same fixture week.
   await page.clock.setFixedTime(new Date(2026, 11, 29, 8, 0));
-  const payloads = responses(role);
+  const payloads = responses(role, fixture?.noNearby);
   const missingRequests: string[] = [];
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());

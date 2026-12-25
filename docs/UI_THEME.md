@@ -48,6 +48,7 @@ for the isolated fixture builds. Review the dashboard captures under
 Keep professional names and trust badges on wrapping lines. Show estimates
 below identity details and keep each charge with its price. The booking summary
 follows the selected option. The server quote remains authoritative on review.
+Keep automatic matching available even when the nearby list is empty. Let customers explicitly switch away from a profile selection and explain when matching happens.
 At desktop widths, keep booking actions beside the form and use the shared
 `DetailLayout` for service and professional profiles. At phone widths, keep
 actions above the bottom tabs and allow the content to scroll independently.

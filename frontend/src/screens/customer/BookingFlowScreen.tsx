@@ -586,69 +586,70 @@ export const BookingFlowScreen = ({ serviceId, professionalId, selection }: { se
                   </span>
                 </div>
 
-                {candidates.length === 0 ? (
-                  <Card className="p-4 text-center text-sm text-gray-500">
-                    {t("Add your service address to check whether a verified professional can take this booking.")}
-                  </Card>
-                ) : (
-                  <div className="grid min-w-0 grid-cols-1 gap-3">
-                    <button type="button" onClick={() => setPickedId(null)} aria-pressed={!picked}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4 text-start aria-pressed:border-[var(--ls-primary)] aria-pressed:bg-[var(--ls-tint)]">
-                      <span className="flex items-center gap-2 text-sm font-semibold">
-                        <Icons.UsersRound size={18} />{t("Match me with a professional")}
-                      </span>
-                      <span className="flex items-center gap-2 text-sm text-[var(--ls-primary)]">
-                        {t("Estimated total")} <strong>{inr(service.starting_price + visitFee)}</strong>
-                        {!picked && <Icons.Check size={17} />}
-                      </span>
-                    </button>
-                    {candidates.map((pro) => {
-                      const selected = pro.id === pickedId;
-                      const price = priceFor(pro.id, Number(pro.starting_price) || service.starting_price);
-                      return (
-                        <button key={pro.id} onClick={() => setPickedId(pro.id)} aria-pressed={selected}
-                          className={`min-w-0 rounded-2xl border p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${selected
-                            ? 'border-[var(--ls-primary)] bg-[var(--ls-tint)] ring-1 ring-[var(--ls-primary)]'
-                            : 'border-[var(--ls-border)] bg-[var(--ls-surface)] hover:border-[var(--ls-primary)]'}`}>
-                          <div className="flex items-start gap-3">
-                            <Avatar src={pro.avatar_url} name={pro.name} className="size-12 shrink-0 rounded-2xl text-sm" />
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <p className="wrap-anywhere text-base font-bold">{pro.name}</p>
-                                {isVerified(pro) && <VerifiedBadge />}
-                              </div>
-                              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
-                                <Stars rating={pro.rating} size={12} />
-                                <strong>{pro.rating}</strong>
-                                <span className="text-[var(--ls-muted)]">({pro.reviews_count})</span>
-                              </div>
+                <div className="grid min-w-0 grid-cols-1 gap-3">
+                  <button type="button" onClick={() => setPickedId(null)} aria-pressed={!picked}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4 text-start aria-pressed:border-[var(--ls-primary)] aria-pressed:bg-[var(--ls-tint)]">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <Icons.UsersRound size={18} />{t("Match me with a professional")}
+                    </span>
+                    <span className="flex items-center gap-2 text-sm text-[var(--ls-primary)]">
+                      {t("Estimated total")} <strong>{inr(service.starting_price + visitFee)}</strong>
+                      {!picked && <Icons.Check size={17} />}
+                    </span>
+                  </button>
+                  {candidates.length === 0 && (
+                    <Card className="p-4 text-center text-sm text-gray-500">
+                      {t("Add your service address to check whether a verified professional can take this booking.")}
+                    </Card>
+                  )}
+                  {candidates.map((pro) => {
+                    const selected = pro.id === pickedId;
+                    const price = priceFor(pro.id, Number(pro.starting_price) || service.starting_price);
+                    return (
+                      <button key={pro.id} onClick={() => setPickedId(pro.id)} aria-pressed={selected}
+                        className={`min-w-0 rounded-2xl border p-4 text-start transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-5 ${selected
+                          ? 'border-[var(--ls-primary)] bg-[var(--ls-tint)] ring-1 ring-[var(--ls-primary)]'
+                          : 'border-[var(--ls-border)] bg-[var(--ls-surface)] hover:border-[var(--ls-primary)]'}`}>
+                        <div className="flex items-start gap-3">
+                          <Avatar src={pro.avatar_url} name={pro.name} className="size-12 shrink-0 rounded-2xl text-sm" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <p className="wrap-anywhere text-base font-bold">{pro.name}</p>
+                              {isVerified(pro) && <VerifiedBadge />}
                             </div>
-                            <span className={`grid size-6 shrink-0 place-items-center rounded-full border ${selected
-                              ? 'border-transparent bg-[var(--ls-primary)] text-[var(--ls-on-primary)]'
-                              : 'border-[var(--ls-muted)]'}`}>
-                              {selected && <Icons.Check size={16} />}
-                            </span>
+                            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-sm">
+                              <Stars rating={pro.rating} size={12} />
+                              <strong>{pro.rating}</strong>
+                              <span className="text-[var(--ls-muted)]">({pro.reviews_count})</span>
+                            </div>
                           </div>
-                          <p className="mt-3 text-sm text-[var(--ls-muted)]">
-                            {t("{years} yrs experience", { years: pro.experience_years })} · {t("{count} jobs", { count: pro.completed_jobs })}
-                            {located && pro.distance_km != null && ` · ${pro.distance_km} km`}
-                          </p>
-                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ls-border)] pt-3">
-                            <span className="text-sm">{t("Estimated total")}</span>
-                            <strong className="text-xl text-[var(--ls-primary)]">{inr(price + VISIT_FEE + PRIORITY_FEE)}</strong>
-                          </div>
-                          <p className="mt-1 text-[13px] text-[var(--ls-muted)]">
-                            <span className="inline-block">{t("Service")} {inr(price)}</span> ·{' '}
-                          <span className="inline-block">{t("Visit fee")} {inr(VISIT_FEE)}</span> ·{' '}
-                          <span className="inline-block">{t("Priority charge")} {inr(PRIORITY_FEE)}</span>
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                          <span className={`grid size-6 shrink-0 place-items-center rounded-full border ${selected
+                            ? 'border-transparent bg-[var(--ls-primary)] text-[var(--ls-on-primary)]'
+                            : 'border-[var(--ls-muted)]'}`}>
+                            {selected && <Icons.Check size={16} />}
+                          </span>
+                        </div>
+                        <p className="mt-3 text-sm text-[var(--ls-muted)]">
+                          {t("{years} yrs experience", { years: pro.experience_years })} · {t("{count} jobs", { count: pro.completed_jobs })}
+                          {located && pro.distance_km != null && ` · ${pro.distance_km} km`}
+                        </p>
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ls-border)] pt-3">
+                          <span className="text-sm">{t("Estimated total")}</span>
+                          <strong className="text-xl text-[var(--ls-primary)]">{inr(price + VISIT_FEE + PRIORITY_FEE)}</strong>
+                        </div>
+                        <p className="mt-1 text-[13px] text-[var(--ls-muted)]">
+                          <span className="inline-block">{t("Service")} {inr(price)}</span> ·{' '}
+                        <span className="inline-block">{t("Visit fee")} {inr(VISIT_FEE)}</span> ·{' '}
+                        <span className="inline-block">{t("Priority charge")} {inr(PRIORITY_FEE)}</span>
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
                 <p className="mt-3 text-sm leading-relaxed text-[var(--ls-muted)]">
-                  {t("Review your professional and final price before confirming.")}
+                  {picked
+                    ? t("Review your professional and final price before confirming.")
+                    : t("Review the final price before confirming. We’ll match you with a professional after you book.")}
                 </p>
               </div>
             )}

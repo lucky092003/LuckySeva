@@ -1,4 +1,5 @@
 export const customerMessages: Record<string, string> = {
+  "Review the final price before confirming. We’ll match you with a professional after you book.": "पुष्टि करने से पहले अंतिम कीमत जाँच लें। बुकिंग के बाद हम आपके लिए प्रोफ़ेशनल ढूँढेंगे।",
   "Top rated": "सर्वोत्तम रेटिंग",
   "Nearby": "आस-पास",
   "Match me with a professional": "मेरे लिए प्रोफ़ेशनल चुनें",

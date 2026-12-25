@@ -385,3 +385,24 @@ test('landscape navigation leaves the dashboard usable', async ({ page }, testIn
   await expect(tabs).toBeVisible();
   expect(await tabs.evaluate(element => element.clientHeight)).toBeLessThan(80);
 });
+
+test.describe('customer', () => {
+  test('profile selection can switch to automatic matching with no nearby professionals', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('luckyseva.coords', JSON.stringify({ latitude: 23.21, longitude: 72.63 }));
+    });
+    await openApp(page, 'customer', 'en', {
+      screen: { name: 'booking', serviceId: 'service-1', professionalId: 'partner-1' },
+      noNearby: true,
+    });
+    const next = page.getByRole('button', { name: 'Continue' });
+    const auto = page.getByRole('button', { name: /Match me with a professional/ });
+    await expect(page.getByText(/Review your professional and final price/)).toBeVisible();
+    await expect(next).toBeDisabled();
+    await auto.click();
+    await expect(auto).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByText(/Review the final price before confirming/)).toBeVisible();
+    await next.click();
+    await expect(page.getByRole('group', { name: 'Select a date' })).toBeVisible();
+  });
+});
