@@ -8,4 +8,4 @@ PyJWT
 python-dotenv
 firebase-admin
 # Supabase 2.34 requires httpx<0.29.
-httpx==0.29.0
+httpx==0.28.1
