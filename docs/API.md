@@ -335,7 +335,9 @@ Add new address.
 ---
 
 #### `PUT /customer/addresses/{address_id}`
-Update address.
+Supply numeric `latitude` and `longitude` together to replace the map pin.
+Changing `full_address` without a replacement clears the old pin. Label and
+default-only edits preserve it.
 
 **Request:**
 ```json
@@ -833,7 +835,14 @@ Accept a booking request as a verified partner who is accepting jobs.
 
 **Response:** `Booking`
 
-> Note: Phone number becomes visible after acceptance.
+The feed, booking detail and personal job list hide the customer phone even for
+a directly invited partner until acceptance. Cancelled jobs hide it too.
+
+Acceptance and `PUT /customer/bookings/{booking_id}/reschedule` return HTTP 409
+with `provider_slot_conflict` when the partner already has an assigned, travelling
+or started job at the same date and start minute. Pending invitations do not
+reserve time. Moving an expired confirmed request renews its acceptance window
+even if the expiry sweep has not yet run.
 
 ---
 
@@ -842,7 +851,9 @@ Decline a booking request.
 
 **Response:** `{"ok": true}`
 
-> Note: Per-provider decline. Other providers can still accept.
+Declining an open request only hides it for that partner. The selected partner
+may release a confirmed or assigned job. Once travel or work begins, decline
+cannot reopen the booking.
 
 ---
 

@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends
 
 from .. import events, ledger
 from .. import payments as gateway
-from ..db import db, one
+from ..db import db, one, execute_booking_update
 from ..dependencies import require_customer
 from ..events import (
     insert_notification,
@@ -342,10 +342,22 @@ def update_address(address_id: str, body: dict, claims: dict = Depends(require_c
         patch["label"] = body["label"].strip()
     if isinstance(body.get("full_address"), str) and body["full_address"].strip():
         patch["full_address"] = body["full_address"].strip()
+        if patch["full_address"] != existing["full_address"]:
+            patch.update(latitude=None, longitude=None)
+    if "latitude" in body or "longitude" in body:
+        pin = coordinates(body)
+        if pin is None:
+            raise ApiError(400, "Provide a valid latitude and longitude together", "invalid_coordinates")
+        patch.update(latitude=pin[0], longitude=pin[1])
     if body.get("is_default") is True:
         client.table("addresses").update({"is_default": False}).eq("customer_phone", customer_phone(claims)).execute()
         patch["is_default"] = True
-    res = client.table("addresses").update(patch).eq("id", address_id).select("*").execute()
+    res = (
+        client.table("addresses").update(patch).eq("id", address_id)
+        .eq("customer_phone", customer_phone(claims)).select("*").execute()
+    )
+    if not res.data:
+        raise ApiError(404, "Address not found")
     return res.data[0]
 
 
@@ -1068,12 +1080,14 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
         raise ApiError(400, "The booking is already scheduled for this date and time")
 
     patch = {"scheduled_date": new_date.isoformat(), "scheduled_time": new_time}
+    deadline = existing.get("accept_deadline")
     if existing["status"] == "confirmed" and (
         existing.get("accept_expired_at")
+        or (deadline and datetime.fromisoformat(deadline.replace("Z", "+00:00")) <= datetime.now(timezone.utc))
         or (current_date and not _future_slot(current_date, existing["scheduled_time"]))
     ):
         patch.update(accept_expired_at=None, accept_deadline=new_accept_deadline(client))
-    res = (
+    res = execute_booking_update(
         client.table("bookings")
         .update(patch)
         .eq("id", booking_id)
@@ -1081,7 +1095,6 @@ def reschedule_booking(booking_id: str, body: dict, claims: dict = Depends(requi
         .eq("scheduled_date", existing["scheduled_date"])
         .eq("scheduled_time", existing["scheduled_time"])
         .select("*")
-        .execute()
     )
     if not res.data:
         raise ApiError(400, "Could not reschedule booking", "status_changed")

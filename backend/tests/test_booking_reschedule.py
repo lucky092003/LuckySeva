@@ -128,3 +128,13 @@ def test_move_overdue_visit_to_future_slot(env, status):
     if status == "confirmed":
         assert updated["accept_expired_at"] is None
         assert updated["accept_deadline"]
+
+
+@pytest.mark.parametrize("expired", [False, True])
+def test_move_before_expiry_sweep(env, expired):
+    row, move = env
+    deadline = "2020-01-01T00:00:00Z" if expired else "2099-01-01T00:00:00+00:00"
+    row.update(accept_deadline=deadline, accept_expired_at=None)
+    updated = move({"scheduled_date": row["scheduled_date"], "scheduled_time": "14:00"})
+    assert (updated["accept_deadline"] != deadline) == expired
+    assert updated["accept_expired_at"] is None

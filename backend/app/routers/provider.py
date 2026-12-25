@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 
 from .. import ledger
-from ..db import db, one
+from ..db import db, one, execute_booking_update
 from ..dependencies import require_provider
 from ..events import insert_notification, now_iso, sweep_expired_requests
 from ..exceptions import ApiError
@@ -35,7 +35,10 @@ def _phone_visible(row: dict, claims: dict) -> bool:
     The `confirmed` feed is shared by every provider in the radius, so handing
     out the number there lets any provider farm leads instead of taking jobs.
     """
-    return row.get("professional_id") == provider_id(claims)
+    return (
+        row.get("professional_id") == provider_id(claims)
+        and row.get("status") in {"assigned", "on_the_way", "started", "completed"}
+    )
 
 
 def _hide_phone(row: dict, claims: dict) -> dict:
@@ -532,7 +535,7 @@ def my_bookings(claims: dict = Depends(require_provider)):
         .order("created_at", desc=True)
         .execute()
     )
-    return res.data or []
+    return [_hide_phone(row, claims) for row in res.data or []]
 
 
 @router.get("/bookings/{booking_id}")
@@ -637,7 +640,7 @@ def accept(booking_id: str, claims: dict = Depends(require_provider)):
         update = update.eq("service_id", service_id) if service_id else update.is_("service_id", "null")
     else:
         update = update.eq("professional_id", pid)
-    res = update.select("*").execute()
+    res = execute_booking_update(update.select("*"))
     if not res.data:
         # Lost the race: another provider accepted between our read and write.
         raise ApiError(409, "This booking is no longer available to accept", "already_taken")
@@ -681,7 +684,7 @@ def update_status(booking_id: str, body: dict, claims: dict = Depends(require_pr
         raise ApiError(404, "Booking not found")
     if result.get("invalid_transition"):
         raise ApiError(409, "This booking can no longer move to that status", "invalid_booking_transition")
-    return result
+    return _hide_phone(result, claims)
 
 
 @router.post("/bookings/{booking_id}/collect-cash")

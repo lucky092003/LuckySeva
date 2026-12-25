@@ -120,11 +120,14 @@ def test_feed_skips_jobs_assigned_to_another_professional(monkeypatch, claims) -
     assert provider.feed(claims) == []
 
 
-def test_feed_reveals_the_number_on_a_booking_already_claimed_by_me(
-    monkeypatch, claims
-) -> None:
-    install(monkeypatch, [booking_row(professional_id=PRO_ID)])
-    assert provider.feed(claims)[0]["customer_phone"] == PHONE
+def test_direct_invitation_hides_phone_until_accepted(monkeypatch, claims) -> None:
+    row = booking_row(professional_id=PRO_ID)
+    install(monkeypatch, [row])
+    assert provider.feed(claims)[0]["customer_phone"] == ""
+    assert provider.my_bookings(claims)[0]["customer_phone"] == ""
+    install(monkeypatch, row)
+    assert provider.booking("bk-1", claims)["customer_phone"] == ""
+    assert provider._hide_phone({**row, "status": "cancelled"}, claims)["customer_phone"] == ""
 
 
 def test_feed_reveals_the_number_once_accepted(monkeypatch, claims) -> None:

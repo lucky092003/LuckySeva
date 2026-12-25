@@ -28,7 +28,7 @@ def test_probe_does_not_target_a_booking():
             assert args["p_booking_id"] is None
         if name == "transition_provider_booking":
             return SimpleNamespace(execute=lambda: SimpleNamespace(data=None))
-        return SimpleNamespace(execute=lambda: SimpleNamespace(data=name in {"admin_login_limiter_v1_ready", "admin_login_client_limits_ready", "professionals_access_is_restricted", "catalog_coordinate_index_ready"}))
+        return SimpleNamespace(execute=lambda: SimpleNamespace(data=name in {"admin_login_limiter_v1_ready", "admin_login_client_limits_ready", "professionals_access_is_restricted", "catalog_coordinate_index_ready", "booking_slot_guard_ready"}))
 
     from unittest.mock import MagicMock
 

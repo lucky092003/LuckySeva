@@ -19,3 +19,18 @@ for (const language of ['en', 'hi'] as const) {
     await expect(page.getByText(status, { exact: true })).toBeVisible();
   });
 }
+
+test('direct invitations hide contact details until accepted', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.metadata.role !== 'provider', 'Partner-only screen');
+  await openApp(page, 'provider', 'en', { screen: { name: 'provider-detail', bookingId: booking.id } });
+  let status = 'confirmed';
+  await page.route(`**${apiBase}/provider/bookings/${booking.id}`, route =>
+    route.fulfill({ json: { ...booking, status } }));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Accept Request' })).toBeVisible();
+  await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
+  await expect(page.getByText(booking.customer_phone, { exact: true })).toHaveCount(0);
+  status = 'assigned';
+  await page.reload();
+  await expect(page.locator(`a[href="tel:${booking.customer_phone}"]`)).toBeVisible();
+});

@@ -1,0 +1,5 @@
+{
+  "rpc": "booking_slot_guard_ready",
+  "args": {},
+  "expected": true
+}
