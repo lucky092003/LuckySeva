@@ -16,6 +16,7 @@ Sections are headed by the date they were written (`## YYYY-MM-DD`), newest firs
 
 - Clear persisted admin authentication and the shared API token when logging out from the Admin sidebar, even if push unregistration fails.
 
+- Keep Partner dashboard keyboard navigation in the same order as the stacked sections.
 - Align Partner pages with Customer laptop margins, highlight request payouts, show booking progress and group profile settings.
 - Align customer laptop pages, headers and booking actions with the home page margins.
 - Show Hindi action and progress labels on Partner booking details when Hindi is selected.

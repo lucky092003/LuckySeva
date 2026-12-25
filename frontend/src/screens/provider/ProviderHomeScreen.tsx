@@ -282,7 +282,7 @@ export const ProviderHomeScreen = () => {
                 </div>
               )}
             </div>
-            <section className="order-1 min-w-0 lg:mt-5">
+            <section className="min-w-0 lg:mt-5">
               <div className="mb-3 flex flex-wrap items-start justify-between gap-2.5 sm:items-center">
                 <SectionHeading title={t("New requests")} count={feedStatus === 'ready' ? newRequests.length : undefined} />
                 <div className="flex w-full items-center gap-0.5 rounded-xl border border-[#e0e9e3] bg-[#ecf1ed] p-0.5 dark:border-gray-800 dark:bg-gray-800 sm:w-auto" role="group" aria-label={t("Sort requests")}>
@@ -355,7 +355,7 @@ export const ProviderHomeScreen = () => {
                 )}
               </section>
             </aside>
-            <aside className="order-2 grid min-w-0 gap-4 lg:gap-5">
+            <aside className="grid min-w-0 gap-4 lg:gap-5">
               <section className="rounded-2xl border border-[var(--ls-border)] bg-[var(--ls-surface)] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <SectionHeading title={t("Earnings summary")} />
