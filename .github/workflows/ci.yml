@@ -55,7 +55,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Dependency audit (warning deta hai, fail nahi karta)
+      - name: Dependency audit (high and critical)
         run: npm audit --audit-level=high
 
   android:
@@ -204,7 +204,7 @@ jobs:
       - name: Tests
         run: python -m pytest tests -q
 
-      - name: Dependency audit (warning deta hai, fail nahi karta)
+      - name: Dependency audit (all known advisories)
         run: pip-audit -r requirements.txt
 
   migrations:
