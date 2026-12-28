@@ -44,6 +44,16 @@ IS_PRODUCTION = _flag("RENDER") or os.getenv("ENV", "").strip().lower() in {
     "production",
     "prod",
 }
+
+# OTP debug-code exposure and bypass are development-only. Fail at startup rather
+# than silently running an insecure authentication mode in production.
+if IS_PRODUCTION and (OTP_DEBUG or OTP_BYPASS):
+    enabled_flags = ", ".join(
+        name for name, enabled in (("OTP_DEBUG", OTP_DEBUG), ("OTP_BYPASS", OTP_BYPASS)) if enabled
+    )
+    raise RuntimeError(
+        f"{enabled_flags} must be disabled in production; refusing to start."
+    )
 DOCS_ENABLED = _flag("API_DOCS_ENABLED", "false" if IS_PRODUCTION else "true")
 
 # --- Payments (Razorpay) ---------------------------------------------------
