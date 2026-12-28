@@ -197,14 +197,20 @@ def test_verify_otp_refuses_a_code_that_was_never_issued(client: TestClient) -> 
     assert response.json()["error"] == "Request a new OTP."
 
 @pytest.mark.parametrize("flag", ["OTP_DEBUG", "OTP_BYPASS"])
-def test_production_rejects_dev_otp_flags(flag: str) -> None:
+@pytest.mark.parametrize(
+    ("env_value", "render_value"),
+    [("production", "false"), ("", "true")],
+)
+def test_production_rejects_dev_otp_flags(
+    flag: str, env_value: str, render_value: str
+) -> None:
     import os
     import subprocess
 
     backend_dir = Path(__file__).resolve().parent.parent
     env = os.environ.copy()
-    env["ENV"] = "production"
-    env["RENDER"] = "false"
+    env["ENV"] = env_value
+    env["RENDER"] = render_value
     env["OTP_DEBUG"] = "true" if flag == "OTP_DEBUG" else "false"
     env["OTP_BYPASS"] = "true" if flag == "OTP_BYPASS" else "false"
     result = subprocess.run(
